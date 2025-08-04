@@ -18,7 +18,7 @@ export default function Landing() {
               />
             </div>
             <div className="flex-1 flex justify-center">
-              <h1 className="text-2xl font-bold leading-tight text-gray-600" data-testid="brand-title">ENGAGE</h1>
+              <h1 className="text-2xl font-bold leading-tight text-gray-600 ml-8" data-testid="brand-title">ENGAGE</h1>
             </div>
             <div className="flex-shrink-0">
               <Button 
