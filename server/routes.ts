@@ -65,8 +65,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { category, industry, search } = req.query;
       const products = await storage.getProducts({
-        category: category as string,
-        industry: industry as string,
+        category: category === 'all' ? undefined : category as string,
+        industry: industry === 'all' ? undefined : industry as string,
         search: search as string,
       });
       res.json(products);

@@ -11,8 +11,8 @@ import type { Product } from "@shared/schema";
 
 export default function Products() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
-  const [selectedIndustry, setSelectedIndustry] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedIndustry, setSelectedIndustry] = useState("all");
 
   const { data: products, isLoading, error } = useQuery({
     queryKey: ["/api/products", { category: selectedCategory, industry: selectedIndustry, search: searchTerm }],
@@ -102,7 +102,7 @@ export default function Products() {
                   <SelectValue placeholder="All Categories" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Categories</SelectItem>
+                  <SelectItem value="all">All Categories</SelectItem>
                   {categories.map((category) => (
                     <SelectItem key={category.value} value={category.value}>
                       {category.label}
@@ -116,7 +116,7 @@ export default function Products() {
                   <SelectValue placeholder="All Industries" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Industries</SelectItem>
+                  <SelectItem value="all">All Industries</SelectItem>
                   {industries.map((industry) => (
                     <SelectItem key={industry.value} value={industry.value}>
                       {industry.label}
@@ -129,8 +129,8 @@ export default function Products() {
                 variant="outline"
                 onClick={() => {
                   setSearchTerm("");
-                  setSelectedCategory("");
-                  setSelectedIndustry("");
+                  setSelectedCategory("all");
+                  setSelectedIndustry("all");
                 }}
                 data-testid="clear-filters"
               >
