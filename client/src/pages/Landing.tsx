@@ -221,7 +221,7 @@ export default function Landing() {
               asChild 
               variant="outline" 
               size="lg"
-              className="border-white text-white hover:bg-white hover:text-black"
+              className="border-white text-black bg-white hover:bg-gray-100"
             >
               <a href="mailto:support@asafe.ae">Contact Sales</a>
             </Button>
