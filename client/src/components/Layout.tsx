@@ -89,7 +89,7 @@ export function Layout({ children }: LayoutProps) {
 
             {/* Centered ENGAGE Title */}
             <div className="flex-1 flex justify-center">
-              <h1 className="text-2xl font-bold leading-tight text-gray-600 ml-8" data-testid="brand-title">ENGAGE</h1>
+              <h1 className="text-2xl font-bold leading-tight text-gray-600 ml-4" data-testid="brand-title">ENGAGE</h1>
             </div>
 
             {/* Desktop Navigation - positioned above main header on larger screens */}
