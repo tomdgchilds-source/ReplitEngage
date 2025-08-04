@@ -69,7 +69,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
               {product.features.slice(0, 3).map((feature, index) => (
                 <li key={index} className="flex items-center">
                   <span className="w-1 h-1 bg-yellow-400 rounded-full mr-2"></span>
-                  {feature}
+                  {String(feature)}
                 </li>
               ))}
             </ul>
@@ -82,7 +82,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
             <div className="flex flex-wrap gap-1">
               {product.applications.slice(0, 3).map((application, index) => (
                 <Badge key={index} variant="secondary" className="text-xs">
-                  {application}
+                  {String(application)}
                 </Badge>
               ))}
             </div>

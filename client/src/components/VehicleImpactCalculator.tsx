@@ -4,9 +4,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calculator, AlertTriangle } from "lucide-react";
+import { Calculator, AlertTriangle, ExternalLink } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { Link } from "wouter";
 import type { Product } from "@shared/schema";
 
 interface CalculationResult {
@@ -357,9 +358,9 @@ export function VehicleImpactCalculator() {
                             )}
                           </div>
                         </div>
-                        <div className="text-right ml-4">
+                        <div className="text-right ml-4 flex flex-col items-end">
                           {product.price && (
-                            <p className="font-bold text-black text-lg">
+                            <p className="font-bold text-black text-lg mb-2">
                               {product.currency} {product.price}
                             </p>
                           )}
@@ -367,9 +368,15 @@ export function VehicleImpactCalculator() {
                             <img 
                               src={product.imageUrl} 
                               alt={product.name}
-                              className="w-16 h-12 object-cover rounded mt-2"
+                              className="w-16 h-12 object-cover rounded mb-2"
                             />
                           )}
+                          <Link href="/products">
+                            <Button variant="outline" size="sm" className="text-xs" data-testid={`view-product-${product.id}`}>
+                              <ExternalLink className="w-3 h-3 mr-1" />
+                              View Details
+                            </Button>
+                          </Link>
                         </div>
                       </div>
                     </div>
