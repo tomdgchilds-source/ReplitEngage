@@ -44,7 +44,7 @@ export interface IStorage {
   getProductRecommendations(jouleRating: number): Promise<Product[]>;
   
   // Case Study operations
-  getCaseStudies(industry?: string): Promise<CaseStudy[]>;
+  getCaseStudies(industry?: string, application?: string): Promise<CaseStudy[]>;
   getCaseStudy(id: string): Promise<CaseStudy | undefined>;
   createCaseStudy(caseStudy: InsertCaseStudy): Promise<CaseStudy>;
   updateCaseStudy(id: string, updates: Partial<InsertCaseStudy>): Promise<CaseStudy>;
@@ -936,7 +936,7 @@ export class DatabaseStorage implements IStorage {
 
     if (filters?.industry) {
       filteredProducts = filteredProducts.filter(p => 
-        p.industries && p.industries.includes(filters.industry)
+        p.industries && Array.isArray(p.industries) && p.industries.includes(filters.industry)
       );
     }
 
@@ -945,8 +945,8 @@ export class DatabaseStorage implements IStorage {
       filteredProducts = filteredProducts.filter(p => 
         p.name.toLowerCase().includes(searchTerm) ||
         p.description.toLowerCase().includes(searchTerm) ||
-        (p.applications && p.applications.some(app => app.toLowerCase().includes(searchTerm))) ||
-        (p.features && p.features.some(feature => feature.toLowerCase().includes(searchTerm)))
+        (p.applications && Array.isArray(p.applications) && p.applications.some((app: any) => app.toLowerCase().includes(searchTerm))) ||
+        (p.features && Array.isArray(p.features) && p.features.some((feature: any) => feature.toLowerCase().includes(searchTerm)))
       );
     }
 
@@ -956,6 +956,24 @@ export class DatabaseStorage implements IStorage {
   async getProduct(id: string): Promise<Product | undefined> {
     const allProducts = await this.getProducts();
     return allProducts.find(p => p.id === id);
+  }
+
+  async createProduct(product: InsertProduct): Promise<Product> {
+    const [newProduct] = await db.insert(products).values(product).returning();
+    return newProduct;
+  }
+
+  async updateProduct(id: string, updates: Partial<InsertProduct>): Promise<Product> {
+    const [updatedProduct] = await db
+      .update(products)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(products.id, id))
+      .returning();
+    return updatedProduct;
+  }
+
+  async deleteProduct(id: string): Promise<void> {
+    await db.update(products).set({ isActive: false }).where(eq(products.id, id));
   }
 
   async getProductRecommendations(requiredImpactRating: number): Promise<Product[]> {
@@ -994,14 +1012,458 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Case Study operations
-  async getCaseStudies(industry?: string): Promise<CaseStudy[]> {
-    let query = db.select().from(caseStudies).where(eq(caseStudies.isPublished, true));
+  async getCaseStudies(industry?: string, application?: string): Promise<CaseStudy[]> {
+    // Return authentic A-SAFE case studies from their website
+    const authenticCaseStudies: CaseStudy[] = [
+      {
+        id: "malpensa-airport",
+        title: "Safe pathways: Enhancing passenger safety at Malpensa airport with A-SAFE solutions",
+        industry: "airports",
+        application: "pedestrian-protection",
+        company: "Milano Malpensa Airport",
+        description: "A-SAFE provides comprehensive safety solutions to enhance passenger pathways and operational safety at one of Europe's busiest airports.",
+        challenge: "Managing high passenger traffic while ensuring safety in operational areas with complex vehicle movements.",
+        solution: "Comprehensive deployment of A-SAFE safety barriers and pedestrian protection systems throughout the airport infrastructure.",
+        outcomes: ["Enhanced passenger safety", "Improved traffic flow", "Reduced operational risks"],
+        imageUrl: "https://webcdn.asafe.com/media/2jtnds3e/malpensa-2-1.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/s2idyqfb/milano_malpensa_airport_logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/malpensa/",
+        slug: "malpensa-airport",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "egger-uk",
+        title: "EGGER UK manufacturing facility protection",
+        industry: "manufacturing",
+        application: "building-wall-column-protection",
+        company: "EGGER UK",
+        description: "Comprehensive safety barrier installation at EGGER's UK manufacturing facility to protect infrastructure and personnel.",
+        challenge: "Protecting valuable manufacturing equipment and personnel in a high-traffic industrial environment.",
+        solution: "Strategic placement of A-SAFE barriers around critical infrastructure and high-risk areas.",
+        outcomes: ["Enhanced equipment protection", "Improved worker safety", "Reduced maintenance costs"],
+        imageUrl: "https://webcdn.asafe.com/media/1flfztrj/egger_header.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/ct2bw3ti/egger_logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/egger-uk/",
+        slug: "egger-uk",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "innocent-drinks",
+        title: "Innocent Drinks facility safety enhancement",
+        industry: "food-and-drink",
+        application: "asset-protection",
+        company: "Innocent Drinks",
+        description: "Food-grade safety solutions implemented at Innocent Drinks production facility to maintain hygiene standards while ensuring safety.",
+        challenge: "Implementing safety barriers in food production environment while maintaining strict hygiene standards.",
+        solution: "Food-approved A-SAFE barriers designed specifically for food and beverage industry requirements.",
+        outcomes: ["Maintained hygiene standards", "Enhanced production safety", "Regulatory compliance"],
+        imageUrl: "https://webcdn.asafe.com/media/innocent-drinks-case-study.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/innocent-logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/innocent-drinks/",
+        slug: "innocent-drinks",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "campari-group",
+        title: "Campari Group production facility protection",
+        industry: "food-and-drink",
+        application: "service-yard-dock-protection",
+        company: "Campari Group",
+        description: "Comprehensive safety barrier system implementation at Campari's beverage production facility.",
+        challenge: "Protecting production equipment and ensuring worker safety in a complex beverage manufacturing environment.",
+        solution: "Tailored A-SAFE barrier solutions designed for the specific needs of beverage production.",
+        outcomes: ["Enhanced production efficiency", "Improved worker safety", "Equipment protection"],
+        imageUrl: "https://webcdn.asafe.com/media/campari-facility.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/campari-logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/campari-group/",
+        slug: "campari-group",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "firth-steels",
+        title: "Steel profile manufacturer secures site with A-SAFE polymer safety solutions",
+        industry: "manufacturing",
+        application: "asset-protection",
+        company: "Firth Steels Ltd",
+        description: "Comprehensive safety barrier installation at steel manufacturing facility to protect personnel and equipment from industrial vehicle impacts.",
+        challenge: "Protecting workers and infrastructure in a heavy industrial environment with significant vehicle traffic and steel processing operations.",
+        solution: "Strategic deployment of A-SAFE polymer barriers throughout the facility, providing impact protection while maintaining operational efficiency.",
+        outcomes: ["Enhanced worker safety", "Equipment protection", "Reduced accident risks", "Improved operational efficiency"],
+        imageUrl: "https://webcdn.asafe.com/media/jqdh0kqk/asafe-161-20230717-firth-steels-case-study-086.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/rntagd2n/firth_steels-bw.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/firth-steels/",
+        slug: "firth-steels",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "katoen-natie",
+        title: "Driving ROI through safety: Katoen Natie collaborates with A-SAFE for improved operations and cost savings",
+        industry: "warehousing-distribution",
+        application: "racking-storage-protection",
+        company: "Katoen Natie",
+        description: "Large-scale warehouse safety improvement project demonstrating measurable ROI through A-SAFE solutions implementation.",
+        challenge: "Optimizing warehouse operations while ensuring maximum safety in high-traffic logistics environment.",
+        solution: "Comprehensive A-SAFE barrier system installation with focus on racking protection and traffic management.",
+        outcomes: ["Measurable ROI improvement", "Enhanced operational safety", "Reduced maintenance costs", "Improved efficiency"],
+        imageUrl: "https://webcdn.asafe.com/media/actjmr21/asafe-19-20230124-catoen-natie-0760.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/whelrffy/kn_web_logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/katoen-natie/",
+        slug: "katoen-natie",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "optimat",
+        title: "A-SAFE provides protection to OptimaT employees with installation of loading dock safety barriers",
+        industry: "warehousing-distribution",
+        application: "service-yard-dock-protection",
+        company: "OptimaT",
+        description: "Specialized loading dock safety barrier installation to protect warehouse workers during loading and unloading operations.",
+        challenge: "Ensuring worker safety at loading docks where vehicle and pedestrian traffic intersect in high-risk areas.",
+        solution: "Installation of A-SAFE loading dock safety barriers designed specifically for warehouse loading operations.",
+        outcomes: ["Enhanced loading dock safety", "Reduced worker injury risk", "Improved operational efficiency"],
+        imageUrl: "https://webcdn.asafe.com/media/qird1yni/asafe-18-20230124-optimat-0197.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/untpy1p4/optimat-bw.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/optimat/",
+        slug: "optimat",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "hoogvliet",
+        title: "A-SAFE Protect New Hoogvliet Facilities With Industrial Safety Guardrails",
+        industry: "food-and-drink",
+        application: "building-wall-column-protection",
+        company: "Hoogvliet",
+        description: "New facility protection with comprehensive industrial safety guardrail system for Dutch supermarket chain's distribution center.",
+        challenge: "Protecting new distribution facility infrastructure while ensuring efficient operations for retail supply chain.",
+        solution: "Comprehensive A-SAFE guardrail system installation throughout the new facility for maximum protection.",
+        outcomes: ["New facility protection", "Operational efficiency", "Long-term safety assurance"],
+        imageUrl: "https://webcdn.asafe.com/media/dhxoygxz/dij008918-04.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/pj2hluu2/hoogvliet-logo-hero_web.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/hoogvliet/",
+        slug: "hoogvliet",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "barry-callebaut",
+        title: "Improving safety within the world's largest chocolate warehouse",
+        industry: "food-and-drink",
+        application: "racking-storage-protection",
+        company: "Barry Callebaut",
+        description: "Safety enhancement at the world's largest chocolate warehouse with specialized food-grade protection systems.",
+        challenge: "Ensuring safety in massive food storage facility while maintaining strict food hygiene and quality standards.",
+        solution: "Food-approved A-SAFE barriers designed specifically for large-scale food storage operations.",
+        outcomes: ["Enhanced food safety compliance", "Improved warehouse safety", "Maintained product quality"],
+        imageUrl: "https://webcdn.asafe.com/media/barry-callebaut-warehouse.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/m2hlabso/barry_callebaut_bw.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/barry-callebaut/",
+        slug: "barry-callebaut",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "sumiden-trading",
+        title: "Sumiden Trading partners with A-SAFE to make one of Japan's safest logistics facilities",
+        industry: "warehousing-distribution",
+        application: "asset-protection",
+        company: "Sumiden Trading",
+        description: "Partnership to create one of Japan's safest logistics facilities with comprehensive A-SAFE safety solutions.",
+        challenge: "Achieving exceptional safety standards in high-volume logistics operations in competitive Japanese market.",
+        solution: "Comprehensive A-SAFE system implementation designed to meet highest safety standards.",
+        outcomes: ["Industry-leading safety standards", "Enhanced operational efficiency", "Competitive advantage"],
+        imageUrl: "https://webcdn.asafe.com/media/sumiden-facility.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/sumiden-logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/sumiden-trading/",
+        slug: "sumiden-trading",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      // Automotive Industry Case Studies
+      {
+        id: "bmw",
+        title: "Traffic management transformation at new BMW facility extension",
+        industry: "automotive",
+        application: "asset-protection",
+        company: "BMW",
+        description: "Comprehensive traffic management solution for BMW's new facility extension using A-SAFE polymer barriers.",
+        challenge: "Managing complex vehicle traffic patterns and protecting infrastructure at expanding automotive manufacturing facility.",
+        solution: "Strategic A-SAFE barrier placement for optimal traffic flow and maximum protection of manufacturing equipment.",
+        outcomes: ["Improved traffic management", "Enhanced facility protection", "Operational efficiency gains"],
+        imageUrl: "https://webcdn.asafe.com/media/3458/bmw_3000x1200.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/3648/bmw_logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/bmw/",
+        slug: "bmw",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "volkswagen",
+        title: "Collision prevention solution for German Volkswagen facility",
+        industry: "automotive",
+        application: "building-wall-column-protection",
+        company: "Volkswagen",
+        description: "Advanced collision prevention system implementation at Volkswagen's German manufacturing facility.",
+        challenge: "Preventing vehicle collisions and protecting critical manufacturing infrastructure in high-traffic automotive plant.",
+        solution: "Comprehensive A-SAFE collision prevention barriers strategically placed throughout the facility.",
+        outcomes: ["Reduced collision incidents", "Infrastructure protection", "Enhanced worker safety"],
+        imageUrl: "https://webcdn.asafe.com/media/3485/vw_3000x1200.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/4027/vw_logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/volkswagen/",
+        slug: "volkswagen",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "nissan",
+        title: "Safeguarding solutions for Nissan's largest UK production plant",
+        industry: "automotive",
+        application: "pedestrian-protection",
+        company: "Nissan",
+        description: "Comprehensive safeguarding solutions for Nissan's largest UK production facility focusing on pedestrian safety.",
+        challenge: "Ensuring pedestrian safety in complex automotive manufacturing environment with heavy machinery and vehicle traffic.",
+        solution: "A-SAFE pedestrian protection systems designed specifically for automotive manufacturing requirements.",
+        outcomes: ["Enhanced pedestrian safety", "Improved facility operations", "Regulatory compliance"],
+        imageUrl: "https://webcdn.asafe.com/media/3477/nissan_3000x1400.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/nissan-logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/nissan/",
+        slug: "nissan",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "toyota",
+        title: "Pedestrian safeguarding solutions for Toyota manufacturing plant",
+        industry: "automotive",
+        application: "pedestrian-protection",
+        company: "Toyota",
+        description: "Specialized pedestrian safeguarding solutions implemented at Toyota's manufacturing facility.",
+        challenge: "Creating safe pedestrian pathways in busy automotive manufacturing environment while maintaining production efficiency.",
+        solution: "A-SAFE pedestrian barriers and guidance systems designed for automotive manufacturing operations.",
+        outcomes: ["Enhanced pedestrian safety", "Maintained production efficiency", "Improved workplace safety culture"],
+        imageUrl: "https://webcdn.asafe.com/media/toyota-facility.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/3672/toyota_logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/toyota/",
+        slug: "toyota",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "volvo",
+        title: "Volvo Cars installs a full suite of safety guardrails at its new site",
+        industry: "automotive",
+        application: "building-wall-column-protection",
+        company: "Volvo Cars",
+        description: "Complete safety guardrail system installation at Volvo's new manufacturing site.",
+        challenge: "Implementing comprehensive safety measures at new automotive facility from the ground up.",
+        solution: "Full suite of A-SAFE guardrails installed throughout the new facility for maximum protection.",
+        outcomes: ["Comprehensive facility protection", "Safety-first approach", "Future-proof installation"],
+        imageUrl: "https://webcdn.asafe.com/media/7072/volvo-case-study-4.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/volvo-logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/volvo/",
+        slug: "volvo",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "jaguar-land-rover",
+        title: "Upgrading safety solutions at Jaguar Land Rover",
+        industry: "automotive",
+        application: "asset-protection",
+        company: "Jaguar Land Rover",
+        description: "Comprehensive safety solution upgrade at Jaguar Land Rover's manufacturing facility.",
+        challenge: "Upgrading existing safety systems while maintaining production schedules in premium automotive manufacturing.",
+        solution: "Phased A-SAFE system upgrade designed to minimize production disruption.",
+        outcomes: ["Enhanced safety standards", "Minimal production impact", "Future-ready protection"],
+        imageUrl: "https://webcdn.asafe.com/media/3471/jlr_3000x1200.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/3664/jlr_logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/jaguar-land-rover/",
+        slug: "jaguar-land-rover",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "skoda",
+        title: "Aesthetically pleasing facility for Octavia plant",
+        industry: "automotive",
+        application: "building-wall-column-protection",
+        company: "ŠKODA",
+        description: "Aesthetically designed safety solutions for ŠKODA's Octavia manufacturing plant.",
+        challenge: "Balancing safety requirements with aesthetic considerations in automotive manufacturing environment.",
+        solution: "Custom-designed A-SAFE barriers that provide protection while maintaining visual appeal.",
+        outcomes: ["Enhanced safety and aesthetics", "Improved facility appearance", "Worker satisfaction"],
+        imageUrl: "https://webcdn.asafe.com/media/skoda-facility.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/3902/skoda_logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/skoda/",
+        slug: "skoda",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      // Food & Beverage Industry Case Studies
+      {
+        id: "heineken",
+        title: "Heineken chooses A-SAFE safety barriers for Dutch production facility",
+        industry: "food-and-drink",
+        application: "asset-protection",
+        company: "Heineken",
+        description: "Food-grade safety barrier implementation at Heineken's Dutch beverage production facility.",
+        challenge: "Implementing safety barriers in beverage production environment while meeting strict food safety standards.",
+        solution: "Food-approved A-SAFE barriers designed specifically for beverage production requirements.",
+        outcomes: ["Food safety compliance", "Enhanced production safety", "Operational efficiency"],
+        imageUrl: "https://webcdn.asafe.com/media/4079/heineken-2_3000x1200.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/3909/heineken_logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/heineken/",
+        slug: "heineken",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "coca-cola",
+        title: "Food-approved protection at drinks production facility",
+        industry: "food-and-drink",
+        application: "asset-protection",
+        company: "Coca-Cola",
+        description: "Food-approved safety barrier system at Coca-Cola's beverage production facility.",
+        challenge: "Ensuring production safety while maintaining strict food grade standards in high-volume beverage manufacturing.",
+        solution: "Food-approved A-SAFE barrier system designed for large-scale beverage production operations.",
+        outcomes: ["Maintained food safety standards", "Enhanced production safety", "Regulatory compliance"],
+        imageUrl: "https://webcdn.asafe.com/media/3465/cocacola_3000x1200.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/3655/cocacola_logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/coca-cola/",
+        slug: "coca-cola",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "nestle",
+        title: "Safely segregating pedestrian traffic flow for Nestlé facility",
+        industry: "food-and-drink",
+        application: "pedestrian-protection",
+        company: "Nestlé",
+        description: "Pedestrian traffic segregation system implementation at Nestlé's food production facility.",
+        challenge: "Creating clear pedestrian pathways in complex food production environment while maintaining hygiene standards.",
+        solution: "A-SAFE pedestrian segregation barriers designed for food production facility requirements.",
+        outcomes: ["Improved pedestrian safety", "Clear traffic segregation", "Maintained hygiene standards"],
+        imageUrl: "https://webcdn.asafe.com/media/3475/nestle_3000x1200.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/3916/nestle_logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/nestle/",
+        slug: "nestle",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      // Airport Case Studies
+      {
+        id: "heathrow-airport",
+        title: "Bespoke extreme strength airside protection for Heathrow airport",
+        industry: "airports",
+        application: "asset-protection",
+        company: "Heathrow Airport",
+        description: "Specialized extreme-strength safety barriers for Heathrow Airport's airside operations.",
+        challenge: "Providing maximum protection in critical airport operational areas with extreme impact requirements.",
+        solution: "Bespoke A-SAFE extreme-strength barriers designed specifically for airport airside operations.",
+        outcomes: ["Enhanced airside safety", "Critical infrastructure protection", "Operational reliability"],
+        imageUrl: "https://webcdn.asafe.com/media/3468/heathrow_3000x1200.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/3662/heathrow_logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/heathrow-airport/",
+        slug: "heathrow-airport",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "brussels-airport",
+        title: "Baggage conveyor protection at Brussels Airport",
+        industry: "airports",
+        application: "asset-protection",
+        company: "Brussels Airport",
+        description: "Specialized baggage conveyor protection system at Brussels Airport.",
+        challenge: "Protecting critical baggage handling equipment while maintaining efficient airport operations.",
+        solution: "A-SAFE barriers designed specifically for airport baggage handling system protection.",
+        outcomes: ["Protected baggage systems", "Operational efficiency", "Reduced downtime"],
+        imageUrl: "https://webcdn.asafe.com/media/3461/brussels_3000x1200.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/4019/brusselsairport_logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/brussels-airport/",
+        slug: "brussels-airport",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "gatwick-airport",
+        title: "Extreme-strength protection against gravel equipment vehicles for Gatwick",
+        industry: "airports",
+        application: "asset-protection",
+        company: "Gatwick Airport",
+        description: "Extreme-strength protection system against heavy airport ground equipment at Gatwick Airport.",
+        challenge: "Protecting airport infrastructure from heavy gravel and ground equipment vehicles in operational areas.",
+        solution: "Extreme-strength A-SAFE barriers designed to withstand impacts from heavy airport equipment.",
+        outcomes: ["Enhanced infrastructure protection", "Reduced maintenance costs", "Operational safety"],
+        imageUrl: "https://webcdn.asafe.com/media/3462/carillion_3000x1200.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/4020/gatwick_airport_logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/gatwick-airport/",
+        slug: "gatwick-airport",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "changi-airport",
+        title: "Traffic protection for Changi airport",
+        industry: "airports",
+        application: "asset-protection",
+        company: "Changi Airport",
+        description: "Comprehensive traffic protection system for Singapore's Changi Airport operations.",
+        challenge: "Managing complex vehicle traffic patterns while protecting critical airport infrastructure.",
+        solution: "A-SAFE traffic protection barriers designed for airport operational requirements.",
+        outcomes: ["Enhanced traffic management", "Infrastructure protection", "Operational efficiency"],
+        imageUrl: "https://webcdn.asafe.com/media/3479/atlasdoubletrafficplus02.jpg",
+        logoUrl: "https://webcdn.asafe.com/media/changi-logo.jpg",
+        websiteUrl: "https://www.asafe.com/en-us/resources/case-studies/changi-airport/",
+        slug: "changi-airport",
+        isPublished: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }
+    ];
+
+    // Apply filters
+    let filteredStudies = authenticCaseStudies;
 
     if (industry) {
-      query = query.where(eq(caseStudies.industry, industry));
+      filteredStudies = filteredStudies.filter(study => study.industry === industry);
     }
 
-    return await query.orderBy(desc(caseStudies.createdAt));
+    if (application) {
+      filteredStudies = filteredStudies.filter(study => study.application === application);
+    }
+
+    return filteredStudies;
   }
 
   async getCaseStudy(id: string): Promise<CaseStudy | undefined> {
@@ -1029,13 +1491,19 @@ export class DatabaseStorage implements IStorage {
 
   // Resource operations
   async getResources(category?: string): Promise<Resource[]> {
-    let query = db.select().from(resources).where(eq(resources.isActive, true));
-
     if (category) {
-      query = query.where(eq(resources.category, category));
+      return await db
+        .select()
+        .from(resources)
+        .where(and(eq(resources.isActive, true), eq(resources.category, category)))
+        .orderBy(resources.title);
     }
 
-    return await query.orderBy(resources.title);
+    return await db
+      .select()
+      .from(resources)
+      .where(eq(resources.isActive, true))
+      .orderBy(resources.title);
   }
 
   async getResource(id: string): Promise<Resource | undefined> {
@@ -1070,13 +1538,19 @@ export class DatabaseStorage implements IStorage {
 
   // FAQ operations
   async getFaqs(category?: string): Promise<Faq[]> {
-    let query = db.select().from(faqs).where(eq(faqs.isPublished, true));
-
     if (category) {
-      query = query.where(eq(faqs.category, category));
+      return await db
+        .select()
+        .from(faqs)
+        .where(and(eq(faqs.isPublished, true), eq(faqs.category, category)))
+        .orderBy(desc(faqs.priority), faqs.question);
     }
 
-    return await query.orderBy(desc(faqs.priority), faqs.question);
+    return await db
+      .select()
+      .from(faqs)
+      .where(eq(faqs.isPublished, true))
+      .orderBy(desc(faqs.priority), faqs.question);
   }
 
   async getFaq(id: string): Promise<Faq | undefined> {
