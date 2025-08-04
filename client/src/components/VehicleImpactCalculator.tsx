@@ -100,12 +100,12 @@ export function VehicleImpactCalculator() {
 
     // Save calculation for logged-in users
     saveCalculation.mutate({
-      vehicleMass: vehicleMassNum,
-      loadMass: loadMassNum,
-      speed: speedNum,
+      vehicleMass: vehicleMassNum.toString(),
+      loadMass: loadMassNum.toString(),
+      speed: speedNum.toString(),
       speedUnit,
-      impactAngle: impactAngleNum,
-      kineticEnergy,
+      impactAngle: impactAngleNum.toString(),
+      kineticEnergy: kineticEnergy.toString(),
     });
   };
 
@@ -274,11 +274,11 @@ export function VehicleImpactCalculator() {
                   </div>
                   <div>
                     <p className="font-semibold">Impact Angle:</p>
-                    <p>{impactAngleNum}°</p>
+                    <p>{typeof inputs.impactAngle === 'string' ? parseFloat(inputs.impactAngle) : inputs.impactAngle}°</p>
                   </div>
                   <div>
                     <p className="font-semibold">Sin θ:</p>
-                    <p>{Math.sin((impactAngleNum * Math.PI) / 180).toFixed(3)}</p>
+                    <p>{Math.sin(((typeof inputs.impactAngle === 'string' ? parseFloat(inputs.impactAngle) : inputs.impactAngle) * Math.PI) / 180).toFixed(3)}</p>
                   </div>
                 </div>
 
