@@ -50,7 +50,7 @@ export function Layout({ children }: LayoutProps) {
               className={`w-full justify-start ${
                 isActive 
                   ? "bg-yellow-400 text-black hover:bg-yellow-500" 
-                  : "text-white hover:bg-gray-700 hover:text-yellow-400"
+                  : "text-black hover:bg-gray-100 hover:text-yellow-400"
               }`}
               data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
             >
@@ -75,7 +75,7 @@ export function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-black text-white shadow-lg sticky top-0 z-40">
+      <header className="bg-white text-black shadow-lg sticky top-0 z-40">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-16">
             {/* Logo and Brand */}
@@ -87,7 +87,7 @@ export function Layout({ children }: LayoutProps) {
               />
               <div>
                 <h1 className="text-xl font-bold" data-testid="brand-title">A-SAFE ENGAGE</h1>
-                <p className="text-xs text-yellow-400">Customer Portal</p>
+                <p className="text-xs text-gray-600">Customer Portal</p>
               </div>
             </div>
 
@@ -102,7 +102,7 @@ export function Layout({ children }: LayoutProps) {
                       className={`${
                         isActive 
                           ? "text-yellow-400" 
-                          : "text-white hover:text-yellow-400"
+                          : "text-black hover:text-yellow-400"
                       }`}
                       data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
                     >
@@ -122,7 +122,7 @@ export function Layout({ children }: LayoutProps) {
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="bg-black text-white">
+                <SheetContent side="left" className="bg-white text-black">
                   <div className="flex flex-col space-y-2 mt-8">
                     <NavItems />
                   </div>
@@ -142,7 +142,7 @@ export function Layout({ children }: LayoutProps) {
                 variant="ghost"
                 size="sm"
                 onClick={handleLogout}
-                className="text-white hover:text-yellow-400"
+                className="text-black hover:text-yellow-400"
                 data-testid="logout-button"
               >
                 <LogOut className="h-4 w-4" />

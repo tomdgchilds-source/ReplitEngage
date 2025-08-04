@@ -7,7 +7,7 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
-      <header className="bg-black text-white shadow-lg sticky top-0 z-50">
+      <header className="bg-white text-black shadow-lg sticky top-0 z-50">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-4">
@@ -18,7 +18,7 @@ export default function Landing() {
               />
               <div>
                 <h1 className="text-xl font-bold" data-testid="brand-title">A-SAFE ENGAGE</h1>
-                <p className="text-xs text-yellow-400">Customer Portal</p>
+                <p className="text-xs text-gray-600">Customer Portal</p>
               </div>
             </div>
             <Button 
