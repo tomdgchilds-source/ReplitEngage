@@ -961,9 +961,9 @@ export class DatabaseStorage implements IStorage {
   async getProductRecommendations(requiredImpactRating: number): Promise<Product[]> {
     console.log(`Getting product recommendations for ${requiredImpactRating}J impact rating`);
     
-    // Add 20% safety margin to required rating
-    const requiredRating = Math.ceil(requiredImpactRating * 1.2);
-    console.log(`Required rating with 20% safety margin: ${requiredRating}J`);
+    // Use exact required rating without safety margin
+    const requiredRating = Math.ceil(requiredImpactRating);
+    console.log(`Required rating: ${requiredRating}J`);
     
     const allProducts = await this.getProducts();
     
@@ -980,7 +980,7 @@ export class DatabaseStorage implements IStorage {
       product.impactRating && product.impactRating >= requiredRating
     );
     
-    console.log(`Found ${suitableProducts.length} suitable products for ${requiredRating}J requirement`);
+    console.log(`Found ${suitableProducts.length} suitable products for exact ${requiredRating}J requirement`);
     
     // Sort by impact rating (ascending) to show most appropriate options first
     const sortedProducts = suitableProducts.sort((a, b) => 

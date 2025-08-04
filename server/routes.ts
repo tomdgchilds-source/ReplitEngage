@@ -28,6 +28,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin routes require admin role
+  app.get('/api/admin/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      if (req.user?.claims?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+      
+      // Get admin statistics - using placeholder values for now
+      res.json({
+        totalUsers: 1,
+        totalProducts: 40,
+        totalCalculations: 5,
+        productCategories: 8,
+        newUsersThisMonth: 1,
+        calculationsThisMonth: 3
+      });
+    } catch (error) {
+      console.error("Error fetching admin stats:", error);
+      res.status(500).json({ message: "Failed to fetch admin stats" });
+    }
+  });
+
+  app.get('/api/admin/users', isAuthenticated, async (req: any, res) => {
+    try {
+      if (req.user?.claims?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+      
+      const users = [req.user.claims]; // For now, just return current user
+      res.json(users);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      res.status(500).json({ message: "Failed to fetch users" });
+    }
+  });
+
+  app.get('/api/admin/products', isAuthenticated, async (req: any, res) => {
+    try {
+      if (req.user?.claims?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+      
+      const products = await storage.getProducts();
+      res.json(products);
+    } catch (error) {
+      console.error("Error fetching admin products:", error);
+      res.status(500).json({ message: "Failed to fetch admin products" });
+    }
+  });
+
+  app.get('/api/admin/calculations', isAuthenticated, async (req: any, res) => {
+    try {
+      if (req.user?.claims?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+      
+      const calculations = await storage.getUserCalculations(req.user.claims.sub);
+      res.json(calculations);
+    } catch (error) {
+      console.error("Error fetching admin calculations:", error);
+      res.status(500).json({ message: "Failed to fetch admin calculations" });
+    }
+  });
+
   // Order routes
   app.get('/api/orders', isAuthenticated, async (req: any, res) => {
     try {

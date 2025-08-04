@@ -13,7 +13,8 @@ import {
   Settings,
   LogOut,
   Menu,
-  Eye
+  Eye,
+  Shield
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { WhatsAppButton } from "./WhatsAppButton";
@@ -34,6 +35,7 @@ export function Layout({ children }: LayoutProps) {
     { name: "Resources", href: "/resources", icon: Download },
     { name: "Virtual Tour", href: "https://www.asafe.com/ar-ae/virtual-a-safe/product-application-space/?utm_term=Vitual&utm_campaign=UK%20Marketing&utm_content=367233215&utm_medium=social&utm_source=linkedin&hss_channel=lcp-2416321", icon: Eye, external: true },
     { name: "Contact", href: "/contact", icon: Phone },
+    { name: "Admin", href: "/admin", icon: Shield },
   ];
 
   const handleLogout = () => {
@@ -164,7 +166,7 @@ export function Layout({ children }: LayoutProps) {
               <div className="hidden lg:flex items-center space-x-2">
                 <User className="h-4 w-4" />
                 <span className="text-sm whitespace-nowrap" data-testid="user-name">
-                  {user?.firstName} {user?.lastName}
+                  {(user as any)?.firstName} {(user as any)?.lastName}
                 </span>
               </div>
 
