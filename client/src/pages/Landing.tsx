@@ -17,7 +17,7 @@ export default function Landing() {
                 className="h-10 w-auto"
               />
               <div className="min-w-0">
-                <h1 className="text-lg font-bold leading-tight text-gray-700" data-testid="brand-title">ENGAGE</h1>
+                <h1 className="text-2xl font-bold leading-tight text-gray-600" data-testid="brand-title">ENGAGE</h1>
               </div>
             </div>
             <Button 
