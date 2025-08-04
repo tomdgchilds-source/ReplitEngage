@@ -39,6 +39,12 @@ export function VehicleImpactCalculator() {
   // Fetch product recommendations when calculation is complete
   const { data: recommendations, isLoading: loadingRecommendations } = useQuery({
     queryKey: ["/api/products/recommendations", result?.kineticEnergy],
+    queryFn: async () => {
+      if (!result?.kineticEnergy) return [];
+      const response = await fetch(`/api/products/recommendations/${result.kineticEnergy}`);
+      if (!response.ok) throw new Error('Failed to fetch recommendations');
+      return response.json();
+    },
     enabled: !!result?.kineticEnergy,
   });
 
@@ -304,21 +310,58 @@ export function VehicleImpactCalculator() {
                 <p className="text-sm text-gray-500 mt-2">Loading recommendations...</p>
               </div>
             ) : recommendations && recommendations.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {recommendations.map((product: Product) => (
-                  <div key={product.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
-                    <h4 className="font-semibold text-black">{product.name}</h4>
-                    <p className="text-sm text-gray-600 mb-2">{product.description}</p>
-                    <div className="flex justify-between items-center">
-                      <span className="text-xs bg-yellow-400 text-black px-2 py-1 rounded font-semibold">
-                        {product.impactRating}J Rating
-                      </span>
-                      <Button variant="outline" size="sm">
-                        View Details
-                      </Button>
+              <div className="space-y-4">
+                <p className="text-sm text-gray-600 mb-4">
+                  Products suitable for {Math.floor(result.kineticEnergy * 1.2).toLocaleString()}J+ impact rating (with 20% safety margin):
+                </p>
+                <div className="grid grid-cols-1 gap-4">
+                  {recommendations.map((product: Product) => (
+                    <div key={product.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow bg-white" data-testid={`recommendation-${product.id}`}>
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <h4 className="font-semibold text-black">{product.name}</h4>
+                            {product.impactRating && (
+                              <span className="text-xs px-2 py-1 bg-yellow-400 text-black rounded font-bold">
+                                {product.impactRating.toLocaleString()}J
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-sm text-gray-600 mt-1 mb-3">{product.description}</p>
+                          <div className="flex flex-wrap gap-2">
+                            <span className="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded">
+                              {product.category.replace('-', ' ').toUpperCase()}
+                            </span>
+                            {product.subcategory && (
+                              <span className="text-xs px-2 py-1 bg-gray-100 text-gray-800 rounded">
+                                {product.subcategory.replace('-', ' ')}
+                              </span>
+                            )}
+                            {product.applications && product.applications.length > 0 && (
+                              <span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded">
+                                {product.applications[0]}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="text-right ml-4">
+                          {product.price && (
+                            <p className="font-bold text-black text-lg">
+                              {product.currency} {product.price}
+                            </p>
+                          )}
+                          {product.imageUrl && (
+                            <img 
+                              src={product.imageUrl} 
+                              alt={product.name}
+                              className="w-16 h-12 object-cover rounded mt-2"
+                            />
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             ) : (
               <p className="text-center text-gray-500 py-4">

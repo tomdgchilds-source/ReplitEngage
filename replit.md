@@ -58,6 +58,8 @@ Preferred communication style: Simple, everyday language.
 - **Enhanced Product Data**: Integrated authentic product images, specifications, and impact ratings from A-SAFE website
 - **Improved Categories**: Updated product categories to match A-SAFE's actual product lineup
 - **Brand Alignment**: Ensured all product images and data sourced exclusively from A-SAFE website for brand consistency
+- **Impact Calculator Enhancement**: Implemented comprehensive product recommendation system using real impact ratings (1,500J to 25,000J) with 20% safety margin calculation
+- **Product Recommendations**: Calculator now provides accurate product suggestions based on PAS 13 calculations with detailed impact rating display
 
 ## External Dependencies
 

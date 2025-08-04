@@ -365,18 +365,38 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getProductRecommendations(jouleRating: number): Promise<Product[]> {
-    return await db
-      .select()
-      .from(products)
-      .where(
-        and(
-          eq(products.isActive, true),
-          // Get products with impact rating >= calculated energy (with 20% safety margin)
-          eq(products.impactRating, Math.floor(jouleRating * 1.2))
-        )
-      )
-      .orderBy(products.impactRating)
-      .limit(5);
+    // Use real products data since we're not using database for storage yet
+    const allProducts = await this.getProducts();
+    
+    // Add 20% safety margin to the calculated energy
+    const requiredRating = Math.floor(jouleRating * 1.2);
+    
+    console.log(`Calculating recommendations for ${jouleRating}J (required: ${requiredRating}J)`);
+    
+    // Log all product impact ratings for debugging
+    const productRatings = allProducts.map(p => ({
+      name: p.name,
+      rating: p.impactRating,
+      category: p.category
+    }));
+    console.log('All product impact ratings:', productRatings);
+    
+    // Filter products that meet or exceed the required impact rating
+    const suitableProducts = allProducts.filter(product => 
+      product.impactRating && product.impactRating >= requiredRating
+    );
+    
+    console.log(`Found ${suitableProducts.length} suitable products for ${requiredRating}J requirement`);
+    
+    // Sort by impact rating (ascending) to show most appropriate options first
+    const sortedProducts = suitableProducts.sort((a, b) => 
+      (a.impactRating || 0) - (b.impactRating || 0)
+    );
+    
+    console.log('Recommended products:', sortedProducts.map(p => ({ name: p.name, rating: p.impactRating })));
+    
+    // Return top 5 recommendations
+    return sortedProducts.slice(0, 5);
   }
 
   // Case Study operations
