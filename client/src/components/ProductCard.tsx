@@ -1,0 +1,130 @@
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ExternalLink, Download } from "lucide-react";
+import type { Product } from "@shared/schema";
+
+interface ProductCardProps {
+  product: Product;
+  onViewDetails?: (product: Product) => void;
+}
+
+export function ProductCard({ product, onViewDetails }: ProductCardProps) {
+  const handleViewDetails = () => {
+    if (onViewDetails) {
+      onViewDetails(product);
+    }
+  };
+
+  const handleDownloadSpec = () => {
+    if (product.technicalSheetUrl) {
+      window.open(product.technicalSheetUrl, '_blank');
+    }
+  };
+
+  return (
+    <Card className="group hover:shadow-lg transition-all duration-300 hover:scale-105" data-testid={`product-card-${product.id}`}>
+      <CardHeader className="pb-3">
+        {product.imageUrl && (
+          <div className="aspect-video rounded-lg overflow-hidden mb-3">
+            <img
+              src={product.imageUrl}
+              alt={product.name}
+              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+              data-testid={`product-image-${product.id}`}
+            />
+          </div>
+        )}
+        <div className="flex items-start justify-between">
+          <h3 className="font-bold text-black text-lg leading-tight" data-testid={`product-name-${product.id}`}>
+            {product.name}
+          </h3>
+          {product.impactRating && (
+            <Badge className="bg-yellow-400 text-black hover:bg-yellow-500 ml-2 shrink-0">
+              {product.impactRating}J
+            </Badge>
+          )}
+        </div>
+        <div className="flex gap-2 flex-wrap mt-2">
+          <Badge variant="outline" className="text-xs">
+            {product.category}
+          </Badge>
+          {product.subcategory && (
+            <Badge variant="outline" className="text-xs">
+              {product.subcategory}
+            </Badge>
+          )}
+        </div>
+      </CardHeader>
+      
+      <CardContent className="pt-0">
+        <p className="text-gray-600 text-sm mb-4 line-clamp-3" data-testid={`product-description-${product.id}`}>
+          {product.description}
+        </p>
+
+        {product.features && Array.isArray(product.features) && product.features.length > 0 && (
+          <div className="mb-4">
+            <h4 className="font-semibold text-sm mb-2">Key Features:</h4>
+            <ul className="text-xs text-gray-600 space-y-1">
+              {product.features.slice(0, 3).map((feature, index) => (
+                <li key={index} className="flex items-center">
+                  <span className="w-1 h-1 bg-yellow-400 rounded-full mr-2"></span>
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {product.applications && Array.isArray(product.applications) && product.applications.length > 0 && (
+          <div className="mb-4">
+            <h4 className="font-semibold text-sm mb-2">Applications:</h4>
+            <div className="flex flex-wrap gap-1">
+              {product.applications.slice(0, 3).map((application, index) => (
+                <Badge key={index} variant="secondary" className="text-xs">
+                  {application}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="flex justify-between items-center pt-4 border-t">
+          {product.price ? (
+            <div className="text-right">
+              <span className="text-yellow-600 font-bold text-lg" data-testid={`product-price-${product.id}`}>
+                {product.currency} {parseFloat(product.price).toLocaleString()}
+              </span>
+            </div>
+          ) : (
+            <div className="text-sm text-gray-500">Contact for pricing</div>
+          )}
+          
+          <div className="flex gap-2">
+            {product.technicalSheetUrl && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleDownloadSpec}
+                className="hover:bg-yellow-50"
+                data-testid={`button-download-spec-${product.id}`}
+              >
+                <Download className="h-3 w-3 mr-1" />
+                Spec
+              </Button>
+            )}
+            <Button
+              onClick={handleViewDetails}
+              className="bg-black text-white hover:bg-gray-800"
+              size="sm"
+              data-testid={`button-view-details-${product.id}`}
+            >
+              <ExternalLink className="h-3 w-3 mr-1" />
+              Details
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

@@ -1,0 +1,231 @@
+import { ReactNode } from "react";
+import { Link, useLocation } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { 
+  Home, 
+  Package, 
+  Calculator, 
+  FileText, 
+  Download, 
+  Phone, 
+  User, 
+  Settings,
+  LogOut,
+  Menu
+} from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { WhatsAppButton } from "./WhatsAppButton";
+
+interface LayoutProps {
+  children: ReactNode;
+}
+
+export function Layout({ children }: LayoutProps) {
+  const { user, isAuthenticated } = useAuth();
+  const [location] = useLocation();
+
+  const navigation = [
+    { name: "Dashboard", href: "/", icon: Home },
+    { name: "Products", href: "/products", icon: Package },
+    { name: "Calculator", href: "/calculator", icon: Calculator },
+    { name: "Case Studies", href: "/case-studies", icon: FileText },
+    { name: "Resources", href: "/resources", icon: Download },
+    { name: "Contact", href: "/contact", icon: Phone },
+  ];
+
+  const handleLogout = () => {
+    window.location.href = "/api/logout";
+  };
+
+  const NavItems = () => (
+    <>
+      {navigation.map((item) => {
+        const Icon = item.icon;
+        const isActive = location === item.href;
+        return (
+          <Link key={item.name} href={item.href}>
+            <Button
+              variant={isActive ? "default" : "ghost"}
+              className={`w-full justify-start ${
+                isActive 
+                  ? "bg-yellow-400 text-black hover:bg-yellow-500" 
+                  : "text-white hover:bg-gray-700 hover:text-yellow-400"
+              }`}
+              data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
+            >
+              <Icon className="mr-2 h-4 w-4" />
+              {item.name}
+            </Button>
+          </Link>
+        );
+      })}
+    </>
+  );
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        {children}
+        <WhatsAppButton />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-black text-white shadow-lg sticky top-0 z-40">
+        <div className="container mx-auto px-4">
+          <div className="flex items-center justify-between h-16">
+            {/* Logo and Brand */}
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-yellow-400 rounded flex items-center justify-center">
+                <span className="text-black font-bold text-lg">A</span>
+              </div>
+              <div>
+                <h1 className="text-xl font-bold" data-testid="brand-title">A-SAFE ENGAGE</h1>
+                <p className="text-xs text-yellow-400">Customer Portal</p>
+              </div>
+            </div>
+
+            {/* Desktop Navigation */}
+            <nav className="hidden md:flex space-x-6">
+              {navigation.map((item) => {
+                const isActive = location === item.href;
+                return (
+                  <Link key={item.name} href={item.href}>
+                    <Button
+                      variant="ghost"
+                      className={`${
+                        isActive 
+                          ? "text-yellow-400" 
+                          : "text-white hover:text-yellow-400"
+                      }`}
+                      data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
+                    >
+                      {item.name}
+                    </Button>
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* User Menu */}
+            <div className="flex items-center space-x-4">
+              {/* Mobile Menu */}
+              <Sheet>
+                <SheetTrigger asChild className="md:hidden">
+                  <Button variant="ghost" size="sm" data-testid="mobile-menu-trigger">
+                    <Menu className="h-5 w-5" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="bg-black text-white">
+                  <div className="flex flex-col space-y-2 mt-8">
+                    <NavItems />
+                  </div>
+                </SheetContent>
+              </Sheet>
+
+              <div className="relative">
+                <div className="flex items-center space-x-2">
+                  <User className="h-5 w-5" />
+                  <span className="hidden md:inline text-sm" data-testid="user-name">
+                    {user?.firstName} {user?.lastName}
+                  </span>
+                </div>
+              </div>
+
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleLogout}
+                className="text-white hover:text-yellow-400"
+                data-testid="logout-button"
+              >
+                <LogOut className="h-4 w-4" />
+                <span className="hidden md:inline ml-2">Logout</span>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1">
+        {children}
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-gray-600 text-white py-8">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+            <div>
+              <h3 className="font-bold mb-4 text-yellow-400">A-SAFE ENGAGE</h3>
+              <p className="text-sm text-gray-300">
+                Pioneering workplace safety across the GCC region with industry-leading polymer safety solutions.
+              </p>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">Quick Links</h4>
+              <ul className="space-y-2 text-sm">
+                {navigation.map((item) => (
+                  <li key={item.name}>
+                    <Link href={item.href}>
+                      <Button
+                        variant="ghost"
+                        className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal"
+                      >
+                        {item.name}
+                      </Button>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">Support</h4>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <Button variant="ghost" className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal">
+                    Installation Guides
+                  </Button>
+                </li>
+                <li>
+                  <Button variant="ghost" className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal">
+                    Technical Support
+                  </Button>
+                </li>
+                <li>
+                  <Button variant="ghost" className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal">
+                    Training
+                  </Button>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">Legal</h4>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <Button variant="ghost" className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal">
+                    Privacy Policy
+                  </Button>
+                </li>
+                <li>
+                  <Button variant="ghost" className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal">
+                    Terms of Service
+                  </Button>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div className="border-t border-gray-500 mt-8 pt-8 text-center text-sm text-gray-300">
+            <p>&copy; 2025 A-SAFE Middle East. All rights reserved. | Pioneering Workplace Safety</p>
+          </div>
+        </div>
+      </footer>
+
+      <WhatsAppButton />
+    </div>
+  );
+}

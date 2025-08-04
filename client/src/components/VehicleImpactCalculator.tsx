@@ -1,0 +1,369 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Calculator, AlertTriangle } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import type { Product } from "@shared/schema";
+
+interface CalculationResult {
+  totalMass: number;
+  speedMs: number;
+  kineticEnergy: number;
+  riskLevel: string;
+  riskDescription: string;
+}
+
+interface CalculationInputs {
+  vehicleMass: number;
+  loadMass: number;
+  speed: number;
+  speedUnit: "mph" | "kmh" | "ms";
+  impactAngle: number;
+}
+
+export function VehicleImpactCalculator() {
+  const [inputs, setInputs] = useState<CalculationInputs>({
+    vehicleMass: 4000,
+    loadMass: 600,
+    speed: 5,
+    speedUnit: "mph",
+    impactAngle: 90,
+  });
+
+  const [result, setResult] = useState<CalculationResult | null>(null);
+
+  // Fetch product recommendations when calculation is complete
+  const { data: recommendations, isLoading: loadingRecommendations } = useQuery({
+    queryKey: ["/api/products/recommendations", result?.kineticEnergy],
+    enabled: !!result?.kineticEnergy,
+  });
+
+  // Save calculation mutation
+  const saveCalculation = useMutation({
+    mutationFn: async (calculationData: any) => {
+      const response = await apiRequest("POST", "/api/calculations", calculationData);
+      return response.json();
+    },
+  });
+
+  const calculateImpact = () => {
+    const { vehicleMass, loadMass, speed, speedUnit, impactAngle } = inputs;
+
+    // Convert speed to m/s
+    let speedMs = speed;
+    if (speedUnit === "mph") {
+      speedMs = speed * 0.447;
+    } else if (speedUnit === "kmh") {
+      speedMs = speed / 3.6;
+    }
+
+    // Calculate total mass
+    const totalMass = vehicleMass + loadMass;
+
+    // Calculate kinetic energy: KE = ½m × (v sin θ)²
+    const angleRad = (impactAngle * Math.PI) / 180;
+    const velocityComponent = speedMs * Math.sin(angleRad);
+    const kineticEnergy = 0.5 * totalMass * Math.pow(velocityComponent, 2);
+
+    // Determine risk level
+    const { riskLevel, riskDescription } = getRiskAssessment(kineticEnergy);
+
+    const calculationResult: CalculationResult = {
+      totalMass,
+      speedMs,
+      kineticEnergy,
+      riskLevel,
+      riskDescription,
+    };
+
+    setResult(calculationResult);
+
+    // Save calculation for logged-in users
+    saveCalculation.mutate({
+      vehicleMass,
+      loadMass,
+      speed,
+      speedUnit,
+      impactAngle,
+      kineticEnergy,
+    });
+  };
+
+  const getRiskAssessment = (energy: number) => {
+    if (energy < 5000) {
+      return {
+        riskLevel: "Low Risk",
+        riskDescription: "Standard pedestrian barriers may be sufficient.",
+      };
+    }
+    if (energy < 12000) {
+      return {
+        riskLevel: "Medium Risk",
+        riskDescription: "Industrial traffic barriers recommended.",
+      };
+    }
+    if (energy < 20000) {
+      return {
+        riskLevel: "High Risk",
+        riskDescription: "Heavy-duty barriers with high joule rating required.",
+      };
+    }
+    return {
+      riskLevel: "Extreme Risk",
+      riskDescription: "Maximum protection barriers and professional consultation required.",
+    };
+  };
+
+  const handleInputChange = (field: keyof CalculationInputs, value: string | number) => {
+    setInputs(prev => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  return (
+    <div className="max-w-6xl mx-auto">
+      <div className="text-center mb-8">
+        <h2 className="text-3xl font-bold text-black mb-4">Vehicle Impact Calculator</h2>
+        <p className="text-gray-600 text-lg">
+          Calculate kinetic energy using PAS 13 methodology and get product recommendations
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Calculator Input */}
+        <Card className="bg-gray-50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Calculator className="h-5 w-5" />
+              Impact Parameters
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="vehicleMass" className="text-gray-700 font-semibold">
+                Vehicle Mass (kg)
+              </Label>
+              <Input
+                id="vehicleMass"
+                type="number"
+                value={inputs.vehicleMass}
+                onChange={(e) => handleInputChange("vehicleMass", Number(e.target.value))}
+                className="focus:ring-yellow-400 focus:border-yellow-400"
+                data-testid="input-vehicle-mass"
+              />
+              <p className="text-sm text-gray-500 mt-1">Base vehicle weight</p>
+            </div>
+
+            <div>
+              <Label htmlFor="loadMass" className="text-gray-700 font-semibold">
+                Load Mass (kg)
+              </Label>
+              <Input
+                id="loadMass"
+                type="number"
+                value={inputs.loadMass}
+                onChange={(e) => handleInputChange("loadMass", Number(e.target.value))}
+                className="focus:ring-yellow-400 focus:border-yellow-400"
+                data-testid="input-load-mass"
+              />
+              <p className="text-sm text-gray-500 mt-1">Maximum load capacity</p>
+            </div>
+
+            <div>
+              <Label className="text-gray-700 font-semibold">Vehicle Speed</Label>
+              <div className="flex space-x-2">
+                <Input
+                  type="number"
+                  value={inputs.speed}
+                  onChange={(e) => handleInputChange("speed", Number(e.target.value))}
+                  className="flex-1 focus:ring-yellow-400 focus:border-yellow-400"
+                  data-testid="input-speed"
+                />
+                <Select
+                  value={inputs.speedUnit}
+                  onValueChange={(value) => handleInputChange("speedUnit", value as "mph" | "kmh" | "ms")}
+                >
+                  <SelectTrigger className="w-24" data-testid="select-speed-unit">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="mph">mph</SelectItem>
+                    <SelectItem value="kmh">km/h</SelectItem>
+                    <SelectItem value="ms">m/s</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div>
+              <Label className="text-gray-700 font-semibold">Impact Angle</Label>
+              <Select
+                value={inputs.impactAngle.toString()}
+                onValueChange={(value) => handleInputChange("impactAngle", Number(value))}
+              >
+                <SelectTrigger data-testid="select-impact-angle">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="90">90° (Direct impact)</SelectItem>
+                  <SelectItem value="67.5">67.5°</SelectItem>
+                  <SelectItem value="45">45°</SelectItem>
+                  <SelectItem value="22.5">22.5°</SelectItem>
+                  <SelectItem value="10">10°</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <Button
+              onClick={calculateImpact}
+              className="w-full bg-yellow-400 text-black hover:bg-yellow-500 font-semibold"
+              data-testid="button-calculate"
+            >
+              Calculate Impact Energy
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Results */}
+        <Card className="border-2 border-yellow-400">
+          <CardHeader>
+            <CardTitle>Calculation Results</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {result ? (
+              <div className="space-y-4">
+                <div className="text-center">
+                  <div className="text-4xl font-bold text-yellow-500 mb-2" data-testid="result-kinetic-energy">
+                    {Math.round(result.kineticEnergy).toLocaleString()} J
+                  </div>
+                  <p className="text-gray-600">Kinetic Energy Required</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <p className="font-semibold">Total Mass:</p>
+                    <p data-testid="result-total-mass">{result.totalMass.toLocaleString()} kg</p>
+                  </div>
+                  <div>
+                    <p className="font-semibold">Speed (m/s):</p>
+                    <p data-testid="result-speed-ms">{result.speedMs.toFixed(2)} m/s</p>
+                  </div>
+                  <div>
+                    <p className="font-semibold">Impact Angle:</p>
+                    <p>{inputs.impactAngle}°</p>
+                  </div>
+                  <div>
+                    <p className="font-semibold">Sin θ:</p>
+                    <p>{Math.sin((inputs.impactAngle * Math.PI) / 180).toFixed(3)}</p>
+                  </div>
+                </div>
+
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <div className="flex items-center gap-2 mb-2">
+                    <AlertTriangle className="h-4 w-4 text-yellow-500" />
+                    <p className="font-semibold text-sm">Risk Assessment:</p>
+                  </div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className={`px-2 py-1 rounded text-xs font-semibold ${
+                      result.riskLevel === "Low Risk" ? "bg-green-100 text-green-800" :
+                      result.riskLevel === "Medium Risk" ? "bg-yellow-100 text-yellow-800" :
+                      result.riskLevel === "High Risk" ? "bg-orange-100 text-orange-800" :
+                      "bg-red-100 text-red-800"
+                    }`}>
+                      {result.riskLevel}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-600">{result.riskDescription}</p>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-8 text-gray-500">
+                <Calculator className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                <p>Enter parameters and click calculate to see results</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Product Recommendations */}
+      {result && (
+        <Card className="mt-8">
+          <CardHeader>
+            <CardTitle>Recommended Products</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {loadingRecommendations ? (
+              <div className="text-center py-4">
+                <div className="animate-spin h-6 w-6 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto"></div>
+                <p className="text-sm text-gray-500 mt-2">Loading recommendations...</p>
+              </div>
+            ) : recommendations && recommendations.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {recommendations.map((product: Product) => (
+                  <div key={product.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                    <h4 className="font-semibold text-black">{product.name}</h4>
+                    <p className="text-sm text-gray-600 mb-2">{product.description}</p>
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs bg-yellow-400 text-black px-2 py-1 rounded font-semibold">
+                        {product.impactRating}J Rating
+                      </span>
+                      <Button variant="outline" size="sm">
+                        View Details
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-center text-gray-500 py-4">
+                No specific product recommendations available for this energy level.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Formula Explanation */}
+      <Card className="mt-8 bg-black text-white">
+        <CardHeader>
+          <CardTitle>PAS 13 Calculation Method</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <p className="mb-4">The kinetic energy calculation follows PAS 13 standards:</p>
+              <div className="bg-gray-800 rounded p-4 font-mono text-yellow-400 text-center text-lg">
+                KE = ½m × (v sin θ)²
+              </div>
+            </div>
+            <div>
+              <p className="mb-2 text-white">
+                <strong>Where:</strong>
+              </p>
+              <ul className="space-y-1 text-sm text-gray-300">
+                <li>
+                  <strong className="text-white">KE:</strong> Kinetic energy (Joules)
+                </li>
+                <li>
+                  <strong className="text-white">m:</strong> Total mass (vehicle + load)
+                </li>
+                <li>
+                  <strong className="text-white">v:</strong> Velocity (m/s)
+                </li>
+                <li>
+                  <strong className="text-white">θ:</strong> Impact angle
+                </li>
+              </ul>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

@@ -1,0 +1,82 @@
+# A-SAFE ENGAGE Customer Portal
+
+## Overview
+
+A-SAFE ENGAGE is a comprehensive customer portal for A-SAFE's GCC region operations, serving as a B2B platform for safety barrier solutions. The application provides authenticated users with access to product catalogs, impact calculation tools, case studies, technical resources, and order management capabilities. Built as a full-stack TypeScript application, it features a React frontend with shadcn/ui components and an Express.js backend with PostgreSQL database integration.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React 18 with TypeScript and Vite build system
+- **UI Components**: shadcn/ui component library built on Radix UI primitives
+- **Styling**: Tailwind CSS with A-SAFE brand colors (yellow primary, black/grey accents)
+- **State Management**: TanStack Query for server state and caching
+- **Routing**: Wouter for client-side routing
+- **Forms**: React Hook Form with Zod validation
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Database ORM**: Drizzle ORM with PostgreSQL dialect
+- **Authentication**: Replit OIDC integration with session-based auth
+- **Session Storage**: PostgreSQL-backed sessions using connect-pg-simple
+- **API Design**: RESTful endpoints with JSON responses
+
+### Database Design
+- **Primary Database**: PostgreSQL with Neon serverless integration
+- **Schema Management**: Drizzle migrations in `/migrations` directory
+- **Key Tables**: users, orders, products, case_studies, resources, faqs, impact_calculations, sessions
+- **Authentication**: Integrated with Replit user management system
+
+### Application Structure
+- **Monorepo Layout**: Shared schema between client and server
+- **Client Directory**: React application with component-based architecture
+- **Server Directory**: Express API with modular route handlers
+- **Shared Directory**: Common TypeScript types and database schema
+
+### Security & Authentication
+- **OIDC Integration**: Replit authentication with automatic user provisioning
+- **Role-Based Access**: Customer and admin role differentiation
+- **Session Management**: Secure HTTP-only cookies with PostgreSQL persistence
+- **Route Protection**: Authentication middleware on protected endpoints
+
+### Key Features
+- **Product Catalog**: Filterable safety barrier products with technical specifications
+- **Impact Calculator**: PAS 13 methodology for kinetic energy calculations
+- **Case Studies**: Industry-specific implementation examples with PDF downloads
+- **Resource Library**: Technical documentation, certificates, and installation guides
+- **Order Management**: User order tracking and history
+- **Admin Panel**: Content management for products, resources, and case studies
+
+## External Dependencies
+
+### Database Services
+- **Neon Database**: Serverless PostgreSQL hosting with connection pooling
+- **Drizzle ORM**: Type-safe database operations and migrations
+
+### Authentication & Session Management
+- **Replit Auth**: OIDC provider for user authentication
+- **OpenID Client**: Standards-compliant authentication flow
+- **Express Session**: Session middleware with PostgreSQL storage
+
+### File Storage & CDN
+- **Google Cloud Storage**: File uploads and static asset hosting
+- **Uppy**: File upload handling with AWS S3 compatibility
+
+### UI & Styling
+- **Radix UI**: Headless component primitives
+- **Tailwind CSS**: Utility-first styling framework
+- **Lucide React**: Icon library for consistent iconography
+
+### Development & Build Tools
+- **Vite**: Fast build tool and development server
+- **TypeScript**: Type safety across the entire stack
+- **ESBuild**: Server-side bundling for production builds
+- **PostCSS**: CSS processing with Tailwind integration
+
+### Communication
+- **WhatsApp Business**: Integrated chat support button
+- **Email Integration**: Contact form submissions and notifications

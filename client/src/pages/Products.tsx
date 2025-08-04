@@ -1,0 +1,297 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Search, Filter, Package, Zap } from "lucide-react";
+import { ProductCard } from "@/components/ProductCard";
+import type { Product } from "@shared/schema";
+
+export default function Products() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedIndustry, setSelectedIndustry] = useState("");
+
+  const { data: products, isLoading, error } = useQuery({
+    queryKey: ["/api/products", { category: selectedCategory, industry: selectedIndustry, search: searchTerm }],
+  });
+
+  const categories = [
+    { value: "traffic-guardrails", label: "Traffic Guardrails" },
+    { value: "pedestrian-guardrails", label: "Pedestrian Guardrails" },
+    { value: "bollards", label: "Bollards" },
+    { value: "column-protection", label: "Column Protection" },
+    { value: "gates", label: "Gates" },
+    { value: "dock-buffers", label: "Dock Buffers" },
+    { value: "car-park-barriers", label: "Car Park Barriers" },
+    { value: "rack-protection", label: "Rack Protection" },
+  ];
+
+  const industries = [
+    { value: "manufacturing", label: "Manufacturing" },
+    { value: "warehousing", label: "Warehousing & Distribution" },
+    { value: "automotive", label: "Automotive" },
+    { value: "pharmaceutical", label: "Pharmaceutical" },
+    { value: "aerospace", label: "Aerospace" },
+    { value: "food-beverage", label: "Food & Beverage" },
+    { value: "chemical", label: "Chemical & Power" },
+  ];
+
+  const handleProductDetails = (product: Product) => {
+    // In a real app, this would navigate to a detailed product page
+    console.log("View product details:", product);
+  };
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-50 py-8">
+        <div className="container mx-auto px-4">
+          <Card className="max-w-md mx-auto">
+            <CardContent className="p-6 text-center">
+              <Package className="h-12 w-12 text-red-500 mx-auto mb-4" />
+              <h2 className="text-xl font-bold text-black mb-2">Error Loading Products</h2>
+              <p className="text-gray-600">
+                Unable to load the product catalog. Please try again later.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="container mx-auto px-4">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold text-black mb-4" data-testid="products-title">
+            A-SAFE Product Catalog
+          </h1>
+          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
+            Explore our complete range of industrial safety solutions. All products are PAS 13 certified and independently tested by TÜV Nord.
+          </p>
+        </div>
+
+        {/* Filters */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Filter className="h-5 w-5" />
+              Filter Products
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Input
+                  placeholder="Search products..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 focus:ring-yellow-400 focus:border-yellow-400"
+                  data-testid="search-products"
+                />
+              </div>
+
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger data-testid="filter-category">
+                  <SelectValue placeholder="All Categories" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">All Categories</SelectItem>
+                  {categories.map((category) => (
+                    <SelectItem key={category.value} value={category.value}>
+                      {category.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Select value={selectedIndustry} onValueChange={setSelectedIndustry}>
+                <SelectTrigger data-testid="filter-industry">
+                  <SelectValue placeholder="All Industries" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">All Industries</SelectItem>
+                  {industries.map((industry) => (
+                    <SelectItem key={industry.value} value={industry.value}>
+                      {industry.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSearchTerm("");
+                  setSelectedCategory("");
+                  setSelectedIndustry("");
+                }}
+                data-testid="clear-filters"
+              >
+                Clear Filters
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Product Categories Overview */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedCategory("traffic-guardrails")}>
+            <CardContent className="p-6 text-center">
+              <div className="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Zap className="h-8 w-8 text-black" />
+              </div>
+              <h3 className="font-bold text-black mb-2">Traffic Guardrails</h3>
+              <p className="text-sm text-gray-600">Protect machinery and equipment from vehicle impacts</p>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedCategory("pedestrian-guardrails")}>
+            <CardContent className="p-6 text-center">
+              <div className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Package className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="font-bold text-black mb-2">Pedestrian Guardrails</h3>
+              <p className="text-sm text-gray-600">Segregate pedestrians and define walkways</p>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedCategory("bollards")}>
+            <CardContent className="p-6 text-center">
+              <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Package className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="font-bold text-black mb-2">Bollards</h3>
+              <p className="text-sm text-gray-600">Flexible impact-absorbing protection</p>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedCategory("column-protection")}>
+            <CardContent className="p-6 text-center">
+              <div className="w-16 h-16 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Package className="h-8 w-8 text-white" />
+              </div>
+              <h3 className="font-bold text-black mb-2">Column Protection</h3>
+              <p className="text-sm text-gray-600">Protect vulnerable building supports</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Products Grid */}
+        {isLoading ? (
+          <div className="text-center py-12">
+            <div className="animate-spin h-8 w-8 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto mb-4"></div>
+            <p className="text-gray-500">Loading products...</p>
+          </div>
+        ) : products && products.length > 0 ? (
+          <>
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-4">
+                <h2 className="text-xl font-bold text-black">
+                  Products ({products.length})
+                </h2>
+                {(searchTerm || selectedCategory || selectedIndustry) && (
+                  <div className="flex gap-2">
+                    {searchTerm && (
+                      <Badge variant="secondary">
+                        Search: "{searchTerm}"
+                      </Badge>
+                    )}
+                    {selectedCategory && (
+                      <Badge variant="secondary">
+                        Category: {categories.find(c => c.value === selectedCategory)?.label}
+                      </Badge>
+                    )}
+                    {selectedIndustry && (
+                      <Badge variant="secondary">
+                        Industry: {industries.find(i => i.value === selectedIndustry)?.label}
+                      </Badge>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="products-grid">
+              {products.map((product: Product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onViewDetails={handleProductDetails}
+                />
+              ))}
+            </div>
+          </>
+        ) : (
+          <Card>
+            <CardContent className="text-center py-12">
+              <Package className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+              <h3 className="text-xl font-bold text-black mb-2">No Products Found</h3>
+              <p className="text-gray-600 mb-4">
+                {searchTerm || selectedCategory || selectedIndustry
+                  ? "No products match your current filters. Try adjusting your search criteria."
+                  : "No products are currently available. Please check back later."
+                }
+              </p>
+              {(searchTerm || selectedCategory || selectedIndustry) && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSearchTerm("");
+                    setSelectedCategory("");
+                    setSelectedIndustry("");
+                  }}
+                >
+                  Clear All Filters
+                </Button>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {/* PAS 13 Information */}
+        <Card className="mt-12 bg-black text-white">
+          <CardContent className="p-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div>
+                <h3 className="text-xl font-bold mb-4 text-yellow-400">PAS 13 Certified Products</h3>
+                <p className="mb-4">
+                  All A-SAFE products are tested to the rigorous standards of BSI PAS 13, the global code of practice for testing the impact resilience of workplace safety barriers.
+                </p>
+                <p className="text-sm text-gray-300">
+                  Independent certification by TÜV Nord ensures you can trust the performance ratings when it matters most.
+                </p>
+              </div>
+              <div>
+                <h4 className="font-bold mb-4 text-yellow-400">Key Benefits:</h4>
+                <ul className="space-y-2 text-sm">
+                  <li className="flex items-center">
+                    <span className="w-2 h-2 bg-yellow-400 rounded-full mr-3"></span>
+                    Scientifically tested impact ratings
+                  </li>
+                  <li className="flex items-center">
+                    <span className="w-2 h-2 bg-yellow-400 rounded-full mr-3"></span>
+                    No maintenance required - won't rust or fade
+                  </li>
+                  <li className="flex items-center">
+                    <span className="w-2 h-2 bg-yellow-400 rounded-full mr-3"></span>
+                    Memaplex™ material bounces back after impact
+                  </li>
+                  <li className="flex items-center">
+                    <span className="w-2 h-2 bg-yellow-400 rounded-full mr-3"></span>
+                    Trusted by global industry leaders
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
