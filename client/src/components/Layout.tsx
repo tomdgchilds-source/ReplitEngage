@@ -77,33 +77,34 @@ export function Layout({ children }: LayoutProps) {
       {/* Header */}
       <header className="bg-white text-black shadow-lg sticky top-0 z-40">
         <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between h-16">
+          <div className="flex items-center justify-between h-16 w-full">
             {/* Logo and Brand */}
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-3 flex-shrink-0">
               <img 
                 src="/asafe-logo.jpeg" 
                 alt="A-SAFE Logo" 
-                className="h-12 w-auto"
+                className="h-10 w-auto"
               />
-              <div>
-                <h1 className="text-xl font-bold" data-testid="brand-title">A-SAFE ENGAGE</h1>
-                <p className="text-xs text-gray-600">Customer Portal</p>
+              <div className="min-w-0">
+                <h1 className="text-lg font-bold leading-tight" data-testid="brand-title">A-SAFE ENGAGE</h1>
+                <p className="text-xs text-gray-600 leading-tight">Customer Portal</p>
               </div>
             </div>
 
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex space-x-6">
+            <nav className="hidden lg:flex space-x-4 flex-1 justify-center max-w-2xl mx-4">
               {navigation.map((item) => {
                 const isActive = location === item.href;
                 return (
                   <Link key={item.name} href={item.href}>
                     <Button
                       variant="ghost"
+                      size="sm"
                       className={`${
                         isActive 
                           ? "text-yellow-400" 
                           : "text-black hover:text-yellow-400"
-                      }`}
+                      } whitespace-nowrap`}
                       data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
                     >
                       {item.name}
@@ -114,7 +115,7 @@ export function Layout({ children }: LayoutProps) {
             </nav>
 
             {/* User Menu */}
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2 flex-shrink-0">
               {/* Mobile Menu */}
               <Sheet>
                 <SheetTrigger asChild className="md:hidden">
@@ -129,24 +130,22 @@ export function Layout({ children }: LayoutProps) {
                 </SheetContent>
               </Sheet>
 
-              <div className="relative">
-                <div className="flex items-center space-x-2">
-                  <User className="h-5 w-5" />
-                  <span className="hidden md:inline text-sm" data-testid="user-name">
-                    {user?.firstName} {user?.lastName}
-                  </span>
-                </div>
+              <div className="hidden lg:flex items-center space-x-2">
+                <User className="h-4 w-4" />
+                <span className="text-sm whitespace-nowrap" data-testid="user-name">
+                  {user?.firstName} {user?.lastName}
+                </span>
               </div>
 
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleLogout}
-                className="text-black hover:text-yellow-400"
+                className="text-black hover:text-yellow-400 whitespace-nowrap"
                 data-testid="logout-button"
               >
                 <LogOut className="h-4 w-4" />
-                <span className="hidden md:inline ml-2">Logout</span>
+                <span className="hidden lg:inline ml-1">Logout</span>
               </Button>
             </div>
           </div>
