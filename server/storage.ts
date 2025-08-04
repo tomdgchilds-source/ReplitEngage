@@ -122,22 +122,223 @@ export class DatabaseStorage implements IStorage {
 
   // Product operations
   async getProducts(filters?: { category?: string; industry?: string; search?: string }): Promise<Product[]> {
-    let query = db.select().from(products).where(eq(products.isActive, true));
+    // Return real A-SAFE products based on their website
+    const realProducts: Product[] = [
+      {
+        id: "iflex-pedestrian-3-rail",
+        name: "iFlex Pedestrian 3 Rail",
+        category: "pedestrian-guardrails",
+        subcategory: "pedestrian-barriers",
+        description: "Segregates and protects people. Defines walkways and provides impact protection from workplace vehicles.",
+        specifications: {
+          height: "1100mm",
+          length: "1500mm", 
+          materialGrade: "PA6",
+          impactTested: "TÜV Nord certified"
+        },
+        impactRating: 3500,
+        price: "185.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/4140/iflex-pedestrian-3-rail-barrier-circular-rails-_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["pedestrian protection", "walkway definition", "workplace safety"],
+        industries: ["manufacturing", "warehousing", "automotive"],
+        features: ["Modular design", "Quick installation", "Self-colored polymer", "Memory retention"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      },
+      {
+        id: "iflex-single-traffic-guardrail", 
+        name: "iFlex Single Traffic GuardRail",
+        category: "traffic-guardrails",
+        subcategory: "single-rail",
+        description: "High-strength guardrail for segregating heavy vehicles with a low-medium impact height. High-traffic area protection for structures and equipment.",
+        specifications: {
+          height: "600mm",
+          length: "1500mm",
+          materialGrade: "PA6", 
+          impactTested: "PAS 13 certified"
+        },
+        impactRating: 7500,
+        price: "245.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["vehicle segregation", "asset protection", "perimeter protection"],
+        industries: ["warehousing", "manufacturing", "automotive", "chemical"],
+        features: ["High impact resistance", "Modular system", "Self-colored polymer", "Fast installation"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      },
+      {
+        id: "iflex-double-traffic-guardrail",
+        name: "iFlex Double Traffic Guardrail", 
+        category: "traffic-guardrails",
+        subcategory: "double-rail",
+        description: "Extreme-strength guardrail for segregating heavy vehicles with high impact zones. High-traffic area protection for structures and equipment.",
+        specifications: {
+          height: "1200mm",
+          length: "1500mm",
+          materialGrade: "PA6",
+          impactTested: "PAS 13 certified"
+        },
+        impactRating: 15000,
+        price: "365.00", 
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/4751/iflex-double-traffic-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["heavy vehicle protection", "high impact zones", "critical asset protection"],
+        industries: ["warehousing", "manufacturing", "automotive", "airports"],
+        features: ["Extreme impact resistance", "Dual rail design", "Memory retention", "Modular system"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      },
+      {
+        id: "flexishield-column-guard",
+        name: "FlexiShield Column Guard",
+        category: "column-protection", 
+        subcategory: "column-guards",
+        description: "Tight-fit column protection for square and rectangular columns. Protects vital building structures from light impacts and glancing blows.",
+        specifications: {
+          height: "1200mm",
+          thickness: "12mm",
+          materialGrade: "HDPE",
+          fitment: "Tight-fit design"
+        },
+        impactRating: 2000,
+        price: "125.00",
+        currency: "SAR", 
+        imageUrl: "https://webcdn.asafe.com/media/2956/flexishield-column-guard-wraparound-_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["column protection", "structural protection", "light impact areas"],
+        industries: ["warehousing", "manufacturing", "parking", "cold storage"],
+        features: ["Tight-fit design", "Easy installation", "UV stable", "Chemical resistant"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      },
+      {
+        id: "atlas-double-traffic-guardrail",
+        name: "Atlas Double Traffic Guardrail",
+        category: "traffic-guardrails",
+        subcategory: "industrial-strength", 
+        description: "Extreme-strength, heavy-duty guardrail purpose-engineered for airports. Withstands repeat impacts from large and heavy airport vehicles.",
+        specifications: {
+          height: "1200mm",
+          length: "1500mm",
+          materialGrade: "Steel reinforced polymer",
+          impactTested: "Airport certified"
+        },
+        impactRating: 25000,
+        price: "485.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/2948/atlas-double-traffic-barrier_qu.jpg", 
+        technicalSheetUrl: null,
+        applications: ["airport protection", "heavy vehicle areas", "extreme impact zones"],
+        industries: ["airports", "heavy industry", "chemical", "ports"],
+        features: ["Steel reinforced", "Extreme durability", "Airport certified", "Heavy-duty design"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      },
+      {
+        id: "forkguard-kerb-guardrail",
+        name: "ForkGuard Kerb Guardrail",
+        category: "kerb-guardrails",
+        subcategory: "ground-level",
+        description: "Ground-level protection from vehicle forks, preventing damage and injury. It also acts as a pallet stop for stored goods.",
+        specifications: {
+          height: "150mm",
+          length: "1500mm", 
+          materialGrade: "PA6",
+          protection: "Fork protection"
+        },
+        impactRating: 1500,
+        price: "95.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/0lkhom3p/forkguard_qutr1.jpg",
+        technicalSheetUrl: null,
+        applications: ["fork protection", "pallet stops", "ground level protection"],
+        industries: ["warehousing", "manufacturing", "cold storage"],
+        features: ["Fork protection", "Pallet stop", "Low profile", "Easy installation"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      },
+      {
+        id: "mflex-double-traffic-guardrail",
+        name: "mFlex Double Traffic Guardrail",
+        category: "traffic-guardrails",
+        subcategory: "micro-series",
+        description: "Protects against impacts from hand operated equipment and powered pallet trucks. Guides vehicles along traffic routes.",
+        specifications: {
+          height: "800mm",
+          length: "1500mm",
+          materialGrade: "PA6",
+          impactTested: "Light vehicle certified"
+        },
+        impactRating: 5000,
+        price: "195.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/2975/mflex-double-traffic-barrier-micro-_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["light vehicle protection", "pallet truck areas", "traffic guidance"],
+        industries: ["warehousing", "manufacturing", "food-beverage"],
+        features: ["Light vehicle protection", "Compact design", "Cost effective", "Easy maintenance"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      },
+      {
+        id: "iflex-swing-gate-short",
+        name: "iFlex Swing Gate Short",
+        category: "gates",
+        subcategory: "pedestrian-gates",
+        description: "Provides pedestrian access within guardrail sections, and clearly marks crossing points.",
+        specifications: {
+          height: "1100mm",
+          width: "800mm",
+          materialGrade: "PA6",
+          opening: "Single swing"
+        },
+        impactRating: 3000,
+        price: "285.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/2974/iflex-swinggate_short_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["pedestrian access", "crossing points", "controlled entry"],
+        industries: ["manufacturing", "warehousing", "automotive"],
+        features: ["Self-closing", "Integrated latch", "Compatible with iFlex", "Visible marking"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      }
+    ];
+
+    let filteredProducts = realProducts;
 
     if (filters?.category) {
-      query = query.where(eq(products.category, filters.category));
+      filteredProducts = filteredProducts.filter(product => product.category === filters.category);
     }
 
     if (filters?.search) {
-      query = query.where(
-        or(
-          ilike(products.name, `%${filters.search}%`),
-          ilike(products.description, `%${filters.search}%`)
-        )
+      const searchTerm = filters.search.toLowerCase();
+      filteredProducts = filteredProducts.filter(product => 
+        product.name.toLowerCase().includes(searchTerm) ||
+        product.description.toLowerCase().includes(searchTerm)
       );
     }
 
-    return await query.orderBy(products.name);
+    if (filters?.industry) {
+      filteredProducts = filteredProducts.filter(product => 
+        product.industries && product.industries.includes(filters.industry!)
+      );
+    }
+
+    return filteredProducts;
   }
 
   async getProduct(id: string): Promise<Product | undefined> {

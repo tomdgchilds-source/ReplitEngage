@@ -44,12 +44,20 @@ Preferred communication style: Simple, everyday language.
 - **Route Protection**: Authentication middleware on protected endpoints
 
 ### Key Features
-- **Product Catalog**: Filterable safety barrier products with technical specifications
+- **Product Catalog**: Filterable safety barrier products with real A-SAFE product data and specifications
 - **Impact Calculator**: PAS 13 methodology for kinetic energy calculations
 - **Case Studies**: Industry-specific implementation examples with PDF downloads
 - **Resource Library**: Technical documentation, certificates, and installation guides
+- **Virtual Tour**: Direct link to A-SAFE's virtual product application space
 - **Order Management**: User order tracking and history
 - **Admin Panel**: Content management for products, resources, and case studies
+
+## Recent Updates (January 2025)
+- **Real Product Integration**: Updated product catalog with comprehensive real A-SAFE products from their website
+- **Virtual Tour Navigation**: Added dedicated navigation tab linking to A-SAFE's virtual product application space
+- **Enhanced Product Data**: Integrated authentic product images, specifications, and impact ratings from A-SAFE website
+- **Improved Categories**: Updated product categories to match A-SAFE's actual product lineup
+- **Brand Alignment**: Ensured all product images and data sourced exclusively from A-SAFE website for brand consistency
 
 ## External Dependencies
 

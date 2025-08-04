@@ -12,7 +12,8 @@ import {
   User, 
   Settings,
   LogOut,
-  Menu
+  Menu,
+  Eye
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { WhatsAppButton } from "./WhatsAppButton";
@@ -31,6 +32,7 @@ export function Layout({ children }: LayoutProps) {
     { name: "Calculator", href: "/calculator", icon: Calculator },
     { name: "Case Studies", href: "/case-studies", icon: FileText },
     { name: "Resources", href: "/resources", icon: Download },
+    { name: "Virtual Tour", href: "https://www.asafe.com/ar-ae/virtual-a-safe/product-application-space/?utm_term=Vitual&utm_campaign=UK%20Marketing&utm_content=367233215&utm_medium=social&utm_source=linkedin&hss_channel=lcp-2416321", icon: Eye, external: true },
     { name: "Contact", href: "/contact", icon: Phone },
   ];
 
@@ -43,6 +45,20 @@ export function Layout({ children }: LayoutProps) {
       {navigation.map((item) => {
         const Icon = item.icon;
         const isActive = location === item.href;
+        if (item.external) {
+          return (
+            <a key={item.name} href={item.href} target="_blank" rel="noopener noreferrer">
+              <Button
+                variant="ghost"
+                className="w-full justify-start text-black hover:bg-gray-100 hover:text-yellow-400"
+                data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
+              >
+                <Icon className="mr-2 h-4 w-4" />
+                {item.name}
+              </Button>
+            </a>
+          );
+        }
         return (
           <Link key={item.name} href={item.href}>
             <Button
@@ -96,6 +112,20 @@ export function Layout({ children }: LayoutProps) {
             <nav className="hidden lg:flex absolute top-0 left-1/2 transform -translate-x-1/2 bg-gray-100 px-4 py-1 rounded-b-lg shadow-sm">
               {navigation.map((item) => {
                 const isActive = location === item.href;
+                if (item.external) {
+                  return (
+                    <a key={item.name} href={item.href} target="_blank" rel="noopener noreferrer">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-black hover:text-yellow-400 whitespace-nowrap text-xs"
+                        data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
+                      >
+                        {item.name}
+                      </Button>
+                    </a>
+                  );
+                }
                 return (
                   <Link key={item.name} href={item.href}>
                     <Button

@@ -19,24 +19,25 @@ export default function Products() {
   });
 
   const categories = [
-    { value: "traffic-guardrails", label: "Traffic Guardrails" },
     { value: "pedestrian-guardrails", label: "Pedestrian Guardrails" },
-    { value: "bollards", label: "Bollards" },
+    { value: "traffic-guardrails", label: "Traffic Guardrails" },
     { value: "column-protection", label: "Column Protection" },
-    { value: "gates", label: "Gates" },
-    { value: "dock-buffers", label: "Dock Buffers" },
-    { value: "car-park-barriers", label: "Car Park Barriers" },
+    { value: "kerb-guardrails", label: "Kerb Guardrails" },
+    { value: "gates", label: "Gates & Access Control" },
+    { value: "bollards", label: "Bollards" },
+    { value: "wall-guards", label: "Wall Guards" },
     { value: "rack-protection", label: "Rack Protection" },
   ];
 
   const industries = [
-    { value: "manufacturing", label: "Manufacturing" },
     { value: "warehousing", label: "Warehousing & Distribution" },
+    { value: "manufacturing", label: "Manufacturing" },
     { value: "automotive", label: "Automotive" },
-    { value: "pharmaceutical", label: "Pharmaceutical" },
-    { value: "aerospace", label: "Aerospace" },
-    { value: "food-beverage", label: "Food & Beverage" },
+    { value: "airports", label: "Airports" },
     { value: "chemical", label: "Chemical & Power" },
+    { value: "food-beverage", label: "Food & Beverage" },
+    { value: "cold storage", label: "Cold Storage" },
+    { value: "parking", label: "Parking Lots" },
   ];
 
   const handleProductDetails = (product: Product) => {
@@ -188,12 +189,12 @@ export default function Products() {
             <div className="animate-spin h-8 w-8 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto mb-4"></div>
             <p className="text-gray-500">Loading products...</p>
           </div>
-        ) : products && products.length > 0 ? (
+        ) : products && Array.isArray(products) && products.length > 0 ? (
           <>
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-4">
                 <h2 className="text-xl font-bold text-black">
-                  Products ({products.length})
+                  Products ({Array.isArray(products) ? products.length : 0})
                 </h2>
                 {(searchTerm || selectedCategory || selectedIndustry) && (
                   <div className="flex gap-2">
@@ -218,7 +219,7 @@ export default function Products() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="products-grid">
-              {products.map((product: Product) => (
+              {Array.isArray(products) && products.map((product: Product) => (
                 <ProductCard
                   key={product.id}
                   product={product}
