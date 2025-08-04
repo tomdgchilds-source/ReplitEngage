@@ -80,9 +80,11 @@ export function Layout({ children }: LayoutProps) {
           <div className="flex items-center justify-between h-16">
             {/* Logo and Brand */}
             <div className="flex items-center space-x-4">
-              <div className="w-12 h-12 bg-yellow-400 rounded flex items-center justify-center">
-                <span className="text-black font-bold text-lg">A</span>
-              </div>
+              <img 
+                src="/asafe-logo.jpeg" 
+                alt="A-SAFE Logo" 
+                className="h-12 w-auto"
+              />
               <div>
                 <h1 className="text-xl font-bold" data-testid="brand-title">A-SAFE ENGAGE</h1>
                 <p className="text-xs text-yellow-400">Customer Portal</p>
