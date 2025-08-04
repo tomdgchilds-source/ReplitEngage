@@ -77,21 +77,23 @@ export function Layout({ children }: LayoutProps) {
       {/* Header */}
       <header className="bg-white text-black shadow-lg sticky top-0 z-40">
         <div className="container mx-auto px-4">
-          <div className="flex items-center justify-between h-16 w-full">
-            {/* Logo and Brand */}
-            <div className="flex items-center space-x-3 flex-shrink-0">
+          <div className="flex items-center h-16 w-full">
+            {/* Logo */}
+            <div className="flex items-center flex-shrink-0">
               <img 
                 src="/asafe-logo.jpeg" 
                 alt="A-SAFE Logo" 
                 className="h-10 w-auto"
               />
-              <div className="min-w-0">
-                <h1 className="text-2xl font-bold leading-tight text-gray-600" data-testid="brand-title">ENGAGE</h1>
-              </div>
             </div>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden lg:flex space-x-4 flex-1 justify-center max-w-2xl mx-4">
+            {/* Centered ENGAGE Title */}
+            <div className="flex-1 flex justify-center">
+              <h1 className="text-2xl font-bold leading-tight text-gray-600" data-testid="brand-title">ENGAGE</h1>
+            </div>
+
+            {/* Desktop Navigation - positioned above main header on larger screens */}
+            <nav className="hidden lg:flex absolute top-0 left-1/2 transform -translate-x-1/2 bg-gray-100 px-4 py-1 rounded-b-lg shadow-sm">
               {navigation.map((item) => {
                 const isActive = location === item.href;
                 return (
@@ -103,7 +105,7 @@ export function Layout({ children }: LayoutProps) {
                         isActive 
                           ? "text-yellow-400" 
                           : "text-black hover:text-yellow-400"
-                      } whitespace-nowrap`}
+                      } whitespace-nowrap text-xs`}
                       data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
                     >
                       {item.name}
