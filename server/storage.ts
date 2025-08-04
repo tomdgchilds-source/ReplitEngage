@@ -22,7 +22,7 @@ import {
   type InsertImpactCalculation,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, ilike, or } from "drizzle-orm";
+import { eq, desc, and, ilike, or, sql } from "drizzle-orm";
 
 export interface IStorage {
   // User operations (required for Replit Auth)
@@ -122,8 +122,106 @@ export class DatabaseStorage implements IStorage {
 
   // Product operations
   async getProducts(filters?: { category?: string; industry?: string; search?: string }): Promise<Product[]> {
-    // Return real A-SAFE products based on their website
+    // Complete A-SAFE Product Catalog from Product Guide 2025 UAE
     const realProducts: Product[] = [
+      // MICRO BARRIERS
+      {
+        id: "mflex-single-traffic-barrier",
+        name: "mFlex Single Traffic Barrier",
+        category: "micro-barriers",
+        subcategory: "light-duty",
+        description: "Segregate light duty vehicles, protect walls and machinery at low level, shield from wear and tear, delineate storage zones.",
+        specifications: {
+          height: "600mm",
+          length: "1500mm",
+          materialGrade: "PA6",
+          impactTested: "PAS 13 certified"
+        },
+        impactRating: 5400,
+        price: "165.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["light vehicle segregation", "wall protection", "storage delineation"],
+        industries: ["warehousing", "manufacturing", "cold storage"],
+        features: ["Light duty protection", "Modular system", "Cost effective", "Easy maintenance"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "mflex-single-traffic-ground",
+        name: "mFlex Single Traffic Barrier Ground Level",
+        category: "micro-barriers",
+        subcategory: "ground-level",
+        description: "Ground level protection for light duty vehicles with enhanced fork protection capabilities.",
+        specifications: {
+          height: "300mm",
+          length: "1500mm",
+          materialGrade: "PA6",
+          impactTested: "PAS 13 certified"
+        },
+        impactRating: 5400,
+        price: "145.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["ground level protection", "fork protection", "pallet guidance"],
+        industries: ["warehousing", "manufacturing", "food-beverage"],
+        features: ["Ground level design", "Fork impact protection", "Pallet guidance", "Modular system"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "mflex-double-traffic-barrier",
+        name: "mFlex Double Traffic Barrier",
+        category: "micro-barriers",
+        subcategory: "double-rail",
+        description: "Protects against impacts from hand operated equipment and powered pallet trucks. Guides vehicles along traffic routes.",
+        specifications: {
+          height: "800mm",
+          length: "1500mm",
+          materialGrade: "PA6",
+          impactTested: "Light vehicle certified"
+        },
+        impactRating: 9100,
+        price: "225.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/2975/mflex-double-traffic-barrier-micro-_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["light vehicle protection", "pallet truck areas", "traffic guidance"],
+        industries: ["warehousing", "manufacturing", "food-beverage"],
+        features: ["Light vehicle protection", "Compact design", "Cost effective", "Easy maintenance"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      // PEDESTRIAN BARRIERS
+      {
+        id: "eflex-pedestrian-3-rail",
+        name: "eFlex Pedestrian Barrier 3 Rail",
+        category: "pedestrian-guardrails",
+        subcategory: "pedestrian-barriers",
+        description: "Segregates pedestrians, guides personnel and visitors, clearly marks crossing places, designates safe access and exit points.",
+        specifications: {
+          height: "1100mm",
+          length: "1500mm",
+          materialGrade: "PA6",
+          impactTested: "Load tested to 2kN"
+        },
+        impactRating: 2000,
+        price: "155.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/4140/iflex-pedestrian-3-rail-barrier-circular-rails-_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["pedestrian segregation", "visitor guidance", "crossing point marking"],
+        industries: ["manufacturing", "warehousing", "automotive"],
+        features: ["Load tested to 2kN", "Pedestrian friendly", "Modular design", "Easy installation"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
       {
         id: "iflex-pedestrian-3-rail",
         name: "iFlex Pedestrian 3 Rail",
@@ -136,7 +234,7 @@ export class DatabaseStorage implements IStorage {
           materialGrade: "PA6",
           impactTested: "TÜV Nord certified"
         },
-        impactRating: 3500,
+        impactRating: 11600,
         price: "185.00",
         currency: "SAR",
         imageUrl: "https://webcdn.asafe.com/media/4140/iflex-pedestrian-3-rail-barrier-circular-rails-_qu.jpg",
@@ -148,20 +246,45 @@ export class DatabaseStorage implements IStorage {
         createdAt: new Date(),
         updatedAt: new Date()
       },
+      // SINGLE TRAFFIC BARRIERS
       {
-        id: "iflex-single-traffic-guardrail", 
-        name: "iFlex Single Traffic GuardRail",
+        id: "eflex-single-traffic-barrier",
+        name: "eFlex Single Traffic Barrier",
         category: "traffic-guardrails",
         subcategory: "single-rail",
-        description: "High-strength guardrail for segregating heavy vehicles with a low-medium impact height. High-traffic area protection for structures and equipment.",
+        description: "Segregate heavy duty vehicles, protect buildings, machinery and equipment, define and defend vehicle routes, control the movement of traffic.",
+        specifications: {
+          height: "600mm",
+          length: "1500mm",
+          materialGrade: "PA6",
+          impactTested: "PAS 13 certified"
+        },
+        impactRating: 20400,
+        price: "285.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["heavy vehicle segregation", "building protection", "traffic control"],
+        industries: ["warehousing", "manufacturing", "automotive", "chemical"],
+        features: ["Heavy duty protection", "Modular system", "High impact resistance", "Proven performance"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "iflex-single-traffic-barrier",
+        name: "iFlex Single Traffic Barrier",
+        category: "traffic-guardrails",
+        subcategory: "single-rail",
+        description: "High-strength guardrail for segregating heavy vehicles with enhanced impact resistance. Superior protection for structures and equipment.",
         specifications: {
           height: "600mm",
           length: "1500mm",
           materialGrade: "PA6", 
           impactTested: "PAS 13 certified"
         },
-        impactRating: 7500,
-        price: "245.00",
+        impactRating: 30200,
+        price: "325.00",
         currency: "SAR",
         imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg",
         technicalSheetUrl: null,
@@ -171,6 +294,78 @@ export class DatabaseStorage implements IStorage {
         isActive: true,
         createdAt: new Date(),
         updatedAt: new Date()
+      },
+      {
+        id: "iflex-single-traffic-high",
+        name: "iFlex Single Traffic Barrier High Level",
+        category: "traffic-guardrails",
+        subcategory: "high-level",
+        description: "High-level single traffic barrier for enhanced vehicle segregation and protection at elevated impact zones.",
+        specifications: {
+          height: "1200mm",
+          length: "1500mm",
+          materialGrade: "PA6",
+          impactTested: "PAS 13 certified"
+        },
+        impactRating: 30200,
+        price: "345.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["high-level protection", "vehicle segregation", "elevated impact zones"],
+        industries: ["warehousing", "manufacturing", "automotive", "airports"],
+        features: ["High-level design", "Enhanced protection", "Modular system", "Superior strength"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "eflex-single-traffic-plus",
+        name: "eFlex Single Traffic Barrier+",
+        category: "traffic-guardrails",
+        subcategory: "enhanced",
+        description: "Enhanced single traffic barrier combining pedestrian and vehicle protection with superior impact resistance.",
+        specifications: {
+          height: "800mm",
+          length: "1500mm",
+          materialGrade: "PA6",
+          impactTested: "PAS 13 certified"
+        },
+        impactRating: 20400,
+        price: "295.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["pedestrian-vehicle segregation", "combined protection", "traffic control"],
+        industries: ["warehousing", "manufacturing", "automotive", "chemical"],
+        features: ["Dual protection", "Enhanced design", "Modular system", "Superior performance"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "iflex-single-traffic-plus",
+        name: "iFlex Single Traffic Barrier+",
+        category: "traffic-guardrails",
+        subcategory: "enhanced",
+        description: "Enhanced iFlex single traffic barrier with superior impact resistance for maximum protection.",
+        specifications: {
+          height: "800mm",
+          length: "1500mm",
+          materialGrade: "PA6",
+          impactTested: "PAS 13 certified"
+        },
+        impactRating: 30200,
+        price: "335.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["enhanced vehicle protection", "superior traffic control", "maximum impact resistance"],
+        industries: ["warehousing", "manufacturing", "automotive", "chemical"],
+        features: ["Enhanced protection", "Superior impact resistance", "Modular system", "Advanced design"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
       },
       {
         id: "iflex-double-traffic-guardrail",
@@ -196,6 +391,516 @@ export class DatabaseStorage implements IStorage {
         createdAt: new Date(),
         updatedAt: new Date()
       },
+      // DOUBLE TRAFFIC BARRIERS
+      {
+        id: "iflex-double-traffic-plus",
+        name: "iFlex Double Traffic Barrier+",
+        category: "traffic-guardrails",
+        subcategory: "double-rail-enhanced",
+        description: "Enhanced double traffic barrier providing superior protection for pedestrians and vehicles with extreme impact resistance.",
+        specifications: {
+          height: "1200mm",
+          length: "1500mm",
+          materialGrade: "PA6",
+          impactTested: "PAS 13 certified"
+        },
+        impactRating: 41000,
+        price: "465.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/4751/iflex-double-traffic-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["heavy vehicle protection", "extreme impact zones", "critical asset protection"],
+        industries: ["warehousing", "manufacturing", "automotive", "airports"],
+        features: ["Extreme impact resistance", "Enhanced dual rail design", "Memory retention", "Superior protection"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "atlas-double-traffic-plus",
+        name: "Atlas Double Traffic Barrier+",
+        category: "traffic-guardrails",
+        subcategory: "atlas-series",
+        description: "Atlas series double traffic barrier with extreme impact resistance for the most demanding industrial applications.",
+        specifications: {
+          height: "1200mm",
+          length: "1500mm",
+          materialGrade: "PA6",
+          impactTested: "PAS 13 certified"
+        },
+        impactRating: 41000,
+        price: "485.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/4751/iflex-double-traffic-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["extreme vehicle protection", "high-risk zones", "critical infrastructure"],
+        industries: ["mining", "heavy industry", "ports", "automotive"],
+        features: ["Atlas series strength", "Extreme impact resistance", "Superior design", "Maximum protection"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      // COLUMN GUARDS
+      {
+        id: "iflexrail-column-guard",
+        name: "iFlexRail Column Guard",
+        category: "column-protection",
+        subcategory: "column-guards",
+        description: "Protect columns from impact damage, provide strong visual guidance to drivers, shield infrastructure from collisions, modular and adaptable for any height and size.",
+        specifications: {
+          height: "Variable",
+          width: "Variable",
+          materialGrade: "PA6",
+          impactTested: "PAS 13 certified"
+        },
+        impactRating: 11600,
+        price: "225.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/3054/iflexrail-column-guard_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["column protection", "infrastructure shielding", "driver guidance"],
+        industries: ["warehousing", "manufacturing", "automotive", "retail"],
+        features: ["Modular design", "Adaptable height", "Strong visual guidance", "Easy installation"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "iflexrail-column-guard-plus",
+        name: "iFlexRail Column Guard+",
+        category: "column-protection",
+        subcategory: "enhanced-column-guards",
+        description: "Enhanced column guard with superior impact resistance for heavy-duty applications and high-traffic areas.",
+        specifications: {
+          height: "Variable",
+          width: "Variable",
+          materialGrade: "PA6",
+          impactTested: "PAS 13 certified"
+        },
+        impactRating: 27500,
+        price: "285.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/3054/iflexrail-column-guard_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["heavy-duty column protection", "high-traffic areas", "enhanced infrastructure shielding"],
+        industries: ["heavy industry", "manufacturing", "automotive", "airports"],
+        features: ["Enhanced protection", "Superior impact resistance", "Heavy-duty design", "Maximum strength"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      // RACKEND BARRIERS
+      {
+        id: "eflex-single-rackend",
+        name: "eFlex Single Rackend Barrier",
+        category: "racking-protection",
+        subcategory: "rackend-barriers",
+        description: "Protect vulnerable racking, absorb and deflect repeat glancing blows, defend against vehicle fork impacts.",
+        specifications: {
+          height: "Variable",
+          length: "Variable",
+          materialGrade: "PA6",
+          impactTested: "PAS 13 certified"
+        },
+        impactRating: 8000,
+        price: "195.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/3056/eflex-single-rackend-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["racking protection", "fork impact defense", "repeat impact absorption"],
+        industries: ["warehousing", "manufacturing", "cold storage", "retail"],
+        features: ["Racking protection", "Fork impact defense", "Repeat impact absorption", "Glancing blow deflection"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "eflex-double-rackend",
+        name: "eFlex Double Rackend Barrier",
+        category: "racking-protection",
+        subcategory: "rackend-barriers",
+        description: "Enhanced double rackend barrier providing superior protection for vulnerable racking systems.",
+        specifications: {
+          height: "Variable",
+          length: "Variable",
+          materialGrade: "PA6",
+          impactTested: "PAS 13 certified"
+        },
+        impactRating: 12000,
+        price: "245.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/3056/eflex-double-rackend-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["enhanced racking protection", "superior fork defense", "heavy-duty warehouse protection"],
+        industries: ["warehousing", "manufacturing", "cold storage", "retail"],
+        features: ["Double rail protection", "Enhanced strength", "Superior fork defense", "Heavy-duty design"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "iflex-single-rackend",
+        name: "iFlex Single Rackend Barrier",
+        category: "racking-protection",
+        subcategory: "rackend-barriers",
+        description: "High-performance single rackend barrier with superior impact resistance for demanding warehouse environments.",
+        specifications: {
+          height: "Variable",
+          length: "Variable",
+          materialGrade: "PA6",
+          impactTested: "PAS 13 certified"
+        },
+        impactRating: 30200,
+        price: "285.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/3056/iflex-single-rackend-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["high-performance racking protection", "demanding warehouse environments", "superior impact resistance"],
+        industries: ["warehousing", "manufacturing", "cold storage", "heavy industry"],
+        features: ["High-performance design", "Superior impact resistance", "iFlex technology", "Maximum protection"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "rackguard-leg-protector",
+        name: "RackGuard Rack Leg Protector",
+        category: "racking-protection",
+        subcategory: "leg-protectors",
+        description: "Protects individual rack legs from fork lift damage with targeted impact absorption.",
+        specifications: {
+          height: "Variable",
+          width: "Variable",
+          materialGrade: "PA6",
+          impactTested: "Fork impact tested"
+        },
+        impactRating: 1000,
+        price: "85.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/3058/rackguard-rack-leg-protector_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["rack leg protection", "fork lift damage prevention", "targeted impact absorption"],
+        industries: ["warehousing", "manufacturing", "cold storage", "retail"],
+        features: ["Targeted protection", "Fork damage prevention", "Easy installation", "Cost effective"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      // BOLLARDS
+      {
+        id: "iflex-bollard",
+        name: "iFlex Bollard",
+        category: "bollards",
+        subcategory: "standard-bollards",
+        description: "Provides a visual warning, provides traffic guidance, safeguards equipment and machinery.",
+        specifications: {
+          height: "800mm",
+          diameter: "100mm",
+          materialGrade: "PA6",
+          impactTested: "Impact tested"
+        },
+        impactRating: 5800,
+        price: "125.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/3062/iflex-bollard_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["traffic guidance", "visual warning", "equipment protection"],
+        industries: ["warehousing", "manufacturing", "retail", "automotive"],
+        features: ["Visual warning", "Traffic guidance", "Equipment protection", "Modular design"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "iflex-bollard-wear-collar",
+        name: "iFlex Bollard with Wear Collar",
+        category: "bollards",
+        subcategory: "enhanced-bollards",
+        description: "Enhanced iFlex bollard with wear collar for extended durability in high-traffic areas.",
+        specifications: {
+          height: "800mm",
+          diameter: "100mm",
+          materialGrade: "PA6",
+          impactTested: "Impact tested"
+        },
+        impactRating: 5800,
+        price: "145.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/3062/iflex-bollard_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["high-traffic guidance", "enhanced durability", "extended wear protection"],
+        industries: ["warehousing", "manufacturing", "retail", "automotive"],
+        features: ["Wear collar protection", "Extended durability", "Traffic guidance", "Enhanced design"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "iflex-heavy-duty-bollard",
+        name: "iFlex Heavy Duty Bollard",
+        category: "bollards",
+        subcategory: "heavy-duty-bollards",
+        description: "Heavy-duty bollard for demanding applications with enhanced impact resistance.",
+        specifications: {
+          height: "800mm",
+          diameter: "120mm",
+          materialGrade: "PA6",
+          impactTested: "Heavy duty tested"
+        },
+        impactRating: 8800,
+        price: "165.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/3062/iflex-bollard_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["heavy-duty applications", "enhanced impact resistance", "demanding environments"],
+        industries: ["heavy industry", "manufacturing", "mining", "automotive"],
+        features: ["Heavy-duty design", "Enhanced impact resistance", "Demanding applications", "Superior strength"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "monoplex-bollard",
+        name: "Monoplex Bollard",
+        category: "bollards",
+        subcategory: "monoplex-series",
+        description: "Monoplex material allows for repeat impacts, protects infrastructure from collision damage, superior resistance to abrasion, wear and tear, reduces repair costs and downtime.",
+        specifications: {
+          height: "800mm",
+          diameter: "150mm",
+          materialGrade: "Monoplex",
+          impactTested: "Repeat impact tested"
+        },
+        impactRating: 18500,
+        price: "245.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/3064/monoplex-bollard_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["repeat impacts", "infrastructure protection", "collision damage prevention"],
+        industries: ["heavy industry", "mining", "ports", "automotive"],
+        features: ["Monoplex material", "Repeat impact capability", "Superior abrasion resistance", "Reduced downtime"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      // HEIGHT RESTRICTORS
+      {
+        id: "iflex-height-restrictor",
+        name: "iFlex Height Restrictor",
+        category: "access-control",
+        subcategory: "height-restrictors",
+        description: "Doorway edge protection, visual warning for drivers, shields infrastructure from collisions.",
+        specifications: {
+          height: "Variable",
+          width: "Variable",
+          materialGrade: "PA6",
+          impactTested: "Impact tested"
+        },
+        impactRating: 5400,
+        price: "185.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/3066/iflex-height-restrictor_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["doorway protection", "driver warning", "infrastructure shielding"],
+        industries: ["warehousing", "manufacturing", "retail", "automotive"],
+        features: ["Doorway protection", "Visual warning", "Infrastructure shielding", "Height control"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      // COLD STORAGE PRODUCTS
+      {
+        id: "iflex-cold-pedestrian-3-rail",
+        name: "iFlex Cold Storage Pedestrian Barrier 3 Rail",
+        category: "cold-storage",
+        subcategory: "pedestrian-barriers",
+        description: "High performance impact protection for cold storage environments, purpose-engineered for sub-zero temperatures, food-safe, robust and effective to -30°C.",
+        specifications: {
+          height: "1100mm",
+          length: "1500mm",
+          materialGrade: "PA6 Cold Grade",
+          impactTested: "Cold tested to -30°C"
+        },
+        impactRating: 11600,
+        price: "225.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/4140/iflex-pedestrian-3-rail-barrier-circular-rails-_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["cold storage pedestrian protection", "sub-zero environments", "food-safe applications"],
+        industries: ["cold storage", "food-beverage", "pharmaceutical", "frozen goods"],
+        features: ["Cold storage rated", "Sub-zero performance", "Food-safe material", "Effective to -30°C"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "iflex-cold-single-traffic",
+        name: "iFlex Cold Storage Single Traffic Barrier",
+        category: "cold-storage",
+        subcategory: "traffic-barriers",
+        description: "High performance cold storage traffic barrier engineered for sub-zero temperatures with superior impact resistance.",
+        specifications: {
+          height: "600mm",
+          length: "1500mm",
+          materialGrade: "PA6 Cold Grade",
+          impactTested: "Cold tested to -30°C"
+        },
+        impactRating: 30200,
+        price: "385.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["cold storage vehicle protection", "sub-zero traffic control", "frozen facility protection"],
+        industries: ["cold storage", "food-beverage", "pharmaceutical", "frozen goods"],
+        features: ["Cold storage rated", "Sub-zero performance", "Superior impact resistance", "Food-safe material"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "iflex-cold-single-traffic-plus",
+        name: "iFlex Cold Storage Single Traffic Barrier+",
+        category: "cold-storage",
+        subcategory: "enhanced-traffic-barriers",
+        description: "Enhanced cold storage traffic barrier with superior impact resistance for demanding sub-zero applications.",
+        specifications: {
+          height: "800mm",
+          length: "1500mm",
+          materialGrade: "PA6 Cold Grade",
+          impactTested: "Cold tested to -30°C"
+        },
+        impactRating: 30200,
+        price: "405.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["enhanced cold storage protection", "demanding sub-zero applications", "superior traffic control"],
+        industries: ["cold storage", "food-beverage", "pharmaceutical", "frozen goods"],
+        features: ["Enhanced cold design", "Superior impact resistance", "Demanding applications", "Food-safe material"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "iflex-cold-bollard",
+        name: "iFlex Cold Storage Bollard",
+        category: "cold-storage",
+        subcategory: "bollards",
+        description: "Cold storage bollard engineered for sub-zero temperatures with enhanced impact resistance.",
+        specifications: {
+          height: "800mm",
+          diameter: "100mm",
+          materialGrade: "PA6 Cold Grade",
+          impactTested: "Cold tested to -30°C"
+        },
+        impactRating: 5800,
+        price: "165.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/3062/iflex-bollard_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["cold storage guidance", "sub-zero protection", "frozen facility bollards"],
+        industries: ["cold storage", "food-beverage", "pharmaceutical", "frozen goods"],
+        features: ["Cold storage rated", "Sub-zero performance", "Enhanced durability", "Food-safe material"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "iflex-cold-height-restrictor",
+        name: "iFlex Cold Storage Height Restrictor",
+        category: "cold-storage",
+        subcategory: "height-restrictors",
+        description: "Cold storage height restrictor for doorway protection in sub-zero environments.",
+        specifications: {
+          height: "Variable",
+          width: "Variable",
+          materialGrade: "PA6 Cold Grade",
+          impactTested: "Cold tested to -30°C"
+        },
+        impactRating: 5400,
+        price: "225.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/3066/iflex-height-restrictor_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["cold storage doorway protection", "sub-zero height control", "frozen facility access"],
+        industries: ["cold storage", "food-beverage", "pharmaceutical", "frozen goods"],
+        features: ["Cold storage rated", "Sub-zero performance", "Doorway protection", "Food-safe material"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "rackguard-cold-leg-protector",
+        name: "RackGuard Cold Storage Rack Leg Protector",
+        category: "cold-storage",
+        subcategory: "racking-protection",
+        description: "Cold storage rack leg protector designed for sub-zero temperatures and food-safe environments.",
+        specifications: {
+          height: "Variable",
+          width: "Variable",
+          materialGrade: "PA6 Cold Grade",
+          impactTested: "Cold tested to -30°C"
+        },
+        impactRating: 1000,
+        price: "105.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/3058/rackguard-rack-leg-protector_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["cold storage rack protection", "sub-zero leg protection", "frozen goods storage"],
+        industries: ["cold storage", "food-beverage", "pharmaceutical", "frozen goods"],
+        features: ["Cold storage rated", "Sub-zero performance", "Food-safe material", "Targeted protection"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "cold-rackend-barrier",
+        name: "Cold Storage RackEnd Barrier",
+        category: "cold-storage",
+        subcategory: "rackend-barriers",
+        description: "Cold storage rackend barrier designed for sub-zero warehouse protection.",
+        specifications: {
+          height: "Variable",
+          length: "Variable",
+          materialGrade: "PA6 Cold Grade",
+          impactTested: "Cold tested to -30°C"
+        },
+        impactRating: 8000,
+        price: "235.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/3056/eflex-single-rackend-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["cold storage racking protection", "sub-zero warehouse protection", "frozen goods safety"],
+        industries: ["cold storage", "food-beverage", "pharmaceutical", "frozen goods"],
+        features: ["Cold storage rated", "Sub-zero performance", "Racking protection", "Food-safe material"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "forkguard-cold-kerb",
+        name: "ForkGuard Cold Storage Kerb Barrier",
+        category: "cold-storage",
+        subcategory: "kerb-barriers",
+        description: "Cold storage kerb barrier providing fork protection in sub-zero environments.",
+        specifications: {
+          height: "200mm",
+          length: "1000mm",
+          materialGrade: "PA6 Cold Grade",
+          impactTested: "Cold tested to -30°C"
+        },
+        impactRating: 3000,
+        price: "125.00",
+        currency: "SAR",
+        imageUrl: "https://webcdn.asafe.com/media/3070/forkguard-kerb-barrier_qu.jpg",
+        technicalSheetUrl: null,
+        applications: ["cold storage fork protection", "sub-zero kerb protection", "frozen goods handling"],
+        industries: ["cold storage", "food-beverage", "pharmaceutical", "frozen goods"],
+        features: ["Cold storage rated", "Fork protection", "Sub-zero performance", "Food-safe material"],
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
       {
         id: "flexishield-column-guard",
         name: "FlexiShield Column Guard",
@@ -219,122 +924,29 @@ export class DatabaseStorage implements IStorage {
         isActive: true,
         createdAt: new Date(),
         updatedAt: new Date()
-      },
-      {
-        id: "atlas-double-traffic-guardrail",
-        name: "Atlas Double Traffic Guardrail",
-        category: "traffic-guardrails",
-        subcategory: "industrial-strength", 
-        description: "Extreme-strength, heavy-duty guardrail purpose-engineered for airports. Withstands repeat impacts from large and heavy airport vehicles.",
-        specifications: {
-          height: "1200mm",
-          length: "1500mm",
-          materialGrade: "Steel reinforced polymer",
-          impactTested: "Airport certified"
-        },
-        impactRating: 25000,
-        price: "485.00",
-        currency: "SAR",
-        imageUrl: "https://webcdn.asafe.com/media/2948/atlas-double-traffic-barrier_qu.jpg", 
-        technicalSheetUrl: null,
-        applications: ["airport protection", "heavy vehicle areas", "extreme impact zones"],
-        industries: ["airports", "heavy industry", "chemical", "ports"],
-        features: ["Steel reinforced", "Extreme durability", "Airport certified", "Heavy-duty design"],
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      },
-      {
-        id: "forkguard-kerb-guardrail",
-        name: "ForkGuard Kerb Guardrail",
-        category: "kerb-guardrails",
-        subcategory: "ground-level",
-        description: "Ground-level protection from vehicle forks, preventing damage and injury. It also acts as a pallet stop for stored goods.",
-        specifications: {
-          height: "150mm",
-          length: "1500mm", 
-          materialGrade: "PA6",
-          protection: "Fork protection"
-        },
-        impactRating: 1500,
-        price: "95.00",
-        currency: "SAR",
-        imageUrl: "https://webcdn.asafe.com/media/0lkhom3p/forkguard_qutr1.jpg",
-        technicalSheetUrl: null,
-        applications: ["fork protection", "pallet stops", "ground level protection"],
-        industries: ["warehousing", "manufacturing", "cold storage"],
-        features: ["Fork protection", "Pallet stop", "Low profile", "Easy installation"],
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      },
-      {
-        id: "mflex-double-traffic-guardrail",
-        name: "mFlex Double Traffic Guardrail",
-        category: "traffic-guardrails",
-        subcategory: "micro-series",
-        description: "Protects against impacts from hand operated equipment and powered pallet trucks. Guides vehicles along traffic routes.",
-        specifications: {
-          height: "800mm",
-          length: "1500mm",
-          materialGrade: "PA6",
-          impactTested: "Light vehicle certified"
-        },
-        impactRating: 5000,
-        price: "195.00",
-        currency: "SAR",
-        imageUrl: "https://webcdn.asafe.com/media/2975/mflex-double-traffic-barrier-micro-_qu.jpg",
-        technicalSheetUrl: null,
-        applications: ["light vehicle protection", "pallet truck areas", "traffic guidance"],
-        industries: ["warehousing", "manufacturing", "food-beverage"],
-        features: ["Light vehicle protection", "Compact design", "Cost effective", "Easy maintenance"],
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      },
-      {
-        id: "iflex-swing-gate-short",
-        name: "iFlex Swing Gate Short",
-        category: "gates",
-        subcategory: "pedestrian-gates",
-        description: "Provides pedestrian access within guardrail sections, and clearly marks crossing points.",
-        specifications: {
-          height: "1100mm",
-          width: "800mm",
-          materialGrade: "PA6",
-          opening: "Single swing"
-        },
-        impactRating: 3000,
-        price: "285.00",
-        currency: "SAR",
-        imageUrl: "https://webcdn.asafe.com/media/2974/iflex-swinggate_short_qu.jpg",
-        technicalSheetUrl: null,
-        applications: ["pedestrian access", "crossing points", "controlled entry"],
-        industries: ["manufacturing", "warehousing", "automotive"],
-        features: ["Self-closing", "Integrated latch", "Compatible with iFlex", "Visible marking"],
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date()
       }
     ];
 
+    // Apply filters
     let filteredProducts = realProducts;
 
     if (filters?.category) {
-      filteredProducts = filteredProducts.filter(product => product.category === filters.category);
+      filteredProducts = filteredProducts.filter(p => p.category === filters.category);
+    }
+
+    if (filters?.industry) {
+      filteredProducts = filteredProducts.filter(p => 
+        p.industries && p.industries.includes(filters.industry)
+      );
     }
 
     if (filters?.search) {
       const searchTerm = filters.search.toLowerCase();
-      filteredProducts = filteredProducts.filter(product => 
-        product.name.toLowerCase().includes(searchTerm) ||
-        product.description.toLowerCase().includes(searchTerm)
-      );
-    }
-
-    if (filters?.industry) {
-      filteredProducts = filteredProducts.filter(product => 
-        product.industries && product.industries.includes(filters.industry!)
+      filteredProducts = filteredProducts.filter(p => 
+        p.name.toLowerCase().includes(searchTerm) ||
+        p.description.toLowerCase().includes(searchTerm) ||
+        (p.applications && p.applications.some(app => app.toLowerCase().includes(searchTerm))) ||
+        (p.features && p.features.some(feature => feature.toLowerCase().includes(searchTerm)))
       );
     }
 
@@ -342,36 +954,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getProduct(id: string): Promise<Product | undefined> {
-    const [product] = await db.select().from(products).where(eq(products.id, id));
-    return product;
-  }
-
-  async createProduct(product: InsertProduct): Promise<Product> {
-    const [newProduct] = await db.insert(products).values(product).returning();
-    return newProduct;
-  }
-
-  async updateProduct(id: string, updates: Partial<InsertProduct>): Promise<Product> {
-    const [updatedProduct] = await db
-      .update(products)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(products.id, id))
-      .returning();
-    return updatedProduct;
-  }
-
-  async deleteProduct(id: string): Promise<void> {
-    await db.update(products).set({ isActive: false }).where(eq(products.id, id));
-  }
-
-  async getProductRecommendations(jouleRating: number): Promise<Product[]> {
-    // Use real products data since we're not using database for storage yet
     const allProducts = await this.getProducts();
+    return allProducts.find(p => p.id === id);
+  }
+
+  async getProductRecommendations(requiredImpactRating: number): Promise<Product[]> {
+    console.log(`Getting product recommendations for ${requiredImpactRating}J impact rating`);
     
-    // Add 20% safety margin to the calculated energy
-    const requiredRating = Math.floor(jouleRating * 1.2);
+    // Add 20% safety margin to required rating
+    const requiredRating = Math.ceil(requiredImpactRating * 1.2);
+    console.log(`Required rating with 20% safety margin: ${requiredRating}J`);
     
-    console.log(`Calculating recommendations for ${jouleRating}J (required: ${requiredRating}J)`);
+    const allProducts = await this.getProducts();
     
     // Log all product impact ratings for debugging
     const productRatings = allProducts.map(p => ({
@@ -430,7 +1024,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteCaseStudy(id: string): Promise<void> {
-    await db.delete().from(caseStudies).where(eq(caseStudies.id, id));
+    await db.delete(caseStudies).where(eq(caseStudies.id, id));
   }
 
   // Resource operations
@@ -505,7 +1099,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteFaq(id: string): Promise<void> {
-    await db.delete().from(faqs).where(eq(faqs.id, id));
+    await db.delete(faqs).where(eq(faqs.id, id));
   }
 
   // Impact Calculation operations
