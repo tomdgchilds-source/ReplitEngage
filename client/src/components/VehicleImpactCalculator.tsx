@@ -18,17 +18,17 @@ interface CalculationResult {
 }
 
 interface CalculationInputs {
-  vehicleMass: number;
-  loadMass: number;
-  speed: number;
+  vehicleMass: number | string;
+  loadMass: number | string;
+  speed: number | string;
   speedUnit: "mph" | "kmh" | "ms";
-  impactAngle: number;
+  impactAngle: number | string;
 }
 
 export function VehicleImpactCalculator() {
   const [inputs, setInputs] = useState<CalculationInputs>({
-    vehicleMass: 4000,
-    loadMass: 600,
+    vehicleMass: 2000,
+    loadMass: 500,
     speed: 5,
     speedUnit: "mph",
     impactAngle: 90,
@@ -59,19 +59,29 @@ export function VehicleImpactCalculator() {
   const calculateImpact = () => {
     const { vehicleMass, loadMass, speed, speedUnit, impactAngle } = inputs;
 
+    // Convert inputs to numbers and validate
+    const vehicleMassNum = typeof vehicleMass === 'string' ? parseFloat(vehicleMass) : vehicleMass;
+    const loadMassNum = typeof loadMass === 'string' ? parseFloat(loadMass) : loadMass;
+    const speedNum = typeof speed === 'string' ? parseFloat(speed) : speed;
+    const impactAngleNum = typeof impactAngle === 'string' ? parseFloat(impactAngle) : impactAngle;
+
+    if (isNaN(vehicleMassNum) || isNaN(loadMassNum) || isNaN(speedNum) || isNaN(impactAngleNum)) {
+      return; // Don't calculate if any input is invalid
+    }
+
     // Convert speed to m/s
-    let speedMs = speed;
+    let speedMs = speedNum;
     if (speedUnit === "mph") {
-      speedMs = speed * 0.447;
+      speedMs = speedNum * 0.447;
     } else if (speedUnit === "kmh") {
-      speedMs = speed / 3.6;
+      speedMs = speedNum / 3.6;
     }
 
     // Calculate total mass
-    const totalMass = vehicleMass + loadMass;
+    const totalMass = vehicleMassNum + loadMassNum;
 
     // Calculate kinetic energy: KE = ½m × (v sin θ)²
-    const angleRad = (impactAngle * Math.PI) / 180;
+    const angleRad = (impactAngleNum * Math.PI) / 180;
     const velocityComponent = speedMs * Math.sin(angleRad);
     const kineticEnergy = 0.5 * totalMass * Math.pow(velocityComponent, 2);
 
@@ -90,11 +100,11 @@ export function VehicleImpactCalculator() {
 
     // Save calculation for logged-in users
     saveCalculation.mutate({
-      vehicleMass,
-      loadMass,
-      speed,
+      vehicleMass: vehicleMassNum,
+      loadMass: loadMassNum,
+      speed: speedNum,
       speedUnit,
-      impactAngle,
+      impactAngle: impactAngleNum,
       kineticEnergy,
     });
   };
@@ -158,9 +168,10 @@ export function VehicleImpactCalculator() {
                 id="vehicleMass"
                 type="number"
                 value={inputs.vehicleMass}
-                onChange={(e) => handleInputChange("vehicleMass", Number(e.target.value))}
+                onChange={(e) => handleInputChange("vehicleMass", e.target.value)}
                 className="focus:ring-yellow-400 focus:border-yellow-400"
                 data-testid="input-vehicle-mass"
+                placeholder="2000"
               />
               <p className="text-sm text-gray-500 mt-1">Base vehicle weight</p>
             </div>
@@ -173,9 +184,10 @@ export function VehicleImpactCalculator() {
                 id="loadMass"
                 type="number"
                 value={inputs.loadMass}
-                onChange={(e) => handleInputChange("loadMass", Number(e.target.value))}
+                onChange={(e) => handleInputChange("loadMass", e.target.value)}
                 className="focus:ring-yellow-400 focus:border-yellow-400"
                 data-testid="input-load-mass"
+                placeholder="500"
               />
               <p className="text-sm text-gray-500 mt-1">Maximum load capacity</p>
             </div>
@@ -186,9 +198,10 @@ export function VehicleImpactCalculator() {
                 <Input
                   type="number"
                   value={inputs.speed}
-                  onChange={(e) => handleInputChange("speed", Number(e.target.value))}
+                  onChange={(e) => handleInputChange("speed", e.target.value)}
                   className="flex-1 focus:ring-yellow-400 focus:border-yellow-400"
                   data-testid="input-speed"
+                  placeholder="5"
                 />
                 <Select
                   value={inputs.speedUnit}
@@ -261,11 +274,11 @@ export function VehicleImpactCalculator() {
                   </div>
                   <div>
                     <p className="font-semibold">Impact Angle:</p>
-                    <p>{inputs.impactAngle}°</p>
+                    <p>{impactAngleNum}°</p>
                   </div>
                   <div>
                     <p className="font-semibold">Sin θ:</p>
-                    <p>{Math.sin((inputs.impactAngle * Math.PI) / 180).toFixed(3)}</p>
+                    <p>{Math.sin((impactAngleNum * Math.PI) / 180).toFixed(3)}</p>
                   </div>
                 </div>
 
@@ -337,7 +350,7 @@ export function VehicleImpactCalculator() {
                                 {product.subcategory.replace('-', ' ')}
                               </span>
                             )}
-                            {product.applications && product.applications.length > 0 && (
+                            {product.applications && Array.isArray(product.applications) && product.applications.length > 0 && (
                               <span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded">
                                 {product.applications[0]}
                               </span>
