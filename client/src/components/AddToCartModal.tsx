@@ -178,12 +178,19 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
               </Button>
               <Input
                 id="quantity"
-                type="number"
-                value={quantity}
+                type="text"
+                value={quantity === 0 ? "" : quantity.toString()}
                 onChange={(e) => {
                   const value = e.target.value;
-                  // Allow empty input for editing
+                  
+                  // Allow completely empty input for easy deletion
                   if (value === "") {
+                    setQuantity(0);
+                    return;
+                  }
+                  
+                  // Allow partial decimal inputs like "." or "0."
+                  if (value === "." || value === "0.") {
                     setQuantity(0);
                     return;
                   }
@@ -207,6 +214,15 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
                   updateQuantity(inputValue);
                 }}
                 onKeyDown={(e) => {
+                  // Allow backspace and delete to clear all content
+                  if (e.key === "Backspace" || e.key === "Delete") {
+                    if (e.currentTarget.value === "0" || e.currentTarget.value.length === 1) {
+                      e.preventDefault();
+                      setQuantity(0);
+                      return;
+                    }
+                  }
+                  
                   // Calculate price on Enter key
                   if (e.key === "Enter") {
                     const inputValue = parseFloat(e.currentTarget.value);
