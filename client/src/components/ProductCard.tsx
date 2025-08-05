@@ -49,7 +49,7 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
           </h3>
           {product.impactRating && (
             <Badge className="bg-yellow-400 text-black hover:bg-yellow-500 ml-2 shrink-0">
-              {product.impactRating}J
+              {product.impactRating.toLocaleString()}J
             </Badge>
           )}
         </div>
