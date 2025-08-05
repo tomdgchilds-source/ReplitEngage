@@ -353,7 +353,7 @@ export function VehicleImpactCalculator() {
                             )}
                             {product.applications && Array.isArray(product.applications) && product.applications.length > 0 && (
                               <span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded">
-                                {product.applications[0]}
+                                {String(product.applications[0])}
                               </span>
                             )}
                           </div>
