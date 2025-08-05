@@ -1,0 +1,490 @@
+import { useState, useEffect } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Mail, MessageCircle, Package, ShoppingCart, User } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import type { Product, User as UserType, CartItem } from "@shared/schema";
+
+const quoteRequestSchema = z.object({
+  quantity: z.string().min(1, "Quantity is required"),
+  projectLocation: z.string().min(1, "Project location is required"),
+  timeline: z.string().min(1, "Timeline is required"),
+  specificApplication: z.string().min(1, "Specific application is required"),
+  additionalRequirements: z.string().optional(),
+  phone: z.string().min(1, "Phone number is required"),
+});
+
+type QuoteRequestForm = z.infer<typeof quoteRequestSchema>;
+
+interface EnhancedQuoteRequestModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  product?: Product;
+  user: UserType | null;
+}
+
+export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: EnhancedQuoteRequestModalProps) {
+  const [selectedMethod, setSelectedMethod] = useState<"email" | "whatsapp" | null>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  
+  // Fetch cart items
+  const { data: cartItems = [] } = useQuery<CartItem[]>({
+    queryKey: ["/api/cart"],
+    enabled: isOpen && !!user,
+  });
+
+  const form = useForm<QuoteRequestForm>({
+    resolver: zodResolver(quoteRequestSchema),
+    defaultValues: {
+      quantity: product ? "1" : "",
+      projectLocation: "",
+      timeline: "",
+      specificApplication: "",
+      additionalRequirements: "",
+      phone: "",
+    },
+  });
+
+  // Auto-populate user data when available
+  useEffect(() => {
+    if (user && isOpen) {
+      // Set any existing user phone if available
+      if (!form.getValues("phone")) {
+        // Try to get phone from user profile if available
+        form.setValue("phone", "");
+      }
+    }
+  }, [user, isOpen, form]);
+
+  const createQuoteRequestMutation = useMutation({
+    mutationFn: async (data: QuoteRequestForm & { requestMethod: "email" | "whatsapp" }) => {
+      const requestData = {
+        ...data,
+        userId: user?.id,
+        contactPerson: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || user?.email || 'Customer',
+        contactEmail: user?.email || '',
+        company: user?.company || '',
+        productInfo: product ? {
+          name: product.name,
+          category: product.category,
+          impactRating: product.impactRating,
+          price: product.price
+        } : null,
+        cartItems: cartItems.length > 0 ? cartItems : null,
+        includeCart: !product // If no specific product, include full cart
+      };
+      
+      return apiRequest(`/api/quote-requests`, "POST", requestData);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Quote Request Sent",
+        description: selectedMethod === "email" 
+          ? "Your quote request has been sent via email. We'll respond within 24 hours."
+          : "Redirecting to WhatsApp to complete your quote request.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/quote-requests"] });
+      onClose();
+      form.reset();
+      setSelectedMethod(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to send quote request. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: QuoteRequestForm) => {
+    if (!selectedMethod) {
+      toast({
+        title: "Select Contact Method",
+        description: "Please choose how you'd like to receive your quote.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (selectedMethod === "whatsapp") {
+      // Generate WhatsApp message
+      const message = generateWhatsAppMessage(data, product, cartItems, user);
+      const whatsappUrl = `https://wa.me/971503050300?text=${encodeURIComponent(message)}`;
+      window.open(whatsappUrl, '_blank');
+      onClose();
+      return;
+    }
+
+    createQuoteRequestMutation.mutate({ ...data, requestMethod: selectedMethod });
+  };
+
+  const generateWhatsAppMessage = (data: QuoteRequestForm, product?: Product, cartItems: CartItem[] = [], user?: UserType | null) => {
+    let message = `🏗️ A-SAFE Quote Request\n\n`;
+    
+    // Customer Info
+    message += `👤 Customer Information:\n`;
+    message += `Name: ${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Not provided';
+    message += `\nEmail: ${user?.email || 'Not provided'}`;
+    message += `\nPhone: ${data.phone}`;
+    message += `\nCompany: ${user?.company || 'Not provided'}\n\n`;
+
+    // Project Details
+    message += `📋 Project Details:\n`;
+    message += `Location: ${data.projectLocation}\n`;
+    message += `Timeline: ${data.timeline}\n`;
+    message += `Application: ${data.specificApplication}\n`;
+    if (data.additionalRequirements) {
+      message += `Additional Requirements: ${data.additionalRequirements}\n`;
+    }
+    message += `\n`;
+
+    // Product/Cart Information
+    if (product) {
+      message += `🛡️ Product Request:\n`;
+      message += `Product: ${product.name}\n`;
+      message += `Category: ${product.category}\n`;
+      message += `Impact Rating: ${product.impactRating?.toLocaleString()}J\n`;
+      message += `Quantity: ${data.quantity}\n`;
+      if (product.price) {
+        message += `Unit Price: AED ${parseFloat(product.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}\n`;
+      }
+    } else if (cartItems.length > 0) {
+      message += `🛒 Cart Items:\n`;
+      let totalValue = 0;
+      cartItems.forEach((item, index) => {
+        message += `${index + 1}. ${item.productName}\n`;
+        message += `   Quantity: ${item.quantity} ${item.pricingType === 'per_meter' ? 'meters' : 'items'}\n`;
+        message += `   Unit Price: AED ${item.unitPrice.toLocaleString('en-US', { minimumFractionDigits: 2 })}\n`;
+        message += `   Total: AED ${item.totalPrice.toLocaleString('en-US', { minimumFractionDigits: 2 })}\n\n`;
+        totalValue += item.totalPrice;
+      });
+      message += `💰 Cart Total: AED ${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}\n\n`;
+    }
+
+    message += `Please provide a detailed quote for the above requirements. Thank you!`;
+    
+    return message;
+  };
+
+  const totalCartValue = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto" data-testid="dialog-quote-request">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Package className="h-5 w-5" />
+            Request Quote
+          </DialogTitle>
+          <DialogDescription>
+            Get a personalized quote for your safety barrier requirements
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left Column - Form */}
+          <div className="lg:col-span-2">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                {/* Contact Method Selection */}
+                <div className="space-y-3">
+                  <label className="text-sm font-medium">Select Contact Method *</label>
+                  <div className="flex gap-3">
+                    <Button
+                      type="button"
+                      variant={selectedMethod === "email" ? "default" : "outline"}
+                      onClick={() => setSelectedMethod("email")}
+                      className="flex items-center gap-2 flex-1"
+                      data-testid="button-select-email"
+                    >
+                      <Mail className="h-4 w-4" />
+                      Email Quote
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={selectedMethod === "whatsapp" ? "default" : "outline"}
+                      onClick={() => setSelectedMethod("whatsapp")}
+                      className="flex items-center gap-2 flex-1 bg-green-600 hover:bg-green-700 text-white"
+                      data-testid="button-select-whatsapp"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      WhatsApp Quote
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Form Fields */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="quantity"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Quantity Required *</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder={product ? "Enter quantity" : "Specify quantities needed"} 
+                            {...field} 
+                            data-testid="input-quantity"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Phone Number *</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="+971 XX XXX XXXX" 
+                            {...field} 
+                            data-testid="input-phone"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="projectLocation"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Project Location *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="e.g., Dubai, Abu Dhabi, Sharjah" 
+                          {...field} 
+                          data-testid="input-location"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="timeline"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Project Timeline *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="e.g., Within 2 weeks, Next month" 
+                          {...field} 
+                          data-testid="input-timeline"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="specificApplication"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Specific Application *</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Describe how you'll use these safety barriers"
+                          className="resize-none"
+                          {...field} 
+                          data-testid="textarea-application"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="additionalRequirements"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Additional Requirements</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Installation services, special configurations, etc."
+                          className="resize-none"
+                          {...field} 
+                          data-testid="textarea-requirements"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="flex gap-3 pt-4">
+                  <Button
+                    type="submit"
+                    disabled={createQuoteRequestMutation.isPending || !selectedMethod}
+                    className="flex-1"
+                    data-testid="button-submit-quote"
+                  >
+                    {createQuoteRequestMutation.isPending
+                      ? "Sending..."
+                      : selectedMethod === "whatsapp"
+                      ? "Continue on WhatsApp"
+                      : selectedMethod === "email"
+                      ? "Send Email Quote"
+                      : "Select Contact Method"}
+                  </Button>
+                  <Button type="button" variant="outline" onClick={onClose} data-testid="button-cancel">
+                    Cancel
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </div>
+
+          {/* Right Column - Summary */}
+          <div className="space-y-4">
+            {/* User Info */}
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <User className="h-4 w-4" />
+                  <span className="font-medium">Your Information</span>
+                </div>
+                <div className="space-y-2 text-sm">
+                  <div>
+                    <span className="text-gray-600">Name:</span>
+                    <span className="ml-2">{user?.firstName} {user?.lastName}</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">Email:</span>
+                    <span className="ml-2">{user?.email}</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">Company:</span>
+                    <span className="ml-2">{user?.company || 'Not specified'}</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Product/Cart Summary */}
+            {product ? (
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Package className="h-4 w-4" />
+                    <span className="font-medium">Product</span>
+                  </div>
+                  <div className="space-y-2">
+                    <h4 className="font-medium text-sm">{product.name}</h4>
+                    <div className="flex gap-2">
+                      <Badge variant="outline" className="text-xs">
+                        {product.category}
+                      </Badge>
+                      <Badge className="bg-blue-500 text-white text-xs">
+                        {product.impactRating?.toLocaleString()}J
+                      </Badge>
+                    </div>
+                    {product.price && (
+                      <div className="text-sm text-gray-600">
+                        AED {parseFloat(product.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}/m
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            ) : cartItems.length > 0 ? (
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <ShoppingCart className="h-4 w-4" />
+                    <span className="font-medium">Cart Items ({cartItems.length})</span>
+                  </div>
+                  <div className="space-y-3 max-h-48 overflow-y-auto">
+                    {cartItems.map((item, index) => (
+                      <div key={item.id} className="flex justify-between items-start text-sm">
+                        <div className="flex-1">
+                          <div className="font-medium">{item.productName}</div>
+                          <div className="text-gray-600">
+                            {item.quantity} {item.pricingType === 'per_meter' ? 'meters' : 'items'}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-medium">
+                            AED {item.totalPrice.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="pt-3 border-t mt-3">
+                    <div className="flex justify-between font-medium">
+                      <span>Total:</span>
+                      <span>AED {totalCartValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : null}
+
+            {/* Contact Method Info */}
+            {selectedMethod && (
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    {selectedMethod === "email" ? (
+                      <Mail className="h-4 w-4" />
+                    ) : (
+                      <MessageCircle className="h-4 w-4" />
+                    )}
+                    <span className="font-medium">
+                      {selectedMethod === "email" ? "Email Quote" : "WhatsApp Quote"}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-600">
+                    {selectedMethod === "email"
+                      ? "We'll send a detailed quote to your email within 24 hours."
+                      : "Continue the conversation on WhatsApp for instant communication."}
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

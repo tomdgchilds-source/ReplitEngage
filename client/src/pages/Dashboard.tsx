@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,11 +18,13 @@ import {
 import { Link } from "wouter";
 import { isUnauthorizedError } from "../lib/authUtils";
 import { Cart } from "@/components/Cart";
+import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import type { Order, QuoteRequest } from "@shared/schema";
 
 export default function Dashboard() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const { toast } = useToast();
+  const [quoteModalOpen, setQuoteModalOpen] = useState(false);
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -303,11 +305,14 @@ export default function Dashboard() {
                     Download Resources
                   </Link>
                 </Button>
-                <Button asChild variant="outline" className="h-20 flex-col hover:bg-gray-50">
-                  <Link href="/case-studies">
-                    <FileText className="h-6 w-6 mb-2" />
-                    Case Studies
-                  </Link>
+                <Button 
+                  variant="outline" 
+                  className="h-20 flex-col hover:bg-gray-50"
+                  onClick={() => setQuoteModalOpen(true)}
+                  data-testid="button-request-quote"
+                >
+                  <FileText className="h-6 w-6 mb-2" />
+                  Request Quote
                 </Button>
               </div>
             </CardContent>
@@ -382,6 +387,13 @@ export default function Dashboard() {
           </Card>
         )}
       </div>
+      
+      {/* Quote Request Modal */}
+      <EnhancedQuoteRequestModal
+        isOpen={quoteModalOpen}
+        onClose={() => setQuoteModalOpen(false)}
+        user={user as any}
+      />
     </div>
   );
 }

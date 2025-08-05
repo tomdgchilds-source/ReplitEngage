@@ -384,26 +384,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Quote Request routes
+  // Quote Request routes - Enhanced with cart and contact method support
   app.post('/api/quote-requests', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
-      
-      const validatedData = insertQuoteRequestSchema.parse({
-        ...req.body,
+      const {
+        requestMethod,
+        productInfo,
+        cartItems,
+        includeCart,
+        contactPerson,
+        contactEmail,
+        company,
+        phone,
+        ...otherData
+      } = req.body;
+
+      // Prepare the message content
+      let message = `Quote Request from ${contactPerson || user?.firstName + ' ' + user?.lastName}\n\n`;
+      message += `Contact Information:\n`;
+      message += `Name: ${contactPerson || user?.firstName + ' ' + user?.lastName}\n`;
+      message += `Email: ${contactEmail || user?.email}\n`;
+      message += `Phone: ${phone}\n`;
+      message += `Company: ${company || user?.company || 'Not specified'}\n\n`;
+
+      message += `Project Details:\n`;
+      message += `Location: ${otherData.projectLocation}\n`;
+      message += `Timeline: ${otherData.timeline}\n`;
+      message += `Application: ${otherData.specificApplication}\n`;
+      if (otherData.additionalRequirements) {
+        message += `Additional Requirements: ${otherData.additionalRequirements}\n`;
+      }
+      message += `\n`;
+
+      // Add product or cart information
+      if (productInfo) {
+        message += `Product Request:\n`;
+        message += `Product: ${productInfo.name}\n`;
+        message += `Category: ${productInfo.category}\n`;
+        message += `Impact Rating: ${productInfo.impactRating}J\n`;
+        message += `Quantity: ${otherData.quantity}\n`;
+        if (productInfo.price) {
+          message += `Unit Price: AED ${parseFloat(productInfo.price).toLocaleString()}\n`;
+        }
+      } else if (includeCart && cartItems && cartItems.length > 0) {
+        message += `Cart Items:\n`;
+        let totalValue = 0;
+        cartItems.forEach((item: any, index: number) => {
+          message += `${index + 1}. ${item.productName}\n`;
+          message += `   Quantity: ${item.quantity} ${item.pricingType === 'per_meter' ? 'meters' : 'items'}\n`;
+          message += `   Unit Price: AED ${item.unitPrice.toLocaleString()}\n`;
+          message += `   Total: AED ${item.totalPrice.toLocaleString()}\n\n`;
+          totalValue += item.totalPrice;
+        });
+        message += `Cart Total: AED ${totalValue.toLocaleString()}\n\n`;
+      }
+
+      // Create simplified quote request record
+      const quoteRequest = await storage.createQuoteRequest({
         userId,
-        contactPerson: `${user?.firstName || ''} ${user?.lastName || ''}`.trim(),
-        contactEmail: user?.email || '',
-        company: user?.company || '',
+        productNames: productInfo ? productInfo.name : (cartItems ? cartItems.map((item: any) => item.productName).join(', ') : 'Various'),
+        contactMethod: requestMethod,
+        email: contactEmail || user?.email,
+        phoneNumber: phone,
+        company: company || user?.company || '',
+        message: message,
+        status: 'pending'
       });
-      
-      const quoteRequest = await storage.createQuoteRequest(validatedData);
+
       res.json(quoteRequest);
     } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid quote request data", errors: error.errors });
-      }
       console.error("Error creating quote request:", error);
       res.status(500).json({ message: "Failed to create quote request" });
     }

@@ -415,12 +415,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Quote Request operations
-  async getUserQuoteRequests(userId: string): Promise<QuoteRequest[]> {
-    return await db
-      .select()
-      .from(quoteRequests)
-      .where(eq(quoteRequests.userId, userId))
-      .orderBy(desc(quoteRequests.createdAt));
+  async getUserQuoteRequests(userId: string): Promise<any[]> {
+    const result = await db.execute(sql`
+      SELECT * FROM quote_requests 
+      WHERE user_id = ${userId} 
+      ORDER BY created_at DESC
+    `);
+    return result.rows;
   }
 
   async getAllQuoteRequests(): Promise<QuoteRequest[]> {
@@ -443,9 +444,27 @@ export class DatabaseStorage implements IStorage {
     return request;
   }
 
-  async createQuoteRequest(request: InsertQuoteRequest): Promise<QuoteRequest> {
-    const [newRequest] = await db.insert(quoteRequests).values(request).returning();
-    return newRequest;
+  async createQuoteRequest(request: any): Promise<any> {
+    // Map the request to match the actual database schema
+    const mappedRequest = {
+      userId: request.userId,
+      productNames: request.productNames || request.productName || 'Various',
+      contactMethod: request.contactMethod || request.requestMethod || 'email',
+      email: request.email || request.contactEmail || '',
+      phoneNumber: request.phoneNumber || request.phone || '',
+      company: request.company || '',
+      message: request.message || '',
+      status: request.status || 'pending'
+    };
+    
+    // Insert into the actual quote_requests table structure
+    const result = await db.execute(sql`
+      INSERT INTO quote_requests (user_id, product_names, contact_method, email, phone_number, company, message, status)
+      VALUES (${mappedRequest.userId}, ${mappedRequest.productNames}, ${mappedRequest.contactMethod}, ${mappedRequest.email}, ${mappedRequest.phoneNumber}, ${mappedRequest.company}, ${mappedRequest.message}, ${mappedRequest.status})
+      RETURNING *
+    `);
+    
+    return result.rows[0];
   }
 
   async updateQuoteRequest(id: string, updates: Partial<InsertQuoteRequest>): Promise<QuoteRequest> {
