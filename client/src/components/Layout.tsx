@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ import {
   Eye,
   Shield
 } from "lucide-react";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { WhatsAppButton } from "./WhatsAppButton";
 
 interface LayoutProps {
@@ -26,6 +26,7 @@ interface LayoutProps {
 export function Layout({ children }: LayoutProps) {
   const { user, isAuthenticated } = useAuth();
   const [location] = useLocation();
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   const navigation = [
     { name: "Dashboard", href: "/", icon: Home },
@@ -44,7 +45,7 @@ export function Layout({ children }: LayoutProps) {
     window.location.href = "/api/logout";
   };
 
-  const NavItems = () => (
+  const NavItems = ({ onItemClick }: { onItemClick?: () => void }) => (
     <>
       {navigation.map((item) => {
         const Icon = item.icon;
@@ -56,6 +57,7 @@ export function Layout({ children }: LayoutProps) {
                 variant="ghost"
                 className="w-full justify-start text-black hover:bg-gray-100 hover:text-yellow-400"
                 data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
+                onClick={onItemClick}
               >
                 <Icon className="mr-2 h-4 w-4" />
                 {item.name}
@@ -73,6 +75,7 @@ export function Layout({ children }: LayoutProps) {
                   : "text-black hover:bg-gray-100 hover:text-yellow-400"
               }`}
               data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
+              onClick={onItemClick}
             >
               <Icon className="mr-2 h-4 w-4" />
               {item.name}
@@ -152,7 +155,7 @@ export function Layout({ children }: LayoutProps) {
             {/* User Menu */}
             <div className="flex items-center space-x-2 flex-shrink-0">
               {/* Mobile Menu */}
-              <Sheet>
+              <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                 <SheetTrigger asChild className="md:hidden">
                   <Button variant="ghost" size="sm" data-testid="mobile-menu-trigger">
                     <Menu className="h-5 w-5" />
@@ -160,7 +163,7 @@ export function Layout({ children }: LayoutProps) {
                 </SheetTrigger>
                 <SheetContent side="left" className="bg-white text-black w-64">
                   <div className="flex flex-col space-y-1 mt-8">
-                    <NavItems />
+                    <NavItems onItemClick={() => setIsSheetOpen(false)} />
                   </div>
                 </SheetContent>
               </Sheet>
