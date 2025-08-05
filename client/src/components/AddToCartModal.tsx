@@ -1,0 +1,254 @@
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { ShoppingCart, Plus, Minus } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+interface Product {
+  id: string;
+  name: string;
+  category: string;
+  impactRating?: number;
+}
+
+interface AddToCartModalProps {
+  product: Product;
+  children?: React.ReactNode;
+}
+
+interface PricingData {
+  unitPrice: number;
+  totalPrice: number;
+  tier: string;
+}
+
+export function AddToCartModal({ product, children }: AddToCartModalProps) {
+  const [open, setOpen] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const [notes, setNotes] = useState("");
+  const [pricingData, setPricingData] = useState<PricingData | null>(null);
+  const [isLoadingPrice, setIsLoadingPrice] = useState(false);
+  
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Determine pricing type based on product category
+  const isLinearMeter = ["traffic-barriers", "pedestrian-barriers"].includes(product.category);
+  const step = isLinearMeter ? 0.2 : 1;
+  const minQuantity = isLinearMeter ? 1 : 1;
+  const unit = isLinearMeter ? "meters" : "items";
+
+  const calculatePriceMutation = useMutation({
+    mutationFn: async (qty: number): Promise<PricingData> => {
+      setIsLoadingPrice(true);
+      const response = await apiRequest("/api/product-pricing/calculate", "POST", {
+        productName: product.name,
+        quantity: qty,
+      });
+      setIsLoadingPrice(false);
+      return response as PricingData;
+    },
+    onSuccess: (data: PricingData) => {
+      setPricingData(data);
+    },
+    onError: () => {
+      setIsLoadingPrice(false);
+      toast({
+        title: "Error",
+        description: "Failed to calculate pricing",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const addToCartMutation = useMutation({
+    mutationFn: async () => {
+      if (!pricingData) throw new Error("No pricing data available");
+      
+      return apiRequest("/api/cart", "POST", {
+        productName: product.name,
+        quantity,
+        pricingType: isLinearMeter ? "linear_meter" : "single_item",
+        unitPrice: pricingData.unitPrice,
+        totalPrice: pricingData.totalPrice,
+        pricingTier: pricingData.tier,
+        notes: notes.trim() || undefined,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
+      toast({
+        title: "Success",
+        description: `${product.name} added to cart`,
+      });
+      setOpen(false);
+      setQuantity(minQuantity);
+      setNotes("");
+      setPricingData(null);
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to add to cart",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateQuantity = (newQuantity: number) => {
+    if (newQuantity < minQuantity) return;
+    setQuantity(newQuantity);
+    calculatePriceMutation.mutate(newQuantity);
+  };
+
+  const handleOpenChange = (isOpen: boolean) => {
+    setOpen(isOpen);
+    if (isOpen && !pricingData) {
+      calculatePriceMutation.mutate(quantity);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger asChild>
+        {children || (
+          <Button variant="outline" size="sm" data-testid={`button-add-to-cart-${product.id}`}>
+            <ShoppingCart className="h-4 w-4 mr-2" />
+            Add to Cart
+          </Button>
+        )}
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md" data-testid={`modal-add-to-cart-${product.id}`}>
+        <DialogHeader>
+          <DialogTitle>Add to Cart</DialogTitle>
+          <DialogDescription>
+            Configure quantity and options for {product.name}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="quantity">
+              Quantity ({unit})
+            </Label>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => updateQuantity(quantity - step)}
+                disabled={quantity <= minQuantity || isLoadingPrice}
+                data-testid="button-decrease-quantity"
+              >
+                <Minus className="h-3 w-3" />
+              </Button>
+              <Input
+                id="quantity"
+                type="number"
+                value={quantity}
+                onChange={(e) => {
+                  const newQty = parseFloat(e.target.value) || minQuantity;
+                  updateQuantity(newQty);
+                }}
+                min={minQuantity}
+                step={step}
+                className="text-center"
+                data-testid="input-quantity"
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => updateQuantity(quantity + step)}
+                disabled={isLoadingPrice}
+                data-testid="button-increase-quantity"
+              >
+                <Plus className="h-3 w-3" />
+              </Button>
+            </div>
+            {isLinearMeter && (
+              <p className="text-sm text-muted-foreground">
+                Minimum 1 meter, increments of 0.2m
+              </p>
+            )}
+          </div>
+
+          {pricingData && (
+            <div className="space-y-3 p-4 bg-muted rounded-lg" data-testid="pricing-info">
+              <div className="flex justify-between items-center">
+                <span>Unit Price:</span>
+                <span className="font-medium" data-testid="text-unit-price">
+                  {pricingData.unitPrice.toFixed(2)} AED/{isLinearMeter ? "m" : "item"}
+                </span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span>Pricing Tier:</span>
+                <Badge variant="secondary" data-testid="badge-pricing-tier">
+                  {pricingData.tier}
+                </Badge>
+              </div>
+              <Separator />
+              <div className="flex justify-between items-center text-lg font-semibold">
+                <span>Total:</span>
+                <span data-testid="text-total-price">
+                  {pricingData.totalPrice.toFixed(2)} AED
+                </span>
+              </div>
+            </div>
+          )}
+
+          {isLoadingPrice && (
+            <div className="text-center py-4 text-muted-foreground">
+              Calculating pricing...
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <Label htmlFor="notes">
+              Notes (Optional)
+            </Label>
+            <Textarea
+              id="notes"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Any special requirements or notes..."
+              rows={3}
+              data-testid="textarea-notes"
+            />
+          </div>
+
+          <div className="flex gap-2 pt-4">
+            <Button
+              variant="outline"
+              onClick={() => setOpen(false)}
+              className="flex-1"
+              data-testid="button-cancel"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => addToCartMutation.mutate()}
+              disabled={!pricingData || addToCartMutation.isPending}
+              className="flex-1"
+              data-testid="button-confirm-add-to-cart"
+            >
+              {addToCartMutation.isPending ? "Adding..." : "Add to Cart"}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

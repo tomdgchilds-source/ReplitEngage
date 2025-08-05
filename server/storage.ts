@@ -7,6 +7,8 @@ import {
   faqs,
   impactCalculations,
   quoteRequests,
+  cartItems,
+  productPricing,
   type User,
   type UpsertUser,
   type Order,
@@ -23,6 +25,10 @@ import {
   type InsertImpactCalculation,
   type QuoteRequest,
   type InsertQuoteRequest,
+  type CartItem,
+  type InsertCartItem,
+  type ProductPricing,
+  type InsertProductPricing,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, or, sql } from "drizzle-orm";
@@ -80,6 +86,19 @@ export interface IStorage {
   updateQuoteRequestStatus(id: string, status: string): Promise<QuoteRequest>;
   getQuoteRequestsByStatus(status: string): Promise<QuoteRequest[]>;
   getQuoteRequestStats(): Promise<{ total: number; pending: number; inProgress: number; completed: number }>;
+
+  // Cart operations
+  getUserCartItems(userId: string): Promise<CartItem[]>;
+  addToCart(cartItem: InsertCartItem): Promise<CartItem>;
+  updateCartItem(id: string, updates: Partial<InsertCartItem>): Promise<CartItem>;
+  removeFromCart(id: string): Promise<void>;
+  clearCart(userId: string): Promise<void>;
+
+  // Product Pricing operations
+  getProductPricing(): Promise<ProductPricing[]>;
+  getProductPricingByName(productName: string): Promise<ProductPricing | undefined>;
+  createProductPricing(pricing: InsertProductPricing): Promise<ProductPricing>;
+  calculatePrice(productName: string, quantity: number): Promise<{ unitPrice: number; totalPrice: number; tier: string } | null>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1793,6 +1812,16 @@ export class DatabaseStorage implements IStorage {
     await db.delete(resources).where(eq(resources.id, id));
   }
 
+  async getResource(id: string): Promise<Resource | undefined> {
+    const authenticResources = await this.getResources();
+    return authenticResources.find(resource => resource.id === id);
+  }
+
+  async incrementDownloadCount(id: string): Promise<void> {
+    // For authentic resources, we'll track downloads in memory or log them
+    console.log(`Download tracked for resource: ${id}`);
+  }
+
   // FAQ operations
   async getFaqs(category?: string): Promise<Faq[]> {
     if (category) {
@@ -1857,6 +1886,22 @@ export class DatabaseStorage implements IStorage {
 
   async deleteImpactCalculation(id: string): Promise<void> {
     await db.delete(impactCalculations).where(eq(impactCalculations.id, id));
+  }
+
+  async saveImpactCalculation(calculation: InsertImpactCalculation): Promise<ImpactCalculation> {
+    const [newCalculation] = await db
+      .insert(impactCalculations)
+      .values(calculation)
+      .returning();
+    return newCalculation;
+  }
+
+  async getUserCalculations(userId: string): Promise<ImpactCalculation[]> {
+    return await db
+      .select()
+      .from(impactCalculations)
+      .where(eq(impactCalculations.userId, userId))
+      .orderBy(desc(impactCalculations.createdAt));
   }
 
   // Quote Request operations
@@ -1928,6 +1973,128 @@ export class DatabaseStorage implements IStorage {
     });
 
     return result;
+  }
+
+  // Cart operations
+  async getUserCartItems(userId: string): Promise<CartItem[]> {
+    return await db
+      .select()
+      .from(cartItems)
+      .where(eq(cartItems.userId, userId))
+      .orderBy(cartItems.createdAt);
+  }
+
+  async addToCart(cartItem: InsertCartItem): Promise<CartItem> {
+    const [newCartItem] = await db
+      .insert(cartItems)
+      .values(cartItem)
+      .returning();
+    return newCartItem;
+  }
+
+  async updateCartItem(id: string, updates: Partial<InsertCartItem>): Promise<CartItem> {
+    const [updatedItem] = await db
+      .update(cartItems)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(cartItems.id, id))
+      .returning();
+    return updatedItem;
+  }
+
+  async removeFromCart(id: string): Promise<void> {
+    await db.delete(cartItems).where(eq(cartItems.id, id));
+  }
+
+  async clearCart(userId: string): Promise<void> {
+    await db.delete(cartItems).where(eq(cartItems.userId, userId));
+  }
+
+  // Product Pricing operations
+  async getProductPricing(): Promise<ProductPricing[]> {
+    return await db
+      .select()
+      .from(productPricing)
+      .where(eq(productPricing.isActive, true));
+  }
+
+  async getProductPricingByName(productName: string): Promise<ProductPricing | undefined> {
+    const [pricing] = await db
+      .select()
+      .from(productPricing)
+      .where(and(
+        eq(productPricing.productName, productName),
+        eq(productPricing.isActive, true)
+      ));
+    return pricing;
+  }
+
+  async createProductPricing(pricing: InsertProductPricing): Promise<ProductPricing> {
+    const [newPricing] = await db
+      .insert(productPricing)
+      .values(pricing)
+      .returning();
+    return newPricing;
+  }
+
+  async calculatePrice(productName: string, quantity: number): Promise<{ unitPrice: number; totalPrice: number; tier: string } | null> {
+    const pricing = await this.getProductPricingByName(productName);
+    if (!pricing) return null;
+
+    let unitPrice: number;
+    let tier: string;
+
+    if (quantity >= parseFloat(pricing.tier4Min)) {
+      unitPrice = parseFloat(pricing.tier4Price);
+      tier = `${pricing.tier4Min}+ meters`;
+    } else if (quantity >= parseFloat(pricing.tier3Min)) {
+      unitPrice = parseFloat(pricing.tier3Price);
+      tier = `${pricing.tier3Min}-${pricing.tier3Max} meters`;
+    } else if (quantity >= parseFloat(pricing.tier2Min)) {
+      unitPrice = parseFloat(pricing.tier2Price);
+      tier = `${pricing.tier2Min}-${pricing.tier2Max} meters`;
+    } else {
+      unitPrice = parseFloat(pricing.tier1Price);
+      tier = `${pricing.tier1Min}-${pricing.tier1Max} meters`;
+    }
+
+    return {
+      unitPrice,
+      totalPrice: unitPrice * quantity,
+      tier
+    };
+  }
+
+  // Missing required methods to match interface
+  async getAllQuoteRequests(): Promise<QuoteRequest[]> {
+    return await db
+      .select()
+      .from(quoteRequests)
+      .orderBy(desc(quoteRequests.createdAt));
+  }
+
+  async getQuoteRequest(id: string): Promise<QuoteRequest | undefined> {
+    const [quoteRequest] = await db
+      .select()
+      .from(quoteRequests)
+      .where(eq(quoteRequests.id, id));
+    return quoteRequest;
+  }
+
+  async updateQuoteRequestStatus(id: string, status: string): Promise<QuoteRequest> {
+    const [updatedQuoteRequest] = await db
+      .update(quoteRequests)
+      .set({ status, updatedAt: new Date() })
+      .where(eq(quoteRequests.id, id))
+      .returning();
+    return updatedQuoteRequest;
+  }
+
+  async getQuoteRequestsByStatus(status: string): Promise<QuoteRequest[]> {
+    return await db
+      .select()
+      .from(quoteRequests)
+      .where(eq(quoteRequests.status, status))
+      .orderBy(desc(quoteRequests.createdAt));
   }
 }
 

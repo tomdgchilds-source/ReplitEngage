@@ -486,6 +486,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Cart API routes
+  app.get('/api/cart', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const cartItems = await storage.getUserCartItems(userId);
+      res.json(cartItems);
+    } catch (error) {
+      console.error("Error fetching cart items:", error);
+      res.status(500).json({ message: "Failed to fetch cart items" });
+    }
+  });
+
+  app.post('/api/cart', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const cartItem = { ...req.body, userId };
+      const newCartItem = await storage.addToCart(cartItem);
+      res.json(newCartItem);
+    } catch (error) {
+      console.error("Error adding to cart:", error);
+      res.status(500).json({ message: "Failed to add to cart" });
+    }
+  });
+
+  app.put('/api/cart/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const updatedItem = await storage.updateCartItem(req.params.id, req.body);
+      res.json(updatedItem);
+    } catch (error) {
+      console.error("Error updating cart item:", error);
+      res.status(500).json({ message: "Failed to update cart item" });
+    }
+  });
+
+  app.delete('/api/cart/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      await storage.removeFromCart(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error removing from cart:", error);
+      res.status(500).json({ message: "Failed to remove from cart" });
+    }
+  });
+
+  app.delete('/api/cart', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      await storage.clearCart(userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error clearing cart:", error);
+      res.status(500).json({ message: "Failed to clear cart" });
+    }
+  });
+
+  // Product pricing routes
+  app.get('/api/product-pricing', async (req, res) => {
+    try {
+      const pricing = await storage.getProductPricing();
+      res.json(pricing);
+    } catch (error) {
+      console.error("Error fetching product pricing:", error);
+      res.status(500).json({ message: "Failed to fetch product pricing" });
+    }
+  });
+
+  app.post('/api/product-pricing/calculate', async (req, res) => {
+    try {
+      const { productName, quantity } = req.body;
+      const pricing = await storage.calculatePrice(productName, quantity);
+      res.json(pricing);
+    } catch (error) {
+      console.error("Error calculating price:", error);
+      res.status(500).json({ message: "Failed to calculate price" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

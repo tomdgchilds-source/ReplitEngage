@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Search, Filter, Package, Zap, ArrowLeft, ExternalLink } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
 import { QuoteRequestModal } from "@/components/QuoteRequestModal";
+import { AddToCartModal } from "@/components/AddToCartModal";
 import { useAuth } from "../hooks/useAuth";
 import type { Product } from "@shared/schema";
 
@@ -217,6 +218,15 @@ export default function Products() {
 
               {/* Actions */}
               <div className="flex gap-4">
+                <AddToCartModal product={individualProduct}>
+                  <Button 
+                    variant="outline" 
+                    className="flex-1"
+                    data-testid="add-to-cart-button"
+                  >
+                    Add to Cart
+                  </Button>
+                </AddToCartModal>
                 <Button 
                   className="bg-yellow-400 hover:bg-yellow-500 text-black flex-1"
                   onClick={() => handleRequestQuote(individualProduct)}

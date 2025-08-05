@@ -9,6 +9,7 @@ import {
   decimal,
   integer,
   boolean,
+  real,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -161,6 +162,44 @@ export const quoteRequests = pgTable("quote_requests", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Cart Items table - matching actual database structure
+export const cartItems = pgTable("cart_items", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  productName: varchar("product_name").notNull(),
+  unitPrice: real("unit_price").notNull(),
+  quantity: real("quantity").notNull(), // For barriers: meters, for items: pieces
+  totalPrice: real("total_price").notNull(),
+  pricingTier: varchar("pricing_tier"),
+  pricingType: varchar("pricing_type").notNull(),
+  notes: text("notes"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Product Pricing table (for barriers with linear meter pricing)
+export const productPricing = pgTable("product_pricing", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  productName: varchar("product_name").notNull(),
+  pricingType: varchar("pricing_type").notNull(), // 'linear_meter' or 'per_item'
+  tier1Min: varchar("tier1_min").notNull(), // 1-2 meters
+  tier1Max: varchar("tier1_max").notNull(),
+  tier1Price: varchar("tier1_price").notNull(),
+  tier2Min: varchar("tier2_min").notNull(), // 2-10 meters
+  tier2Max: varchar("tier2_max").notNull(),
+  tier2Price: varchar("tier2_price").notNull(),
+  tier3Min: varchar("tier3_min").notNull(), // 10-20 meters
+  tier3Max: varchar("tier3_max").notNull(),
+  tier3Price: varchar("tier3_price").notNull(),
+  tier4Min: varchar("tier4_min").notNull(), // 20+ meters
+  tier4Max: varchar("tier4_max"),
+  tier4Price: varchar("tier4_price").notNull(),
+  currency: varchar("currency").notNull().default("AED"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Create insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -209,6 +248,18 @@ export const insertQuoteRequestSchema = createInsertSchema(quoteRequests).omit({
   updatedAt: true,
 });
 
+export const insertCartItemSchema = createInsertSchema(cartItems).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertProductPricingSchema = createInsertSchema(productPricing).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -226,3 +277,7 @@ export type InsertImpactCalculation = z.infer<typeof insertImpactCalculationSche
 export type ImpactCalculation = typeof impactCalculations.$inferSelect;
 export type InsertQuoteRequest = z.infer<typeof insertQuoteRequestSchema>;
 export type QuoteRequest = typeof quoteRequests.$inferSelect;
+export type InsertCartItem = z.infer<typeof insertCartItemSchema>;
+export type CartItem = typeof cartItems.$inferSelect;
+export type InsertProductPricing = z.infer<typeof insertProductPricingSchema>;
+export type ProductPricing = typeof productPricing.$inferSelect;
