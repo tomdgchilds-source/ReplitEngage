@@ -19,10 +19,10 @@ export default function Products() {
 
   // If we have a product ID, fetch individual product, otherwise fetch all products
   const { data: products, isLoading, error } = useQuery({
-    queryKey: productId ? ["/api/products", productId] : ["/api/products", { category: selectedCategory, industry: selectedIndustry, search: searchTerm }],
+    queryKey: productId ? ["/api/products", productId] : ["/api/products", selectedCategory, selectedIndustry, searchTerm],
   });
 
-  const { data: individualProduct, isLoading: isLoadingProduct, error: productError } = useQuery({
+  const { data: individualProduct, isLoading: isLoadingProduct, error: productError } = useQuery<Product>({
     queryKey: [`/api/products/${productId}`],
     enabled: !!productId,
   });
