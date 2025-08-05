@@ -67,7 +67,7 @@ export function Layout({ children }: LayoutProps) {
           <Link key={item.name} href={item.href}>
             <Button
               variant={isActive ? "default" : "ghost"}
-              className={`w-full justify-start ${
+              className={`w-full justify-start transition-colors duration-100 ${
                 isActive 
                   ? "bg-yellow-400 text-black hover:bg-yellow-500" 
                   : "text-black hover:bg-gray-100 hover:text-yellow-400"
@@ -122,7 +122,7 @@ export function Layout({ children }: LayoutProps) {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-black hover:text-yellow-400 whitespace-nowrap text-xs"
+                        className="text-black hover:text-yellow-400 whitespace-nowrap text-xs transition-colors duration-100"
                         data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
                       >
                         {item.name}
@@ -135,7 +135,7 @@ export function Layout({ children }: LayoutProps) {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className={`${
+                      className={`transition-colors duration-100 ${
                         isActive 
                           ? "text-yellow-400" 
                           : "text-black hover:text-yellow-400"
@@ -158,8 +158,8 @@ export function Layout({ children }: LayoutProps) {
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="bg-white text-black">
-                  <div className="flex flex-col space-y-2 mt-8">
+                <SheetContent side="left" className="bg-white text-black w-64">
+                  <div className="flex flex-col space-y-1 mt-8">
                     <NavItems />
                   </div>
                 </SheetContent>
