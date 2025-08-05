@@ -14,6 +14,7 @@ export default function Products() {
   const params = useParams();
   const productId = params.id;
   const [searchTerm, setSearchTerm] = useState("");
+  const [tempSearchTerm, setTempSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedIndustry, setSelectedIndustry] = useState("all");
 
@@ -151,6 +152,16 @@ Inquiry Date: ${new Date().toLocaleDateString('en-GB', {
 
     const mailtoUrl = `mailto:${supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
     window.location.href = mailtoUrl;
+  };
+
+  const handleSearch = () => {
+    setSearchTerm(tempSearchTerm);
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSearch();
+    }
   };
 
   // If viewing individual product
@@ -332,17 +343,27 @@ Inquiry Date: ${new Date().toLocaleDateString('en-GB', {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                 <Input
                   placeholder="Search products..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  value={tempSearchTerm}
+                  onChange={(e) => setTempSearchTerm(e.target.value)}
+                  onKeyPress={handleKeyPress}
                   className="pl-10 focus:ring-yellow-400 focus:border-yellow-400"
                   data-testid="search-products"
                 />
               </div>
+
+              <Button
+                onClick={handleSearch}
+                className="bg-yellow-400 hover:bg-yellow-500 text-black"
+                data-testid="search-button"
+              >
+                <Search className="h-4 w-4 mr-2" />
+                Search
+              </Button>
 
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
                 <SelectTrigger data-testid="filter-category">
@@ -376,6 +397,7 @@ Inquiry Date: ${new Date().toLocaleDateString('en-GB', {
                 variant="outline"
                 onClick={() => {
                   setSearchTerm("");
+                  setTempSearchTerm("");
                   setSelectedCategory("all");
                   setSelectedIndustry("all");
                 }}
