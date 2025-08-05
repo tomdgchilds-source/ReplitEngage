@@ -38,7 +38,7 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
             <img
               src={product.imageUrl}
               alt={product.name}
-              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+              className="w-full h-full object-contain bg-gray-50 group-hover:scale-110 transition-transform duration-300"
               data-testid={`product-image-${product.id}`}
             />
           </div>

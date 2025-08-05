@@ -158,7 +158,7 @@ export default function Products() {
                   <img
                     src={individualProduct.imageUrl}
                     alt={individualProduct.name}
-                    className="w-full h-96 object-cover rounded-lg"
+                    className="w-full h-96 object-contain rounded-lg bg-gray-50"
                   />
                 </CardContent>
               </Card>
