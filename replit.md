@@ -60,6 +60,8 @@ Preferred communication style: Simple, everyday language.
 - **Brand Alignment**: Ensured all product images and data sourced exclusively from A-SAFE website for brand consistency
 - **Impact Calculator Enhancement**: Implemented comprehensive product recommendation system using real impact ratings (1,500J to 25,000J) with 20% safety margin calculation
 - **Product Recommendations**: Calculator now provides accurate product suggestions based on PAS 13 calculations with detailed impact rating display
+- **Enhanced Quote Requests**: Quote request emails now automatically pull authenticated user data (name, email, company) for professional sales inquiries
+- **Search Button Implementation**: Added dedicated Search button to product filter section with manual trigger functionality and Enter key support
 
 ## External Dependencies
 

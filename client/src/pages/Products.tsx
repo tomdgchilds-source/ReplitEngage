@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Search, Filter, Package, Zap, ArrowLeft, ExternalLink } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
+import { useAuth } from "../hooks/useAuth";
 import type { Product } from "@shared/schema";
 
 export default function Products() {
@@ -17,6 +18,9 @@ export default function Products() {
   const [tempSearchTerm, setTempSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedIndustry, setSelectedIndustry] = useState("all");
+  
+  // Get authenticated user data for quote requests
+  const { user } = useAuth();
 
   // If we have a product ID, fetch individual product, otherwise fetch all products
   const { data: products, isLoading, error } = useQuery({
@@ -80,6 +84,12 @@ export default function Products() {
     const supportEmail = "support@asafe.ae";
     const subject = `Quote Request: ${product.name} - A-SAFE Product Inquiry`;
     
+    // Extract user information from authenticated user
+    const userFirstName = user?.firstName || '[First Name]';
+    const userLastName = user?.lastName || '[Last Name]';
+    const userEmail = user?.email || '[Email Address]';
+    const userFullName = `${userFirstName} ${userLastName}`.trim();
+    
     const emailBody = `Dear A-SAFE Sales Team,
 
 I am interested in requesting a quote for the following product:
@@ -122,10 +132,10 @@ Additional Requirements or Questions:
 CONTACT INFORMATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Company: [Your Company Name]
-Contact Person: [Your Name]
+Contact Person: ${userFullName}
+Email: ${userEmail}
+Company: ${user?.company || '[Your Company Name]'}
 Phone: [Your Phone Number]
-Email: [Your Email Address]
 Preferred Contact Method: [Email/Phone]
 
 I would appreciate receiving:
@@ -138,10 +148,11 @@ I would appreciate receiving:
 Thank you for your time and I look forward to hearing from you soon.
 
 Best regards,
-[Your Name]
+${userFullName}
 
 ────────────────────────────────────────────────────────
 This inquiry was generated from A-SAFE ENGAGE Customer Portal
+Customer ID: ${user?.id || 'N/A'}
 Product Link: ${window.location.origin}/products/${product.id}
 Inquiry Date: ${new Date().toLocaleDateString('en-GB', { 
   weekday: 'long', 
