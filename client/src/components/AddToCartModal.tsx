@@ -61,7 +61,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
         quantity: qty,
       });
       setIsLoadingPrice(false);
-      return response;
+      return response.json();
     },
     onSuccess: (data: PricingData) => {
       setPricingData(data);
@@ -81,7 +81,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
     mutationFn: async () => {
       if (!pricingData) throw new Error("No pricing data available");
       
-      return apiRequest("/api/cart", "POST", {
+      const response = await apiRequest("/api/cart", "POST", {
         productName: product.name,
         quantity,
         pricingType: isLinearMeter ? "linear_meter" : "single_item",
@@ -90,6 +90,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
         pricingTier: pricingData.tier,
         notes: notes.trim() || undefined,
       });
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
