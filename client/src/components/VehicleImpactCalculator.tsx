@@ -371,7 +371,7 @@ export function VehicleImpactCalculator() {
                               className="w-16 h-12 object-cover rounded mb-2"
                             />
                           )}
-                          <Link href="/products">
+                          <Link href={`/products/${product.id}`}>
                             <Button variant="outline" size="sm" className="text-xs" data-testid={`view-product-${product.id}`}>
                               <ExternalLink className="w-3 h-3 mr-1" />
                               View Details
