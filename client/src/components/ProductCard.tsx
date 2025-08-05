@@ -1,7 +1,8 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Download } from "lucide-react";
+import { ExternalLink, Download, ShoppingCart } from "lucide-react";
+import { AddToCartModal } from "@/components/AddToCartModal";
 import type { Product } from "@shared/schema";
 
 interface ProductCardProps {
@@ -83,7 +84,7 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
               {(product.features as string[]).slice(0, 3).map((feature, index) => (
                 <li key={index} className="flex items-center">
                   <span className="w-1 h-1 bg-yellow-400 rounded-full mr-2"></span>
-                  {typeof feature === 'string' ? feature : String(feature)}
+                  {String(feature)}
                 </li>
               ))}
             </ul>
@@ -96,7 +97,7 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
             <div className="flex flex-wrap gap-1">
               {(product.applications as string[]).slice(0, 3).map((application, index) => (
                 <Badge key={index} variant="secondary" className="text-xs">
-                  {typeof application === 'string' ? application : String(application)}
+                  {String(application)}
                 </Badge>
               ))}
             </div>
@@ -133,6 +134,17 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
               Details
             </Button>
           </div>
+          
+          <AddToCartModal product={product}>
+            <Button
+              className="w-full bg-green-600 hover:bg-green-700 text-white"
+              size="sm"
+              data-testid={`button-add-to-cart-${product.id}`}
+            >
+              <ShoppingCart className="h-3 w-3 mr-1" />
+              Add to Cart
+            </Button>
+          </AddToCartModal>
           
           {product.technicalSheetUrl && (
             <Button

@@ -60,7 +60,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
         quantity: qty,
       });
       setIsLoadingPrice(false);
-      return response as PricingData;
+      return response;
     },
     onSuccess: (data: PricingData) => {
       setPricingData(data);
