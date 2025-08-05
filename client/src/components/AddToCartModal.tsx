@@ -46,11 +46,12 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Determine pricing type based on product category - all A-SAFE barriers use linear meter pricing
-  const isLinearMeter = ["traffic-barriers", "pedestrian-barriers", "micro-barriers", "mega-barriers"].includes(product.category) || 
-                        product.name.toLowerCase().includes("barrier");
+  // Determine pricing type based on product category
+  // Traffic and pedestrian barriers use linear meter pricing
+  // Warehouse protection products (bollards, rack guards) use single-item pricing
+  const isLinearMeter = ["traffic-barriers", "pedestrian-barriers"].includes(product.category);
   const step = isLinearMeter ? 0.2 : 1;
-  const minQuantity = isLinearMeter ? 1 : 1;
+  const minQuantity = isLinearMeter ? 0.8 : 1;
   const unit = isLinearMeter ? "meters" : "items";
 
   const calculatePriceMutation = useMutation({
@@ -123,6 +124,9 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
       if (newQuantity < minQuantity) {
         newQuantity = minQuantity;
       }
+    } else {
+      // For single items, ensure whole numbers
+      newQuantity = Math.round(newQuantity);
     }
     
     setQuantity(newQuantity);
@@ -131,8 +135,11 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
 
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen);
-    if (isOpen && !pricingData) {
-      calculatePriceMutation.mutate(quantity);
+    if (isOpen) {
+      // Reset to minimum quantity when opening
+      const initialQuantity = minQuantity;
+      setQuantity(initialQuantity);
+      calculatePriceMutation.mutate(initialQuantity);
     }
   };
 
@@ -174,18 +181,38 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
                 type="number"
                 value={quantity}
                 onChange={(e) => {
+                  const value = e.target.value;
+                  // Allow empty input for editing
+                  if (value === "") {
+                    setQuantity(0);
+                    return;
+                  }
+                  
+                  const inputValue = parseFloat(value);
+                  if (isNaN(inputValue)) {
+                    return;
+                  }
+                  
+                  // Allow intermediate values during typing
+                  setQuantity(inputValue);
+                }}
+                onBlur={(e) => {
+                  // Validate and correct value on blur
                   const inputValue = parseFloat(e.target.value);
                   if (isNaN(inputValue) || inputValue < minQuantity) {
                     setQuantity(minQuantity);
+                    calculatePriceMutation.mutate(minQuantity);
                     return;
                   }
                   updateQuantity(inputValue);
                 }}
-                onBlur={(e) => {
-                  // Ensure proper rounding on blur
-                  const inputValue = parseFloat(e.target.value);
-                  if (!isNaN(inputValue)) {
-                    updateQuantity(inputValue);
+                onKeyDown={(e) => {
+                  // Calculate price on Enter key
+                  if (e.key === "Enter") {
+                    const inputValue = parseFloat(e.currentTarget.value);
+                    if (!isNaN(inputValue) && inputValue >= minQuantity) {
+                      updateQuantity(inputValue);
+                    }
                   }
                 }}
                 min={minQuantity}
@@ -203,9 +230,13 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
                 <Plus className="h-3 w-3" />
               </Button>
             </div>
-            {isLinearMeter && (
+            {isLinearMeter ? (
               <p className="text-sm text-muted-foreground">
-                Minimum 1 meter, increments of 0.2m
+                Minimum 0.8 meters, increments of 0.2m
+              </p>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Single item quantity
               </p>
             )}
           </div>
