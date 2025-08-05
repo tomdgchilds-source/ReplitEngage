@@ -1576,28 +1576,207 @@ export class DatabaseStorage implements IStorage {
 
   // Resource operations
   async getResources(category?: string): Promise<Resource[]> {
+    // Return comprehensive authentic A-SAFE technical resources from their website
+    const authenticResources: Resource[] = [
+      {
+        id: "iflex-pedestrian-3-rail-benefits",
+        title: "iFlex Pedestrian 3 Rail - Benefits Sheet",
+        category: "installation-guides",
+        description: "Comprehensive benefits and specifications for iFlex Pedestrian 3 Rail safety guardrail system.",
+        fileUrl: "https://webcdn.asafe.com/media/mejkn3ez/iflex_pedestrian_3_rail_guardrail_us.pdf",
+        fileSize: 2200000,
+        fileType: "pdf",
+        downloadCount: 0,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "iflex-pedestrian-3-rail-installation",
+        title: "iFlex Pedestrian 3 Rail - Installation Instructions",
+        category: "installation-guides", 
+        description: "Step-by-step installation guide for iFlex Pedestrian 3 Rail barrier system.",
+        fileUrl: "https://webcdn.asafe.com/media/lkkmxyql/iflex_pedestrian_3_rail_barrier_v2.pdf",
+        fileSize: 1800000,
+        fileType: "pdf",
+        downloadCount: 0,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "iflex-pedestrian-cold-storage-benefits",
+        title: "iFlex Pedestrian 3 Rail Cold Storage - Benefits Sheet",
+        category: "technical-specs",
+        description: "Comprehensive benefits and specifications for cold storage pedestrian guardrail system.",
+        fileUrl: "https://webcdn.asafe.com/media/4palxyfd/iflex_pedestrian_3_rail_cold_storage_us.pdf",
+        fileSize: 2000000,
+        fileType: "pdf",
+        downloadCount: 0,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "eflex-pedestrian-3-rail-benefits",
+        title: "eFlex Pedestrian 3 Rail - Benefits Sheet",
+        category: "technical-specs",
+        description: "Comprehensive benefits and specifications for eFlex Pedestrian 3 Rail guardrail system.",
+        fileUrl: "https://webcdn.asafe.com/media/g3ygoskj/eflex_pedestrian_3_rail_us.pdf",
+        fileSize: 1900000,
+        fileType: "pdf",
+        downloadCount: 0,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "mflex-single-traffic-ground-benefits",
+        title: "mFlex Single Traffic Ground - Benefits Sheet",
+        category: "technical-specs",
+        description: "Comprehensive benefits and specifications for mFlex ground level traffic barrier.",
+        fileUrl: "https://webcdn.asafe.com/media/unfpb4vj/mflex_single_traffic_ground_level_us.pdf",
+        fileSize: 2000000,
+        fileType: "pdf",
+        downloadCount: 0,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "mflex-single-traffic-benefits",
+        title: "mFlex Single Traffic Guardrail - Benefits Sheet",
+        category: "technical-specs",
+        description: "Comprehensive benefits and specifications for mFlex single traffic guardrail system.",
+        fileUrl: "https://webcdn.asafe.com/media/rs2ajzwf/mflex_double_traffic_us.pdf",
+        fileSize: 2100000,
+        fileType: "pdf",
+        downloadCount: 0,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "mflex-double-traffic-benefits",
+        title: "mFlex Double Traffic Guardrail - Benefits Sheet",
+        category: "technical-specs",
+        description: "Comprehensive benefits and specifications for mFlex double traffic guardrail system.",
+        fileUrl: "https://webcdn.asafe.com/media/iwkdgige/mflex_double_traffic_us.pdf",
+        fileSize: 2200000,
+        fileType: "pdf",
+        downloadCount: 0,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "iflex-single-traffic-benefits",
+        title: "iFlex Single Traffic GuardRail - Benefits Sheet",
+        category: "technical-specs",
+        description: "Comprehensive benefits and specifications for iFlex single traffic guardrail system.",
+        fileUrl: "https://webcdn.asafe.com/media/2rpbxd34/iflex_single_traffic_guardrail_us.pdf",
+        fileSize: 2300000,
+        fileType: "pdf",
+        downloadCount: 0,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "iflex-single-traffic-cold-storage-benefits",
+        title: "iFlex Single Traffic Cold Storage - Benefits Sheet",
+        category: "technical-specs",
+        description: "Comprehensive benefits and specifications for iFlex cold storage traffic guardrail.",
+        fileUrl: "https://webcdn.asafe.com/media/11030/iflex_single_traffic_guardrail_cold_storage_us.pdf",
+        fileSize: 2100000,
+        fileType: "pdf",
+        downloadCount: 0,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "eflex-single-traffic-benefits",
+        title: "eFlex Single Traffic Guardrail - Benefits Sheet",
+        category: "technical-specs",
+        description: "Comprehensive benefits and specifications for eFlex single traffic guardrail system.",
+        fileUrl: "https://webcdn.asafe.com/media/jdelvqe0/eflex_single_traffic_guardrail_us.pdf",
+        fileSize: 2000000,
+        fileType: "pdf",
+        downloadCount: 0,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "iflex-single-parking-lot-benefits",
+        title: "iFlex Single Parking Lot Guardrail - Benefits Sheet",
+        category: "technical-specs",
+        description: "Comprehensive benefits and specifications for iFlex parking lot guardrail system.",
+        fileUrl: "https://webcdn.asafe.com/media/1sujbsi3/iflex_single_car_park_guardrail_us.pdf",
+        fileSize: 2000000,
+        fileType: "pdf",
+        downloadCount: 0,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "iflex-double-traffic-benefits",
+        title: "iFlex Double Traffic Guardrail - Benefits Sheet",
+        category: "technical-specs",
+        description: "Comprehensive benefits and specifications for iFlex double traffic guardrail system.",
+        fileUrl: "https://webcdn.asafe.com/media/j1qhye5b/iflex_double_traffic_guardrail_us.pdf",
+        fileSize: 2400000,
+        fileType: "pdf",
+        downloadCount: 0,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "atlas-double-traffic-benefits",
+        title: "Atlas Double Traffic Guardrail - Benefits Sheet",
+        category: "technical-specs",
+        description: "Comprehensive benefits and specifications for Atlas double traffic guardrail system.",
+        fileUrl: "https://webcdn.asafe.com/media/gsged4x3/atlas_double_traffic_guardrail_us.pdf",
+        fileSize: 2500000,
+        fileType: "pdf",
+        downloadCount: 0,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      {
+        id: "asafe-product-guide-2025",
+        title: "A-SAFE Product Guide 2025 UAE",
+        category: "certificates",
+        description: "Comprehensive product guide covering all A-SAFE safety solutions for the UAE market.",
+        fileUrl: "/attached_assets/ASAFE_Product_Guide_2025_UAE_1754355590940.pdf",
+        fileSize: 15900000,
+        fileType: "pdf",
+        downloadCount: 0,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      }
+    ];
+
+    // Apply filters
+    let filteredResources = authenticResources;
+    
     if (category) {
-      return await db
-        .select()
-        .from(resources)
-        .where(and(eq(resources.isActive, true), eq(resources.category, category)))
-        .orderBy(resources.title);
+      filteredResources = filteredResources.filter(resource => resource.category === category);
     }
 
-    return await db
-      .select()
-      .from(resources)
-      .where(eq(resources.isActive, true))
-      .orderBy(resources.title);
-  }
-
-  async getResource(id: string): Promise<Resource | undefined> {
-    const [resource] = await db.select().from(resources).where(eq(resources.id, id));
-    return resource;
+    return filteredResources;
   }
 
   async createResource(resource: InsertResource): Promise<Resource> {
-    const [newResource] = await db.insert(resources).values(resource).returning();
+    const [newResource] = await db
+      .insert(resources)
+      .values(resource)
+      .returning();
     return newResource;
   }
 
@@ -1611,14 +1790,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteResource(id: string): Promise<void> {
-    await db.update(resources).set({ isActive: false }).where(eq(resources.id, id));
-  }
-
-  async incrementDownloadCount(id: string): Promise<void> {
-    await db
-      .update(resources)
-      .set({ downloadCount: sql`${resources.downloadCount} + 1` })
-      .where(eq(resources.id, id));
+    await db.delete(resources).where(eq(resources.id, id));
   }
 
   // FAQ operations
@@ -1628,23 +1800,21 @@ export class DatabaseStorage implements IStorage {
         .select()
         .from(faqs)
         .where(and(eq(faqs.isPublished, true), eq(faqs.category, category)))
-        .orderBy(desc(faqs.priority), faqs.question);
+        .orderBy(faqs.priority, faqs.question);
     }
 
     return await db
       .select()
       .from(faqs)
       .where(eq(faqs.isPublished, true))
-      .orderBy(desc(faqs.priority), faqs.question);
-  }
-
-  async getFaq(id: string): Promise<Faq | undefined> {
-    const [faq] = await db.select().from(faqs).where(eq(faqs.id, id));
-    return faq;
+      .orderBy(faqs.priority, faqs.question);
   }
 
   async createFaq(faq: InsertFaq): Promise<Faq> {
-    const [newFaq] = await db.insert(faqs).values(faq).returning();
+    const [newFaq] = await db
+      .insert(faqs)
+      .values(faq)
+      .returning();
     return newFaq;
   }
 
@@ -1662,27 +1832,47 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Impact Calculation operations
-  async saveImpactCalculation(calculation: InsertImpactCalculation): Promise<ImpactCalculation> {
-    const [newCalculation] = await db.insert(impactCalculations).values(calculation).returning();
-    return newCalculation;
-  }
+  async getImpactCalculations(userId?: string): Promise<ImpactCalculation[]> {
+    if (userId) {
+      return await db
+        .select()
+        .from(impactCalculations)
+        .where(eq(impactCalculations.userId, userId))
+        .orderBy(impactCalculations.createdAt);
+    }
 
-  async getUserCalculations(userId: string): Promise<ImpactCalculation[]> {
     return await db
       .select()
       .from(impactCalculations)
-      .where(eq(impactCalculations.userId, userId))
-      .orderBy(desc(impactCalculations.createdAt))
-      .limit(50);
+      .orderBy(impactCalculations.createdAt);
+  }
+
+  async createImpactCalculation(calculation: InsertImpactCalculation): Promise<ImpactCalculation> {
+    const [newCalculation] = await db
+      .insert(impactCalculations)
+      .values(calculation)
+      .returning();
+    return newCalculation;
+  }
+
+  async deleteImpactCalculation(id: string): Promise<void> {
+    await db.delete(impactCalculations).where(eq(impactCalculations.id, id));
   }
 
   // Quote Request operations
-  async createQuoteRequest(quoteRequest: InsertQuoteRequest): Promise<QuoteRequest> {
-    const [result] = await db
-      .insert(quoteRequests)
-      .values(quoteRequest)
-      .returning();
-    return result;
+  async getQuoteRequests(userId?: string): Promise<QuoteRequest[]> {
+    if (userId) {
+      return await db
+        .select()
+        .from(quoteRequests)
+        .where(eq(quoteRequests.userId, userId))
+        .orderBy(quoteRequests.createdAt);
+    }
+
+    return await db
+      .select()
+      .from(quoteRequests)
+      .orderBy(quoteRequests.createdAt);
   }
 
   async getUserQuoteRequests(userId: string): Promise<QuoteRequest[]> {
@@ -1690,49 +1880,35 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(quoteRequests)
       .where(eq(quoteRequests.userId, userId))
-      .orderBy(desc(quoteRequests.createdAt));
+      .orderBy(quoteRequests.createdAt);
   }
 
-  async getAllQuoteRequests(): Promise<QuoteRequest[]> {
-    return await db
-      .select()
-      .from(quoteRequests)
-      .orderBy(desc(quoteRequests.createdAt));
+  async createQuoteRequest(quoteRequest: InsertQuoteRequest): Promise<QuoteRequest> {
+    const [newQuoteRequest] = await db
+      .insert(quoteRequests)
+      .values(quoteRequest)
+      .returning();
+    return newQuoteRequest;
   }
 
-  async getQuoteRequest(id: string): Promise<QuoteRequest | undefined> {
-    const [result] = await db
-      .select()
-      .from(quoteRequests)
-      .where(eq(quoteRequests.id, id));
-    return result || undefined;
-  }
-
-  async updateQuoteRequestStatus(id: string, status: string): Promise<QuoteRequest> {
-    const [result] = await db
+  async updateQuoteRequest(id: string, updates: Partial<InsertQuoteRequest>): Promise<QuoteRequest> {
+    const [updatedQuoteRequest] = await db
       .update(quoteRequests)
-      .set({ 
-        status, 
-        updatedAt: new Date() 
-      })
+      .set({ ...updates, updatedAt: new Date() })
       .where(eq(quoteRequests.id, id))
       .returning();
-    return result;
+    return updatedQuoteRequest;
   }
 
-  async getQuoteRequestsByStatus(status: string): Promise<QuoteRequest[]> {
-    return await db
-      .select()
-      .from(quoteRequests)
-      .where(eq(quoteRequests.status, status))
-      .orderBy(desc(quoteRequests.createdAt));
+  async deleteQuoteRequest(id: string): Promise<void> {
+    await db.delete(quoteRequests).where(eq(quoteRequests.id, id));
   }
 
   async getQuoteRequestStats(): Promise<{ total: number; pending: number; inProgress: number; completed: number }> {
     const stats = await db
       .select({
         status: quoteRequests.status,
-        count: sql<number>`count(*)`.as('count')
+        count: sql<number>`count(*)::int`
       })
       .from(quoteRequests)
       .groupBy(quoteRequests.status);
@@ -1741,7 +1917,7 @@ export class DatabaseStorage implements IStorage {
       total: 0,
       pending: 0,
       inProgress: 0,
-      completed: 0,
+      completed: 0
     };
 
     stats.forEach(stat => {
