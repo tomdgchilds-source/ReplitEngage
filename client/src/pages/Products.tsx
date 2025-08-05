@@ -75,6 +75,84 @@ export default function Products() {
     window.location.href = `/products/${product.id}`;
   };
 
+  const handleRequestQuote = (product: Product) => {
+    const supportEmail = "support@asafe.ae";
+    const subject = `Quote Request: ${product.name} - A-SAFE Product Inquiry`;
+    
+    const emailBody = `Dear A-SAFE Sales Team,
+
+I am interested in requesting a quote for the following product:
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PRODUCT DETAILS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Product Name: ${product.name}
+Product ID: ${product.id}
+Category: ${product.category.replace('-', ' ').toUpperCase()}
+${product.subcategory ? `Subcategory: ${product.subcategory.replace('-', ' ').toUpperCase()}` : ''}
+
+Impact Rating: ${product.impactRating.toLocaleString()}J
+Listed Price: ${product.currency} ${product.price}
+
+${product.specifications ? `
+SPECIFICATIONS:
+${Object.entries(product.specifications).map(([key, value]) => 
+  `• ${key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}: ${value}`
+).join('\n')}` : ''}
+
+${product.features && product.features.length > 0 ? `
+KEY FEATURES:
+${product.features.map(feature => `• ${feature}`).join('\n')}` : ''}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PROJECT REQUIREMENTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Quantity Required: [Please specify]
+Project Location: [Please specify]
+Installation Timeline: [Please specify]
+Specific Application: [Please describe your safety requirements]
+
+Additional Requirements or Questions:
+[Please add any specific questions or requirements here]
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONTACT INFORMATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Company: [Your Company Name]
+Contact Person: [Your Name]
+Phone: [Your Phone Number]
+Email: [Your Email Address]
+Preferred Contact Method: [Email/Phone]
+
+I would appreciate receiving:
+☐ Detailed quotation with pricing tiers
+☐ Technical specifications and installation guide
+☐ Case studies for similar applications
+☐ Site visit for assessment (if applicable)
+☐ Training information for installation team
+
+Thank you for your time and I look forward to hearing from you soon.
+
+Best regards,
+[Your Name]
+
+────────────────────────────────────────────────────────
+This inquiry was generated from A-SAFE ENGAGE Customer Portal
+Product Link: ${window.location.origin}/products/${product.id}
+Inquiry Date: ${new Date().toLocaleDateString('en-GB', { 
+  weekday: 'long', 
+  year: 'numeric', 
+  month: 'long', 
+  day: 'numeric' 
+})}`;
+
+    const mailtoUrl = `mailto:${supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
+    window.location.href = mailtoUrl;
+  };
+
   // If viewing individual product
   if (productId) {
     if (isLoadingProduct) {
@@ -193,7 +271,11 @@ export default function Products() {
 
               {/* Actions */}
               <div className="flex gap-4">
-                <Button className="bg-yellow-400 hover:bg-yellow-500 text-black flex-1">
+                <Button 
+                  className="bg-yellow-400 hover:bg-yellow-500 text-black flex-1"
+                  onClick={() => handleRequestQuote(individualProduct)}
+                  data-testid="request-quote-button"
+                >
                   Request Quote
                 </Button>
                 {individualProduct.technicalSheetUrl && (
@@ -389,6 +471,7 @@ export default function Products() {
                   key={product.id}
                   product={product}
                   onViewDetails={handleProductDetails}
+                  onRequestQuote={handleRequestQuote}
                 />
               ))}
             </div>
