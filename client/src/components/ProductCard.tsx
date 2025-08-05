@@ -108,7 +108,7 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
           {product.price ? (
             <div className="text-center">
               <span className="text-yellow-600 font-bold text-lg" data-testid={`product-price-${product.id}`}>
-                {product.currency} {parseFloat(product.price).toLocaleString()}
+                AED {parseFloat(product.price).toLocaleString()}
               </span>
             </div>
           ) : (
