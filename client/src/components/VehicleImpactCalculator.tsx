@@ -31,7 +31,7 @@ export function VehicleImpactCalculator() {
     vehicleMass: 2000,
     loadMass: 500,
     speed: 5,
-    speedUnit: "mph",
+    speedUnit: "kmh",
     impactAngle: 90,
   });
 
