@@ -14,7 +14,7 @@ export default function Resources() {
   const [searchTerm, setSearchTerm] = useState("");
   const queryClient = useQueryClient();
 
-  const { data: resources, isLoading, error } = useQuery({
+  const { data: resources = [], isLoading, error } = useQuery<Resource[]>({
     queryKey: ["/api/resources", selectedCategory],
   });
 
@@ -31,10 +31,24 @@ export default function Resources() {
 
   const categories = [
     { 
-      value: "installation-guides", 
-      label: "Installation Guides", 
-      icon: Wrench,
-      description: "Step-by-step installation procedures for all products",
+      value: "technical-specs", 
+      label: "Product Catalogs & Specs", 
+      icon: FileText,
+      description: "Complete product guides, technical specifications, and detailed drawings",
+      color: "bg-orange-100 text-orange-800"
+    },
+    { 
+      value: "pricing", 
+      label: "Pricing Guides", 
+      icon: ClipboardList,
+      description: "Official pricing documents and cost estimation guides",
+      color: "bg-green-100 text-green-800"
+    },
+    { 
+      value: "case-studies", 
+      label: "Project Examples", 
+      icon: Shield,
+      description: "Real project quotes and implementation case studies",
       color: "bg-blue-100 text-blue-800"
     },
     { 
@@ -42,21 +56,21 @@ export default function Resources() {
       label: "PAS 13 Certificates", 
       icon: Shield,
       description: "Official testing certifications and compliance documents",
-      color: "bg-green-100 text-green-800"
+      color: "bg-purple-100 text-purple-800"
+    },
+    { 
+      value: "installation-guides", 
+      label: "Installation Guides", 
+      icon: Wrench,
+      description: "Step-by-step installation procedures and best practices",
+      color: "bg-cyan-100 text-cyan-800"
     },
     { 
       value: "safety-templates", 
       label: "Safety Templates", 
       icon: ClipboardList,
-      description: "Risk assessment forms and safety checklists",
-      color: "bg-purple-100 text-purple-800"
-    },
-    { 
-      value: "technical-specs", 
-      label: "Technical Specifications", 
-      icon: FileText,
-      description: "Detailed product specifications and drawings",
-      color: "bg-orange-100 text-orange-800"
+      description: "Risk assessment forms, safety checklists, and compliance templates",
+      color: "bg-yellow-100 text-yellow-800"
     },
   ];
 
@@ -65,13 +79,13 @@ export default function Resources() {
     await trackDownloadMutation.mutateAsync(resource.id);
   };
 
-  const filteredResources = resources?.filter((resource: Resource) => {
+  const filteredResources = resources.filter((resource: Resource) => {
     const matchesSearch = !searchTerm || 
       resource.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       resource.description?.toLowerCase().includes(searchTerm.toLowerCase());
     
     return matchesSearch;
-  }) || [];
+  });
 
   if (error) {
     return (
@@ -266,7 +280,7 @@ export default function Resources() {
           <Card className="text-center">
             <CardContent className="p-4">
               <div className="text-2xl font-bold text-black mb-1">
-                {resources?.reduce((total: number, r: Resource) => total + (r.downloadCount || 0), 0) || 0}
+                {resources.reduce((total: number, r: Resource) => total + (r.downloadCount || 0), 0)}
               </div>
               <p className="text-xs text-gray-600">Total Downloads</p>
             </CardContent>
@@ -275,7 +289,7 @@ export default function Resources() {
           <Card className="text-center">
             <CardContent className="p-4">
               <div className="text-2xl font-bold text-black mb-1">
-                {resources?.filter((r: Resource) => r.category === 'installation-guides').length || 0}
+                {resources.filter((r: Resource) => r.category === 'installation-guides').length}
               </div>
               <p className="text-xs text-gray-600">Installation Guides</p>
             </CardContent>
@@ -284,7 +298,7 @@ export default function Resources() {
           <Card className="text-center">
             <CardContent className="p-4">
               <div className="text-2xl font-bold text-black mb-1">
-                {resources?.filter((r: Resource) => r.category === 'certificates').length || 0}
+                {resources.filter((r: Resource) => r.category === 'certificates').length}
               </div>
               <p className="text-xs text-gray-600">Certificates</p>
             </CardContent>
@@ -293,7 +307,7 @@ export default function Resources() {
           <Card className="text-center">
             <CardContent className="p-4">
               <div className="text-2xl font-bold text-black mb-1">
-                {resources?.filter((r: Resource) => r.category === 'technical-specs').length || 0}
+                {resources.filter((r: Resource) => r.category === 'technical-specs').length}
               </div>
               <p className="text-xs text-gray-600">Technical Specs</p>
             </CardContent>
