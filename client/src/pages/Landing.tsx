@@ -9,18 +9,23 @@ export default function Landing() {
       {/* Header */}
       <header className="bg-white text-black shadow-lg sticky top-0 z-50">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-3 items-center h-16 w-full">
-            <div className="flex items-center justify-start">
+          <div className="flex items-center h-16 w-full">
+            {/* Logo */}
+            <div className="flex items-center flex-shrink-0">
               <img 
                 src="/asafe-logo.jpeg" 
                 alt="A-SAFE Logo" 
                 className="h-10 w-auto"
               />
             </div>
-            <div className="flex justify-center">
-              <h1 className="text-2xl font-bold leading-tight text-gray-600" data-testid="brand-title">ENGAGE</h1>
+
+            {/* Centered ENGAGE Title */}
+            <div className="flex-1 flex justify-center">
+              <h1 className="text-2xl font-bold leading-tight text-gray-600 ml-4" data-testid="brand-title">ENGAGE</h1>
             </div>
-            <div className="flex justify-end">
+
+            {/* Sign In Button */}
+            <div className="flex items-center">
               <Button 
                 asChild 
                 className="bg-yellow-400 text-black hover:bg-yellow-500 whitespace-nowrap"
