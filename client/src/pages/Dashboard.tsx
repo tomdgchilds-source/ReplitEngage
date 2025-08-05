@@ -50,6 +50,12 @@ export default function Dashboard() {
     enabled: isAuthenticated,
   });
 
+  const { data: resources } = useQuery({
+    queryKey: ["/api/resources"],
+    retry: false,
+    enabled: isAuthenticated,
+  });
+
   useEffect(() => {
     if (ordersError && isUnauthorizedError(ordersError as Error)) {
       toast({
@@ -157,7 +163,9 @@ export default function Dashboard() {
                 </div>
                 <div className="ml-4">
                   <p className="text-gray-600 text-sm">Resource Downloads</p>
-                  <p className="text-2xl font-bold text-black">47</p>
+                  <p className="text-2xl font-bold text-black" data-testid="stat-downloads">
+                    {resources?.reduce((total: number, r: any) => total + (r.downloadCount || 0), 0) || 0}
+                  </p>
                 </div>
               </div>
             </CardContent>
