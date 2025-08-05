@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "../hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ import {
   FileText
 } from "lucide-react";
 import { Link } from "wouter";
-import { isUnauthorizedError } from "@/lib/authUtils";
+import { isUnauthorizedError } from "../lib/authUtils";
 import type { Order } from "@shared/schema";
 
 export default function Dashboard() {
@@ -235,7 +235,7 @@ export default function Dashboard() {
                   ))}
                   <div className="pt-2">
                     <Button variant="outline" className="w-full" asChild>
-                      <Link href="/orders">View All Orders</Link>
+                      <Link href="/dashboard">View All Orders</Link>
                     </Button>
                   </div>
                 </div>
