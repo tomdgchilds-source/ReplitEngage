@@ -56,6 +56,7 @@ export default function Products() {
 
   const categories = [
     { value: "pedestrian-guardrails", label: "Pedestrian Guardrails" },
+    { value: "pedestrian-barriers", label: "Pedestrian Barriers" },
     { value: "traffic-guardrails", label: "Traffic Guardrails" },
     { value: "column-protection", label: "Column Protection" },
     { value: "kerb-guardrails", label: "Kerb Guardrails" },
@@ -432,13 +433,13 @@ Inquiry Date: ${new Date().toLocaleDateString('en-GB', {
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedCategory("pedestrian-guardrails")}>
+          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedCategory("pedestrian-barriers")}>
             <CardContent className="p-6 text-center">
               <div className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Package className="h-8 w-8 text-white" />
               </div>
-              <h3 className="font-bold text-black mb-2">Pedestrian Guardrails</h3>
-              <p className="text-sm text-gray-600">Segregate pedestrians and define walkways</p>
+              <h3 className="font-bold text-black mb-2">Pedestrian Barriers</h3>
+              <p className="text-sm text-gray-600">Dual-purpose protection for pedestrians and traffic</p>
             </CardContent>
           </Card>
 
