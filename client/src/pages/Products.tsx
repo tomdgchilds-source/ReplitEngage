@@ -154,7 +154,7 @@ export default function Products() {
               <Card>
                 <CardContent className="p-6">
                   <img
-                    src={individualProduct.imageUrl}
+                    src={individualProduct.imageUrl || ''}
                     alt={individualProduct.name}
                     className="w-full h-96 object-contain rounded-lg bg-gray-50"
                   />
@@ -192,12 +192,12 @@ export default function Products() {
                     </div>
                     <div>
                       <p className="font-semibold">Price:</p>
-                      <p className="text-green-600 font-bold">{individualProduct.currency} {parseFloat(individualProduct.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                      <p className="text-green-600 font-bold">{individualProduct.currency} {individualProduct.price ? parseFloat(individualProduct.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}</p>
                     </div>
-                    {individualProduct.specifications && typeof individualProduct.specifications === 'object' && individualProduct.specifications && Object.entries(individualProduct.specifications as Record<string, any>).map(([key, value]) => (
+                    {individualProduct.specifications && typeof individualProduct.specifications === 'object' && individualProduct.specifications && Object.entries(individualProduct.specifications as Record<string, string>).map(([key, value]) => (
                       <div key={key}>
                         <p className="font-semibold">{key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}:</p>
-                        <p>{String(value)}</p>
+                        <p>{value}</p>
                       </div>
                     ))}
                   </div>
@@ -225,7 +225,7 @@ export default function Products() {
 
               {/* Actions */}
               <div className="flex gap-4">
-                <AddToCartModal product={individualProduct}>
+                <AddToCartModal product={individualProduct as any}>
                   <Button 
                     variant="outline" 
                     className="flex-1"
@@ -361,48 +361,7 @@ export default function Products() {
           </CardContent>
         </Card>
 
-        {/* Product Categories Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedCategory("traffic-guardrails")}>
-            <CardContent className="p-6 text-center">
-              <div className="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Zap className="h-8 w-8 text-black" />
-              </div>
-              <h3 className="font-bold text-black mb-2">Traffic Guardrails</h3>
-              <p className="text-sm text-gray-600">Protect machinery and equipment from vehicle impacts</p>
-            </CardContent>
-          </Card>
 
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedCategory("pedestrian-barriers")}>
-            <CardContent className="p-6 text-center">
-              <div className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Package className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="font-bold text-black mb-2">Pedestrian Barriers</h3>
-              <p className="text-sm text-gray-600">Dual-purpose protection for pedestrians and traffic</p>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedCategory("bollards")}>
-            <CardContent className="p-6 text-center">
-              <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Package className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="font-bold text-black mb-2">Bollards</h3>
-              <p className="text-sm text-gray-600">Flexible impact-absorbing protection</p>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => setSelectedCategory("column-protection")}>
-            <CardContent className="p-6 text-center">
-              <div className="w-16 h-16 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Package className="h-8 w-8 text-white" />
-              </div>
-              <h3 className="font-bold text-black mb-2">Column Protection</h3>
-              <p className="text-sm text-gray-600">Protect vulnerable building supports</p>
-            </CardContent>
-          </Card>
-        </div>
 
         {/* Products Grid */}
         {isLoading ? (
@@ -522,7 +481,7 @@ export default function Products() {
           isOpen={quoteModalOpen}
           onClose={() => setQuoteModalOpen(false)}
           product={selectedProduct}
-          user={user}
+          user={user as any}
         />
       )}
     </div>

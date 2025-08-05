@@ -75,6 +75,9 @@ Preferred communication style: Simple, everyday language.
 - **Enhanced Joule Rating Format**: Added thousand separators (commas) to all impact ratings for improved readability (e.g., "41,000J")
 - **Product Catalog Update**: Removed discontinued eFlex Double Traffic barrier from product database and pricing data following A-SAFE product line updates
 - **Price Formatting Enhancement**: Implemented thousand comma separators across all price displays (cart, product cards, quotes, dashboard) for professional currency formatting
+- **Product Catalog Reorganization**: Redistributed 15 products across 5 active categories with proper dual-purpose product entries in both traffic and pedestrian sections
+- **Category Navigation Cleanup**: Removed redundant category overview blocks from products page since category filters are available in the filter dropdown
+- **Product Ordering Enhancement**: Products now display in ascending order by impact rating (lowest to highest joule ratings) for better user experience
 
 ## External Dependencies
 

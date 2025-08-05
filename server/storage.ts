@@ -179,7 +179,7 @@ export class DatabaseStorage implements IStorage {
       ));
     }
     
-    return await query;
+    return await query.orderBy(products.impactRating);
   }
 
   async getProduct(id: string): Promise<Product | undefined> {
