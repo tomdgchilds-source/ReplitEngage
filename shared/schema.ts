@@ -66,7 +66,7 @@ export const products = pgTable("products", {
   heightMin: integer("height_min"), // Minimum height in mm
   heightMax: integer("height_max"), // Maximum height in mm
   price: decimal("price", { precision: 10, scale: 2 }),
-  currency: varchar("currency").default("SAR"),
+  currency: varchar("currency").default("AED"),
   imageUrl: varchar("image_url"),
   technicalSheetUrl: varchar("technical_sheet_url"),
   applications: jsonb("applications"), // Array of application areas
@@ -193,7 +193,7 @@ export const productPricing = pgTable("product_pricing", {
   tier3Max: varchar("tier3_max").notNull(),
   tier3Price: varchar("tier3_price").notNull(),
   tier4Min: varchar("tier4_min").notNull(), // 20+ meters
-  tier4Max: varchar("tier4_max"),
+  tier4Max: varchar("tier4_max").notNull(),
   tier4Price: varchar("tier4_price").notNull(),
   currency: varchar("currency").notNull().default("AED"),
   isActive: boolean("is_active").default(true),
