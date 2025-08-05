@@ -57,11 +57,9 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
           <Badge variant="outline" className="text-xs">
             {product.category}
           </Badge>
-          {product.heightMin && product.heightMax && (
+          {product.heightMax && (
             <Badge className="bg-blue-500 text-white text-xs">
-              Height: {product.heightMin === product.heightMax 
-                ? `${product.heightMin}mm` 
-                : `${product.heightMin}-${product.heightMax}mm`}
+              Height: {product.heightMax}mm
             </Badge>
           )}
           {product.subcategory && (

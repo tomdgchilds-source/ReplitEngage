@@ -340,11 +340,9 @@ export function VehicleImpactCalculator() {
                                 {product.impactRating.toLocaleString()}J
                               </span>
                             )}
-                            {product.heightMin && product.heightMax && (
+                            {product.heightMax && (
                               <span className="text-xs px-2 py-1 bg-blue-500 text-white rounded font-bold">
-                                {product.heightMin === product.heightMax 
-                                  ? `${product.heightMin}mm` 
-                                  : `${product.heightMin}-${product.heightMax}mm`} Height
+                                {product.heightMax}mm Height
                               </span>
                             )}
                           </div>

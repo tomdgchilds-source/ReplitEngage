@@ -71,6 +71,8 @@ Preferred communication style: Simple, everyday language.
 - **Missing Products Added**: Added authentic cold storage variants, RackEnd+ barriers, height restrictors, and ground-level traffic barriers with correct A-SAFE imagery
 - **Cart Functionality Restored**: Fixed add to cart issues with proper 0.2m meter increments and authentic AED pricing from official A-SAFE pricing document
 - **Expanded Product Catalog**: Now includes 17 authentic A-SAFE products including specialized cold storage and warehouse protection solutions
+- **Simplified Height Display**: Removed minimum height values, now displaying only maximum height for cleaner product specifications
+- **Enhanced Joule Rating Format**: Added thousand separators (commas) to all impact ratings for improved readability (e.g., "41,000J")
 
 ## External Dependencies
 

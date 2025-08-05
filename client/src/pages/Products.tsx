@@ -182,10 +182,8 @@ export default function Products() {
                     <div>
                       <p className="font-semibold">Height (Impact Zone):</p>
                       <p className="text-blue-600 font-bold">
-                        {individualProduct.heightMin && individualProduct.heightMax
-                          ? individualProduct.heightMin === individualProduct.heightMax
-                            ? `${individualProduct.heightMin}mm`
-                            : `${individualProduct.heightMin}-${individualProduct.heightMax}mm`
+                        {individualProduct.heightMax 
+                          ? `${individualProduct.heightMax}mm`
                           : 'Not specified'
                         }
                       </p>
