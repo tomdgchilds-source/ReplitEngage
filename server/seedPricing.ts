@@ -284,6 +284,63 @@ const asafePricingAED = [
     tier4Max: "999",
     tier4Price: "510.06",
     currency: "AED"
+  },
+  
+  // New product categories - Bollards
+  {
+    productName: "RackEnd+ Static Bollard",
+    pricingType: "standard_item",
+    tier1Min: "1",
+    tier1Max: "5",
+    tier1Price: "850.00",
+    tier2Min: "5",
+    tier2Max: "20",
+    tier2Price: "765.00",
+    tier3Min: "20",
+    tier3Max: "50",
+    tier3Price: "680.00",
+    tier4Min: "50",
+    tier4Max: "999",
+    tier4Price: "595.00",
+    currency: "AED"
+  },
+  
+  // Column Protection
+  {
+    productName: "Atlas Column Protector",
+    pricingType: "standard_item",
+    tier1Min: "1",
+    tier1Max: "3",
+    tier1Price: "1875.00",
+    tier2Min: "3",
+    tier2Max: "10",
+    tier2Price: "1687.50",
+    tier3Min: "10",
+    tier3Max: "25",
+    tier3Price: "1500.00",
+    tier4Min: "25",
+    tier4Max: "999",
+    tier4Price: "1312.50",
+    currency: "AED"
+  },
+  
+  // Wall Guards
+  {
+    productName: "Verge Wall Guard",
+    pricingType: "linear_meter",
+    tier1Min: "1",
+    tier1Max: "3",
+    tier1Price: "425.00",
+    tier2Min: "3",
+    tier2Max: "15",
+    tier2Price: "382.50",
+    tier3Min: "15",
+    tier3Max: "30",
+    tier3Price: "340.00",
+    tier4Min: "30",
+    tier4Max: "999",
+    tier4Price: "297.50",
+    currency: "AED"
   }
 ];
 

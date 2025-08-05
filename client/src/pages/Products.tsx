@@ -59,15 +59,13 @@ export default function Products() {
   });
 
   const categories = [
-    { value: "pedestrian-guardrails", label: "Pedestrian Guardrails" },
+    { value: "traffic-barriers", label: "Traffic Barriers" },
     { value: "pedestrian-barriers", label: "Pedestrian Barriers" },
-    { value: "traffic-guardrails", label: "Traffic Guardrails" },
-    { value: "column-protection", label: "Column Protection" },
-    { value: "kerb-guardrails", label: "Kerb Guardrails" },
-    { value: "gates", label: "Gates & Access Control" },
     { value: "bollards", label: "Bollards" },
+    { value: "column-protection", label: "Column Protection" },
     { value: "wall-guards", label: "Wall Guards" },
     { value: "rack-protection", label: "Rack Protection" },
+    { value: "gates", label: "Gates & Access Control" },
   ];
 
   const industries = [
