@@ -160,7 +160,31 @@ export class DatabaseStorage implements IStorage {
 
   // Product operations
   async getProducts(filters?: { category?: string; industry?: string; search?: string }): Promise<Product[]> {
-    let query = db.select().from(products).where(eq(products.isActive, true));
+    let query = db
+      .select({
+        id: products.id,
+        name: products.name,
+        category: products.category,
+        subcategory: products.subcategory,
+        description: products.description,
+        specifications: products.specifications,
+        impactRating: products.impactRating,
+        heightMin: products.heightMin,
+        heightMax: products.heightMax,
+        price: productPricing.tier1Price,
+        currency: products.currency,
+        imageUrl: products.imageUrl,
+        technicalSheetUrl: products.technicalSheetUrl,
+        applications: products.applications,
+        industries: products.industries,
+        features: products.features,
+        isActive: products.isActive,
+        createdAt: products.createdAt,
+        updatedAt: products.updatedAt,
+      })
+      .from(products)
+      .leftJoin(productPricing, eq(products.name, productPricing.productName))
+      .where(eq(products.isActive, true));
     
     if (filters?.category) {
       query = query.where(and(
@@ -183,9 +207,31 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getProduct(id: string): Promise<Product | undefined> {
-    const [product] = await db.select().from(products).where(
-      and(eq(products.id, id), eq(products.isActive, true))
-    );
+    const [product] = await db
+      .select({
+        id: products.id,
+        name: products.name,
+        category: products.category,
+        subcategory: products.subcategory,
+        description: products.description,
+        specifications: products.specifications,
+        impactRating: products.impactRating,
+        heightMin: products.heightMin,
+        heightMax: products.heightMax,
+        price: productPricing.tier1Price,
+        currency: products.currency,
+        imageUrl: products.imageUrl,
+        technicalSheetUrl: products.technicalSheetUrl,
+        applications: products.applications,
+        industries: products.industries,
+        features: products.features,
+        isActive: products.isActive,
+        createdAt: products.createdAt,
+        updatedAt: products.updatedAt,
+      })
+      .from(products)
+      .leftJoin(productPricing, eq(products.name, productPricing.productName))
+      .where(and(eq(products.id, id), eq(products.isActive, true)));
     return product;
   }
 
