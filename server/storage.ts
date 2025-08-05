@@ -6,6 +6,7 @@ import {
   resources,
   faqs,
   impactCalculations,
+  quoteRequests,
   type User,
   type UpsertUser,
   type Order,
@@ -20,6 +21,8 @@ import {
   type InsertFaq,
   type ImpactCalculation,
   type InsertImpactCalculation,
+  type QuoteRequest,
+  type InsertQuoteRequest,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, or, sql } from "drizzle-orm";
@@ -68,6 +71,15 @@ export interface IStorage {
   // Impact Calculation operations
   saveImpactCalculation(calculation: InsertImpactCalculation): Promise<ImpactCalculation>;
   getUserCalculations(userId: string): Promise<ImpactCalculation[]>;
+  
+  // Quote Request operations
+  createQuoteRequest(quoteRequest: InsertQuoteRequest): Promise<QuoteRequest>;
+  getUserQuoteRequests(userId: string): Promise<QuoteRequest[]>;
+  getAllQuoteRequests(): Promise<QuoteRequest[]>;
+  getQuoteRequest(id: string): Promise<QuoteRequest | undefined>;
+  updateQuoteRequestStatus(id: string, status: string): Promise<QuoteRequest>;
+  getQuoteRequestsByStatus(status: string): Promise<QuoteRequest[]>;
+  getQuoteRequestStats(): Promise<{ total: number; pending: number; inProgress: number; completed: number }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1662,6 +1674,84 @@ export class DatabaseStorage implements IStorage {
       .where(eq(impactCalculations.userId, userId))
       .orderBy(desc(impactCalculations.createdAt))
       .limit(50);
+  }
+
+  // Quote Request operations
+  async createQuoteRequest(quoteRequest: InsertQuoteRequest): Promise<QuoteRequest> {
+    const [result] = await db
+      .insert(quoteRequests)
+      .values(quoteRequest)
+      .returning();
+    return result;
+  }
+
+  async getUserQuoteRequests(userId: string): Promise<QuoteRequest[]> {
+    return await db
+      .select()
+      .from(quoteRequests)
+      .where(eq(quoteRequests.userId, userId))
+      .orderBy(desc(quoteRequests.createdAt));
+  }
+
+  async getAllQuoteRequests(): Promise<QuoteRequest[]> {
+    return await db
+      .select()
+      .from(quoteRequests)
+      .orderBy(desc(quoteRequests.createdAt));
+  }
+
+  async getQuoteRequest(id: string): Promise<QuoteRequest | undefined> {
+    const [result] = await db
+      .select()
+      .from(quoteRequests)
+      .where(eq(quoteRequests.id, id));
+    return result || undefined;
+  }
+
+  async updateQuoteRequestStatus(id: string, status: string): Promise<QuoteRequest> {
+    const [result] = await db
+      .update(quoteRequests)
+      .set({ 
+        status, 
+        updatedAt: new Date() 
+      })
+      .where(eq(quoteRequests.id, id))
+      .returning();
+    return result;
+  }
+
+  async getQuoteRequestsByStatus(status: string): Promise<QuoteRequest[]> {
+    return await db
+      .select()
+      .from(quoteRequests)
+      .where(eq(quoteRequests.status, status))
+      .orderBy(desc(quoteRequests.createdAt));
+  }
+
+  async getQuoteRequestStats(): Promise<{ total: number; pending: number; inProgress: number; completed: number }> {
+    const stats = await db
+      .select({
+        status: quoteRequests.status,
+        count: sql<number>`count(*)`.as('count')
+      })
+      .from(quoteRequests)
+      .groupBy(quoteRequests.status);
+
+    const result = {
+      total: 0,
+      pending: 0,
+      inProgress: 0,
+      completed: 0,
+    };
+
+    stats.forEach(stat => {
+      result.total += stat.count;
+      if (stat.status === 'pending') result.pending = stat.count;
+      if (stat.status === 'in_progress') result.inProgress = stat.count;
+      if (stat.status === 'completed') result.completed = stat.count;
+    });
+
+    return result;
   }
 }
 

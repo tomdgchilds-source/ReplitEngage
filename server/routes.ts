@@ -8,7 +8,8 @@ import {
   insertCaseStudySchema,
   insertResourceSchema,
   insertFaqSchema,
-  insertImpactCalculationSchema 
+  insertImpactCalculationSchema,
+  insertQuoteRequestSchema
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -380,6 +381,108 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.error("Error creating FAQ:", error);
       res.status(500).json({ message: "Failed to create FAQ" });
+    }
+  });
+
+  // Quote Request routes
+  app.post('/api/quote-requests', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      const validatedData = insertQuoteRequestSchema.parse({
+        ...req.body,
+        userId,
+        contactPerson: `${user?.firstName || ''} ${user?.lastName || ''}`.trim(),
+        contactEmail: user?.email || '',
+        company: user?.company || '',
+      });
+      
+      const quoteRequest = await storage.createQuoteRequest(validatedData);
+      res.json(quoteRequest);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid quote request data", errors: error.errors });
+      }
+      console.error("Error creating quote request:", error);
+      res.status(500).json({ message: "Failed to create quote request" });
+    }
+  });
+
+  app.get('/api/quote-requests', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const quoteRequests = await storage.getUserQuoteRequests(userId);
+      res.json(quoteRequests);
+    } catch (error) {
+      console.error("Error fetching quote requests:", error);
+      res.status(500).json({ message: "Failed to fetch quote requests" });
+    }
+  });
+
+  app.get('/api/quote-requests/stats', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      
+      if (user?.role === 'admin') {
+        // Admin can see all stats
+        const stats = await storage.getQuoteRequestStats();
+        res.json(stats);
+      } else {
+        // Regular users see their own stats
+        const userRequests = await storage.getUserQuoteRequests(userId);
+        const stats = {
+          total: userRequests.length,
+          pending: userRequests.filter(r => r.status === 'pending').length,
+          inProgress: userRequests.filter(r => r.status === 'in_progress').length,
+          completed: userRequests.filter(r => r.status === 'completed').length,
+        };
+        res.json(stats);
+      }
+    } catch (error) {
+      console.error("Error fetching quote request stats:", error);
+      res.status(500).json({ message: "Failed to fetch quote request stats" });
+    }
+  });
+
+  // Admin quote request routes
+  app.get('/api/admin/quote-requests', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { status } = req.query;
+      let quoteRequests;
+      
+      if (status && status !== 'all') {
+        quoteRequests = await storage.getQuoteRequestsByStatus(status as string);
+      } else {
+        quoteRequests = await storage.getAllQuoteRequests();
+      }
+      
+      res.json(quoteRequests);
+    } catch (error) {
+      console.error("Error fetching admin quote requests:", error);
+      res.status(500).json({ message: "Failed to fetch quote requests" });
+    }
+  });
+
+  app.put('/api/admin/quote-requests/:id/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { status } = req.body;
+      const updatedRequest = await storage.updateQuoteRequestStatus(req.params.id, status);
+      res.json(updatedRequest);
+    } catch (error) {
+      console.error("Error updating quote request status:", error);
+      res.status(500).json({ message: "Failed to update quote request status" });
     }
   });
 

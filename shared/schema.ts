@@ -135,6 +135,32 @@ export const impactCalculations = pgTable("impact_calculations", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Quote Requests table
+export const quoteRequests = pgTable("quote_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  productId: varchar("product_id").notNull(),
+  productName: varchar("product_name").notNull(),
+  productCategory: varchar("product_category").notNull(),
+  impactRating: integer("impact_rating").notNull(),
+  price: varchar("price").notNull(),
+  currency: varchar("currency").notNull(),
+  requestMethod: varchar("request_method").notNull(), // 'email' or 'whatsapp'
+  quantity: varchar("quantity"),
+  projectLocation: varchar("project_location"),
+  timeline: varchar("timeline"),
+  specificApplication: text("specific_application"),
+  additionalRequirements: text("additional_requirements"),
+  contactPerson: varchar("contact_person").notNull(),
+  contactEmail: varchar("contact_email").notNull(),
+  company: varchar("company"),
+  phone: varchar("phone"),
+  preferredContact: varchar("preferred_contact"),
+  status: varchar("status").notNull().default("pending"), // 'pending', 'in_progress', 'quoted', 'completed'
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Create insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -177,6 +203,12 @@ export const insertImpactCalculationSchema = createInsertSchema(impactCalculatio
   createdAt: true,
 });
 
+export const insertQuoteRequestSchema = createInsertSchema(quoteRequests).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -192,3 +224,5 @@ export type InsertFaq = z.infer<typeof insertFaqSchema>;
 export type Faq = typeof faqs.$inferSelect;
 export type InsertImpactCalculation = z.infer<typeof insertImpactCalculationSchema>;
 export type ImpactCalculation = typeof impactCalculations.$inferSelect;
+export type InsertQuoteRequest = z.infer<typeof insertQuoteRequestSchema>;
+export type QuoteRequest = typeof quoteRequests.$inferSelect;

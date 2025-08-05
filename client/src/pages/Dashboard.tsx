@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { isUnauthorizedError } from "../lib/authUtils";
-import type { Order } from "@shared/schema";
+import type { Order, QuoteRequest } from "@shared/schema";
 
 export default function Dashboard() {
   const { user, isLoading, isAuthenticated } = useAuth();
@@ -52,6 +52,18 @@ export default function Dashboard() {
 
   const { data: resources } = useQuery({
     queryKey: ["/api/resources"],
+    retry: false,
+    enabled: isAuthenticated,
+  });
+
+  const { data: quoteRequests } = useQuery({
+    queryKey: ["/api/quote-requests"],
+    retry: false,
+    enabled: isAuthenticated,
+  });
+
+  const { data: quoteStats } = useQuery({
+    queryKey: ["/api/quote-requests/stats"],
     retry: false,
     enabled: isAuthenticated,
   });
@@ -122,7 +134,7 @@ export default function Dashboard() {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
           <Card className="hover:shadow-lg transition-shadow">
             <CardContent className="p-6">
               <div className="flex items-center">
@@ -181,6 +193,22 @@ export default function Dashboard() {
                   <p className="text-gray-600 text-sm">Impact Calculations</p>
                   <p className="text-2xl font-bold text-black" data-testid="stat-calculations">
                     {calculations?.length || 0}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:shadow-lg transition-shadow">
+            <CardContent className="p-6">
+              <div className="flex items-center">
+                <div className="p-3 bg-orange-500 rounded-full">
+                  <FileText className="h-6 w-6 text-white" />
+                </div>
+                <div className="ml-4">
+                  <p className="text-gray-600 text-sm">Quote Requests</p>
+                  <p className="text-2xl font-bold text-black" data-testid="stat-quote-requests">
+                    {quoteStats?.total || 0}
                   </p>
                 </div>
               </div>
@@ -309,6 +337,40 @@ export default function Dashboard() {
                     <Button variant="outline" size="sm" asChild>
                       <Link href="/calculator">Recalculate</Link>
                     </Button>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Recent Quote Requests */}
+        {quoteRequests && quoteRequests.length > 0 && (
+          <Card className="mt-8">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5" />
+                Recent Quote Requests
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {quoteRequests.slice(0, 5).map((quote: QuoteRequest) => (
+                  <div key={quote.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex-1">
+                      <p className="font-semibold text-black">
+                        {quote.productName}
+                      </p>
+                      <p className="text-sm text-gray-600">
+                        Quantity: {quote.quantity} • Method: {quote.requestMethod}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {new Date(quote.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <Badge variant="secondary">
+                      {quote.requestMethod === 'whatsapp' ? 'WhatsApp' : 'Email'}
+                    </Badge>
                   </div>
                 ))}
               </div>

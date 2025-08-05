@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Search, Filter, Package, Zap, ArrowLeft, ExternalLink } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
+import { QuoteRequestModal } from "@/components/QuoteRequestModal";
 import { useAuth } from "../hooks/useAuth";
 import type { Product } from "@shared/schema";
 
@@ -18,6 +19,8 @@ export default function Products() {
   const [tempSearchTerm, setTempSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedIndustry, setSelectedIndustry] = useState("all");
+  const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   
   // Get authenticated user data for quote requests
   const { user } = useAuth();
@@ -82,88 +85,8 @@ export default function Products() {
   };
 
   const handleRequestQuote = (product: Product) => {
-    const supportEmail = "support@asafe.ae";
-    const subject = `Quote Request: ${product.name} - A-SAFE Product Inquiry`;
-    
-    // Extract user information from authenticated user
-    const userFirstName = user?.firstName || '[First Name]';
-    const userLastName = user?.lastName || '[Last Name]';
-    const userEmail = user?.email || '[Email Address]';
-    const userFullName = `${userFirstName} ${userLastName}`.trim();
-    
-    const emailBody = `Dear A-SAFE Sales Team,
-
-I am interested in requesting a quote for the following product:
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-PRODUCT DETAILS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Product Name: ${product.name}
-Product ID: ${product.id}
-Category: ${product.category.replace('-', ' ').toUpperCase()}
-${product.subcategory ? `Subcategory: ${product.subcategory.replace('-', ' ').toUpperCase()}` : ''}
-
-Impact Rating: ${product.impactRating.toLocaleString()}J
-Listed Price: ${product.currency} ${product.price}
-
-${product.specifications ? `
-SPECIFICATIONS:
-${Object.entries(product.specifications).map(([key, value]) => 
-  `• ${key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}: ${value}`
-).join('\n')}` : ''}
-
-${product.features && product.features.length > 0 ? `
-KEY FEATURES:
-${product.features.map(feature => `• ${feature}`).join('\n')}` : ''}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-PROJECT REQUIREMENTS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Quantity Required: [Please specify]
-Project Location: [Please specify]
-Installation Timeline: [Please specify]
-Specific Application: [Please describe your safety requirements]
-
-Additional Requirements or Questions:
-[Please add any specific questions or requirements here]
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-CONTACT INFORMATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Contact Person: ${userFullName}
-Email: ${userEmail}
-Company: ${user?.company || '[Your Company Name]'}
-Phone: [Your Phone Number]
-Preferred Contact Method: [Email/Phone]
-
-I would appreciate receiving:
-☐ Detailed quotation with pricing tiers
-☐ Technical specifications and installation guide
-☐ Case studies for similar applications
-☐ Site visit for assessment (if applicable)
-☐ Training information for installation team
-
-Thank you for your time and I look forward to hearing from you soon.
-
-Best regards,
-${userFullName}
-
-────────────────────────────────────────────────────────
-This inquiry was generated from A-SAFE ENGAGE Customer Portal
-Customer ID: ${user?.id || 'N/A'}
-Product Link: ${window.location.origin}/products/${product.id}
-Inquiry Date: ${new Date().toLocaleDateString('en-GB', { 
-  weekday: 'long', 
-  year: 'numeric', 
-  month: 'long', 
-  day: 'numeric' 
-})}`;
-
-    const mailtoUrl = `mailto:${supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
-    window.location.href = mailtoUrl;
+    setSelectedProduct(product);
+    setQuoteModalOpen(true);
   };
 
   const handleSearch = () => {
@@ -575,6 +498,16 @@ Inquiry Date: ${new Date().toLocaleDateString('en-GB', {
           </CardContent>
         </Card>
       </div>
+
+      {/* Quote Request Modal */}
+      {selectedProduct && (
+        <QuoteRequestModal
+          isOpen={quoteModalOpen}
+          onClose={() => setQuoteModalOpen(false)}
+          product={selectedProduct}
+          user={user}
+        />
+      )}
     </div>
   );
 }
