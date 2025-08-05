@@ -66,11 +66,12 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
     onSuccess: (data: PricingData) => {
       setPricingData(data);
     },
-    onError: () => {
+    onError: (error: any) => {
       setIsLoadingPrice(false);
+      console.error("Pricing calculation error:", error);
       toast({
         title: "Error",
-        description: "Failed to calculate pricing",
+        description: `Failed to calculate pricing: ${error.message || "Unknown error"}`,
         variant: "destructive",
       });
     },
@@ -101,10 +102,11 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
       setNotes("");
       setPricingData(null);
     },
-    onError: () => {
+    onError: (error: any) => {
+      console.error("Add to cart error:", error);
       toast({
         title: "Error",
-        description: "Failed to add to cart",
+        description: `Failed to add to cart: ${error.message || "Unknown error"}`,
         variant: "destructive",
       });
     },

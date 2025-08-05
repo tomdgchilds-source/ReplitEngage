@@ -485,8 +485,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async calculatePrice(productName: string, quantity: number): Promise<{ unitPrice: number; totalPrice: number; tier: string }> {
+    console.log(`Calculating price for product: "${productName}" with quantity: ${quantity}`);
     const pricing = await this.getProductPricingByName(productName);
     if (!pricing) {
+      console.error(`No pricing found for product: "${productName}"`);
       throw new Error(`Pricing not found for product: ${productName}`);
     }
 
