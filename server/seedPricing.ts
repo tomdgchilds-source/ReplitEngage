@@ -89,23 +89,7 @@ const asafePricingAED = [
     tier4Price: "909.87",
     currency: "AED"
   },
-  {
-    productName: "eFlex Double Traffic Barrier",
-    pricingType: "linear_meter",
-    tier1Min: "1",
-    tier1Max: "2", 
-    tier1Price: "1947.79",
-    tier2Min: "2",
-    tier2Max: "10",
-    tier2Price: "1681.53",
-    tier3Min: "10",
-    tier3Max: "20",
-    tier3Price: "1593.77",
-    tier4Min: "20",
-    tier4Max: "999",
-    tier4Price: "1552.02",
-    currency: "AED"
-  },
+
   {
     productName: "Atlas Double Traffic Barrier",
     pricingType: "linear_meter",

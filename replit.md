@@ -73,6 +73,8 @@ Preferred communication style: Simple, everyday language.
 - **Expanded Product Catalog**: Now includes 17 authentic A-SAFE products including specialized cold storage and warehouse protection solutions
 - **Simplified Height Display**: Removed minimum height values, now displaying only maximum height for cleaner product specifications
 - **Enhanced Joule Rating Format**: Added thousand separators (commas) to all impact ratings for improved readability (e.g., "41,000J")
+- **Product Catalog Update**: Removed discontinued eFlex Double Traffic barrier from product database and pricing data following A-SAFE product line updates
+- **Price Formatting Enhancement**: Implemented thousand comma separators across all price displays (cart, product cards, quotes, dashboard) for professional currency formatting
 
 ## External Dependencies
 

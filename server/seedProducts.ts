@@ -89,21 +89,7 @@ const authenticAsafeProducts = [
     }),
     imageUrl: "https://webcdn.asafe.com/media/2990/reflex-single-traffic-barrier_qu.jpg"
   },
-  {
-    name: "eFlex Double Traffic Barrier",
-    category: "traffic-barriers",
-    description: "High-strength double rail guardrail providing enhanced protection for medium to heavy traffic environments.",
-    impactRating: 25000,
-    heightMin: 203, // 8 inches
-    heightMax: 500, // Estimated based on double rail configuration
-    specifications: JSON.stringify({
-      railDiameter: "160mm (6²∕₉ inch) double rails",
-      impactZone: "203-500mm (8 - 19⅔ inches)",
-      couplingTechnology: "Patented coupling system",
-      baseCoating: "Electrophoretic coated"
-    }),
-    imageUrl: "https://webcdn.asafe.com/media/2990/reflex-single-traffic-barrier_qu.jpg"
-  },
+
   
   // Pedestrian Barriers
   {
