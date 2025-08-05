@@ -20,10 +20,32 @@ export default function Products() {
   // If we have a product ID, fetch individual product, otherwise fetch all products
   const { data: products, isLoading, error } = useQuery({
     queryKey: productId ? ["/api/products", productId] : ["/api/products", selectedCategory, selectedIndustry, searchTerm],
+    queryFn: async () => {
+      if (productId) {
+        const response = await fetch(`/api/products/${productId}`);
+        if (!response.ok) throw new Error('Failed to fetch product');
+        return response.json();
+      } else {
+        const params = new URLSearchParams();
+        if (selectedCategory !== 'all') params.append('category', selectedCategory);
+        if (selectedIndustry !== 'all') params.append('industry', selectedIndustry);
+        if (searchTerm) params.append('search', searchTerm);
+        
+        const response = await fetch(`/api/products?${params.toString()}`);
+        if (!response.ok) throw new Error('Failed to fetch products');
+        return response.json();
+      }
+    },
+    enabled: !productId, // Only run this query when not viewing individual product
   });
 
   const { data: individualProduct, isLoading: isLoadingProduct, error: productError } = useQuery<Product>({
     queryKey: [`/api/products/${productId}`],
+    queryFn: async () => {
+      const response = await fetch(`/api/products/${productId}`);
+      if (!response.ok) throw new Error('Failed to fetch product');
+      return response.json();
+    },
     enabled: !!productId,
   });
 
