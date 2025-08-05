@@ -246,7 +246,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
               <div className="flex justify-between items-center">
                 <span>Unit Price:</span>
                 <span className="font-medium" data-testid="text-unit-price">
-                  {pricingData.unitPrice.toFixed(2)} AED/{isLinearMeter ? "m" : "item"}
+                  {pricingData.unitPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED/{isLinearMeter ? "m" : "item"}
                 </span>
               </div>
               <div className="flex justify-between items-center">
@@ -259,7 +259,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
               <div className="flex justify-between items-center text-lg font-semibold">
                 <span>Total:</span>
                 <span data-testid="text-total-price">
-                  {pricingData.totalPrice.toFixed(2)} AED
+                  {pricingData.totalPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED
                 </span>
               </div>
             </div>

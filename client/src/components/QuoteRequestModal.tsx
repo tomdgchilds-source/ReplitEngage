@@ -126,7 +126,7 @@ PRODUCT DETAILS
 Product: ${product.name}
 Category: ${product.category.replace('-', ' ').toUpperCase()}
 Impact Rating: ${product.impactRating?.toLocaleString() || 'N/A'}J
-Price: ${product.currency || 'SAR'} ${product.price || 'Contact for pricing'}
+Price: ${product.currency || 'SAR'} ${product.price ? parseFloat(product.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Contact for pricing'}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 PROJECT REQUIREMENTS
@@ -173,10 +173,12 @@ PRODUCT DETAILS
 Product Name: ${product.name}
 Product ID: ${product.id}
 Category: ${product.category.replace('-', ' ').toUpperCase()}
+Impact Rating: ${product.impactRating?.toLocaleString() || 'N/A'}J
+Price: ${product.currency || 'SAR'} ${product.price ? parseFloat(product.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Contact for pricing'}
 ${product.subcategory ? `Subcategory: ${product.subcategory.replace('-', ' ').toUpperCase()}` : ''}
 
 Impact Rating: ${product.impactRating?.toLocaleString() || 'N/A'}J
-Listed Price: ${product.currency || 'SAR'} ${product.price || 'Contact for pricing'}
+Listed Price: ${product.currency || 'SAR'} ${product.price ? parseFloat(product.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Contact for pricing'}
 
 ${product.specifications ? `
 SPECIFICATIONS:

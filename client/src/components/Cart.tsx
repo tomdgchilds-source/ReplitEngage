@@ -186,10 +186,10 @@ export function Cart({ className }: CartProps) {
 
                   <div className="text-right min-w-20">
                     <div className="font-medium" data-testid={`text-total-price-${item.id}`}>
-                      {item.totalPrice.toFixed(2)} AED
+                      {item.totalPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED
                     </div>
                     <div className="text-sm text-muted-foreground" data-testid={`text-unit-price-${item.id}`}>
-                      {item.unitPrice.toFixed(2)} AED/{item.pricingType === "linear_meter" ? "m" : "item"}
+                      {item.unitPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED/{item.pricingType === "linear_meter" ? "m" : "item"}
                     </div>
                   </div>
 
@@ -210,7 +210,7 @@ export function Cart({ className }: CartProps) {
 
             <div className="flex justify-between items-center pt-4">
               <div className="text-lg font-semibold" data-testid="text-total-estimate">
-                Total Estimate: {getTotalEstimate().toFixed(2)} AED
+                Total Estimate: {getTotalEstimate().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED
               </div>
               <Button size="lg" data-testid="button-request-quote">
                 Request Quote

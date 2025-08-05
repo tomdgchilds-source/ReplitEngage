@@ -194,7 +194,7 @@ export default function Products() {
                     </div>
                     <div>
                       <p className="font-semibold">Price:</p>
-                      <p className="text-green-600 font-bold">{individualProduct.currency} {individualProduct.price}</p>
+                      <p className="text-green-600 font-bold">{individualProduct.currency} {parseFloat(individualProduct.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
                     </div>
                     {individualProduct.specifications && typeof individualProduct.specifications === 'object' && individualProduct.specifications && Object.entries(individualProduct.specifications as Record<string, any>).map(([key, value]) => (
                       <div key={key}>

@@ -271,7 +271,7 @@ export function VehicleImpactCalculator() {
                   </div>
                   <div>
                     <p className="font-semibold">Speed (m/s):</p>
-                    <p data-testid="result-speed-ms">{result.speedMs.toFixed(2)} m/s</p>
+                    <p data-testid="result-speed-ms">{result.speedMs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m/s</p>
                   </div>
                   <div>
                     <p className="font-semibold">Impact Angle:</p>

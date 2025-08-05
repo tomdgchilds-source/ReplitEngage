@@ -254,7 +254,7 @@ export default function Dashboard() {
                           </Badge>
                         </div>
                         <p className="text-sm text-gray-600">
-                          {order.currency} {parseFloat(order.totalAmount).toLocaleString()}
+                          {order.currency} {parseFloat(order.totalAmount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </p>
                         <p className="text-xs text-gray-500">
                           {new Date(order.orderDate).toLocaleDateString()}
