@@ -63,6 +63,8 @@ export const products = pgTable("products", {
   description: text("description").notNull(),
   specifications: jsonb("specifications"), // Technical specs
   impactRating: integer("impact_rating"), // Joule rating
+  heightMin: integer("height_min"), // Minimum height in mm
+  heightMax: integer("height_max"), // Maximum height in mm
   price: decimal("price", { precision: 10, scale: 2 }),
   currency: varchar("currency").default("SAR"),
   imageUrl: varchar("image_url"),
@@ -140,7 +142,6 @@ export const impactCalculations = pgTable("impact_calculations", {
 export const quoteRequests = pgTable("quote_requests", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
-  productId: varchar("product_id").notNull(),
   productName: varchar("product_name").notNull(),
   productCategory: varchar("product_category").notNull(),
   impactRating: integer("impact_rating").notNull(),
@@ -266,7 +267,29 @@ export type User = typeof users.$inferSelect;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type Order = typeof orders.$inferSelect;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
-export type Product = typeof products.$inferSelect;
+
+// Product type with proper nullable field handling
+export interface Product {
+  id: string;
+  name: string;
+  category: string;
+  subcategory?: string | null;
+  description: string;
+  specifications?: unknown;
+  impactRating?: number | null;
+  heightMin?: number | null;
+  heightMax?: number | null;
+  price?: string | null;
+  currency?: string | null;
+  imageUrl?: string | null;
+  technicalSheetUrl?: string | null;
+  applications?: unknown;
+  industries?: unknown;
+  features?: unknown;
+  isActive?: boolean | null;
+  createdAt?: Date | null;
+  updatedAt?: Date | null;
+}
 export type InsertCaseStudy = z.infer<typeof insertCaseStudySchema>;
 export type CaseStudy = typeof caseStudies.$inferSelect;
 export type InsertResource = z.infer<typeof insertResourceSchema>;

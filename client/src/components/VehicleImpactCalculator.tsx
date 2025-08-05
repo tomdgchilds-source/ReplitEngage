@@ -340,6 +340,13 @@ export function VehicleImpactCalculator() {
                                 {product.impactRating.toLocaleString()}J
                               </span>
                             )}
+                            {product.heightMin && product.heightMax && (
+                              <span className="text-xs px-2 py-1 bg-blue-500 text-white rounded font-bold">
+                                {product.heightMin === product.heightMax 
+                                  ? `${product.heightMin}mm` 
+                                  : `${product.heightMin}-${product.heightMax}mm`} Height
+                              </span>
+                            )}
                           </div>
                           <p className="text-sm text-gray-600 mt-1 mb-3">{product.description}</p>
                           <div className="flex flex-wrap gap-2">
@@ -353,7 +360,7 @@ export function VehicleImpactCalculator() {
                             )}
                             {product.applications && Array.isArray(product.applications) && product.applications.length > 0 && (
                               <span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded">
-                                {String(product.applications[0])}
+                                {String((product.applications as string[])[0])}
                               </span>
                             )}
                           </div>

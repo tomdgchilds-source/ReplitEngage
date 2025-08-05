@@ -56,6 +56,13 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
           <Badge variant="outline" className="text-xs">
             {product.category}
           </Badge>
+          {product.heightMin && product.heightMax && (
+            <Badge className="bg-blue-500 text-white text-xs">
+              Height: {product.heightMin === product.heightMax 
+                ? `${product.heightMin}mm` 
+                : `${product.heightMin}-${product.heightMax}mm`}
+            </Badge>
+          )}
           {product.subcategory && (
             <Badge variant="outline" className="text-xs">
               {product.subcategory}
@@ -73,7 +80,7 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
           <div className="mb-4">
             <h4 className="font-semibold text-sm mb-2">Key Features:</h4>
             <ul className="text-xs text-gray-600 space-y-1">
-              {product.features.slice(0, 3).map((feature, index) => (
+              {(product.features as string[]).slice(0, 3).map((feature, index) => (
                 <li key={index} className="flex items-center">
                   <span className="w-1 h-1 bg-yellow-400 rounded-full mr-2"></span>
                   {typeof feature === 'string' ? feature : String(feature)}
@@ -87,7 +94,7 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
           <div className="mb-4">
             <h4 className="font-semibold text-sm mb-2">Applications:</h4>
             <div className="flex flex-wrap gap-1">
-              {product.applications.slice(0, 3).map((application, index) => (
+              {(product.applications as string[]).slice(0, 3).map((application, index) => (
                 <Badge key={index} variant="secondary" className="text-xs">
                   {typeof application === 'string' ? application : String(application)}
                 </Badge>

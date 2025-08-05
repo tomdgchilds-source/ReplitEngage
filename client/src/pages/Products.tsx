@@ -180,17 +180,28 @@ export default function Products() {
                 <CardContent>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
+                      <p className="font-semibold">Height (Impact Zone):</p>
+                      <p className="text-blue-600 font-bold">
+                        {individualProduct.heightMin && individualProduct.heightMax
+                          ? individualProduct.heightMin === individualProduct.heightMax
+                            ? `${individualProduct.heightMin}mm`
+                            : `${individualProduct.heightMin}-${individualProduct.heightMax}mm`
+                          : 'Not specified'
+                        }
+                      </p>
+                    </div>
+                    <div>
                       <p className="font-semibold">Impact Rating:</p>
-                      <p className="text-yellow-600 font-bold">{individualProduct.impactRating.toLocaleString()}J</p>
+                      <p className="text-yellow-600 font-bold">{individualProduct.impactRating?.toLocaleString()}J</p>
                     </div>
                     <div>
                       <p className="font-semibold">Price:</p>
                       <p className="text-green-600 font-bold">{individualProduct.currency} {individualProduct.price}</p>
                     </div>
-                    {individualProduct.specifications && Object.entries(individualProduct.specifications).map(([key, value]) => (
+                    {individualProduct.specifications && typeof individualProduct.specifications === 'object' && individualProduct.specifications && Object.entries(individualProduct.specifications as Record<string, any>).map(([key, value]) => (
                       <div key={key}>
                         <p className="font-semibold">{key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}:</p>
-                        <p>{value}</p>
+                        <p>{String(value)}</p>
                       </div>
                     ))}
                   </div>
@@ -198,14 +209,14 @@ export default function Products() {
               </Card>
 
               {/* Features */}
-              {individualProduct.features && (
+              {individualProduct.features && Array.isArray(individualProduct.features) && (
                 <Card>
                   <CardHeader>
                     <CardTitle>Key Features</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <ul className="space-y-2">
-                      {individualProduct.features.map((feature, index) => (
+                      {(individualProduct.features as string[]).map((feature, index) => (
                         <li key={index} className="flex items-center">
                           <span className="w-2 h-2 bg-yellow-400 rounded-full mr-3"></span>
                           {String(feature)}
