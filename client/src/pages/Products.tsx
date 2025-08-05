@@ -1,21 +1,30 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useParams, Link } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Search, Filter, Package, Zap } from "lucide-react";
+import { Search, Filter, Package, Zap, ArrowLeft, ExternalLink } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
 import type { Product } from "@shared/schema";
 
 export default function Products() {
+  const params = useParams();
+  const productId = params.id;
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedIndustry, setSelectedIndustry] = useState("all");
 
+  // If we have a product ID, fetch individual product, otherwise fetch all products
   const { data: products, isLoading, error } = useQuery({
-    queryKey: ["/api/products", { category: selectedCategory, industry: selectedIndustry, search: searchTerm }],
+    queryKey: productId ? ["/api/products", productId] : ["/api/products", { category: selectedCategory, industry: selectedIndustry, search: searchTerm }],
+  });
+
+  const { data: individualProduct, isLoading: isLoadingProduct, error: productError } = useQuery({
+    queryKey: [`/api/products/${productId}`],
+    enabled: !!productId,
   });
 
   const categories = [
@@ -41,9 +50,143 @@ export default function Products() {
   ];
 
   const handleProductDetails = (product: Product) => {
-    // In a real app, this would navigate to a detailed product page
-    console.log("View product details:", product);
+    window.location.href = `/products/${product.id}`;
   };
+
+  // If viewing individual product
+  if (productId) {
+    if (isLoadingProduct) {
+      return (
+        <div className="min-h-screen bg-gray-50 py-8">
+          <div className="container mx-auto px-4">
+            <div className="text-center py-12">
+              <div className="animate-spin h-8 w-8 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto mb-4"></div>
+              <p className="text-gray-500">Loading product details...</p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (productError || !individualProduct) {
+      return (
+        <div className="min-h-screen bg-gray-50 py-8">
+          <div className="container mx-auto px-4">
+            <Card className="max-w-md mx-auto">
+              <CardContent className="p-6 text-center">
+                <Package className="h-12 w-12 text-red-500 mx-auto mb-4" />
+                <h2 className="text-xl font-bold text-black mb-2">Product Not Found</h2>
+                <p className="text-gray-600 mb-4">The requested product could not be found.</p>
+                <Link href="/products">
+                  <Button className="bg-yellow-400 hover:bg-yellow-500 text-black">
+                    <ArrowLeft className="h-4 w-4 mr-2" />
+                    Back to Products
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      );
+    }
+
+    // Individual Product Detail View
+    return (
+      <div className="min-h-screen bg-gray-50 py-8">
+        <div className="container mx-auto px-4">
+          <div className="mb-6">
+            <Link href="/products">
+              <Button variant="outline" className="mb-4">
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Back to Products
+              </Button>
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Product Image */}
+            <div className="space-y-4">
+              <Card>
+                <CardContent className="p-6">
+                  <img
+                    src={individualProduct.imageUrl}
+                    alt={individualProduct.name}
+                    className="w-full h-96 object-cover rounded-lg"
+                  />
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Product Information */}
+            <div className="space-y-6">
+              <div>
+                <Badge className="bg-yellow-400 text-black mb-2">{individualProduct.category.replace('-', ' ').toUpperCase()}</Badge>
+                <h1 className="text-3xl font-bold text-black mb-4">{individualProduct.name}</h1>
+                <p className="text-gray-600 text-lg mb-6">{individualProduct.description}</p>
+              </div>
+
+              {/* Specifications */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Specifications</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="font-semibold">Impact Rating:</p>
+                      <p className="text-yellow-600 font-bold">{individualProduct.impactRating.toLocaleString()}J</p>
+                    </div>
+                    <div>
+                      <p className="font-semibold">Price:</p>
+                      <p className="text-green-600 font-bold">{individualProduct.currency} {individualProduct.price}</p>
+                    </div>
+                    {individualProduct.specifications && Object.entries(individualProduct.specifications).map(([key, value]) => (
+                      <div key={key}>
+                        <p className="font-semibold">{key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}:</p>
+                        <p>{value}</p>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Features */}
+              {individualProduct.features && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Key Features</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <ul className="space-y-2">
+                      {individualProduct.features.map((feature, index) => (
+                        <li key={index} className="flex items-center">
+                          <span className="w-2 h-2 bg-yellow-400 rounded-full mr-3"></span>
+                          {String(feature)}
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Actions */}
+              <div className="flex gap-4">
+                <Button className="bg-yellow-400 hover:bg-yellow-500 text-black flex-1">
+                  Request Quote
+                </Button>
+                {individualProduct.technicalSheetUrl && (
+                  <Button variant="outline" onClick={() => window.open(individualProduct.technicalSheetUrl!, '_blank')}>
+                    <ExternalLink className="h-4 w-4 mr-2" />
+                    Technical Sheet
+                  </Button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (error) {
     return (
