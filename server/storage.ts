@@ -78,14 +78,17 @@ export interface IStorage {
   getUserCalculations(userId: string): Promise<ImpactCalculation[]>;
   getCalculation(id: string): Promise<ImpactCalculation | undefined>;
   createCalculation(calculation: InsertImpactCalculation): Promise<ImpactCalculation>;
+  saveImpactCalculation(calculation: InsertImpactCalculation): Promise<ImpactCalculation>;
   deleteCalculation(id: string): Promise<void>;
   
   // Quote Request operations
   getUserQuoteRequests(userId: string): Promise<QuoteRequest[]>;
   getAllQuoteRequests(): Promise<QuoteRequest[]>;
+  getQuoteRequestsByStatus(status: string): Promise<QuoteRequest[]>;
   getQuoteRequest(id: string): Promise<QuoteRequest | undefined>;
   createQuoteRequest(request: InsertQuoteRequest): Promise<QuoteRequest>;
   updateQuoteRequest(id: string, updates: Partial<InsertQuoteRequest>): Promise<QuoteRequest>;
+  updateQuoteRequestStatus(id: string, status: string): Promise<QuoteRequest>;
   deleteQuoteRequest(id: string): Promise<void>;
   getQuoteRequestStats(): Promise<{ total: number; pending: number; inProgress: number; completed: number }>;
   
@@ -99,6 +102,7 @@ export interface IStorage {
   // Product Pricing operations
   getProductPricing(): Promise<ProductPricing[]>;
   getProductPricingByName(productName: string): Promise<ProductPricing | undefined>;
+  calculatePrice(productName: string, quantity: number): Promise<{ unitPrice: number; totalPrice: number; tier: string }>;
   createProductPricing(pricing: InsertProductPricing): Promise<ProductPricing>;
   updateProductPricing(id: string, updates: Partial<InsertProductPricing>): Promise<ProductPricing>;
   deleteProductPricing(id: string): Promise<void>;
@@ -356,6 +360,10 @@ export class DatabaseStorage implements IStorage {
     return newCalculation;
   }
 
+  async saveImpactCalculation(calculation: InsertImpactCalculation): Promise<ImpactCalculation> {
+    return this.createCalculation(calculation);
+  }
+
   async deleteCalculation(id: string): Promise<void> {
     await db.delete(impactCalculations).where(eq(impactCalculations.id, id));
   }
@@ -376,6 +384,14 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(quoteRequests.createdAt));
   }
 
+  async getQuoteRequestsByStatus(status: string): Promise<QuoteRequest[]> {
+    return await db
+      .select()
+      .from(quoteRequests)
+      .where(eq(quoteRequests.status, status))
+      .orderBy(desc(quoteRequests.createdAt));
+  }
+
   async getQuoteRequest(id: string): Promise<QuoteRequest | undefined> {
     const [request] = await db.select().from(quoteRequests).where(eq(quoteRequests.id, id));
     return request;
@@ -393,6 +409,10 @@ export class DatabaseStorage implements IStorage {
       .where(eq(quoteRequests.id, id))
       .returning();
     return updatedRequest;
+  }
+
+  async updateQuoteRequestStatus(id: string, status: string): Promise<QuoteRequest> {
+    return this.updateQuoteRequest(id, { status });
   }
 
   async deleteQuoteRequest(id: string): Promise<void> {
@@ -462,6 +482,41 @@ export class DatabaseStorage implements IStorage {
       .from(productPricing)
       .where(eq(productPricing.productName, productName));
     return pricing;
+  }
+
+  async calculatePrice(productName: string, quantity: number): Promise<{ unitPrice: number; totalPrice: number; tier: string }> {
+    const pricing = await this.getProductPricingByName(productName);
+    if (!pricing) {
+      throw new Error(`Pricing not found for product: ${productName}`);
+    }
+
+    // Determine pricing tier based on quantity
+    let tierPrice: number;
+    let tierName: string;
+
+    if (quantity >= parseFloat(pricing.tier1Min) && quantity <= parseFloat(pricing.tier1Max)) {
+      tierPrice = parseFloat(pricing.tier1Price);
+      tierName = `${pricing.tier1Min}-${pricing.tier1Max} meters`;
+    } else if (quantity >= parseFloat(pricing.tier2Min) && quantity <= parseFloat(pricing.tier2Max)) {
+      tierPrice = parseFloat(pricing.tier2Price);
+      tierName = `${pricing.tier2Min}-${pricing.tier2Max} meters`;
+    } else if (quantity >= parseFloat(pricing.tier3Min) && quantity <= parseFloat(pricing.tier3Max)) {
+      tierPrice = parseFloat(pricing.tier3Price);
+      tierName = `${pricing.tier3Min}-${pricing.tier3Max} meters`;
+    } else if (quantity >= parseFloat(pricing.tier4Min)) {
+      tierPrice = parseFloat(pricing.tier4Price);
+      tierName = `${pricing.tier4Min}+ meters`;
+    } else {
+      // Default to tier 1 for quantities below minimum
+      tierPrice = parseFloat(pricing.tier1Price);
+      tierName = `${pricing.tier1Min}-${pricing.tier1Max} meters`;
+    }
+
+    return {
+      unitPrice: tierPrice,
+      totalPrice: tierPrice * quantity,
+      tier: tierName
+    };
   }
 
   async createProductPricing(pricing: InsertProductPricing): Promise<ProductPricing> {

@@ -490,7 +490,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/cart', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const cartItems = await storage.getUserCartItems(userId);
+      const cartItems = await storage.getUserCart(userId);
       res.json(cartItems);
     } catch (error) {
       console.error("Error fetching cart items:", error);
@@ -533,7 +533,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete('/api/cart', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      await storage.clearCart(userId);
+      await storage.clearUserCart(userId);
       res.json({ success: true });
     } catch (error) {
       console.error("Error clearing cart:", error);

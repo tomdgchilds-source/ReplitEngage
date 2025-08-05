@@ -46,8 +46,9 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Determine pricing type based on product category
-  const isLinearMeter = ["traffic-barriers", "pedestrian-barriers"].includes(product.category);
+  // Determine pricing type based on product category - all A-SAFE barriers use linear meter pricing
+  const isLinearMeter = ["traffic-barriers", "pedestrian-barriers", "micro-barriers", "mega-barriers"].includes(product.category) || 
+                        product.name.toLowerCase().includes("barrier");
   const step = isLinearMeter ? 0.2 : 1;
   const minQuantity = isLinearMeter ? 1 : 1;
   const unit = isLinearMeter ? "meters" : "items";
@@ -60,7 +61,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
         quantity: qty,
       });
       setIsLoadingPrice(false);
-      return response as PricingData;
+      return response;
     },
     onSuccess: (data: PricingData) => {
       setPricingData(data);
@@ -111,6 +112,16 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
 
   const updateQuantity = (newQuantity: number) => {
     if (newQuantity < minQuantity) return;
+    
+    // Round to nearest step increment for linear meters
+    if (isLinearMeter) {
+      newQuantity = Math.round(newQuantity / step) * step;
+      // Ensure minimum quantity is maintained
+      if (newQuantity < minQuantity) {
+        newQuantity = minQuantity;
+      }
+    }
+    
     setQuantity(newQuantity);
     calculatePriceMutation.mutate(newQuantity);
   };
@@ -160,8 +171,19 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
                 type="number"
                 value={quantity}
                 onChange={(e) => {
-                  const newQty = parseFloat(e.target.value) || minQuantity;
-                  updateQuantity(newQty);
+                  const inputValue = parseFloat(e.target.value);
+                  if (isNaN(inputValue) || inputValue < minQuantity) {
+                    setQuantity(minQuantity);
+                    return;
+                  }
+                  updateQuantity(inputValue);
+                }}
+                onBlur={(e) => {
+                  // Ensure proper rounding on blur
+                  const inputValue = parseFloat(e.target.value);
+                  if (!isNaN(inputValue)) {
+                    updateQuantity(inputValue);
+                  }
                 }}
                 min={minQuantity}
                 step={step}
