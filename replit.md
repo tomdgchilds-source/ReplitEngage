@@ -84,6 +84,7 @@ Preferred communication style: Simple, everyday language.
 - **Non-Authentic Product Removal (January 2025)**: Removed "RackEnd+ Static Bollard" as it was identified as non-authentic A-SAFE product, maintaining only verified A-SAFE catalog items
 - **Complete Pricing Update**: Updated all product pricing with official AED linear meter rates from A-SAFE pricing document (2-10 metre column), ensuring accurate cost calculations
 - **Column Protection Products Verified**: Confirmed FlexiShield Column Guard, iFlexRail Column Guard series, and Atlas Column Protector as authentic A-SAFE products from official technical documentation
+- **Critical Schema Fix (August 2025)**: Resolved persistent Case Studies and Resources loading failures by synchronizing TypeScript schema with actual database structure, removing non-existent `application` column that was causing SQL errors
 
 ## External Dependencies
 
