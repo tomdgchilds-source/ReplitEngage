@@ -81,6 +81,9 @@ Preferred communication style: Simple, everyday language.
 - **Database Authentication and Cleanup (January 2025)**: Conducted comprehensive verification against official A-SAFE website, removed all incorrect and non-authentic products from database
 - **Product Name Standardization**: Updated all product names to match official A-SAFE™ naming conventions with proper trademark symbols (eFlex™, iFlex™, mFlex™)
 - **Duplicate Product Removal**: Eliminated duplicate products with inconsistent naming (e.g., "Barrier" vs "Guardrail") to maintain single authentic product entries
+- **Non-Authentic Product Removal (January 2025)**: Removed "RackEnd+ Static Bollard" as it was identified as non-authentic A-SAFE product, maintaining only verified A-SAFE catalog items
+- **Complete Pricing Update**: Updated all product pricing with official AED linear meter rates from A-SAFE pricing document (2-10 metre column), ensuring accurate cost calculations
+- **Column Protection Products Verified**: Confirmed FlexiShield Column Guard, iFlexRail Column Guard series, and Atlas Column Protector as authentic A-SAFE products from official technical documentation
 
 ## External Dependencies
 
