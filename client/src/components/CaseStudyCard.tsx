@@ -18,13 +18,12 @@ export function CaseStudyCard({ caseStudy, onDownload }: CaseStudyCardProps) {
 
   const getIndustryColor = (industry: string) => {
     const colors: Record<string, string> = {
-      manufacturing: "bg-blue-100 text-blue-800",
-      logistics: "bg-green-100 text-green-800",
-      pharmaceuticals: "bg-purple-100 text-purple-800",
       automotive: "bg-red-100 text-red-800",
-      aerospace: "bg-indigo-100 text-indigo-800",
-      food: "bg-orange-100 text-orange-800",
-      chemical: "bg-yellow-100 text-yellow-800",
+      "food-drink": "bg-orange-100 text-orange-800",
+      "warehousing-distribution": "bg-green-100 text-green-800",
+      manufacturing: "bg-blue-100 text-blue-800",
+      airports: "bg-indigo-100 text-indigo-800",
+      "parking-lot": "bg-purple-100 text-purple-800",
     };
     return colors[industry.toLowerCase()] || "bg-gray-100 text-gray-800";
   };
@@ -39,6 +38,10 @@ export function CaseStudyCard({ caseStudy, onDownload }: CaseStudyCardProps) {
               alt={caseStudy.title}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               data-testid={`case-study-image-${caseStudy.id}`}
+              onError={(e) => {
+                console.error('Failed to load image:', caseStudy.imageUrl);
+                (e.target as HTMLImageElement).style.display = 'none';
+              }}
             />
           </div>
         )}
@@ -87,7 +90,7 @@ export function CaseStudyCard({ caseStudy, onDownload }: CaseStudyCardProps) {
               {caseStudy.outcomes.slice(0, 2).map((outcome, index) => (
                 <li key={index} className="flex items-center">
                   <span className="w-1 h-1 bg-green-500 rounded-full mr-2"></span>
-                  {outcome}
+                  <span>{typeof outcome === 'string' ? outcome : String(outcome)}</span>
                 </li>
               ))}
             </ul>
@@ -96,7 +99,7 @@ export function CaseStudyCard({ caseStudy, onDownload }: CaseStudyCardProps) {
 
         <div className="flex justify-between items-center pt-4 border-t">
           <div className="text-xs text-gray-500">
-            {new Date(caseStudy.createdAt).toLocaleDateString()}
+            {caseStudy.createdAt ? new Date(caseStudy.createdAt).toLocaleDateString() : ''}
           </div>
           
           {caseStudy.pdfUrl && (

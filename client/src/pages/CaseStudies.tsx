@@ -12,18 +12,17 @@ export default function CaseStudies() {
   const [selectedIndustry, setSelectedIndustry] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
 
-  const { data: caseStudies, isLoading, error } = useQuery({
+  const { data: caseStudies, isLoading, error } = useQuery<CaseStudy[]>({
     queryKey: ["/api/case-studies", selectedIndustry],
   });
 
   const industries = [
-    { value: "manufacturing", label: "Manufacturing", color: "bg-blue-100 text-blue-800" },
-    { value: "logistics", label: "Logistics & Warehousing", color: "bg-green-100 text-green-800" },
-    { value: "pharmaceuticals", label: "Pharmaceuticals", color: "bg-purple-100 text-purple-800" },
     { value: "automotive", label: "Automotive", color: "bg-red-100 text-red-800" },
-    { value: "aerospace", label: "Aerospace", color: "bg-indigo-100 text-indigo-800" },
-    { value: "food", label: "Food & Beverage", color: "bg-orange-100 text-orange-800" },
-    { value: "chemical", label: "Chemical & Power", color: "bg-yellow-100 text-yellow-800" },
+    { value: "food-drink", label: "Food & Drink", color: "bg-orange-100 text-orange-800" },
+    { value: "warehousing-distribution", label: "Warehousing & Distribution", color: "bg-green-100 text-green-800" },
+    { value: "manufacturing", label: "Manufacturing", color: "bg-blue-100 text-blue-800" },
+    { value: "airports", label: "Airports", color: "bg-indigo-100 text-indigo-800" },
+    { value: "parking-lot", label: "Parking", color: "bg-purple-100 text-purple-800" },
   ];
 
   const handleDownload = async (caseStudy: CaseStudy) => {
