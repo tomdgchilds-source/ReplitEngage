@@ -495,75 +495,66 @@ export class DatabaseStorage implements IStorage {
     await db.delete(cartItems).where(eq(cartItems.userId, userId));
   }
 
-  // Product Pricing operations
-  async getProductPricing(): Promise<ProductPricing[]> {
+  // Product Pricing operations - Updated to use direct product pricing
+  async getProductPricing(): Promise<Product[]> {
     return await db
       .select()
-      .from(productPricing)
-      .orderBy(productPricing.productName);
+      .from(products)
+      .where(eq(products.isActive, true))
+      .orderBy(products.name);
   }
 
-  async getProductPricingByName(productName: string): Promise<ProductPricing | undefined> {
-    const [pricing] = await db
+  async getProductPricingByName(productName: string): Promise<Product | undefined> {
+    const [product] = await db
       .select()
-      .from(productPricing)
-      .where(eq(productPricing.productName, productName));
-    return pricing;
+      .from(products)
+      .where(and(eq(products.name, productName), eq(products.isActive, true)));
+    return product;
   }
 
   async calculatePrice(productName: string, quantity: number): Promise<{ unitPrice: number; totalPrice: number; tier: string }> {
     console.log(`Calculating price for product: "${productName}" with quantity: ${quantity}`);
-    const pricing = await this.getProductPricingByName(productName);
-    if (!pricing) {
+    
+    // Get product pricing directly from products table
+    const [product] = await db
+      .select()
+      .from(products)
+      .where(and(eq(products.name, productName), eq(products.isActive, true)));
+      
+    if (!product || !product.price) {
       console.error(`No pricing found for product: "${productName}"`);
       throw new Error(`Pricing not found for product: ${productName}`);
     }
 
-    // Determine pricing tier based on quantity
-    let tierPrice: number;
+    const unitPrice = parseFloat(product.price);
+    const totalPrice = unitPrice * quantity;
+    
+    // Determine pricing display based on product category
     let tierName: string;
-
-    if (quantity >= parseFloat(pricing.tier1Min) && quantity <= parseFloat(pricing.tier1Max)) {
-      tierPrice = parseFloat(pricing.tier1Price);
-      tierName = `${pricing.tier1Min}-${pricing.tier1Max} meters`;
-    } else if (quantity >= parseFloat(pricing.tier2Min) && quantity <= parseFloat(pricing.tier2Max)) {
-      tierPrice = parseFloat(pricing.tier2Price);
-      tierName = `${pricing.tier2Min}-${pricing.tier2Max} meters`;
-    } else if (quantity >= parseFloat(pricing.tier3Min) && quantity <= parseFloat(pricing.tier3Max)) {
-      tierPrice = parseFloat(pricing.tier3Price);
-      tierName = `${pricing.tier3Min}-${pricing.tier3Max} meters`;
-    } else if (quantity >= parseFloat(pricing.tier4Min)) {
-      tierPrice = parseFloat(pricing.tier4Price);
-      tierName = `${pricing.tier4Min}+ meters`;
+    if (product.category === 'column-protection' || product.category === 'wall-guards') {
+      tierName = quantity === 1 ? '1 unit' : `${quantity} units`;
     } else {
-      // Default to tier 1 for quantities below minimum
-      tierPrice = parseFloat(pricing.tier1Price);
-      tierName = `${pricing.tier1Min}-${pricing.tier1Max} meters`;
+      tierName = quantity === 1 ? '1 meter' : `${quantity} meters`;
     }
 
     return {
-      unitPrice: tierPrice,
-      totalPrice: tierPrice * quantity,
+      unitPrice,
+      totalPrice,
       tier: tierName
     };
   }
 
-  async createProductPricing(pricing: InsertProductPricing): Promise<ProductPricing> {
-    const [newPricing] = await db.insert(productPricing).values(pricing).returning();
-    return newPricing;
+  // Legacy pricing methods - now using direct product pricing
+  async createProductPricing(pricing: any): Promise<any> {
+    throw new Error("Product pricing is now managed directly in the products table");
   }
 
-  async updateProductPricing(id: string, updates: Partial<InsertProductPricing>): Promise<ProductPricing> {
-    const [updatedPricing] = await db
-      .update(productPricing)
-      .set({ ...updates, updatedAt: new Date() })
-      .where(eq(productPricing.id, id))
-      .returning();
-    return updatedPricing;
+  async updateProductPricing(id: string, updates: any): Promise<any> {
+    throw new Error("Product pricing is now managed directly in the products table");
   }
 
   async deleteProductPricing(id: string): Promise<void> {
-    await db.delete(productPricing).where(eq(productPricing.id, id));
+    throw new Error("Product pricing is now managed directly in the products table");
   }
 }
 
