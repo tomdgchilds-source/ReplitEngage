@@ -103,10 +103,11 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
         )}
 
         <div className="space-y-3 pt-4 border-t">
-          {product.price ? (
+          {product.price && product.price > 0 ? (
             <div className="text-center">
               <span className="text-yellow-600 font-bold text-lg" data-testid={`product-price-${product.id}`}>
-                AED {parseFloat(product.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/m
+                {product.currency || 'AED'} {Number(product.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                {product.category === 'column-protection' || product.category === 'wall-guards' ? '/unit' : '/m'}
               </span>
             </div>
           ) : (

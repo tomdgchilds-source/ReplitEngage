@@ -161,29 +161,8 @@ export class DatabaseStorage implements IStorage {
   // Product operations
   async getProducts(filters?: { category?: string; industry?: string; search?: string }): Promise<Product[]> {
     let query = db
-      .select({
-        id: products.id,
-        name: products.name,
-        category: products.category,
-        subcategory: products.subcategory,
-        description: products.description,
-        specifications: products.specifications,
-        impactRating: products.impactRating,
-        heightMin: products.heightMin,
-        heightMax: products.heightMax,
-        price: productPricing.tier1Price,
-        currency: products.currency,
-        imageUrl: products.imageUrl,
-        technicalSheetUrl: products.technicalSheetUrl,
-        applications: products.applications,
-        industries: products.industries,
-        features: products.features,
-        isActive: products.isActive,
-        createdAt: products.createdAt,
-        updatedAt: products.updatedAt,
-      })
+      .select()
       .from(products)
-      .leftJoin(productPricing, eq(products.name, productPricing.productName))
       .where(eq(products.isActive, true));
     
     if (filters?.category) {
@@ -208,29 +187,8 @@ export class DatabaseStorage implements IStorage {
 
   async getProduct(id: string): Promise<Product | undefined> {
     const [product] = await db
-      .select({
-        id: products.id,
-        name: products.name,
-        category: products.category,
-        subcategory: products.subcategory,
-        description: products.description,
-        specifications: products.specifications,
-        impactRating: products.impactRating,
-        heightMin: products.heightMin,
-        heightMax: products.heightMax,
-        price: productPricing.tier1Price,
-        currency: products.currency,
-        imageUrl: products.imageUrl,
-        technicalSheetUrl: products.technicalSheetUrl,
-        applications: products.applications,
-        industries: products.industries,
-        features: products.features,
-        isActive: products.isActive,
-        createdAt: products.createdAt,
-        updatedAt: products.updatedAt,
-      })
+      .select()
       .from(products)
-      .leftJoin(productPricing, eq(products.name, productPricing.productName))
       .where(and(eq(products.id, id), eq(products.isActive, true)));
     return product;
   }
@@ -278,12 +236,16 @@ export class DatabaseStorage implements IStorage {
   async getCaseStudies(industry?: string, application?: string): Promise<CaseStudy[]> {
     let query = db.select().from(caseStudies);
     
+    const conditions = [];
     if (industry) {
-      query = query.where(eq(caseStudies.industry, industry));
+      conditions.push(eq(caseStudies.industry, industry));
+    }
+    if (application) {
+      conditions.push(eq(caseStudies.application, application));
     }
     
-    if (application) {
-      query = query.where(eq(caseStudies.application, application));
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
     }
     
     return await query.orderBy(desc(caseStudies.createdAt));
@@ -349,7 +311,7 @@ export class DatabaseStorage implements IStorage {
   async incrementDownloadCount(id: string): Promise<void> {
     await db
       .update(resources)
-      .set({ downloads: sql`${resources.downloads} + 1` })
+      .set({ downloadCount: sql`${resources.downloadCount} + 1` })
       .where(eq(resources.id, id));
   }
 
@@ -361,7 +323,7 @@ export class DatabaseStorage implements IStorage {
       query = query.where(eq(faqs.category, category));
     }
     
-    return await query.orderBy(faqs.order);
+    return await query.orderBy(faqs.priority);
   }
 
   async getFaq(id: string): Promise<Faq | undefined> {
