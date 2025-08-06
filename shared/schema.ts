@@ -77,21 +77,18 @@ export const products = pgTable("products", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Case Studies table
+// Case Studies table - Updated to match actual database structure
 export const caseStudies = pgTable("case_studies", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   title: varchar("title").notNull(),
   industry: varchar("industry").notNull(), // manufacturing, logistics, pharmaceuticals, etc.
-  application: varchar("application").notNull(), // building-wall-column-protection, pedestrian-protection, etc.
   company: varchar("company"),
   description: text("description").notNull(),
   challenge: text("challenge"),
   solution: text("solution"),
   outcomes: jsonb("outcomes"), // Array of outcomes/benefits
   imageUrl: varchar("image_url"),
-  logoUrl: varchar("logo_url"),
-  websiteUrl: varchar("website_url"),
-  slug: varchar("slug").notNull().unique(),
+  pdfUrl: varchar("pdf_url"),
   isPublished: boolean("is_published").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

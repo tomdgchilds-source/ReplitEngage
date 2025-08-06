@@ -53,7 +53,7 @@ export interface IStorage {
   getProductRecommendations(jouleRating: number): Promise<Product[]>;
   
   // Case Study operations
-  getCaseStudies(industry?: string, application?: string): Promise<CaseStudy[]>;
+  getCaseStudies(industry?: string): Promise<CaseStudy[]>;
   getCaseStudy(id: string): Promise<CaseStudy | undefined>;
   createCaseStudy(caseStudy: InsertCaseStudy): Promise<CaseStudy>;
   updateCaseStudy(id: string, updates: Partial<InsertCaseStudy>): Promise<CaseStudy>;
@@ -232,23 +232,35 @@ export class DatabaseStorage implements IStorage {
     return recommendedProducts;
   }
 
-  // Case Study operations
-  async getCaseStudies(industry?: string, application?: string): Promise<CaseStudy[]> {
-    let query = db.select().from(caseStudies);
-    
-    const conditions = [];
-    if (industry) {
-      conditions.push(eq(caseStudies.industry, industry));
+  // Case Study operations - Now using corrected schema
+  async getCaseStudies(industry?: string): Promise<CaseStudy[]> {
+    try {
+      console.log(`Fetching case studies with industry filter: ${industry || 'none'}`);
+      
+      if (industry) {
+        const filteredResults = await db
+          .select()
+          .from(caseStudies)
+          .where(and(
+            eq(caseStudies.isPublished, true),
+            eq(caseStudies.industry, industry)
+          ))
+          .orderBy(desc(caseStudies.createdAt));
+        console.log(`Found ${filteredResults.length} case studies for industry: ${industry}`);
+        return filteredResults;
+      } else {
+        const allResults = await db
+          .select()
+          .from(caseStudies)
+          .where(eq(caseStudies.isPublished, true))
+          .orderBy(desc(caseStudies.createdAt));
+        console.log(`Found ${allResults.length} published case studies`);
+        return allResults;
+      }
+    } catch (error) {
+      console.error('Error in getCaseStudies:', error);
+      throw error;
     }
-    if (application) {
-      conditions.push(eq(caseStudies.application, application));
-    }
-    
-    if (conditions.length > 0) {
-      query = query.where(and(...conditions));
-    }
-    
-    return await query.orderBy(desc(caseStudies.createdAt));
   }
 
   async getCaseStudy(id: string): Promise<CaseStudy | undefined> {
@@ -276,10 +288,13 @@ export class DatabaseStorage implements IStorage {
 
   // Resource operations
   async getResources(category?: string): Promise<Resource[]> {
-    let query = db.select().from(resources);
+    let query = db.select().from(resources).where(eq(resources.isActive, true));
     
     if (category) {
-      query = query.where(eq(resources.category, category));
+      query = query.where(and(
+        eq(resources.isActive, true),
+        eq(resources.category, category)
+      ));
     }
     
     return await query.orderBy(desc(resources.createdAt));
