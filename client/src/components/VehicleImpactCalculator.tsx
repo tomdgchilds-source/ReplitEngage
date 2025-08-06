@@ -331,9 +331,9 @@ export function VehicleImpactCalculator() {
                 <div className="grid grid-cols-1 gap-4">
                   {recommendations.map((product: Product) => (
                     <div key={product.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow bg-white" data-testid={`recommendation-${product.id}`}>
-                      <div className="flex justify-between items-start">
+                      <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
                         <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
+                          <div className="flex flex-wrap items-center gap-2 mb-2">
                             <h4 className="font-semibold text-black">{product.name}</h4>
                             {product.impactRating && (
                               <span className="text-xs px-2 py-1 bg-yellow-400 text-black rounded font-bold">
@@ -358,14 +358,14 @@ export function VehicleImpactCalculator() {
                             )}
                             {product.applications && Array.isArray(product.applications) && product.applications.length > 0 && (
                               <span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded">
-                                {String((product.applications as string[])[0])}
+                                {String(product.applications[0])}
                               </span>
                             )}
                           </div>
                         </div>
-                        <div className="text-right ml-4 flex flex-col items-end">
+                        <div className="flex-shrink-0 flex flex-row md:flex-col items-center md:items-end gap-2 md:gap-2 md:min-w-[120px]">
                           {product.price && (
-                            <p className="font-bold text-black text-lg mb-2">
+                            <p className="font-bold text-black text-lg">
                               {product.currency} {product.price}
                             </p>
                           )}
@@ -373,11 +373,11 @@ export function VehicleImpactCalculator() {
                             <img 
                               src={product.imageUrl} 
                               alt={product.name}
-                              className="w-16 h-12 object-cover rounded mb-2"
+                              className="w-20 h-16 object-contain rounded border"
                             />
                           )}
                           <Link href={`/products/${product.id}`}>
-                            <Button variant="outline" size="sm" className="text-xs" data-testid={`view-product-${product.id}`}>
+                            <Button variant="outline" size="sm" className="text-xs whitespace-nowrap" data-testid={`view-product-${product.id}`}>
                               <ExternalLink className="w-3 h-3 mr-1" />
                               View Details
                             </Button>
