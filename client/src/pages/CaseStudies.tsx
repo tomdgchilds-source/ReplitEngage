@@ -14,6 +14,16 @@ export default function CaseStudies() {
 
   const { data: caseStudies, isLoading, error } = useQuery<CaseStudy[]>({
     queryKey: ["/api/case-studies", selectedIndustry],
+    queryFn: async () => {
+      const url = selectedIndustry 
+        ? `/api/case-studies?industry=${selectedIndustry}` 
+        : `/api/case-studies`;
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) {
+        throw new Error(`${res.status}: ${res.statusText}`);
+      }
+      return res.json();
+    },
   });
 
   const industries = [

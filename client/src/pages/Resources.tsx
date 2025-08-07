@@ -16,6 +16,16 @@ export default function Resources() {
 
   const { data: resources = [], isLoading, error } = useQuery<Resource[]>({
     queryKey: ["/api/resources", selectedCategory],
+    queryFn: async () => {
+      const url = selectedCategory 
+        ? `/api/resources?category=${selectedCategory}` 
+        : `/api/resources`;
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) {
+        throw new Error(`${res.status}: ${res.statusText}`);
+      }
+      return res.json();
+    },
   });
 
   const trackDownloadMutation = useMutation({
