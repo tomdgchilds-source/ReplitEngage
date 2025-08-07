@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Trash2, Plus, Minus, ShoppingCart } from "lucide-react";
+import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
+import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 
 interface CartItem {
@@ -25,8 +27,10 @@ interface CartProps {
 }
 
 export function Cart({ className }: CartProps) {
+  const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { user } = useAuth();
 
   const { data: cartItems = [], isLoading } = useQuery<CartItem[]>({
     queryKey: ["/api/cart"],
@@ -107,6 +111,7 @@ export function Cart({ className }: CartProps) {
   }
 
   return (
+    <>
     <Card className={className} data-testid="cart-component">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
         <CardTitle className="flex items-center gap-2">
@@ -215,7 +220,13 @@ export function Cart({ className }: CartProps) {
                 <br className="sm:hidden" />
                 <span className="text-green-600">AED {getTotalEstimate().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
-              <Button size="lg" className="bg-yellow-400 hover:bg-yellow-500 text-black font-semibold" data-testid="button-request-quote">
+              <Button 
+                size="lg" 
+                className="bg-yellow-400 hover:bg-yellow-500 text-black font-semibold" 
+                data-testid="button-request-quote"
+                onClick={() => setQuoteModalOpen(true)}
+                disabled={cartItems.length === 0}
+              >
                 Request Quote
               </Button>
             </div>
@@ -223,5 +234,13 @@ export function Cart({ className }: CartProps) {
         )}
       </CardContent>
     </Card>
+    
+    {/* Quote Request Modal */}
+    <EnhancedQuoteRequestModal
+      isOpen={quoteModalOpen}
+      onClose={() => setQuoteModalOpen(false)}
+      user={user as any}
+    />
+    </>
   );
 }
