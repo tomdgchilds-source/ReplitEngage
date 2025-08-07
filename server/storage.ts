@@ -522,43 +522,64 @@ export class DatabaseStorage implements IStorage {
       .orderBy(products.name);
   }
 
-  async getProductPricingByName(productName: string): Promise<Product | undefined> {
-    const [product] = await db
+  async getProductPricingByName(productName: string): Promise<any | undefined> {
+    const [pricing] = await db
       .select()
-      .from(products)
-      .where(and(eq(products.name, productName), eq(products.isActive, true)));
-    return product;
+      .from(productPricing)
+      .where(and(eq(productPricing.productName, productName), eq(productPricing.isActive, true)));
+    return pricing;
   }
 
   async calculatePrice(productName: string, quantity: number): Promise<{ unitPrice: number; totalPrice: number; tier: string }> {
     console.log(`Calculating price for product: "${productName}" with quantity: ${quantity}`);
     
-    // Get product pricing directly from products table
-    const [product] = await db
+    // Get product pricing from product_pricing table
+    const [pricing] = await db
       .select()
-      .from(products)
-      .where(and(eq(products.name, productName), eq(products.isActive, true)));
+      .from(productPricing)
+      .where(and(eq(productPricing.productName, productName), eq(productPricing.isActive, true)));
       
-    if (!product || !product.price) {
+    if (!pricing) {
       console.error(`No pricing found for product: "${productName}"`);
       throw new Error(`Pricing not found for product: ${productName}`);
     }
 
-    const unitPrice = parseFloat(product.price);
-    const totalPrice = unitPrice * quantity;
+    // Determine tier based on quantity
+    let unitPrice: number;
+    let tier: string;
     
-    // Determine pricing display based on product category
-    let tierName: string;
-    if (product.category === 'column-protection' || product.category === 'wall-guards') {
-      tierName = quantity === 1 ? '1 unit' : `${quantity} units`;
+    const tier1Min = parseFloat(pricing.tier1Min);
+    const tier1Max = parseFloat(pricing.tier1Max);
+    const tier2Min = parseFloat(pricing.tier2Min);
+    const tier2Max = parseFloat(pricing.tier2Max);
+    const tier3Min = parseFloat(pricing.tier3Min);
+    const tier3Max = parseFloat(pricing.tier3Max);
+    const tier4Min = parseFloat(pricing.tier4Min);
+    
+    if (quantity >= tier1Min && quantity <= tier1Max) {
+      unitPrice = parseFloat(pricing.tier1Price);
+      tier = "Tier 1";
+    } else if (quantity >= tier2Min && quantity <= tier2Max) {
+      unitPrice = parseFloat(pricing.tier2Price);
+      tier = "Tier 2";
+    } else if (quantity >= tier3Min && quantity <= tier3Max) {
+      unitPrice = parseFloat(pricing.tier3Price);
+      tier = "Tier 3";
+    } else if (quantity >= tier4Min) {
+      unitPrice = parseFloat(pricing.tier4Price);
+      tier = "Tier 4";
     } else {
-      tierName = quantity === 1 ? '1 meter' : `${quantity} meters`;
+      // Default to tier 1 if quantity doesn't fit any tier
+      unitPrice = parseFloat(pricing.tier1Price);
+      tier = "Tier 1";
     }
+    
+    const totalPrice = unitPrice * quantity;
 
     return {
       unitPrice,
       totalPrice,
-      tier: tierName
+      tier
     };
   }
 
