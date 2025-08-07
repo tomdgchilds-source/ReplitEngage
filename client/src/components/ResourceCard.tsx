@@ -95,7 +95,7 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
 
         <div className="flex justify-between items-center pt-4 border-t">
           <div className="text-xs text-gray-500">
-            Added {new Date(resource.createdAt).toLocaleDateString()}
+            Added {new Date(resource.createdAt || new Date()).toLocaleDateString()}
           </div>
           
           <Button
