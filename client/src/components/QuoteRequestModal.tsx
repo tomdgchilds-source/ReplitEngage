@@ -171,76 +171,31 @@ ${new Date().toLocaleDateString('en-GB')}`;
       
       const emailBody = `Dear A-SAFE Sales Team,
 
-I am interested in requesting a quote for the following product:
+I would like to request a quote for the following:
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-PRODUCT DETAILS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PRODUCT: ${product.name}
+CATEGORY: ${product.category.replace('-', ' ').toUpperCase()}
+IMPACT RATING: ${product.impactRating?.toLocaleString() || 'N/A'}J
 
-Product Name: ${product.name}
-Product ID: ${product.id}
-Category: ${product.category.replace('-', ' ').toUpperCase()}
-Impact Rating: ${product.impactRating?.toLocaleString() || 'N/A'}J
-Price: ${product.currency || 'SAR'} ${product.price ? parseFloat(product.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Contact for pricing'}
-${product.subcategory ? `Subcategory: ${product.subcategory.replace('-', ' ').toUpperCase()}` : ''}
+PROJECT REQUIREMENTS:
+- Quantity: ${data.quantity}
+- Location: ${data.projectLocation}
+- Timeline: ${data.timeline}
+- Application: ${data.specificApplication}
+${data.additionalRequirements ? `- Additional Requirements: ${data.additionalRequirements}` : ''}
 
-Impact Rating: ${product.impactRating?.toLocaleString() || 'N/A'}J
-Listed Price: ${product.currency || 'SAR'} ${product.price ? parseFloat(product.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'Contact for pricing'}
+CONTACT DETAILS:
+- Name: ${userFullName}
+- Email: ${user?.email}
+- Company: ${user?.company || 'Not specified'}
+- Phone: ${data.phone}
 
-${product.specifications ? `
-SPECIFICATIONS:
-${Object.entries(product.specifications as Record<string, any>).map(([key, value]) => 
-  `• ${key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}: ${value}`
-).join('\n')}` : ''}
+Please provide a detailed quotation including pricing, specifications, and installation guidance.
 
-${product.features && Array.isArray(product.features) && product.features.length > 0 ? `
-KEY FEATURES:
-${product.features.map(feature => `• ${feature}`).join('\n')}` : ''}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-PROJECT REQUIREMENTS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Quantity Required: ${data.quantity}
-Project Location: ${data.projectLocation}
-Installation Timeline: ${data.timeline}
-Specific Application: ${data.specificApplication}
-
-${data.additionalRequirements ? `Additional Requirements:
-${data.additionalRequirements}` : ''}
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-CONTACT INFORMATION
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Contact Person: ${userFullName}
-Email: ${user?.email || '[Email Address]'}
-Company: ${user?.company || '[Company Name]'}
-Phone: ${data.phone}
-Preferred Contact Method: ${data.preferredContact}
-
-I would appreciate receiving:
-☐ Detailed quotation with pricing tiers
-☐ Technical specifications and installation guide
-☐ Case studies for similar applications
-☐ Site visit for assessment (if applicable)
-☐ Training information for installation team
-
-Thank you for your time and I look forward to hearing from you soon.
-
-Best regards,
+Thank you,
 ${userFullName}
 
-────────────────────────────────────────────────────────
-This inquiry was generated from A-SAFE ENGAGE Customer Portal
-Customer ID: ${user?.id || 'N/A'}
-Product Link: ${window.location.origin}/products/${product.id}
-Inquiry Date: ${new Date().toLocaleDateString('en-GB', { 
-  weekday: 'long', 
-  year: 'numeric', 
-  month: 'long', 
-  day: 'numeric' 
-})}`;
+Generated from A-SAFE ENGAGE Portal - ${new Date().toLocaleDateString()}`;
 
       const mailtoUrl = `mailto:${supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
       window.location.href = mailtoUrl;
