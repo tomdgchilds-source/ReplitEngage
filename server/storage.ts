@@ -160,29 +160,26 @@ export class DatabaseStorage implements IStorage {
 
   // Product operations
   async getProducts(filters?: { category?: string; industry?: string; search?: string }): Promise<Product[]> {
-    let query = db
-      .select()
-      .from(products)
-      .where(eq(products.isActive, true));
+    const whereConditions = [eq(products.isActive, true)];
     
     if (filters?.category) {
-      query = query.where(and(
-        eq(products.isActive, true),
-        eq(products.category, filters.category)
-      ));
+      whereConditions.push(eq(products.category, filters.category));
     }
     
     if (filters?.search) {
-      query = query.where(and(
-        eq(products.isActive, true),
+      whereConditions.push(
         or(
           ilike(products.name, `%${filters.search}%`),
           ilike(products.description, `%${filters.search}%`)
         )
-      ));
+      );
     }
     
-    return await query.orderBy(products.impactRating);
+    return await db
+      .select()
+      .from(products)
+      .where(and(...whereConditions))
+      .orderBy(products.impactRating);
   }
 
   async getProduct(id: string): Promise<Product | undefined> {
@@ -288,16 +285,16 @@ export class DatabaseStorage implements IStorage {
 
   // Resource operations
   async getResources(category?: string): Promise<Resource[]> {
-    let query = db.select().from(resources).where(eq(resources.isActive, true));
+    const whereConditions = [eq(resources.isActive, true)];
     
     if (category) {
-      query = query.where(and(
-        eq(resources.isActive, true),
-        eq(resources.category, category)
-      ));
+      whereConditions.push(eq(resources.category, category));
     }
     
-    return await query.orderBy(desc(resources.createdAt));
+    return await db.select()
+      .from(resources)
+      .where(and(...whereConditions))
+      .orderBy(desc(resources.createdAt));
   }
 
   async getResource(id: string): Promise<Resource | undefined> {
@@ -332,10 +329,16 @@ export class DatabaseStorage implements IStorage {
 
   // FAQ operations
   async getFaqs(category?: string): Promise<Faq[]> {
-    let query = db.select().from(faqs);
+    const whereConditions = [];
     
     if (category) {
-      query = query.where(eq(faqs.category, category));
+      whereConditions.push(eq(faqs.category, category));
+    }
+    
+    const query = db.select().from(faqs);
+    
+    if (whereConditions.length > 0) {
+      return await query.where(and(...whereConditions)).orderBy(faqs.priority);
     }
     
     return await query.orderBy(faqs.priority);
