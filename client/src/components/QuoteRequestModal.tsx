@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -51,6 +51,13 @@ export function QuoteRequestModal({ isOpen, onClose, product, user }: QuoteReque
   const [selectedMethod, setSelectedMethod] = useState<"email" | "whatsapp" | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Reset state when modal opens or closes
+  useEffect(() => {
+    if (!isOpen) {
+      setSelectedMethod(null);
+    }
+  }, [isOpen]);
 
   const form = useForm<QuoteRequestForm>({
     resolver: zodResolver(quoteRequestSchema),
