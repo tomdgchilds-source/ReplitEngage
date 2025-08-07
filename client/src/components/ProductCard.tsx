@@ -47,7 +47,7 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
           <h3 className="font-bold text-black text-lg leading-tight" data-testid={`product-name-${product.id}`}>
             {product.name}
           </h3>
-          {product.impactRating && (
+          {product.impactRating && product.impactRating > 0 && (
             <Badge className="bg-yellow-400 text-black hover:bg-yellow-500 ml-2 shrink-0">
               {product.impactRating.toLocaleString()}J
             </Badge>
@@ -79,10 +79,10 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
           <div className="mb-4">
             <h4 className="font-semibold text-sm mb-2">Key Features:</h4>
             <ul className="text-xs text-gray-600 space-y-1">
-              {(product.features as string[]).slice(0, 3).map((feature, index) => (
+              {((product.features as any[]).slice(0, 3) as string[]).map((feature, index) => (
                 <li key={index} className="flex items-center">
                   <span className="w-1 h-1 bg-yellow-400 rounded-full mr-2"></span>
-                  {String(feature)}
+                  <span>{String(feature)}</span>
                 </li>
               ))}
             </ul>
@@ -93,7 +93,7 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
           <div className="mb-4">
             <h4 className="font-semibold text-sm mb-2">Applications:</h4>
             <div className="flex flex-wrap gap-1">
-              {(product.applications as string[]).slice(0, 3).map((application, index) => (
+              {((product.applications as any[]).slice(0, 3) as string[]).map((application, index) => (
                 <Badge key={index} variant="secondary" className="text-xs">
                   {String(application)}
                 </Badge>
@@ -103,7 +103,7 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
         )}
 
         <div className="space-y-3 pt-4 border-t">
-          {product.price && product.price > 0 ? (
+          {product.price && Number(product.price) > 0 ? (
             <div className="text-center">
               <span className="text-yellow-600 font-bold text-lg" data-testid={`product-price-${product.id}`}>
                 {product.currency || 'AED'} {Number(product.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -134,7 +134,7 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
             </Button>
           </div>
           
-          <AddToCartModal product={product}>
+          <AddToCartModal product={product as any}>
             <Button
               className="w-full bg-green-600 hover:bg-green-700 text-white"
               size="sm"
