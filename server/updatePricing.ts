@@ -6,9 +6,7 @@ import { eq } from "drizzle-orm";
 const pricingData = [
   // Existing products (from previous pricing document)
   {
-    pricingType: "per_meter",
-    currency: "AED",
-    productName: "eFlex Pedestrian 3 Rail",
+    productName: "eFlex™ Pedestrian 3 Rail",
     pricingType: "per_meter",
     currency: "AED",
     tier1Price: "1022.79",
@@ -415,24 +413,16 @@ const pricingData = [
 ];
 
 async function main() {
-    pricingType: "per_meter",
-    currency: "AED",
   try {
-    pricingType: "per_meter",
-    currency: "AED",
     console.log("Starting pricing data update...");
     
     for (const pricing of pricingData) {
-    pricingType: "per_meter",
-    currency: "AED",
       const [existingPricing] = await db
         .select()
         .from(productPricing)
         .where(eq(productPricing.productName, pricing.productName));
 
       if (existingPricing) {
-    pricingType: "per_meter",
-    currency: "AED",
         // Update existing pricing
         await db
           .update(productPricing)
@@ -440,8 +430,6 @@ async function main() {
           .where(eq(productPricing.productName, pricing.productName));
         console.log(`Updated pricing for: ${pricing.productName}`);
       } else {
-    pricingType: "per_meter",
-    currency: "AED",
         // Create new pricing
         await db.insert(productPricing).values(pricing);
         console.log(`Created pricing for: ${pricing.productName}`);
@@ -451,8 +439,6 @@ async function main() {
     console.log(`Pricing update completed. ${pricingData.length} products processed.`);
     process.exit(0);
   } catch (error) {
-    pricingType: "per_meter",
-    currency: "AED",
     console.error("Error updating pricing:", error);
     process.exit(1);
   }

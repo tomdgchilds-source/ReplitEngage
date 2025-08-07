@@ -23,7 +23,10 @@ function Router() {
   return (
     <Switch>
       {isLoading || !isAuthenticated ? (
-        <Route path="/" component={Landing} />
+        <>
+          <Route path="/" component={Landing} />
+          <Route path="/calculator" component={Calculator} />
+        </>
       ) : (
         <>
           <Route path="/" component={Dashboard} />
