@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Search, FileText, Building, TrendingUp } from "lucide-react";
+import { Search, FileText } from "lucide-react";
 import { CaseStudyCard } from "@/components/CaseStudyCard";
 import type { CaseStudy } from "@shared/schema";
 
@@ -130,33 +130,6 @@ export default function CaseStudies() {
             </div>
           </CardContent>
         </Card>
-
-        {/* Stats Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <Card className="text-center">
-            <CardContent className="p-6">
-              <Building className="h-12 w-12 text-blue-600 mx-auto mb-4" />
-              <div className="text-2xl font-bold text-black mb-1">500+</div>
-              <p className="text-sm text-gray-600">Global Installations</p>
-            </CardContent>
-          </Card>
-          
-          <Card className="text-center">
-            <CardContent className="p-6">
-              <TrendingUp className="h-12 w-12 text-green-600 mx-auto mb-4" />
-              <div className="text-2xl font-bold text-black mb-1">40%</div>
-              <p className="text-sm text-gray-600">Average Cost Reduction</p>
-            </CardContent>
-          </Card>
-          
-          <Card className="text-center">
-            <CardContent className="p-6">
-              <FileText className="h-12 w-12 text-purple-600 mx-auto mb-4" />
-              <div className="text-2xl font-bold text-black mb-1">99%</div>
-              <p className="text-sm text-gray-600">Customer Satisfaction</p>
-            </CardContent>
-          </Card>
-        </div>
 
         {/* Case Studies Grid */}
         {isLoading ? (
