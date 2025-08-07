@@ -426,25 +426,30 @@ export class DatabaseStorage implements IStorage {
 
   async createQuoteRequest(request: any): Promise<any> {
     // Map the request to match the actual database schema
-    const mappedRequest = {
+    const quoteData = {
       userId: request.userId,
-      productNames: request.productNames || request.productName || 'Various',
-      contactMethod: request.contactMethod || request.requestMethod || 'email',
-      email: request.email || request.contactEmail || '',
-      phoneNumber: request.phoneNumber || request.phone || '',
+      productName: request.productName || 'Various',
+      productCategory: request.productCategory || 'general',
+      impactRating: request.impactRating || 0,
+      price: request.price || '0',
+      currency: request.currency || 'AED',
+      requestMethod: request.requestMethod || 'email',
+      quantity: request.quantity || '1',
+      projectLocation: request.projectLocation || '',
+      timeline: request.timeline || '',
+      specificApplication: request.specificApplication || '',
+      additionalRequirements: request.additionalRequirements || null,
+      contactPerson: request.contactPerson || 'Customer',
+      contactEmail: request.contactEmail || '',
       company: request.company || '',
-      message: request.message || '',
+      phone: request.phone || '',
+      preferredContact: request.preferredContact || 'email',
       status: request.status || 'pending'
     };
     
-    // Insert into the actual quote_requests table structure
-    const result = await db.execute(sql`
-      INSERT INTO quote_requests (user_id, product_names, contact_method, email, phone_number, company, message, status)
-      VALUES (${mappedRequest.userId}, ${mappedRequest.productNames}, ${mappedRequest.contactMethod}, ${mappedRequest.email}, ${mappedRequest.phoneNumber}, ${mappedRequest.company}, ${mappedRequest.message}, ${mappedRequest.status})
-      RETURNING *
-    `);
-    
-    return result.rows[0];
+    // Insert using Drizzle ORM to match schema
+    const [newRequest] = await db.insert(quoteRequests).values(quoteData).returning();
+    return newRequest;
   }
 
   async updateQuoteRequest(id: string, updates: Partial<InsertQuoteRequest>): Promise<QuoteRequest> {
