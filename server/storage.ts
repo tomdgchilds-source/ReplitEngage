@@ -497,6 +497,27 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateCartItem(id: string, updates: Partial<InsertCartItem>): Promise<CartItem> {
+    // If quantity is being updated, recalculate pricing
+    if (updates.quantity !== undefined) {
+      console.log(`Recalculating pricing for cart item ${id} with new quantity: ${updates.quantity}`);
+      
+      // Get the current cart item to access product name
+      const [currentItem] = await db.select().from(cartItems).where(eq(cartItems.id, id));
+      if (!currentItem) {
+        throw new Error(`Cart item ${id} not found`);
+      }
+      
+      // Recalculate pricing with new quantity
+      const pricingResult = await this.calculatePrice(currentItem.productName, updates.quantity);
+      
+      // Update with recalculated pricing
+      updates.unitPrice = pricingResult.unitPrice;
+      updates.totalPrice = pricingResult.totalPrice;
+      updates.pricingTier = pricingResult.tier;
+      
+      console.log(`Updated pricing: Unit=${pricingResult.unitPrice}, Total=${pricingResult.totalPrice}, Tier=${pricingResult.tier}`);
+    }
+    
     const [updatedItem] = await db
       .update(cartItems)
       .set({ ...updates, updatedAt: new Date() })
