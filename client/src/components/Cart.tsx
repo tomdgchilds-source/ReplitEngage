@@ -135,11 +135,11 @@ export function Cart({ className }: CartProps) {
             {cartItems.map((item) => (
               <div
                 key={item.id}
-                className="flex items-center justify-between p-4 border rounded-lg"
+                className="flex flex-col lg:flex-row lg:items-center gap-4 p-4 border rounded-lg"
                 data-testid={`cart-item-${item.id}`}
               >
-                <div className="flex-1">
-                  <h4 className="font-medium" data-testid={`text-product-name-${item.id}`}>
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-medium break-words" data-testid={`text-product-name-${item.id}`}>
                     {item.productName}
                   </h4>
                   <div className="flex items-center gap-2 mt-1">
@@ -159,8 +159,8 @@ export function Cart({ className }: CartProps) {
                   )}
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4 w-full lg:w-auto">
+                  <div className="flex items-center justify-center gap-2 bg-gray-50 rounded-lg p-2">
                     <Button
                       variant="outline"
                       size="sm"
@@ -170,7 +170,7 @@ export function Cart({ className }: CartProps) {
                     >
                       <Minus className="h-3 w-3" />
                     </Button>
-                    <span className="min-w-16 text-center" data-testid={`text-quantity-${item.id}`}>
+                    <span className="min-w-[4rem] text-center font-medium" data-testid={`text-quantity-${item.id}`}>
                       {item.quantity} {item.pricingType === "linear_meter" ? "m" : ""}
                     </span>
                     <Button
@@ -184,12 +184,12 @@ export function Cart({ className }: CartProps) {
                     </Button>
                   </div>
 
-                  <div className="text-right min-w-20">
-                    <div className="font-medium" data-testid={`text-total-price-${item.id}`}>
-                      {item.totalPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED
+                  <div className="flex-1 text-center sm:text-right">
+                    <div className="font-bold text-lg text-green-600" data-testid={`text-total-price-${item.id}`}>
+                      AED {item.totalPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
                     <div className="text-sm text-muted-foreground" data-testid={`text-unit-price-${item.id}`}>
-                      {item.unitPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED/{item.pricingType === "linear_meter" ? "m" : "item"}
+                      AED {item.unitPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} per {item.pricingType === "linear_meter" ? "meter" : "item"}
                     </div>
                   </div>
 
@@ -199,6 +199,7 @@ export function Cart({ className }: CartProps) {
                     onClick={() => removeItemMutation.mutate(item.id)}
                     disabled={removeItemMutation.isPending}
                     data-testid={`button-remove-${item.id}`}
+                    className="self-center"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
@@ -208,11 +209,13 @@ export function Cart({ className }: CartProps) {
 
             <Separator />
 
-            <div className="flex justify-between items-center pt-4">
-              <div className="text-lg font-semibold" data-testid="text-total-estimate">
-                Total Estimate: {getTotalEstimate().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 pt-4 bg-gray-50 rounded-lg p-4">
+              <div className="text-xl font-bold text-center sm:text-left" data-testid="text-total-estimate">
+                <span className="text-gray-600">Total Estimate:</span>
+                <br className="sm:hidden" />
+                <span className="text-green-600">AED {getTotalEstimate().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
-              <Button size="lg" data-testid="button-request-quote">
+              <Button size="lg" className="bg-yellow-400 hover:bg-yellow-500 text-black font-semibold" data-testid="button-request-quote">
                 Request Quote
               </Button>
             </div>
