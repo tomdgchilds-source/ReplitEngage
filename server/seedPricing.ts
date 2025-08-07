@@ -324,24 +324,7 @@ const asafePricingAED = [
     currency: "AED"
   },
   
-  // Wall Guards
-  {
-    productName: "Verge Wall Guard",
-    pricingType: "linear_meter",
-    tier1Min: "1",
-    tier1Max: "3",
-    tier1Price: "425.00",
-    tier2Min: "3",
-    tier2Max: "15",
-    tier2Price: "382.50",
-    tier3Min: "15",
-    tier3Max: "30",
-    tier3Price: "340.00",
-    tier4Min: "30",
-    tier4Max: "999",
-    tier4Price: "297.50",
-    currency: "AED"
-  }
+  // Wall Guards pricing - Verge Wall Guard removed (not a real A-SAFE product)
 ];
 
 export async function seedPricing() {

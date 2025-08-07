@@ -267,18 +267,7 @@ const asafeProducts = [
     features: ["High-strength design", "All column shapes", "High traffic rated", "Enhanced protection"]
   },
 
-  // Wall Guards
-  {
-    name: "Verge Wall Guard",
-    category: "wall-guards",
-    description: "Protects walls and building structures from light vehicle impacts and trolley damage. Easy to install wall-mounted protection.",
-    impactRating: 4000,
-    heightMax: 400,
-    imageUrl: "https://webcdn.asafe.com/media/3001/verge-wall-guard_qu.jpg",
-    applications: ["Wall Protection", "Building Safety", "Light Impact Defense"],
-    industries: ["Manufacturing", "Warehousing & Distribution", "Health and hygiene"],
-    features: ["Wall-mounted design", "Light impact protection", "Easy installation", "Building structure safety"]
-  },
+  // Wall Guards - Verge Wall Guard removed (not a real A-SAFE product)
   {
     name: "FlexiShield Corner Guard",
     category: "wall-guards",

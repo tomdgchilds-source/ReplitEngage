@@ -148,19 +148,7 @@ const pricingData = [
     tier4Price: "1725.00",
     tier4Min: "20"
   },
-  {
-    pricingType: "per_meter",
-    currency: "AED",
-    productName: "Verge Wall Guard",
-    tier1Price: "425.00",
-    tier1Min: "0.2", tier1Max: "19.8",
-    tier2Price: "415.00",
-    tier2Min: "20.0", tier2Max: "49.8",
-    tier3Price: "395.00", 
-    tier3Min: "50.0", tier3Max: "99.8",
-    tier4Price: "375.00",
-    tier4Min: "100.0"
-  },
+  // Verge Wall Guard pricing removed - not a real A-SAFE product
 
   // New products - estimated pricing based on impact ratings and similar products
   {

@@ -248,23 +248,7 @@ const authenticAsafeProducts = [
     imageUrl: "https://webcdn.asafe.com/media/3045/atlas-column-protector_qu.jpg"
   },
 
-  // Wall Guards  
-  {
-    name: "Verge Wall Guard",
-    category: "wall-guards",
-    description: "Flexible wall protection system. Absorbs impact from material handling equipment while protecting building walls.",
-    impactRating: 4000,
-    heightMin: 400, // 15¾ inches
-    heightMax: 400, // 15¾ inches
-    specifications: JSON.stringify({
-      railHeight: "400mm (15¾ inches)",
-      railDiameter: "80mm (3⅛ inch)",
-      projection: "80mm (3⅛ inches)",
-      mounting: "Wall-mounted brackets",
-      flexibility: "Flexible HDPE construction"
-    }),
-    imageUrl: "https://webcdn.asafe.com/media/3087/verge-wall-guard_qu.jpg"
-  }
+  // Wall Guards removed - Verge Wall Guard was not a real A-SAFE product
 ];
 
 export async function seedProducts() {
