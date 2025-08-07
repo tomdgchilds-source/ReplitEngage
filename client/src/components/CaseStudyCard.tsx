@@ -87,10 +87,10 @@ export function CaseStudyCard({ caseStudy, onDownload }: CaseStudyCardProps) {
           <div className="mb-4">
             <h4 className="font-semibold text-sm text-gray-800 mb-2">Key Outcomes:</h4>
             <ul className="text-xs text-gray-600 space-y-1">
-              {caseStudy.outcomes.slice(0, 2).map((outcome: any, index: number) => (
+              {(caseStudy.outcomes as string[]).slice(0, 2).map((outcome, index) => (
                 <li key={index} className="flex items-center">
                   <span className="w-1 h-1 bg-green-500 rounded-full mr-2"></span>
-                  <span>{String(outcome)}</span>
+                  <span>{outcome}</span>
                 </li>
               ))}
             </ul>
