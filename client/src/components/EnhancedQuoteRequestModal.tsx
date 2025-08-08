@@ -138,7 +138,76 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
       return;
     }
 
-    createQuoteRequestMutation.mutate({ ...data, requestMethod: selectedMethod });
+    if (selectedMethod === "email") {
+      // Generate email content
+      const emailBody = generateEmailMessage(data, product, cartItems, user);
+      const subject = product 
+        ? `Quote Request - ${product.name}`
+        : `Quote Request - Cart Items (${cartItems.length} items)`;
+      
+      const mailtoUrl = `mailto:support@asafe.ae?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
+      
+      try {
+        window.open(mailtoUrl, '_blank');
+        toast({
+          title: "Email Client Opened",
+          description: "Your email client should open with the quote request. Please send the email to complete your request.",
+        });
+      } catch (error) {
+        // Fallback for some browsers
+        window.location.href = mailtoUrl;
+      }
+      
+      onClose();
+      return;
+    }
+  };
+
+  const generateEmailMessage = (data: QuoteRequestForm, product?: Product, cartItems: CartItem[] = [], user?: UserType | null) => {
+    let message = `Dear A-SAFE Sales Team,\n\nI would like to request a quote for the following requirements:\n\n`;
+    
+    // Customer Info
+    message += `Customer Information:\n`;
+    message += `Name: ${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Not provided';
+    message += `\nEmail: ${user?.email || 'Not provided'}`;
+    message += `\nPhone: ${data.phone}`;
+    message += `\nCompany: ${user?.company || 'Not provided'}\n\n`;
+
+    // Project Details
+    message += `Project Details:\n`;
+    message += `Location: ${data.projectLocation}\n`;
+    message += `Timeline: ${data.timeline}\n`;
+    message += `Application: ${data.specificApplication}\n`;
+    if (data.additionalRequirements) {
+      message += `Additional Requirements: ${data.additionalRequirements}\n`;
+    }
+    message += `\n`;
+
+    // Product/Cart Information
+    if (product) {
+      message += `Product Request:\n`;
+      message += `Product: ${product.name}\n`;
+      message += `Category: ${product.category}\n`;
+      message += `Impact Rating: ${product.impactRating?.toLocaleString()}J\n`;
+      if (product.price) {
+        message += `Unit Price: AED ${parseFloat(product.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}\n`;
+      }
+    } else if (cartItems.length > 0) {
+      message += `Cart Items:\n`;
+      let totalValue = 0;
+      cartItems.forEach((item, index) => {
+        message += `${index + 1}. ${item.productName}\n`;
+        message += `   Quantity: ${item.quantity} ${item.pricingType === 'per_meter' ? 'meters' : 'items'}\n`;
+        message += `   Unit Price: AED ${item.unitPrice.toLocaleString('en-US', { minimumFractionDigits: 2 })}\n`;
+        message += `   Total: AED ${item.totalPrice.toLocaleString('en-US', { minimumFractionDigits: 2 })}\n\n`;
+        totalValue += item.totalPrice;
+      });
+      message += `Cart Total: AED ${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}\n\n`;
+    }
+
+    message += `Please provide a detailed quotation for the above requirements.\n\nThank you for your assistance.\n\nBest regards,\n${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Customer';
+    
+    return message;
   };
 
   const generateWhatsAppMessage = (data: QuoteRequestForm, product?: Product, cartItems: CartItem[] = [], user?: UserType | null) => {
