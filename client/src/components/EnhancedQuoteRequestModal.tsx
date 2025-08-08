@@ -132,7 +132,7 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
     if (selectedMethod === "whatsapp") {
       // Generate WhatsApp message
       const message = generateWhatsAppMessage(data, product, cartItems, user);
-      const whatsappUrl = `https://wa.me/971503050300?text=${encodeURIComponent(message)}`;
+      const whatsappUrl = `https://wa.me/971503881285?text=${encodeURIComponent(message)}`;
       window.open(whatsappUrl, '_blank');
       onClose();
       return;
