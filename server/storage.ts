@@ -469,7 +469,7 @@ export class DatabaseStorage implements IStorage {
     // Insert using raw SQL to match actual database columns
     const result = await db.execute(sql`
       INSERT INTO quote_requests (user_id, product_names, company, contact_method, phone_number, email, message, status, created_at, updated_at)
-      VALUES (${quoteData.userId}, ${quoteData.productNames}, ${quoteData.company}, ${quoteData.contactMethod}, ${quoteData.phoneNumber}, ${quoteData.email}, ${quoteData.message}, ${quoteData.status}, NOW(), NOW())
+      VALUES (${quoteData.userId}, ${sql.raw(`ARRAY[${quoteData.productNames.map(name => `'${name.replace(/'/g, "''")}'`).join(',')}]`)}, ${quoteData.company}, ${quoteData.contactMethod}, ${quoteData.phoneNumber}, ${quoteData.email}, ${quoteData.message}, ${quoteData.status}, NOW(), NOW())
       RETURNING *
     `);
     
