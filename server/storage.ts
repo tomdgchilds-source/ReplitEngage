@@ -426,30 +426,54 @@ export class DatabaseStorage implements IStorage {
 
   async createQuoteRequest(request: any): Promise<any> {
     // Map the request to match the actual database schema
+    const productNames = request.productName ? [request.productName] : ['Various'];
+    
+    // Create a comprehensive message with all the quote details
+    const messageLines = [
+      `Quote Request for: ${request.productName || 'Various products'}`,
+      '',
+      '--- Product Details ---',
+      `Product: ${request.productName || 'N/A'}`,
+      `Category: ${request.productCategory || 'N/A'}`,
+      `Impact Rating: ${request.impactRating ? request.impactRating.toLocaleString() + 'J' : 'N/A'}`,
+      `Price: ${request.currency || 'AED'} ${request.price || 'Contact for pricing'}`,
+      '',
+      '--- Project Requirements ---',
+      `Quantity: ${request.quantity || 'N/A'}`,
+      `Location: ${request.projectLocation || 'N/A'}`,
+      `Timeline: ${request.timeline || 'N/A'}`,
+      `Application: ${request.specificApplication || 'N/A'}`,
+      request.additionalRequirements ? `Additional Requirements: ${request.additionalRequirements}` : '',
+      '',
+      '--- Contact Information ---',
+      `Contact Person: ${request.contactPerson || 'N/A'}`,
+      `Email: ${request.contactEmail || 'N/A'}`,
+      `Phone: ${request.phone || 'N/A'}`,
+      `Company: ${request.company || 'N/A'}`,
+      '',
+      `Requested via: ${request.requestMethod || 'email'}`,
+      `Preferred Contact: ${request.preferredContact || 'email'}`
+    ].filter(line => line !== '').join('\n');
+
     const quoteData = {
       userId: request.userId,
-      productName: request.productName || 'Various',
-      productCategory: request.productCategory || 'general',
-      impactRating: request.impactRating || 0,
-      price: request.price || '0',
-      currency: request.currency || 'AED',
-      requestMethod: request.requestMethod || 'email',
-      quantity: request.quantity || '1',
-      projectLocation: request.projectLocation || '',
-      timeline: request.timeline || '',
-      specificApplication: request.specificApplication || '',
-      additionalRequirements: request.additionalRequirements || null,
-      contactPerson: request.contactPerson || 'Customer',
-      contactEmail: request.contactEmail || '',
+      productNames: productNames,
       company: request.company || '',
-      phone: request.phone || '',
-      preferredContact: request.preferredContact || 'email',
+      contactMethod: request.requestMethod || 'email',
+      phoneNumber: request.phone || '',
+      email: request.contactEmail || '',
+      message: messageLines,
       status: request.status || 'pending'
     };
     
-    // Insert using Drizzle ORM to match schema
-    const [newRequest] = await db.insert(quoteRequests).values(quoteData).returning();
-    return newRequest;
+    // Insert using raw SQL to match actual database columns
+    const result = await db.execute(sql`
+      INSERT INTO quote_requests (user_id, product_names, company, contact_method, phone_number, email, message, status, created_at, updated_at)
+      VALUES (${quoteData.userId}, ${JSON.stringify(quoteData.productNames)}, ${quoteData.company}, ${quoteData.contactMethod}, ${quoteData.phoneNumber}, ${quoteData.email}, ${quoteData.message}, ${quoteData.status}, NOW(), NOW())
+      RETURNING *
+    `);
+    
+    return result.rows[0];
   }
 
   async updateQuoteRequest(id: string, updates: Partial<InsertQuoteRequest>): Promise<QuoteRequest> {
