@@ -29,7 +29,6 @@ import { useToast } from "@/hooks/use-toast";
 import type { Product, User as UserType, CartItem } from "@shared/schema";
 
 const quoteRequestSchema = z.object({
-  quantity: z.string().min(1, "Quantity is required"),
   projectLocation: z.string().min(1, "Project location is required"),
   timeline: z.string().min(1, "Timeline is required"),
   specificApplication: z.string().min(1, "Specific application is required"),
@@ -60,7 +59,6 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
   const form = useForm<QuoteRequestForm>({
     resolver: zodResolver(quoteRequestSchema),
     defaultValues: {
-      quantity: product ? "1" : "",
       projectLocation: "",
       timeline: "",
       specificApplication: "",
@@ -169,7 +167,6 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
       message += `Product: ${product.name}\n`;
       message += `Category: ${product.category}\n`;
       message += `Impact Rating: ${product.impactRating?.toLocaleString()}J\n`;
-      message += `Quantity: ${data.quantity}\n`;
       if (product.price) {
         message += `Unit Price: AED ${parseFloat(product.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}\n`;
       }
@@ -240,24 +237,6 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
 
                 {/* Form Fields */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="quantity"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Quantity Required *</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder={product ? "Enter quantity" : "Specify quantities needed"} 
-                            {...field} 
-                            data-testid="input-quantity"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  
                   <FormField
                     control={form.control}
                     name="phone"
