@@ -10,6 +10,7 @@ import { Trash2, Plus, Minus, ShoppingCart } from "lucide-react";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import type { Product } from "@shared/schema";
 
 interface CartItem {
   id: string;
@@ -35,6 +36,18 @@ export function Cart({ className }: CartProps) {
   const { data: cartItems = [], isLoading } = useQuery<CartItem[]>({
     queryKey: ["/api/cart"],
   });
+
+  // Fetch all products to get image URLs
+  const { data: products = [] } = useQuery<Product[]>({
+    queryKey: ["/api/products"],
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
+
+  // Helper function to find product image by name
+  const getProductImage = (productName: string): string | null => {
+    const product = products.find(p => p.name === productName);
+    return product?.imageUrl || null;
+  };
 
   const updateItemMutation = useMutation({
     mutationFn: async ({ id, quantity }: { id: string; quantity: number }) => {
@@ -143,6 +156,24 @@ export function Cart({ className }: CartProps) {
                 className="flex flex-col lg:flex-row lg:items-center gap-4 p-4 border rounded-lg"
                 data-testid={`cart-item-${item.id}`}
               >
+                {/* Product Thumbnail */}
+                <div className="flex-shrink-0">
+                  <div className="w-20 h-20 rounded-lg overflow-hidden bg-gray-100 border">
+                    {getProductImage(item.productName) ? (
+                      <img
+                        src={getProductImage(item.productName)!}
+                        alt={item.productName}
+                        className="w-full h-full object-contain"
+                        data-testid={`img-product-thumbnail-${item.id}`}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-gray-400">
+                        <ShoppingCart className="h-8 w-8" />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
                 <div className="flex-1 min-w-0">
                   <h4 className="font-medium break-words" data-testid={`text-product-name-${item.id}`}>
                     {item.productName}
