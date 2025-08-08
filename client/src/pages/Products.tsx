@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Search, Filter, Package, Zap, ArrowLeft, ExternalLink } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
-import { QuoteRequestModal } from "@/components/QuoteRequestModal";
+import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import { AddToCartModal } from "@/components/AddToCartModal";
 import { useAuth } from "../hooks/useAuth";
 import type { Product } from "@shared/schema";
@@ -475,9 +475,9 @@ export default function Products() {
         </Card>
       </div>
 
-      {/* Quote Request Modal */}
+      {/* Enhanced Quote Request Modal */}
       {selectedProduct && (
-        <QuoteRequestModal
+        <EnhancedQuoteRequestModal
           isOpen={quoteModalOpen}
           onClose={() => setQuoteModalOpen(false)}
           product={selectedProduct}
