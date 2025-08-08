@@ -169,36 +169,53 @@ ${new Date().toLocaleDateString('en-GB')}`;
       const supportEmail = "support@asafe.ae";
       const subject = `Quote Request: ${product.name} - A-SAFE Product Inquiry`;
       
+      // Simplified email body to avoid URL length issues
       const emailBody = `Dear A-SAFE Sales Team,
 
-I would like to request a quote for the following:
+Quote request for: ${product.name}
 
-PRODUCT: ${product.name}
-CATEGORY: ${product.category.replace('-', ' ').toUpperCase()}
-IMPACT RATING: ${product.impactRating?.toLocaleString() || 'N/A'}J
+Product Details:
+- Category: ${product.category.replace('-', ' ').toUpperCase()}
+- Impact Rating: ${product.impactRating?.toLocaleString() || 'N/A'}J
 
-PROJECT REQUIREMENTS:
+Requirements:
 - Quantity: ${data.quantity}
 - Location: ${data.projectLocation}
 - Timeline: ${data.timeline}
 - Application: ${data.specificApplication}
-${data.additionalRequirements ? `- Additional Requirements: ${data.additionalRequirements}` : ''}
 
-CONTACT DETAILS:
-- Name: ${userFullName}
-- Email: ${user?.email}
-- Company: ${user?.company || 'Not specified'}
-- Phone: ${data.phone}
+Contact: ${userFullName}
+Email: ${user?.email}
+Phone: ${data.phone}
+Company: ${user?.company || 'Not specified'}
 
-Please provide a detailed quotation including pricing, specifications, and installation guidance.
+Please provide detailed quotation.
 
-Thank you,
-${userFullName}
+Best regards,
+${userFullName}`;
 
-Generated from A-SAFE ENGAGE Portal - ${new Date().toLocaleDateString()}`;
-
-      const mailtoUrl = `mailto:${supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
-      window.location.href = mailtoUrl;
+      try {
+        const mailtoUrl = `mailto:${supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
+        
+        // Try opening with window.open first, fallback to window.location.href
+        const emailWindow = window.open(mailtoUrl);
+        if (!emailWindow) {
+          window.location.href = mailtoUrl;
+        }
+        
+        // Show success toast
+        toast({
+          title: "Email Opened",
+          description: "Your email client should open with the quote request details.",
+        });
+      } catch (error) {
+        console.error("Email error:", error);
+        toast({
+          title: "Email Error",
+          description: "Unable to open email client. Please copy the details manually.",
+          variant: "destructive",
+        });
+      }
     }
 
     // Save the quote request to database
