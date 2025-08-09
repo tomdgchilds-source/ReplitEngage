@@ -324,7 +324,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
               </div>
               {requiresDelivery && (
                 <div className="flex justify-between items-center text-blue-600">
-                  <span>Delivery (9.63%):</span>
+                  <span>Delivery:</span>
                   <span data-testid="text-delivery-cost">
                     {getDeliveryCost().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED
                   </span>
@@ -332,7 +332,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
               )}
               {requiresInstallation && (
                 <div className="flex justify-between items-center text-orange-600">
-                  <span>Installation (11.74%):</span>
+                  <span>Installation:</span>
                   <span data-testid="text-installation-cost">
                     {getInstallationCost().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED
                   </span>
