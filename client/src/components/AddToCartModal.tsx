@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -47,16 +48,32 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
   const [isLoadingPrice, setIsLoadingPrice] = useState(false);
   
   // Delivery options
-  const [requiresDelivery, setRequiresDelivery] = useState(false);
+  const [requiresDelivery, setRequiresDelivery] = useState(true);
   const [showDeliveryOptions, setShowDeliveryOptions] = useState(false);
   const [deliveryLocation, setDeliveryLocation] = useState<{ address: string; lat: number; lng: number } | null>(null);
   const [manualAddress, setManualAddress] = useState("");
   
   // Installation options
-  const [requiresInstallation, setRequiresInstallation] = useState(false);
+  const [requiresInstallation, setRequiresInstallation] = useState(true);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Helper functions for cost calculations
+  const getDeliveryCost = () => {
+    if (!pricingData || !requiresDelivery) return 0;
+    return pricingData.totalPrice * 0.096271916; // 9.6271916% of total product cost
+  };
+
+  const getInstallationCost = () => {
+    if (!pricingData || !requiresInstallation) return 0;
+    return pricingData.totalPrice * 0.117382954; // 11.7382954% of total product cost
+  };
+
+  const getFinalTotal = () => {
+    if (!pricingData) return 0;
+    return pricingData.totalPrice + getDeliveryCost() + getInstallationCost();
+  };
 
   // Determine pricing type based on product category
   // Traffic and pedestrian barriers use linear meter pricing
@@ -299,10 +316,33 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
                 </Badge>
               </div>
               <Separator />
+              <div className="flex justify-between items-center">
+                <span>Product Subtotal:</span>
+                <span data-testid="text-product-subtotal">
+                  {pricingData.totalPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED
+                </span>
+              </div>
+              {requiresDelivery && (
+                <div className="flex justify-between items-center text-blue-600">
+                  <span>Delivery (9.63%):</span>
+                  <span data-testid="text-delivery-cost">
+                    {getDeliveryCost().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED
+                  </span>
+                </div>
+              )}
+              {requiresInstallation && (
+                <div className="flex justify-between items-center text-orange-600">
+                  <span>Installation (11.74%):</span>
+                  <span data-testid="text-installation-cost">
+                    {getInstallationCost().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED
+                  </span>
+                </div>
+              )}
+              <Separator />
               <div className="flex justify-between items-center text-lg font-semibold">
                 <span>Total:</span>
                 <span data-testid="text-total-price">
-                  {pricingData.totalPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED
+                  {getFinalTotal().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED
                 </span>
               </div>
             </div>
@@ -319,24 +359,29 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
             
             {/* Delivery Options */}
             <div className="space-y-3">
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="requires-delivery"
-                  checked={requiresDelivery}
-                  onCheckedChange={(checked) => {
-                    setRequiresDelivery(!!checked);
-                    if (!checked) {
-                      setShowDeliveryOptions(false);
-                      setDeliveryLocation(null);
-                      setManualAddress("");
-                    }
-                  }}
-                  data-testid="checkbox-requires-delivery"
-                />
-                <Label htmlFor="requires-delivery" className="flex items-center gap-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4" />
-                  Requires Delivery
-                </Label>
+                  <Label className="text-base font-medium">
+                    Delivery {pricingData && `(${getDeliveryCost().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED)`}
+                  </Label>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className={`text-sm ${!requiresDelivery ? 'font-medium' : 'text-muted-foreground'}`}>No</span>
+                  <Switch
+                    checked={requiresDelivery}
+                    onCheckedChange={(checked) => {
+                      setRequiresDelivery(checked);
+                      if (!checked) {
+                        setShowDeliveryOptions(false);
+                        setDeliveryLocation(null);
+                        setManualAddress("");
+                      }
+                    }}
+                    data-testid="switch-requires-delivery"
+                  />
+                  <span className={`text-sm ${requiresDelivery ? 'font-medium' : 'text-muted-foreground'}`}>Yes</span>
+                </div>
               </div>
 
               {requiresDelivery && (
@@ -385,17 +430,22 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
 
             {/* Installation Options */}
             <div className="space-y-3">
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="requires-installation"
-                  checked={requiresInstallation}
-                  onCheckedChange={(checked) => setRequiresInstallation(!!checked)}
-                  data-testid="checkbox-requires-installation"
-                />
-                <Label htmlFor="requires-installation" className="flex items-center gap-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
                   <Wrench className="h-4 w-4" />
-                  Requires Installation Service
-                </Label>
+                  <Label className="text-base font-medium">
+                    Installation {pricingData && `(${getInstallationCost().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED)`}
+                  </Label>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className={`text-sm ${!requiresInstallation ? 'font-medium' : 'text-muted-foreground'}`}>No</span>
+                  <Switch
+                    checked={requiresInstallation}
+                    onCheckedChange={setRequiresInstallation}
+                    data-testid="switch-requires-installation"
+                  />
+                  <span className={`text-sm ${requiresInstallation ? 'font-medium' : 'text-muted-foreground'}`}>Yes</span>
+                </div>
               </div>
               
               {requiresInstallation && (
