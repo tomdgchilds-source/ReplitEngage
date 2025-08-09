@@ -18,6 +18,7 @@ export function GoogleMapSelector({ onLocationSelect, selectedLocation, classNam
   const [isLoaded, setIsLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [coordinateInput, setCoordinateInput] = useState("");
+  const [addressInput, setAddressInput] = useState("");
 
   useEffect(() => {
     const initMap = async () => {
@@ -154,13 +155,85 @@ export function GoogleMapSelector({ onLocationSelect, selectedLocation, classNam
     }
   };
 
+  const handleAddressSubmit = () => {
+    const address = addressInput.trim();
+    if (!address) return;
+
+    // For address input without coordinates, we'll use Dubai's default coordinates
+    // This is better than no location data
+    const defaultLat = 25.2048;
+    const defaultLng = 55.2708;
+    
+    onLocationSelect({ 
+      address, 
+      lat: defaultLat, 
+      lng: defaultLng 
+    });
+    setAddressInput("");
+  };
+
+  const commonLocations = [
+    { name: "Dubai Marina", address: "Dubai Marina, Dubai, UAE", lat: 25.0771, lng: 55.1365 },
+    { name: "Downtown Dubai", address: "Downtown Dubai, UAE", lat: 25.1972, lng: 55.2744 },
+    { name: "Jumeirah", address: "Jumeirah, Dubai, UAE", lat: 25.2285, lng: 55.2700 },
+    { name: "Deira", address: "Deira, Dubai, UAE", lat: 25.2731, lng: 55.3095 },
+    { name: "Business Bay", address: "Business Bay, Dubai, UAE", lat: 25.1887, lng: 55.2650 },
+    { name: "Dubai Mall Area", address: "Dubai Mall, Dubai, UAE", lat: 25.1976, lng: 55.2796 }
+  ];
+
+  const handleCommonLocationSelect = (location: { name: string; address: string; lat: number; lng: number }) => {
+    onLocationSelect({
+      address: location.address,
+      lat: location.lat,
+      lng: location.lng
+    });
+  };
+
   return (
-    <div className={`${className || ""} space-y-3`}>
-      {/* Coordinate input fallback */}
+    <div className={`${className || ""} space-y-4`}>
+      {/* Address Input */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-2">
+          <MapPin className="h-4 w-4 text-blue-600" />
+          <span className="text-sm font-medium">Enter Delivery Address</span>
+        </div>
+        <div className="flex gap-2">
+          <Input
+            value={addressInput}
+            onChange={(e) => setAddressInput(e.target.value)}
+            placeholder="Enter delivery address (e.g., Dubai Marina, Building 123)"
+            className="flex-1"
+            onKeyPress={(e) => e.key === 'Enter' && handleAddressSubmit()}
+          />
+          <Button onClick={handleAddressSubmit} size="sm" className="bg-blue-600 hover:bg-blue-700">
+            Set
+          </Button>
+        </div>
+      </div>
+
+      {/* Common Locations */}
+      <div className="space-y-2">
+        <span className="text-sm font-medium">Quick Select - Popular Locations</span>
+        <div className="grid grid-cols-2 gap-2">
+          {commonLocations.map((location) => (
+            <Button
+              key={location.name}
+              variant="outline"
+              size="sm"
+              onClick={() => handleCommonLocationSelect(location)}
+              className="text-xs justify-start"
+            >
+              {location.name}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {/* Coordinate input for precise location */}
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <MapPin className="h-4 w-4 text-muted-foreground" />
-          <span className="text-sm font-medium">Enter Coordinates</span>
+          <span className="text-sm font-medium">Or Enter Exact Coordinates</span>
         </div>
         <div className="flex gap-2">
           <Input
@@ -176,12 +249,8 @@ export function GoogleMapSelector({ onLocationSelect, selectedLocation, classNam
         </div>
       </div>
 
-      {/* Google Map or error message */}
-      {error ? (
-        <div className="p-4 border rounded-lg bg-muted">
-          <p className="text-sm text-muted-foreground text-center">{error}</p>
-        </div>
-      ) : (
+      {/* Google Map (if available) */}
+      {!error && (
         <div className="relative">
           <div 
             ref={mapRef} 
@@ -190,7 +259,7 @@ export function GoogleMapSelector({ onLocationSelect, selectedLocation, classNam
           />
           {!isLoaded && (
             <div className="absolute inset-0 flex items-center justify-center bg-muted rounded-lg">
-              <p className="text-sm text-muted-foreground">Loading map...</p>
+              <p className="text-sm text-muted-foreground">Loading interactive map...</p>
             </div>
           )}
           {isLoaded && (
@@ -201,10 +270,23 @@ export function GoogleMapSelector({ onLocationSelect, selectedLocation, classNam
         </div>
       )}
 
+      {/* Map unavailable notice */}
+      {error && (
+        <div className="p-3 border rounded-lg bg-blue-50 border-blue-200">
+          <p className="text-sm text-blue-800 text-center">
+            Interactive map temporarily unavailable. Please use address input or coordinate entry above.
+          </p>
+        </div>
+      )}
+
+      {/* Selected Location Display */}
       {selectedLocation && (
-        <div className="text-sm bg-muted p-2 rounded">
-          <strong>Selected Location:</strong><br />
-          {selectedLocation.address}
+        <div className="text-sm bg-green-50 border border-green-200 p-3 rounded">
+          <strong className="text-green-800">Selected Delivery Location:</strong><br />
+          <span className="text-green-700">{selectedLocation.address}</span>
+          <div className="text-xs text-green-600 mt-1">
+            Coordinates: {selectedLocation.lat.toFixed(4)}, {selectedLocation.lng.toFixed(4)}
+          </div>
         </div>
       )}
     </div>
