@@ -15,8 +15,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { ShoppingCart, Plus, Minus } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { GoogleMapSelector } from "./GoogleMapSelector";
 
 interface Product {
   id: string;
@@ -42,6 +45,15 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
   const [notes, setNotes] = useState("");
   const [pricingData, setPricingData] = useState<PricingData | null>(null);
   const [isLoadingPrice, setIsLoadingPrice] = useState(false);
+  
+  // Delivery options
+  const [requiresDelivery, setRequiresDelivery] = useState(false);
+  const [showDeliveryOptions, setShowDeliveryOptions] = useState(false);
+  const [deliveryLocation, setDeliveryLocation] = useState<{ address: string; lat: number; lng: number } | null>(null);
+  const [manualAddress, setManualAddress] = useState("");
+  
+  // Installation options
+  const [requiresInstallation, setRequiresInstallation] = useState(false);
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -82,6 +94,9 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
     mutationFn: async () => {
       if (!pricingData) throw new Error("No pricing data available");
       
+      // Determine delivery address - prefer map location, fallback to manual address
+      const finalDeliveryAddress = deliveryLocation?.address || manualAddress.trim() || null;
+      
       const response = await apiRequest("/api/cart", "POST", {
         productName: product.name,
         quantity,
@@ -90,6 +105,13 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
         totalPrice: pricingData.totalPrice,
         pricingTier: pricingData.tier,
         notes: notes.trim() || undefined,
+        // Delivery options
+        requiresDelivery,
+        deliveryAddress: requiresDelivery ? finalDeliveryAddress : null,
+        deliveryLatitude: requiresDelivery && deliveryLocation ? deliveryLocation.lat : null,
+        deliveryLongitude: requiresDelivery && deliveryLocation ? deliveryLocation.lng : null,
+        // Installation options
+        requiresInstallation,
       });
       return response.json();
     },
@@ -103,6 +125,11 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
       setQuantity(minQuantity);
       setNotes("");
       setPricingData(null);
+      setRequiresDelivery(false);
+      setShowDeliveryOptions(false);
+      setDeliveryLocation(null);
+      setManualAddress("");
+      setRequiresInstallation(false);
     },
     onError: (error: any) => {
       console.error("Add to cart error:", error);
@@ -153,7 +180,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md" data-testid={`modal-add-to-cart-${product.id}`}>
+      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto" data-testid={`modal-add-to-cart-${product.id}`}>
         <DialogHeader>
           <DialogTitle>Add to Cart</DialogTitle>
           <DialogDescription>
@@ -287,9 +314,101 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
             </div>
           )}
 
+          <div className="space-y-4">
+            <Separator />
+            
+            {/* Delivery Options */}
+            <div className="space-y-3">
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="requires-delivery"
+                  checked={requiresDelivery}
+                  onCheckedChange={(checked) => {
+                    setRequiresDelivery(!!checked);
+                    if (!checked) {
+                      setShowDeliveryOptions(false);
+                      setDeliveryLocation(null);
+                      setManualAddress("");
+                    }
+                  }}
+                  data-testid="checkbox-requires-delivery"
+                />
+                <Label htmlFor="requires-delivery" className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4" />
+                  Requires Delivery
+                </Label>
+              </div>
+
+              {requiresDelivery && (
+                <Collapsible open={showDeliveryOptions} onOpenChange={setShowDeliveryOptions}>
+                  <CollapsibleTrigger asChild>
+                    <Button variant="ghost" size="sm" className="w-full justify-between" data-testid="button-toggle-delivery-options">
+                      Select Delivery Location
+                      {showDeliveryOptions ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                    </Button>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="space-y-3">
+                    <div className="space-y-2">
+                      <Label htmlFor="manual-address">Known Location Address</Label>
+                      <Textarea
+                        id="manual-address"
+                        value={manualAddress}
+                        onChange={(e) => setManualAddress(e.target.value)}
+                        placeholder="Enter a known address or location description..."
+                        rows={2}
+                        data-testid="textarea-manual-address"
+                      />
+                    </div>
+                    
+                    <div className="text-center text-sm text-muted-foreground">
+                      - OR -
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <Label>Select Location on Map</Label>
+                      <GoogleMapSelector
+                        onLocationSelect={setDeliveryLocation}
+                        selectedLocation={deliveryLocation}
+                        className="w-full"
+                      />
+                      {deliveryLocation && (
+                        <div className="text-sm text-muted-foreground bg-muted p-2 rounded">
+                          <strong>Selected Location:</strong><br />
+                          {deliveryLocation.address}
+                        </div>
+                      )}
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
+              )}
+            </div>
+
+            {/* Installation Options */}
+            <div className="space-y-3">
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="requires-installation"
+                  checked={requiresInstallation}
+                  onCheckedChange={(checked) => setRequiresInstallation(!!checked)}
+                  data-testid="checkbox-requires-installation"
+                />
+                <Label htmlFor="requires-installation" className="flex items-center gap-2">
+                  <Wrench className="h-4 w-4" />
+                  Requires Installation Service
+                </Label>
+              </div>
+              
+              {requiresInstallation && (
+                <div className="text-sm text-muted-foreground bg-muted p-3 rounded">
+                  <p>Our certified installation team will contact you after your order to schedule professional installation.</p>
+                </div>
+              )}
+            </div>
+          </div>
+
           <div className="space-y-2">
             <Label htmlFor="notes">
-              Notes (Optional)
+              Additional Notes (Optional)
             </Label>
             <Textarea
               id="notes"

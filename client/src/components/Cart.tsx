@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, Minus, ShoppingCart } from "lucide-react";
+import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench } from "lucide-react";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -21,6 +21,11 @@ interface CartItem {
   totalPrice: number;
   pricingTier?: string;
   notes?: string;
+  requiresDelivery?: boolean;
+  deliveryAddress?: string;
+  deliveryLatitude?: number;
+  deliveryLongitude?: number;
+  requiresInstallation?: boolean;
 }
 
 interface CartProps {
@@ -191,6 +196,31 @@ export function Cart({ className }: CartProps) {
                   {item.notes && (
                     <p className="text-sm text-muted-foreground mt-1" data-testid={`text-notes-${item.id}`}>
                       {item.notes}
+                    </p>
+                  )}
+                  
+                  {/* Delivery and Installation Options */}
+                  {(item.requiresDelivery || item.requiresInstallation) && (
+                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                      {item.requiresDelivery && (
+                        <div className="flex items-center gap-1 text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-full" data-testid={`badge-delivery-${item.id}`}>
+                          <MapPin className="h-3 w-3" />
+                          Delivery Required
+                        </div>
+                      )}
+                      {item.requiresInstallation && (
+                        <div className="flex items-center gap-1 text-xs text-orange-600 bg-orange-50 px-2 py-1 rounded-full" data-testid={`badge-installation-${item.id}`}>
+                          <Wrench className="h-3 w-3" />
+                          Installation Required
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  
+                  {/* Delivery Address */}
+                  {item.requiresDelivery && item.deliveryAddress && (
+                    <p className="text-xs text-muted-foreground mt-1 bg-muted p-2 rounded" data-testid={`text-delivery-address-${item.id}`}>
+                      <strong>Delivery to:</strong> {item.deliveryAddress}
                     </p>
                   )}
                 </div>

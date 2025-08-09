@@ -171,6 +171,13 @@ export const cartItems = pgTable("cart_items", {
   pricingTier: varchar("pricing_tier"),
   pricingType: varchar("pricing_type").notNull(),
   notes: text("notes"),
+  // Delivery options
+  requiresDelivery: boolean("requires_delivery").default(false),
+  deliveryAddress: text("delivery_address"),
+  deliveryLatitude: decimal("delivery_latitude", { precision: 10, scale: 8 }),
+  deliveryLongitude: decimal("delivery_longitude", { precision: 11, scale: 8 }),
+  // Installation options
+  requiresInstallation: boolean("requires_installation").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
