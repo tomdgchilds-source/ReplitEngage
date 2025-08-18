@@ -19,12 +19,14 @@ import { Link } from "wouter";
 import { isUnauthorizedError } from "../lib/authUtils";
 import { Cart } from "@/components/Cart";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
+import { QuoteListModal } from "@/components/QuoteListModal";
 import type { Order, QuoteRequest } from "@shared/schema";
 
 export default function Dashboard() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+  const [quoteListModalOpen, setQuoteListModalOpen] = useState(false);
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -113,15 +115,15 @@ export default function Dashboard() {
     }
   };
 
-  const activeOrders = orders?.filter((order: Order) => 
+  const activeOrders = Array.isArray(orders) ? orders.filter((order: Order) => 
     ['pending', 'processing', 'shipped'].includes(order.status)
-  ) || [];
+  ) : [];
 
-  const completedOrders = orders?.filter((order: Order) => 
+  const completedOrders = Array.isArray(orders) ? orders.filter((order: Order) => 
     order.status === 'delivered'
-  ) || [];
+  ) : [];
 
-  const recentOrders = orders?.slice(0, 5) || [];
+  const recentOrders = Array.isArray(orders) ? orders.slice(0, 5) : [];
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
@@ -179,7 +181,7 @@ export default function Dashboard() {
                 <div className="ml-4">
                   <p className="text-gray-600 text-sm">Resource Downloads</p>
                   <p className="text-2xl font-bold text-black" data-testid="stat-downloads">
-                    {resources?.reduce((total: number, r: any) => total + (r.downloadCount || 0), 0) || 0}
+                    {Array.isArray(resources) ? resources.reduce((total: number, r: any) => total + (r.downloadCount || 0), 0) : 0}
                   </p>
                 </div>
               </div>
@@ -195,14 +197,18 @@ export default function Dashboard() {
                 <div className="ml-4">
                   <p className="text-gray-600 text-sm">Impact Calculations</p>
                   <p className="text-2xl font-bold text-black" data-testid="stat-calculations">
-                    {calculations?.length || 0}
+                    {Array.isArray(calculations) ? calculations.length : 0}
                   </p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow">
+          <Card 
+            className="hover:shadow-lg transition-shadow cursor-pointer"
+            onClick={() => setQuoteListModalOpen(true)}
+            data-testid="card-quote-requests"
+          >
             <CardContent className="p-6">
               <div className="flex items-center">
                 <div className="p-3 bg-orange-500 rounded-full">
@@ -211,8 +217,9 @@ export default function Dashboard() {
                 <div className="ml-4">
                   <p className="text-gray-600 text-sm">Quote Requests</p>
                   <p className="text-2xl font-bold text-black" data-testid="stat-quote-requests">
-                    {quoteStats?.total || 0}
+                    {(quoteStats as any)?.total || 0}
                   </p>
+                  <p className="text-xs text-orange-600">Click to view details</p>
                 </div>
               </div>
             </CardContent>
@@ -354,7 +361,7 @@ export default function Dashboard() {
         )}
 
         {/* Recent Quote Requests */}
-        {quoteRequests && quoteRequests.length > 0 && (
+        {Array.isArray(quoteRequests) && quoteRequests.length > 0 && (
           <Card className="mt-8">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -364,7 +371,7 @@ export default function Dashboard() {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {quoteRequests.slice(0, 5).map((quote: QuoteRequest) => (
+                {(Array.isArray(quoteRequests) ? quoteRequests : []).slice(0, 5).map((quote: QuoteRequest) => (
                   <div key={quote.id} className="flex items-center justify-between p-3 border rounded-lg">
                     <div className="flex-1">
                       <p className="font-semibold text-black">
@@ -374,7 +381,7 @@ export default function Dashboard() {
                         Quantity: {quote.quantity} • Method: {quote.requestMethod}
                       </p>
                       <p className="text-xs text-gray-500">
-                        {new Date(quote.createdAt).toLocaleDateString()}
+                        {quote.createdAt ? new Date(quote.createdAt).toLocaleDateString() : 'N/A'}
                       </p>
                     </div>
                     <Badge variant="secondary">
@@ -393,6 +400,12 @@ export default function Dashboard() {
         isOpen={quoteModalOpen}
         onClose={() => setQuoteModalOpen(false)}
         user={user as any}
+      />
+      
+      {/* Quote List Modal */}
+      <QuoteListModal
+        isOpen={quoteListModalOpen}
+        onClose={() => setQuoteListModalOpen(false)}
       />
     </div>
   );
