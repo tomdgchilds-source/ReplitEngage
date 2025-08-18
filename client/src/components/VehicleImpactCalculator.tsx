@@ -4,10 +4,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calculator, AlertTriangle, ExternalLink } from "lucide-react";
+import { Calculator, AlertTriangle, ExternalLink, ShoppingCart } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Link } from "wouter";
+import { AddToCartModal } from "@/components/AddToCartModal";
 import type { Product } from "@shared/schema";
 
 interface CalculationResult {
@@ -376,12 +377,20 @@ export function VehicleImpactCalculator() {
                               className="w-20 h-16 object-contain rounded border"
                             />
                           )}
-                          <Link href={`/products/${product.id}`}>
-                            <Button variant="outline" size="sm" className="text-xs whitespace-nowrap" data-testid={`view-product-${product.id}`}>
-                              <ExternalLink className="w-3 h-3 mr-1" />
-                              View Details
-                            </Button>
-                          </Link>
+                          <div className="flex flex-col gap-2 w-full">
+                            <AddToCartModal product={product}>
+                              <Button size="sm" className="text-xs whitespace-nowrap w-full" data-testid={`add-to-cart-${product.id}`}>
+                                <ShoppingCart className="w-3 h-3 mr-1" />
+                                Add to Cart
+                              </Button>
+                            </AddToCartModal>
+                            <Link href={`/products/${product.id}`}>
+                              <Button variant="outline" size="sm" className="text-xs whitespace-nowrap w-full" data-testid={`view-product-${product.id}`}>
+                                <ExternalLink className="w-3 h-3 mr-1" />
+                                View Details
+                              </Button>
+                            </Link>
+                          </div>
                         </div>
                       </div>
                     </div>
