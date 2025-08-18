@@ -237,7 +237,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
               {/* Column Dimensions */}
               <div className="grid grid-cols-2 gap-4 items-end">
                 <div className="flex flex-col">
-                  <Label htmlFor="column-length" className="mb-2">
+                  <Label htmlFor="column-length" className="mb-2 text-sm">
                     Column Length (mm) *
                   </Label>
                   <Input
@@ -251,7 +251,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
                   />
                 </div>
                 <div className="flex flex-col">
-                  <Label htmlFor="column-width" className="mb-2">
+                  <Label htmlFor="column-width" className="mb-2 text-sm">
                     Column Width (mm) *
                   </Label>
                   <Input
@@ -269,7 +269,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
               {/* Sides to Protect (not for FlexiShield Column Guard) */}
               {!isFlexiShieldColumnGuard && (
                 <div className="space-y-2">
-                  <Label htmlFor="sides-to-protect">
+                  <Label htmlFor="sides-to-protect" className="text-sm">
                     Number of Sides to Protect *
                   </Label>
                   <select
