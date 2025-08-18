@@ -453,6 +453,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: 'pending'
       });
 
+      // If cart items exist, save them as quote request items for itemized display
+      if (includeCart && cartItems && cartItems.length > 0) {
+        for (const item of cartItems) {
+          await storage.createQuoteRequestItem({
+            quoteRequestId: quoteRequest.id,
+            productName: item.productName,
+            unitPrice: item.unitPrice,
+            quantity: item.quantity,
+            totalPrice: item.totalPrice,
+            pricingTier: item.pricingTier,
+            pricingType: item.pricingType,
+            notes: item.notes,
+            requiresDelivery: item.requiresDelivery,
+            deliveryAddress: item.deliveryAddress,
+            deliveryLatitude: item.deliveryLatitude,
+            deliveryLongitude: item.deliveryLongitude,
+            requiresInstallation: item.requiresInstallation,
+            columnLength: item.columnLength,
+            columnWidth: item.columnWidth,
+            sidesToProtect: item.sidesToProtect
+          });
+        }
+      }
+
       res.json(quoteRequest);
     } catch (error) {
       console.error("Error creating quote request:", error);
@@ -468,6 +492,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching quote requests:", error);
       res.status(500).json({ message: "Failed to fetch quote requests" });
+    }
+  });
+
+  app.get('/api/quote-requests/:id/items', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const quoteRequestItems = await storage.getQuoteRequestItems(id);
+      res.json(quoteRequestItems);
+    } catch (error) {
+      console.error("Error fetching quote request items:", error);
+      res.status(500).json({ message: "Failed to fetch quote request items" });
     }
   });
 

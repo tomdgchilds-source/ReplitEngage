@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { 
   Calendar, 
   Clock, 
@@ -22,18 +23,137 @@ import {
   MapPin,
   Building2,
   FileText,
-  MessageCircle
+  MessageCircle,
+  ChevronDown,
+  ChevronUp,
+  ShoppingCart,
+  Truck,
+  Wrench
 } from "lucide-react";
 import { format } from "date-fns";
-import type { QuoteRequest } from "@shared/schema";
+import type { QuoteRequest, QuoteRequestItem } from "@shared/schema";
 
 interface QuoteListModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+interface QuoteItemsProps {
+  quoteId: string;
+  isExpanded: boolean;
+}
+
+function QuoteItems({ quoteId, isExpanded }: QuoteItemsProps) {
+  const { data: items = [], isLoading } = useQuery<QuoteRequestItem[]>({
+    queryKey: [`/api/quote-requests/${quoteId}/items`],
+    enabled: isExpanded && !!quoteId,
+  });
+
+  if (!isExpanded) return null;
+
+  if (isLoading) {
+    return (
+      <div className="mt-4 p-4 border rounded-lg bg-gray-50">
+        <div className="flex items-center justify-center py-4">
+          <div className="animate-spin h-4 w-4 border-2 border-yellow-400 border-t-transparent rounded-full"></div>
+          <span className="ml-2 text-sm text-gray-500">Loading items...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="mt-4 p-4 border rounded-lg bg-gray-50">
+        <p className="text-sm text-gray-500 text-center">No itemized details available for this quote request.</p>
+      </div>
+    );
+  }
+
+  const totalValue = items.reduce((sum, item) => sum + item.totalPrice, 0);
+
+  return (
+    <div className="mt-4 p-4 border rounded-lg bg-gray-50">
+      <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
+        <ShoppingCart className="h-4 w-4" />
+        Quote Request Items ({items.length})
+      </h4>
+      <div className="space-y-3">
+        {items.map((item, index) => (
+          <div key={item.id} className="bg-white p-3 rounded border">
+            <div className="flex justify-between items-start mb-2">
+              <div className="flex-1">
+                <h5 className="font-medium text-sm">{item.productName}</h5>
+                <div className="text-xs text-gray-600 mt-1">
+                  Quantity: {item.quantity} {item.pricingType === 'per_meter' ? 'meters' : 'items'}
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="font-semibold text-sm">AED {item.totalPrice.toLocaleString()}</div>
+                <div className="text-xs text-gray-500">AED {item.unitPrice.toLocaleString()} per {item.pricingType === 'per_meter' ? 'meter' : 'item'}</div>
+              </div>
+            </div>
+            
+            {/* Additional details */}
+            <div className="flex flex-wrap gap-3 text-xs text-gray-600">
+              {item.requiresDelivery && (
+                <div className="flex items-center gap-1">
+                  <Truck className="h-3 w-3" />
+                  <span>Delivery Required</span>
+                </div>
+              )}
+              {item.requiresInstallation && (
+                <div className="flex items-center gap-1">
+                  <Wrench className="h-3 w-3" />
+                  <span>Installation Required</span>
+                </div>
+              )}
+              {item.columnLength && item.columnWidth && (
+                <div className="flex items-center gap-1">
+                  <Package className="h-3 w-3" />
+                  <span>Dimensions: {item.columnLength}mm × {item.columnWidth}mm</span>
+                </div>
+              )}
+              {item.sidesToProtect && (
+                <div className="flex items-center gap-1">
+                  <Package className="h-3 w-3" />
+                  <span>{item.sidesToProtect} sides protection</span>
+                </div>
+              )}
+            </div>
+            
+            {item.notes && (
+              <div className="mt-2 text-xs text-gray-600">
+                <span className="font-medium">Notes:</span> {item.notes}
+              </div>
+            )}
+          </div>
+        ))}
+        
+        <Separator />
+        
+        <div className="flex justify-between items-center font-semibold text-sm pt-2">
+          <span>Total Quote Value:</span>
+          <span className="text-lg">AED {totalValue.toLocaleString()}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function QuoteListModal({ isOpen, onClose }: QuoteListModalProps) {
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
+  const [expandedQuotes, setExpandedQuotes] = useState<Set<string>>(new Set());
+
+  const toggleQuoteExpansion = (quoteId: string) => {
+    const newExpanded = new Set(expandedQuotes);
+    if (newExpanded.has(quoteId)) {
+      newExpanded.delete(quoteId);
+    } else {
+      newExpanded.add(quoteId);
+    }
+    setExpandedQuotes(newExpanded);
+  };
 
   const { data: quoteRequests = [], isLoading } = useQuery<QuoteRequest[]>({
     queryKey: ["/api/quote-requests"],
@@ -221,20 +341,48 @@ export function QuoteListModal({ isOpen, onClose }: QuoteListModalProps) {
                         )}
                       </div>
 
-                      {/* Request Method */}
-                      <div className="flex items-center gap-2 text-xs">
-                        {quote.requestMethod === 'email' ? (
-                          <>
-                            <Mail className="h-3 w-3 text-blue-600" />
-                            <span className="text-blue-600">Email Request</span>
-                          </>
-                        ) : (
-                          <>
-                            <MessageCircle className="h-3 w-3 text-green-600" />
-                            <span className="text-green-600">WhatsApp Request</span>
-                          </>
-                        )}
+                      {/* Request Method and Actions */}
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2 text-xs">
+                          {quote.contactMethod === 'email' ? (
+                            <>
+                              <Mail className="h-3 w-3 text-blue-600" />
+                              <span className="text-blue-600">Email Request</span>
+                            </>
+                          ) : (
+                            <>
+                              <MessageCircle className="h-3 w-3 text-green-600" />
+                              <span className="text-green-600">WhatsApp Request</span>
+                            </>
+                          )}
+                        </div>
+                        
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => toggleQuoteExpansion(quote.id)}
+                          className="h-auto p-1 text-xs"
+                          data-testid={`toggle-items-${quote.id}`}
+                        >
+                          {expandedQuotes.has(quote.id) ? (
+                            <>
+                              <ChevronUp className="h-3 w-3 mr-1" />
+                              Hide Items
+                            </>
+                          ) : (
+                            <>
+                              <ChevronDown className="h-3 w-3 mr-1" />
+                              View Items
+                            </>
+                          )}
+                        </Button>
                       </div>
+                      
+                      {/* Itemized Quote Request Items */}
+                      <QuoteItems 
+                        quoteId={quote.id} 
+                        isExpanded={expandedQuotes.has(quote.id)} 
+                      />
                     </CardContent>
                   </Card>
                 ))}

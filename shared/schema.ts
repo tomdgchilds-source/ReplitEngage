@@ -135,29 +135,44 @@ export const impactCalculations = pgTable("impact_calculations", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Quote Requests table
+// Quote Requests table - Updated to match actual database structure
 export const quoteRequests = pgTable("quote_requests", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
-  productName: varchar("product_name").notNull(),
-  productCategory: varchar("product_category").notNull(),
-  impactRating: integer("impact_rating").notNull(),
-  price: varchar("price").notNull(),
-  currency: varchar("currency").notNull(),
-  requestMethod: varchar("request_method").notNull(), // 'email' or 'whatsapp'
-  quantity: varchar("quantity"),
-  projectLocation: varchar("project_location"),
-  timeline: varchar("timeline"),
-  specificApplication: text("specific_application"),
-  additionalRequirements: text("additional_requirements"),
-  contactPerson: varchar("contact_person").notNull(),
-  contactEmail: varchar("contact_email").notNull(),
+  productNames: varchar("product_names").notNull(), // Changed to match actual DB
+  contactMethod: varchar("contact_method").notNull(), // 'email' or 'whatsapp'
+  email: varchar("email").notNull(),
+  phoneNumber: varchar("phone_number"),
   company: varchar("company"),
-  phone: varchar("phone"),
-  preferredContact: varchar("preferred_contact"),
+  message: text("message").notNull(), // Stores full quote details
   status: varchar("status").notNull().default("pending"), // 'pending', 'in_progress', 'quoted', 'completed'
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Quote Request Items table - For itemized cart items in quotes
+export const quoteRequestItems = pgTable("quote_request_items", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  quoteRequestId: varchar("quote_request_id").notNull().references(() => quoteRequests.id),
+  productName: varchar("product_name").notNull(),
+  unitPrice: real("unit_price").notNull(),
+  quantity: real("quantity").notNull(),
+  totalPrice: real("total_price").notNull(),
+  pricingTier: varchar("pricing_tier"),
+  pricingType: varchar("pricing_type").notNull(),
+  notes: text("notes"),
+  // Delivery options
+  requiresDelivery: boolean("requires_delivery").default(false),
+  deliveryAddress: text("delivery_address"),
+  deliveryLatitude: decimal("delivery_latitude", { precision: 10, scale: 8 }),
+  deliveryLongitude: decimal("delivery_longitude", { precision: 11, scale: 8 }),
+  // Installation options
+  requiresInstallation: boolean("requires_installation").default(false),
+  // Column guard specific options
+  columnLength: varchar("column_length"),
+  columnWidth: varchar("column_width"),
+  sidesToProtect: integer("sides_to_protect"),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 // Cart Items table - matching actual database structure
@@ -257,6 +272,11 @@ export const insertQuoteRequestSchema = createInsertSchema(quoteRequests).omit({
   updatedAt: true,
 });
 
+export const insertQuoteRequestItemSchema = createInsertSchema(quoteRequestItems).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertCartItemSchema = createInsertSchema(cartItems).omit({
   id: true,
   createdAt: true,
@@ -308,6 +328,8 @@ export type InsertImpactCalculation = z.infer<typeof insertImpactCalculationSche
 export type ImpactCalculation = typeof impactCalculations.$inferSelect;
 export type InsertQuoteRequest = z.infer<typeof insertQuoteRequestSchema>;
 export type QuoteRequest = typeof quoteRequests.$inferSelect;
+export type InsertQuoteRequestItem = z.infer<typeof insertQuoteRequestItemSchema>;
+export type QuoteRequestItem = typeof quoteRequestItems.$inferSelect;
 export type InsertCartItem = z.infer<typeof insertCartItemSchema>;
 export type CartItem = typeof cartItems.$inferSelect;
 export type InsertProductPricing = z.infer<typeof insertProductPricingSchema>;

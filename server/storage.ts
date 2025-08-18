@@ -7,6 +7,7 @@ import {
   faqs,
   impactCalculations,
   quoteRequests,
+  quoteRequestItems,
   cartItems,
   productPricing,
   type User,
@@ -25,6 +26,8 @@ import {
   type InsertImpactCalculation,
   type QuoteRequest,
   type InsertQuoteRequest,
+  type QuoteRequestItem,
+  type InsertQuoteRequestItem,
   type CartItem,
   type InsertCartItem,
   type ProductPricing,
@@ -91,6 +94,10 @@ export interface IStorage {
   updateQuoteRequestStatus(id: string, status: string): Promise<QuoteRequest>;
   deleteQuoteRequest(id: string): Promise<void>;
   getQuoteRequestStats(): Promise<{ total: number; pending: number; inProgress: number; completed: number }>;
+  
+  // Quote Request Item operations
+  getQuoteRequestItems(quoteRequestId: string): Promise<QuoteRequestItem[]>;
+  createQuoteRequestItem(item: InsertQuoteRequestItem): Promise<QuoteRequestItem>;
   
   // Cart operations
   getUserCart(userId: string): Promise<CartItem[]>;
@@ -167,12 +174,13 @@ export class DatabaseStorage implements IStorage {
     }
     
     if (filters?.search) {
-      whereConditions.push(
-        or(
-          ilike(products.name, `%${filters.search}%`),
-          ilike(products.description, `%${filters.search}%`)
-        )
+      const searchConditions = or(
+        ilike(products.name, `%${filters.search}%`),
+        ilike(products.description, `%${filters.search}%`)
       );
+      if (searchConditions) {
+        whereConditions.push(searchConditions);
+      }
     }
     
     return await db
@@ -511,6 +519,20 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
+  // Quote Request Item operations
+  async getQuoteRequestItems(quoteRequestId: string): Promise<QuoteRequestItem[]> {
+    return await db
+      .select()
+      .from(quoteRequestItems)
+      .where(eq(quoteRequestItems.quoteRequestId, quoteRequestId))
+      .orderBy(quoteRequestItems.createdAt);
+  }
+
+  async createQuoteRequestItem(item: InsertQuoteRequestItem): Promise<QuoteRequestItem> {
+    const [newItem] = await db.insert(quoteRequestItems).values(item).returning();
+    return newItem;
+  }
+
   // Cart operations
   async getUserCart(userId: string): Promise<CartItem[]> {
     return await db
@@ -563,13 +585,13 @@ export class DatabaseStorage implements IStorage {
     await db.delete(cartItems).where(eq(cartItems.userId, userId));
   }
 
-  // Product Pricing operations - Updated to use direct product pricing
-  async getProductPricing(): Promise<Product[]> {
+  // Product Pricing operations
+  async getProductPricing(): Promise<ProductPricing[]> {
     return await db
       .select()
-      .from(products)
-      .where(eq(products.isActive, true))
-      .orderBy(products.name);
+      .from(productPricing)
+      .where(eq(productPricing.isActive, true))
+      .orderBy(productPricing.productName);
   }
 
   async getProductPricingByName(productName: string): Promise<any | undefined> {
