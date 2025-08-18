@@ -4,6 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { ExternalLink, Download, ShoppingCart } from "lucide-react";
 import { AddToCartModal } from "@/components/AddToCartModal";
 import type { Product } from "@shared/schema";
+import { useState } from "react";
+import rackProtectionFallback from "@/assets/rack-protection-fallback.svg";
 
 interface ProductCardProps {
   product: Product;
@@ -11,6 +13,8 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, onViewDetails }: ProductCardProps) {
+  const [imageError, setImageError] = useState(false);
+  
   const handleViewDetails = () => {
     if (onViewDetails) {
       onViewDetails(product);
@@ -23,21 +27,34 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
     }
   };
 
+  const handleImageError = () => {
+    setImageError(true);
+  };
+
+  const getImageSrc = () => {
+    if (imageError || !product.imageUrl) {
+      if (product.category === 'rack-protection') {
+        return rackProtectionFallback;
+      }
+      return rackProtectionFallback; // Default fallback for any product
+    }
+    return product.imageUrl;
+  };
+
 
 
   return (
     <Card className="group hover:shadow-lg transition-all duration-300 hover:scale-105" data-testid={`product-card-${product.id}`}>
       <CardHeader className="pb-3">
-        {product.imageUrl && (
-          <div className="aspect-video rounded-lg overflow-hidden mb-3">
-            <img
-              src={product.imageUrl}
-              alt={product.name}
-              className="w-full h-full object-contain bg-gray-50 group-hover:scale-110 transition-transform duration-300"
-              data-testid={`product-image-${product.id}`}
-            />
-          </div>
-        )}
+        <div className="aspect-video rounded-lg overflow-hidden mb-3">
+          <img
+            src={getImageSrc()}
+            alt={product.name}
+            onError={handleImageError}
+            className="w-full h-full object-contain bg-gray-50 group-hover:scale-110 transition-transform duration-300"
+            data-testid={`product-image-${product.id}`}
+          />
+        </div>
         <div className="flex items-start justify-between">
           <h3 className="font-bold text-black text-lg leading-tight" data-testid={`product-name-${product.id}`}>
             {product.name}
