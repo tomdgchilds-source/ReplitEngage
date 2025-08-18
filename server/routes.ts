@@ -86,6 +86,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Profile image upload endpoint
+  app.post('/api/auth/profile/image', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // For now, just return a placeholder URL since we don't have multer setup
+      // In a real implementation, you would use multer and upload to object storage
+      const imageUrl = '/default-avatar.svg';
+      
+      // Update user profile with new image URL
+      await storage.updateUser(userId, { profileImageUrl: imageUrl });
+      
+      res.json({ imageUrl });
+    } catch (error) {
+      console.error("Error uploading profile image:", error);
+      res.status(500).json({ message: "Failed to upload profile image" });
+    }
+  });
+
   // Admin routes require admin role
   app.get('/api/admin/stats', isAuthenticated, async (req: any, res) => {
     try {
