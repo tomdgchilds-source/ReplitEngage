@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download, File, FileText, Image, Archive } from "lucide-react";
+import { Download, File, FileText, Image, Archive, ExternalLink } from "lucide-react";
 import type { Resource } from "@shared/schema";
 
 interface ResourceCardProps {
@@ -10,14 +10,14 @@ interface ResourceCardProps {
 }
 
 export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
-  const handleDownload = async () => {
+  const handleViewDocument = async () => {
     if (onDownload) {
       onDownload(resource);
     }
     
-    // Open the file in a new tab/window
+    // Open the document in a new tab/window for viewing
     if (resource.fileUrl) {
-      window.open(resource.fileUrl, '_blank');
+      window.open(resource.fileUrl, '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -99,13 +99,13 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
           </div>
           
           <Button
-            onClick={handleDownload}
+            onClick={handleViewDocument}
             className="bg-yellow-400 text-black hover:bg-yellow-500"
             size="sm"
-            data-testid={`button-download-resource-${resource.id}`}
+            data-testid={`button-view-resource-${resource.id}`}
           >
-            <Download className="h-3 w-3 mr-1" />
-            Download
+            <ExternalLink className="h-3 w-3 mr-1" />
+            View Document
           </Button>
         </div>
       </CardContent>
