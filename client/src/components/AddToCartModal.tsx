@@ -226,6 +226,76 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
         </DialogHeader>
 
         <div className="space-y-4">
+          {/* Column Guard Specific Options - At Top */}
+          {isColumnGuard && (
+            <div className="space-y-4 border border-blue-200 bg-blue-50 p-4 rounded-lg">
+              <div className="flex items-center gap-2">
+                <Package className="h-4 w-4 text-blue-600" />
+                <Label className="text-base font-medium text-blue-800">Column Specifications</Label>
+              </div>
+              
+              {/* Column Dimensions */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="column-length">
+                    Column Length (mm) *
+                  </Label>
+                  <Input
+                    id="column-length"
+                    type="number"
+                    value={columnLength}
+                    onChange={(e) => setColumnLength(e.target.value)}
+                    placeholder="e.g., 300"
+                    min="1"
+                    data-testid="input-column-length"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="column-width">
+                    Column Width (mm) *
+                  </Label>
+                  <Input
+                    id="column-width"
+                    type="number"
+                    value={columnWidth}
+                    onChange={(e) => setColumnWidth(e.target.value)}
+                    placeholder="e.g., 300"
+                    min="1"
+                    data-testid="input-column-width"
+                  />
+                </div>
+              </div>
+
+              {/* Sides to Protect (not for FlexiShield Column Guard) */}
+              {!isFlexiShieldColumnGuard && (
+                <div className="space-y-2">
+                  <Label htmlFor="sides-to-protect">
+                    Number of Sides to Protect *
+                  </Label>
+                  <select
+                    id="sides-to-protect"
+                    value={sidesToProtect}
+                    onChange={(e) => setSidesToProtect(Number(e.target.value))}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    data-testid="select-sides-to-protect"
+                  >
+                    <option value={1}>1 Side</option>
+                    <option value={2}>2 Sides</option>
+                    <option value={3}>3 Sides</option>
+                    <option value={4}>4 Sides</option>
+                  </select>
+                  <p className="text-xs text-muted-foreground">
+                    Select how many sides of the column need protection
+                  </p>
+                </div>
+              )}
+              
+              <div className="text-sm text-blue-700 bg-blue-100 p-3 rounded">
+                <p><strong>Note:</strong> Column dimensions help us provide accurate pricing and ensure proper fit for your specific application.</p>
+              </div>
+            </div>
+          )}
+
           <div className="space-y-2">
             <Label htmlFor="quantity">
               Quantity ({unit})
@@ -476,75 +546,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
             </div>
           </div>
 
-          {/* Column Guard Specific Options */}
-          {isColumnGuard && (
-            <div className="space-y-4 border-t pt-4">
-              <div className="flex items-center gap-2">
-                <Package className="h-4 w-4 text-blue-600" />
-                <Label className="text-base font-medium">Column Specifications</Label>
-              </div>
-              
-              {/* Column Dimensions */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="column-length">
-                    Column Length (mm) *
-                  </Label>
-                  <Input
-                    id="column-length"
-                    type="number"
-                    value={columnLength}
-                    onChange={(e) => setColumnLength(e.target.value)}
-                    placeholder="e.g., 300"
-                    min="1"
-                    data-testid="input-column-length"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="column-width">
-                    Column Width (mm) *
-                  </Label>
-                  <Input
-                    id="column-width"
-                    type="number"
-                    value={columnWidth}
-                    onChange={(e) => setColumnWidth(e.target.value)}
-                    placeholder="e.g., 300"
-                    min="1"
-                    data-testid="input-column-width"
-                  />
-                </div>
-              </div>
 
-              {/* Sides to Protect (not for FlexiShield Column Guard) */}
-              {!isFlexiShieldColumnGuard && (
-                <div className="space-y-2">
-                  <Label htmlFor="sides-to-protect">
-                    Number of Sides to Protect *
-                  </Label>
-                  <select
-                    id="sides-to-protect"
-                    value={sidesToProtect}
-                    onChange={(e) => setSidesToProtect(Number(e.target.value))}
-                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                    data-testid="select-sides-to-protect"
-                  >
-                    <option value={1}>1 Side</option>
-                    <option value={2}>2 Sides</option>
-                    <option value={3}>3 Sides</option>
-                    <option value={4}>4 Sides</option>
-                  </select>
-                  <p className="text-xs text-muted-foreground">
-                    Select how many sides of the column need protection
-                  </p>
-                </div>
-              )}
-              
-              <div className="text-sm text-blue-600 bg-blue-50 p-3 rounded">
-                <p><strong>Note:</strong> Column dimensions help us provide accurate pricing and ensure proper fit for your specific application.</p>
-              </div>
-            </div>
-          )}
 
           <div className="space-y-2">
             <Label htmlFor="notes">
