@@ -149,43 +149,49 @@ export default function Resources() {
                   setSearchTerm("");
                   setSelectedCategory("");
                 }}
-                data-testid="clear-search"
+                data-testid="clear-filters"
               >
-                Clear Search
+                Clear Filters
               </Button>
             </div>
           </CardContent>
         </Card>
 
-        {/* Resource Categories */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          {categories.map((category) => {
-            const Icon = category.icon;
-            const categoryResources = resources?.filter((r: Resource) => r.category === category.value) || [];
+        {/* Resource Categories - Only show when no category is selected */}
+        {!selectedCategory && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            {categories.map((category) => {
+              const Icon = category.icon;
+              const categoryResources = resources?.filter((r: Resource) => r.category === category.value) || [];
             
-            return (
-              <Card 
-                key={category.value} 
-                className={`cursor-pointer hover:shadow-lg transition-all duration-300 ${
-                  selectedCategory === category.value ? 'ring-2 ring-yellow-400' : ''
-                }`}
-                onClick={() => setSelectedCategory(selectedCategory === category.value ? "" : category.value)}
-                data-testid={`category-${category.value}`}
-              >
-                <CardContent className="p-6 text-center">
-                  <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Icon className="h-8 w-8 text-gray-600" />
-                  </div>
-                  <h3 className="font-bold text-black mb-2">{category.label}</h3>
-                  <p className="text-sm text-gray-600 mb-3">{category.description}</p>
-                  <Badge className={category.color}>
-                    {categoryResources.length} files
-                  </Badge>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+              return (
+                <Card 
+                  key={category.value} 
+                  className="hover:shadow-lg transition-shadow cursor-pointer group"
+                  onClick={() => setSelectedCategory(category.value)}
+                  data-testid={`category-${category.value}`}
+                >
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between">
+                      <Icon className="h-8 w-8 text-gray-700 group-hover:text-yellow-500 transition-colors" />
+                      <Badge variant="secondary" className={category.color}>
+                        {categoryResources.length}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <h3 className="font-semibold text-black mb-2 group-hover:text-yellow-600 transition-colors">
+                      {category.label}
+                    </h3>
+                    <p className="text-sm text-gray-600 leading-relaxed">
+                      {category.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        )}
 
         {/* Resources Grid */}
         {isLoading ? (
