@@ -178,6 +178,10 @@ export const cartItems = pgTable("cart_items", {
   deliveryLongitude: decimal("delivery_longitude", { precision: 11, scale: 8 }),
   // Installation options
   requiresInstallation: boolean("requires_installation").default(false),
+  // Column guard specific options
+  columnLength: varchar("column_length"), // Length in mm
+  columnWidth: varchar("column_width"),   // Width in mm
+  sidesToProtect: integer("sides_to_protect"), // Number of sides (1-4)
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

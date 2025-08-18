@@ -18,7 +18,7 @@ import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp } from "lucide-react";
+import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp, Package } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { GoogleMapSelector } from "./GoogleMapSelector";
 
@@ -56,8 +56,20 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
   // Installation options
   const [requiresInstallation, setRequiresInstallation] = useState(true);
   
+  // Column guard specific options
+  const [columnLength, setColumnLength] = useState("");
+  const [columnWidth, setColumnWidth] = useState("");
+  const [sidesToProtect, setSidesToProtect] = useState<number>(4);
+  
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Helper functions to determine product types
+  const isColumnGuard = product.category === "column-protection" || 
+    product.name.toLowerCase().includes("column guard") || 
+    product.name.toLowerCase().includes("column protector");
+  
+  const isFlexiShieldColumnGuard = product.name.toLowerCase().includes("flexishield column guard");
 
   // Helper functions for cost calculations
   const getDeliveryCost = () => {
@@ -129,6 +141,10 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
         deliveryLongitude: requiresDelivery && deliveryLocation ? deliveryLocation.lng : null,
         // Installation options
         requiresInstallation,
+        // Column guard specific data
+        columnLength: isColumnGuard ? columnLength : undefined,
+        columnWidth: isColumnGuard ? columnWidth : undefined,
+        sidesToProtect: isColumnGuard && !isFlexiShieldColumnGuard ? sidesToProtect : undefined,
       });
       return response.json();
     },
@@ -147,6 +163,10 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
       setDeliveryLocation(null);
       setManualAddress("");
       setRequiresInstallation(false);
+      // Reset column guard specific fields
+      setColumnLength("");
+      setColumnWidth("");
+      setSidesToProtect(4);
     },
     onError: (error: any) => {
       console.error("Add to cart error:", error);
@@ -456,6 +476,76 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
             </div>
           </div>
 
+          {/* Column Guard Specific Options */}
+          {isColumnGuard && (
+            <div className="space-y-4 border-t pt-4">
+              <div className="flex items-center gap-2">
+                <Package className="h-4 w-4 text-blue-600" />
+                <Label className="text-base font-medium">Column Specifications</Label>
+              </div>
+              
+              {/* Column Dimensions */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="column-length">
+                    Column Length (mm) *
+                  </Label>
+                  <Input
+                    id="column-length"
+                    type="number"
+                    value={columnLength}
+                    onChange={(e) => setColumnLength(e.target.value)}
+                    placeholder="e.g., 300"
+                    min="1"
+                    data-testid="input-column-length"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="column-width">
+                    Column Width (mm) *
+                  </Label>
+                  <Input
+                    id="column-width"
+                    type="number"
+                    value={columnWidth}
+                    onChange={(e) => setColumnWidth(e.target.value)}
+                    placeholder="e.g., 300"
+                    min="1"
+                    data-testid="input-column-width"
+                  />
+                </div>
+              </div>
+
+              {/* Sides to Protect (not for FlexiShield Column Guard) */}
+              {!isFlexiShieldColumnGuard && (
+                <div className="space-y-2">
+                  <Label htmlFor="sides-to-protect">
+                    Number of Sides to Protect *
+                  </Label>
+                  <select
+                    id="sides-to-protect"
+                    value={sidesToProtect}
+                    onChange={(e) => setSidesToProtect(Number(e.target.value))}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    data-testid="select-sides-to-protect"
+                  >
+                    <option value={1}>1 Side</option>
+                    <option value={2}>2 Sides</option>
+                    <option value={3}>3 Sides</option>
+                    <option value={4}>4 Sides</option>
+                  </select>
+                  <p className="text-xs text-muted-foreground">
+                    Select how many sides of the column need protection
+                  </p>
+                </div>
+              )}
+              
+              <div className="text-sm text-blue-600 bg-blue-50 p-3 rounded">
+                <p><strong>Note:</strong> Column dimensions help us provide accurate pricing and ensure proper fit for your specific application.</p>
+              </div>
+            </div>
+          )}
+
           <div className="space-y-2">
             <Label htmlFor="notes">
               Additional Notes (Optional)
@@ -481,7 +571,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
             </Button>
             <Button
               onClick={() => addToCartMutation.mutate()}
-              disabled={!pricingData || addToCartMutation.isPending}
+              disabled={!pricingData || addToCartMutation.isPending || (isColumnGuard && (!columnLength || !columnWidth))}
               className="flex-1"
               data-testid="button-confirm-add-to-cart"
             >
