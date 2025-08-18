@@ -259,13 +259,19 @@ export default function Dashboard() {
                   </Link>
                 </Button>
                 <Button 
+                  asChild
                   variant="outline" 
                   className="h-20 flex-col hover:bg-gray-50"
-                  onClick={() => setQuoteModalOpen(true)}
-                  data-testid="button-request-quote"
+                  data-testid="button-virtual-tour"
                 >
-                  <FileText className="h-6 w-6 mb-2" />
-                  Request Quote
+                  <a href="https://virtualtour.asafe.com/" target="_blank" rel="noopener noreferrer">
+                    <svg className="h-6 w-6 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                      <path d="M2 17l10 5 10-5"/>
+                      <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                    Virtual Tour
+                  </a>
                 </Button>
               </div>
             </CardContent>

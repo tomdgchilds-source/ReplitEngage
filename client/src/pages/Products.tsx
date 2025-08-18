@@ -83,10 +83,7 @@ export default function Products() {
     window.location.href = `/products/${product.id}`;
   };
 
-  const handleRequestQuote = (product: Product) => {
-    setSelectedProduct(product);
-    setQuoteModalOpen(true);
-  };
+
 
   const handleSearch = () => {
     setSearchTerm(tempSearchTerm);
@@ -227,20 +224,13 @@ export default function Products() {
               <div className="flex gap-4">
                 <AddToCartModal product={individualProduct as any}>
                   <Button 
-                    variant="outline" 
-                    className="flex-1"
+                    className="bg-green-600 hover:bg-green-700 text-white flex-1"
                     data-testid="add-to-cart-button"
                   >
                     Add to Cart
                   </Button>
                 </AddToCartModal>
-                <Button 
-                  className="bg-yellow-400 hover:bg-yellow-500 text-black flex-1"
-                  onClick={() => handleRequestQuote(individualProduct)}
-                  data-testid="request-quote-button"
-                >
-                  Request Quote
-                </Button>
+
                 {individualProduct.technicalSheetUrl && (
                   <Button variant="outline" onClick={() => window.open(individualProduct.technicalSheetUrl!, '_blank')}>
                     <ExternalLink className="h-4 w-4 mr-2" />
@@ -404,7 +394,6 @@ export default function Products() {
                   key={product.id}
                   product={product}
                   onViewDetails={handleProductDetails}
-                  onRequestQuote={handleRequestQuote}
                 />
               ))}
             </div>

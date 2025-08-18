@@ -8,10 +8,9 @@ import type { Product } from "@shared/schema";
 interface ProductCardProps {
   product: Product;
   onViewDetails?: (product: Product) => void;
-  onRequestQuote?: (product: Product) => void;
 }
 
-export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductCardProps) {
+export function ProductCard({ product, onViewDetails }: ProductCardProps) {
   const handleViewDetails = () => {
     if (onViewDetails) {
       onViewDetails(product);
@@ -24,11 +23,7 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
     }
   };
 
-  const handleRequestQuote = () => {
-    if (onRequestQuote) {
-      onRequestQuote(product);
-    }
-  };
+
 
   return (
     <Card className="group hover:shadow-lg transition-all duration-300 hover:scale-105" data-testid={`product-card-${product.id}`}>
@@ -114,25 +109,15 @@ export function ProductCard({ product, onViewDetails, onRequestQuote }: ProductC
             <div className="text-sm text-gray-500 text-center">Contact for pricing</div>
           )}
           
-          <div className="flex gap-2">
-            <Button
-              onClick={handleRequestQuote}
-              className="bg-yellow-400 hover:bg-yellow-500 text-black flex-1"
-              size="sm"
-              data-testid={`button-request-quote-${product.id}`}
-            >
-              Quote
-            </Button>
-            <Button
-              onClick={handleViewDetails}
-              className="bg-black text-white hover:bg-gray-800 flex-1"
-              size="sm"
-              data-testid={`button-view-details-${product.id}`}
-            >
-              <ExternalLink className="h-3 w-3 mr-1" />
-              Details
-            </Button>
-          </div>
+          <Button
+            onClick={handleViewDetails}
+            className="w-full bg-black text-white hover:bg-gray-800"
+            size="sm"
+            data-testid={`button-view-details-${product.id}`}
+          >
+            <ExternalLink className="h-3 w-3 mr-1" />
+            View Details
+          </Button>
           
           <AddToCartModal product={product as any}>
             <Button
