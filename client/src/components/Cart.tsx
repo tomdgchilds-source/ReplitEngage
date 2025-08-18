@@ -34,6 +34,7 @@ interface CartProps {
 
 export function Cart({ className }: CartProps) {
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+  const [editingQuantity, setEditingQuantity] = useState<{[key: string]: string}>({});
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -113,6 +114,36 @@ export function Cart({ className }: CartProps) {
   const updateQuantity = (id: string, newQuantity: number) => {
     if (newQuantity < 0.2) return;
     updateItemMutation.mutate({ id, quantity: newQuantity });
+  };
+
+  const handleQuantityInputChange = (id: string, value: string) => {
+    setEditingQuantity(prev => ({ ...prev, [id]: value }));
+  };
+
+  const handleQuantityInputBlur = (id: string, item: CartItem) => {
+    const value = editingQuantity[id];
+    if (value !== undefined) {
+      const numValue = parseFloat(value);
+      if (!isNaN(numValue) && numValue >= 0.2) {
+        // Round to appropriate increment based on pricing type
+        const roundedValue = item.pricingType === "linear_meter" 
+          ? Math.round(numValue * 5) / 5 // Round to nearest 0.2
+          : Math.round(numValue); // Round to nearest whole number
+        updateQuantity(id, roundedValue);
+      }
+      // Clear the editing state
+      setEditingQuantity(prev => {
+        const newState = { ...prev };
+        delete newState[id];
+        return newState;
+      });
+    }
+  };
+
+  const handleQuantityInputKeyPress = (e: React.KeyboardEvent, id: string, item: CartItem) => {
+    if (e.key === 'Enter') {
+      handleQuantityInputBlur(id, item);
+    }
   };
 
   const getTotalEstimate = () => {
@@ -236,9 +267,25 @@ export function Cart({ className }: CartProps) {
                     >
                       <Minus className="h-3 w-3" />
                     </Button>
-                    <span className="min-w-[4rem] text-center font-medium" data-testid={`text-quantity-${item.id}`}>
-                      {item.quantity} {item.pricingType === "linear_meter" ? "m" : ""}
-                    </span>
+                    
+                    <div className="min-w-[5rem] text-center">
+                      <Input
+                        type="number"
+                        step={item.pricingType === "linear_meter" ? "0.2" : "1"}
+                        min={item.pricingType === "linear_meter" ? "0.2" : "1"}
+                        value={editingQuantity[item.id] !== undefined ? editingQuantity[item.id] : item.quantity}
+                        onChange={(e) => handleQuantityInputChange(item.id, e.target.value)}
+                        onBlur={() => handleQuantityInputBlur(item.id, item)}
+                        onKeyPress={(e) => handleQuantityInputKeyPress(e, item.id, item)}
+                        className="text-center h-8 text-sm font-medium border-0 bg-transparent focus:bg-white focus:border focus:border-gray-300"
+                        data-testid={`input-quantity-${item.id}`}
+                        disabled={updateItemMutation.isPending}
+                      />
+                      <div className="text-xs text-gray-500 mt-1">
+                        {item.pricingType === "linear_meter" ? "meters" : "items"}
+                      </div>
+                    </div>
+                    
                     <Button
                       variant="outline"
                       size="sm"
