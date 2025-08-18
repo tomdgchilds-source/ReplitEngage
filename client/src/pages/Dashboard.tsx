@@ -226,65 +226,11 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Shopping Cart */}
           <Cart className="lg:col-span-1" />
-          
-          {/* Recent Orders */}
-          <Card className="lg:col-span-1">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Package className="h-5 w-5" />
-                Recent Orders
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {ordersLoading ? (
-                <div className="text-center py-4">
-                  <div className="animate-spin h-6 w-6 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto"></div>
-                </div>
-              ) : recentOrders.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">
-                  <Package className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                  <p>No orders yet</p>
-                  <p className="text-sm">Your orders will appear here once you make a purchase</p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {recentOrders.map((order: Order) => (
-                    <div key={order.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 transition-colors">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-1">
-                          <p className="font-semibold text-black" data-testid={`order-number-${order.id}`}>
-                            #{order.orderNumber}
-                          </p>
-                          <Badge className={getStatusColor(order.status)}>
-                            {order.status}
-                          </Badge>
-                        </div>
-                        <p className="text-sm text-gray-600">
-                          {order.currency} {parseFloat(order.totalAmount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </p>
-                        <p className="text-xs text-gray-500">
-                          {new Date(order.orderDate).toLocaleDateString()}
-                        </p>
-                      </div>
-                      <Button variant="outline" size="sm">
-                        View Details
-                      </Button>
-                    </div>
-                  ))}
-                  <div className="pt-2">
-                    <Button variant="outline" className="w-full" asChild>
-                      <Link href="/dashboard">View All Orders</Link>
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
 
-          {/* Quote Requests & Quick Actions */}
+          {/* Quick Actions */}
           <Card className="lg:col-span-1">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
