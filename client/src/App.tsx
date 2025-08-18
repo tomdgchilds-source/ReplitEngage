@@ -14,6 +14,7 @@ import Calculator from "@/pages/Calculator";
 import CaseStudies from "@/pages/CaseStudies";
 import Resources from "@/pages/Resources";
 import Contact from "@/pages/Contact";
+import Profile from "@/pages/Profile";
 import Admin from "@/pages/Admin";
 import NotFound from "@/pages/not-found";
 
@@ -36,6 +37,7 @@ function Router() {
           <Route path="/case-studies" component={CaseStudies} />
           <Route path="/resources" component={Resources} />
           <Route path="/contact" component={Contact} />
+          <Route path="/profile" component={Profile} />
           <Route path="/admin" component={Admin} />
         </>
       )}

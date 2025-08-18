@@ -33,6 +33,12 @@ export const users = pgTable("users", {
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
   company: varchar("company"),
+  phone: varchar("phone"),
+  jobTitle: varchar("job_title"),
+  department: varchar("department"),
+  address: text("address"),
+  city: varchar("city"),
+  country: varchar("country"),
   role: varchar("role").default("customer"), // customer, admin
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
@@ -291,6 +297,7 @@ export const insertProductPricingSchema = createInsertSchema(productPricing).omi
 
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
+export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type Order = typeof orders.$inferSelect;
