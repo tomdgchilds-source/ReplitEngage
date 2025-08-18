@@ -54,13 +54,7 @@ export default function Resources() {
       description: "Official pricing documents and cost estimation guides",
       color: "bg-green-100 text-green-800"
     },
-    { 
-      value: "case-studies", 
-      label: "Project Examples", 
-      icon: Shield,
-      description: "Real project quotes and implementation case studies",
-      color: "bg-blue-100 text-blue-800"
-    },
+
     { 
       value: "certificates", 
       label: "PAS 13 Certificates", 
