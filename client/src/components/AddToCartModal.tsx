@@ -235,9 +235,9 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
               </div>
               
               {/* Column Dimensions */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="column-length">
+              <div className="grid grid-cols-2 gap-4 items-end">
+                <div className="flex flex-col">
+                  <Label htmlFor="column-length" className="mb-2">
                     Column Length (mm) *
                   </Label>
                   <Input
@@ -250,8 +250,8 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
                     data-testid="input-column-length"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="column-width">
+                <div className="flex flex-col">
+                  <Label htmlFor="column-width" className="mb-2">
                     Column Width (mm) *
                   </Label>
                   <Input
