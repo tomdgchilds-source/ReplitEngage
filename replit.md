@@ -86,6 +86,8 @@ Preferred communication style: Simple, everyday language.
 - **Column Protection Products Verified**: Confirmed FlexiShield Column Guard, iFlexRail Column Guard series, and Atlas Column Protector as authentic A-SAFE products from official technical documentation
 - **Critical Schema Fix (August 2025)**: Resolved persistent Case Studies and Resources loading failures by synchronizing TypeScript schema with actual database structure, removing non-existent `application` column that was causing SQL errors
 - **Comprehensive Resource Database Update (August 2025)**: Populated complete A-SAFE technical resources library with 32 authentic resources including installation guides, video tutorials, PAS 13 certification materials, TÜV Nord compliance documents, product specifications, BIM objects, and industry-specific guides categorized by product lines
+- **Resource URL Accuracy Audit (August 2025)**: Conducted thorough review and correction of all resource links to ensure they point to specific A-SAFE materials rather than generic company pages, fixed HTTP method parameter ordering for download tracking functionality
+- **Enhanced Profile Picture System (August 2025)**: Implemented advanced image cropping and scaling functionality with real-time preview, circular crop frame, rotation controls, and professional quality output for user profile pictures
 
 ## External Dependencies
 
