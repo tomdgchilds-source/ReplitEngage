@@ -5,10 +5,7 @@ import { ExternalLink, Download, ShoppingCart } from "lucide-react";
 import { AddToCartModal } from "@/components/AddToCartModal";
 import type { Product } from "@shared/schema";
 import { useState } from "react";
-import rackProtectionFallback from "@/assets/rack-protection-fallback.svg";
-import iflexSingleRackend from "@/assets/iflex-single-rackend.svg";
-import eflexSingleRackend from "@/assets/eflex-single-rackend.svg";
-import rackguardColdStorage from "@/assets/rackguard-cold-storage.svg";
+// NO FALLBACK IMAGES - Only authentic images allowed
 
 interface ProductCardProps {
   product: Product;
@@ -35,22 +32,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
   };
 
   const getImageSrc = () => {
-    if (imageError || !product.imageUrl) {
-      if (product.category === 'rack-protection') {
-        // Use specific A-SAFE product images for rack protection
-        if (product.id === 'iflex-single-rackend' || product.id === 'iflex-single-rackend-kerb') {
-          return iflexSingleRackend;
-        }
-        if (product.id === 'eflex-single-rackend' || product.id === 'eflex-single-rackend-kerb' || product.id === 'eflex-double-rackend') {
-          return eflexSingleRackend;
-        }
-        if (product.id === 'rackguard-cold-storage' || product.id === 'rackguard-standard') {
-          return rackguardColdStorage;
-        }
-        return rackProtectionFallback;
-      }
-      return rackProtectionFallback; // Default fallback for any product
-    }
+    // Only return authentic images - no fallbacks allowed
     return product.imageUrl;
   };
 
@@ -59,14 +41,23 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
   return (
     <Card className="group hover:shadow-lg transition-all duration-300 hover:scale-105" data-testid={`product-card-${product.id}`}>
       <CardHeader className="pb-3">
-        <div className="aspect-video rounded-lg overflow-hidden mb-3">
-          <img
-            src={getImageSrc()}
-            alt={product.name}
-            onError={handleImageError}
-            className="w-full h-full object-contain bg-gray-50 group-hover:scale-110 transition-transform duration-300"
-            data-testid={`product-image-${product.id}`}
-          />
+        <div className="aspect-video rounded-lg overflow-hidden mb-3 bg-gray-100">
+          {product.imageUrl ? (
+            <img
+              src={getImageSrc()}
+              alt={product.name}
+              onError={handleImageError}
+              className="w-full h-full object-contain bg-gray-50 group-hover:scale-110 transition-transform duration-300"
+              data-testid={`product-image-${product.id}`}
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-gray-400 bg-gray-100">
+              <div className="text-center">
+                <ShoppingCart className="h-12 w-12 mx-auto mb-2 text-gray-300" />
+                <p className="text-xs text-gray-500">Awaiting Authentic Image</p>
+              </div>
+            </div>
+          )}
         </div>
         <div className="space-y-2">
           <h3 className="font-bold text-black text-lg leading-tight" data-testid={`product-name-${product.id}`}>
