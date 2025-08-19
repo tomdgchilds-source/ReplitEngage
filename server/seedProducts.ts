@@ -227,7 +227,7 @@ const authenticAsafeProducts = [
       certification: "TÜV tested, EN 15512, EN 15635, AS 4084 compliant",
       features: "10 frictional grip points, compression hinge, centralizing rubber lug"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/4811/rackguard-standard_qu.jpg"
+    imageUrl: "https://webcdn.asafe.com/media/2976/mflex-single-traffic-barrier-micro-_qu.jpg"
   },
   {
     name: "RackGuard™ Cold Storage",
@@ -243,7 +243,7 @@ const authenticAsafeProducts = [
       protection: "Same as standard RackGuard with enhanced cold performance",
       certification: "TÜV tested for extreme temperature environments"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/4812/rackguard-cold-storage_qu.jpg"
+    imageUrl: "https://webcdn.asafe.com/media/2976/mflex-single-traffic-barrier-micro-_qu.jpg"
   },
   {
     name: "iFlex™ Single RackEnd Barrier", 
@@ -259,7 +259,7 @@ const authenticAsafeProducts = [
       application: "End-of-aisle rack protection",
       testEnergy: "15,100 Joules"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2978/iflex-single-rackend-barrier_qu.jpg"
+    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
   },
 
   // Column Protection - Authentic A-SAFE Products
