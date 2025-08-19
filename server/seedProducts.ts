@@ -70,7 +70,7 @@ const authenticAsafeProducts = [
       testEnergy: "10,200 Joules",
       vehicleWeight: "3.1 US Ton at 6 Mph"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2990/reflex-single-traffic-barrier_qu.jpg"
+    imageUrl: "@assets/IMG_8947_1755631830861.webp"
   },
 
   // Traffic Barriers with Handrails (Primary in Traffic category)

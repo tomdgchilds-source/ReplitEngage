@@ -91,6 +91,7 @@ Preferred communication style: Simple, everyday language.
 - **Complete Price Format Standardization (August 2025)**: Updated all pricing displays throughout the application to use whole number format without decimal places, applying Math.round() formatting consistently across product cards, cart components, modals, quotes, and dashboard displays
 - **Authentic RackGuard Product Image (August 2025)**: Replaced RackGuard™ product images with authentic A-SAFE RackGuard MEMAPLEX™ polymer rack leg protector image provided by user, ensuring 100% authentic visual representation
 - **Authentic iFlex Single RackEnd Image (August 2025)**: Updated iFlex™ Single RackEnd Barrier product with authentic A-SAFE image showing yellow polymer posts with connecting rail for end-of-aisle warehouse protection
+- **Authentic eFlex Single Traffic Barrier with Kerb (August 2025)**: Updated eFlex Single Traffic Barrier with authentic A-SAFE image showing yellow polymer posts with rail and black kerb base for ground-level vehicle impact protection
 
 ## External Dependencies
 
