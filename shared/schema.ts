@@ -145,9 +145,9 @@ export const impactCalculations = pgTable("impact_calculations", {
 export const quoteRequests = pgTable("quote_requests", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
-  productNames: varchar("product_names").notNull(), // Changed to match actual DB
+  productNames: text("product_names").array().notNull(), // Array field to match actual DB
   contactMethod: varchar("contact_method").notNull(), // 'email' or 'whatsapp'
-  email: varchar("email").notNull(),
+  email: varchar("email"),
   phoneNumber: varchar("phone_number"),
   company: varchar("company"),
   message: text("message").notNull(), // Stores full quote details

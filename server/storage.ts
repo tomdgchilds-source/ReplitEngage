@@ -461,7 +461,8 @@ export class DatabaseStorage implements IStorage {
 
   async createQuoteRequest(request: any): Promise<any> {
     // Map the request to match the actual database schema
-    const productNames = request.productName ? [request.productName] : ['Various'];
+    const productNames = Array.isArray(request.productNames) ? request.productNames : 
+                        request.productName ? [request.productName] : ['Various'];
     
     // Create a comprehensive message with all the quote details
     const messageLines = [
@@ -494,21 +495,33 @@ export class DatabaseStorage implements IStorage {
       userId: request.userId,
       productNames: productNames,
       company: request.company || '',
-      contactMethod: request.requestMethod || 'email',
-      phoneNumber: request.phone || '',
-      email: request.contactEmail || '',
+      contactMethod: request.contactMethod || request.requestMethod || 'email',
+      phoneNumber: request.phoneNumber || request.phone || '',
+      email: request.email || request.contactEmail || '',
       message: messageLines,
       status: request.status || 'pending'
     };
     
-    // Insert using raw SQL to match actual database columns
-    const result = await db.execute(sql`
-      INSERT INTO quote_requests (user_id, product_names, company, contact_method, phone_number, email, message, status, created_at, updated_at)
-      VALUES (${quoteData.userId}, ${sql.raw(`ARRAY[${quoteData.productNames.map(name => `'${name.replace(/'/g, "''")}'`).join(',')}]`)}, ${quoteData.company}, ${quoteData.contactMethod}, ${quoteData.phoneNumber}, ${quoteData.email}, ${quoteData.message}, ${quoteData.status}, NOW(), NOW())
-      RETURNING *
-    `);
-    
-    return result.rows[0];
+    // Insert using Drizzle ORM with proper data types
+    try {
+      const [newQuoteRequest] = await db.insert(quoteRequests).values({
+        userId: quoteData.userId,
+        productNames: quoteData.productNames,
+        company: quoteData.company,
+        contactMethod: quoteData.contactMethod,
+        phoneNumber: quoteData.phoneNumber,
+        email: quoteData.email,
+        message: quoteData.message,
+        status: quoteData.status,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      }).returning();
+      
+      return newQuoteRequest;
+    } catch (error) {
+      console.error("Database insert error:", error);
+      throw new Error(`Failed to create quote request: ${error.message}`);
+    }
   }
 
   async updateQuoteRequest(id: string, updates: Partial<InsertQuoteRequest>): Promise<QuoteRequest> {

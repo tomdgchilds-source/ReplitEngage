@@ -494,6 +494,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       message += `\n`;
 
+      // Collect product names for the array
+      let productNames: string[] = [];
+      
       // Add product or cart information
       if (productInfo) {
         message += `Product Request:\n`;
@@ -504,6 +507,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (productInfo.price) {
           message += `Unit Price: AED ${parseFloat(productInfo.price).toLocaleString()}\n`;
         }
+        productNames = [productInfo.name];
       } else if (includeCart && cartItems && cartItems.length > 0) {
         message += `Cart Items:\n`;
         let totalValue = 0;
@@ -513,14 +517,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
           message += `   Unit Price: AED ${item.unitPrice.toLocaleString()}\n`;
           message += `   Total: AED ${item.totalPrice.toLocaleString()}\n\n`;
           totalValue += item.totalPrice;
+          productNames.push(item.productName);
         });
         message += `Cart Total: AED ${totalValue.toLocaleString()}\n\n`;
+      }
+
+      // Ensure default product names if none collected
+      if (productNames.length === 0) {
+        productNames = ['General Inquiry'];
       }
 
       // Create simplified quote request record
       const quoteRequest = await storage.createQuoteRequest({
         userId,
-        productNames: productInfo ? productInfo.name : (cartItems ? cartItems.map((item: any) => item.productName).join(', ') : 'Various'),
+        productNames: productNames,
         contactMethod: requestMethod,
         email: contactEmail || user?.email,
         phoneNumber: phone,
