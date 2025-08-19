@@ -31,7 +31,7 @@ import {
   Wrench
 } from "lucide-react";
 import { format } from "date-fns";
-import type { QuoteRequest, QuoteRequestItem } from "@shared/schema";
+import type { QuoteRequest, QuoteRequestItem, Product } from "@shared/schema";
 
 interface QuoteListModalProps {
   isOpen: boolean;
@@ -48,6 +48,23 @@ function QuoteItems({ quoteId, isExpanded }: QuoteItemsProps) {
     queryKey: [`/api/quote-requests/${quoteId}/items`],
     enabled: isExpanded && !!quoteId,
   });
+
+  // Fetch products for image display
+  const { data: products = [] } = useQuery<Product[]>({
+    queryKey: ["/api/products"],
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
+
+  // Helper function to find product by name
+  const getProductDetails = (productName: string) => {
+    return products.find(p => p.name === productName);
+  };
+
+  // Helper function to get product image by name
+  const getProductImage = (productName: string): string | null => {
+    const product = getProductDetails(productName);
+    return product?.imageUrl || null;
+  };
 
   if (!isExpanded) return null;
 
@@ -81,13 +98,33 @@ function QuoteItems({ quoteId, isExpanded }: QuoteItemsProps) {
       <div className="space-y-3">
         {items.map((item, index) => (
           <div key={item.id} className="bg-white p-3 rounded border">
-            <div className="flex justify-between items-start mb-2 gap-3">
+            <div className="flex items-start gap-3 mb-2">
+              {/* Product Thumbnail */}
+              <div className="flex-shrink-0">
+                <div className="w-12 h-12 rounded-lg overflow-hidden bg-gray-100 border">
+                  {getProductImage(item.productName) ? (
+                    <img
+                      src={getProductImage(item.productName)!}
+                      alt={item.productName}
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-gray-400">
+                      <Package className="h-6 w-6" />
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Product Details */}
               <div className="flex-1 min-w-0">
                 <h5 className="font-medium text-sm break-words">{item.productName}</h5>
                 <div className="text-xs text-gray-600 mt-1">
                   Quantity: {item.quantity} {item.pricingType === 'per_meter' ? 'meters' : 'items'}
                 </div>
               </div>
+
+              {/* Price Information */}
               <div className="text-right flex-shrink-0">
                 <div className="font-semibold text-sm">AED {item.totalPrice.toLocaleString()}</div>
                 <div className="text-xs text-gray-500">AED {item.unitPrice.toLocaleString()} per {item.pricingType === 'per_meter' ? 'meter' : 'item'}</div>
