@@ -75,17 +75,17 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
     },
   });
 
-  // Auto-populate user data when available
+  // Auto-populate user data when available - only for "Your Details" section
   useEffect(() => {
     if (user && isOpen) {
-      // Auto-populate form with user profile data
+      // Auto-populate only the "Your Details" section (phone), keep top four fields blank
       const currentValues = form.getValues();
       form.reset({
-        customerName: currentValues.customerName || `${user.firstName || ''} ${user.lastName || ''}`.trim(),
-        jobTitle: currentValues.jobTitle || user.jobTitle || '',
-        company: currentValues.company || user.company || '',
-        email: currentValues.email || user.email || '',
-        phone: currentValues.phone || user.phone || '',
+        customerName: '', // Keep blank
+        jobTitle: '', // Keep blank
+        company: '', // Keep blank
+        email: '', // Keep blank
+        phone: currentValues.phone || user.phone || '', // Auto-populate from profile
         projectLocation: currentValues.projectLocation || '',
         timeline: currentValues.timeline || '',
         specificApplication: currentValues.specificApplication || '',
@@ -441,6 +441,11 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
                       )}
                     />
                   </div>
+                </div>
+                
+                {/* Your Details Section */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-gray-900">Your Details</h3>
                   
                   <FormField
                     control={form.control}
