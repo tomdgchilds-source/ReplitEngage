@@ -3,7 +3,7 @@ import { products } from "../shared/schema.js";
 
 // Data extracted PRECISELY from A-SAFE Product Guide 2025 UAE brochure
 // All impact ratings and specifications match the official brochure exactly
-// Using only verified working A-SAFE CDN image temporarily
+// Using authentic A-SAFE CDN images and user-provided authentic images matched to specific products
 
 const seedProducts = [
   // MICRO BARRIERS - From brochure pages 4-5
