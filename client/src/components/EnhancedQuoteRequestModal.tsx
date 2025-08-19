@@ -29,11 +29,15 @@ import { useToast } from "@/hooks/use-toast";
 import type { Product, User as UserType, CartItem } from "@shared/schema";
 
 const quoteRequestSchema = z.object({
+  customerName: z.string().min(1, "Customer name is required"),
+  jobTitle: z.string().min(1, "Job title is required"),
+  company: z.string().min(1, "Company is required"),
+  email: z.string().email("Valid email is required"),
+  phone: z.string().min(1, "Phone number is required"),
   projectLocation: z.string().min(1, "Project location is required"),
   timeline: z.string().min(1, "Timeline is required"),
   specificApplication: z.string().min(1, "Specific application is required"),
   additionalRequirements: z.string().optional(),
-  phone: z.string().min(1, "Phone number is required"),
 });
 
 type QuoteRequestForm = z.infer<typeof quoteRequestSchema>;
@@ -59,22 +63,34 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
   const form = useForm<QuoteRequestForm>({
     resolver: zodResolver(quoteRequestSchema),
     defaultValues: {
+      customerName: "",
+      jobTitle: "",
+      company: "",
+      email: "",
+      phone: "",
       projectLocation: "",
       timeline: "",
       specificApplication: "",
       additionalRequirements: "",
-      phone: "",
     },
   });
 
   // Auto-populate user data when available
   useEffect(() => {
     if (user && isOpen) {
-      // Set any existing user phone if available
-      if (!form.getValues("phone")) {
-        // Try to get phone from user profile if available
-        form.setValue("phone", "");
-      }
+      // Auto-populate form with user profile data
+      const currentValues = form.getValues();
+      form.reset({
+        customerName: currentValues.customerName || `${user.firstName || ''} ${user.lastName || ''}`.trim(),
+        jobTitle: currentValues.jobTitle || user.jobTitle || '',
+        company: currentValues.company || user.company || '',
+        email: currentValues.email || user.email || '',
+        phone: currentValues.phone || user.phone || '',
+        projectLocation: currentValues.projectLocation || '',
+        timeline: currentValues.timeline || '',
+        specificApplication: currentValues.specificApplication || '',
+        additionalRequirements: currentValues.additionalRequirements || '',
+      });
     }
   }, [user, isOpen, form]);
 
@@ -345,8 +361,87 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
                   </div>
                 </div>
 
-                {/* Form Fields */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Customer Information */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-gray-900">Customer Information</h3>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="customerName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Customer Name *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Full Name" 
+                              {...field} 
+                              data-testid="input-customer-name"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={form.control}
+                      name="jobTitle"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Job Title *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Position/Role" 
+                              {...field} 
+                              data-testid="input-job-title"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormField
+                      control={form.control}
+                      name="company"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Company *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Company Name" 
+                              {...field} 
+                              data-testid="input-company"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Email *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="email"
+                              placeholder="email@company.com" 
+                              {...field} 
+                              data-testid="input-email"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  
                   <FormField
                     control={form.control}
                     name="phone"
@@ -364,6 +459,11 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
                       </FormItem>
                     )}
                   />
+                </div>
+                
+                {/* Project Information */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-gray-900">Project Information</h3>
                 </div>
 
                 <FormField
