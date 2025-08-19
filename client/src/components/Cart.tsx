@@ -189,7 +189,7 @@ export function Cart({ className }: CartProps) {
             {cartItems.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col lg:flex-row lg:items-center gap-4 p-4 border rounded-lg"
+                className="flex flex-col gap-4 p-4 border rounded-lg"
                 data-testid={`cart-item-${item.id}`}
               >
                 {/* Product Thumbnail */}
@@ -256,66 +256,75 @@ export function Cart({ className }: CartProps) {
                   )}
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4 w-full lg:w-auto">
-                  <div className="flex items-center justify-center gap-2 bg-gray-50 rounded-lg p-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => updateQuantity(item.id, item.quantity - (item.pricingType === "linear_meter" ? 0.2 : 1))}
-                      disabled={updateItemMutation.isPending}
-                      data-testid={`button-decrease-${item.id}`}
-                    >
-                      <Minus className="h-3 w-3" />
-                    </Button>
-                    
-                    <div className="min-w-[5rem] text-center">
-                      <Input
-                        type="number"
-                        step={item.pricingType === "linear_meter" ? "0.2" : "1"}
-                        min={item.pricingType === "linear_meter" ? "0.2" : "1"}
-                        value={editingQuantity[item.id] !== undefined ? editingQuantity[item.id] : item.quantity}
-                        onChange={(e) => handleQuantityInputChange(item.id, e.target.value)}
-                        onBlur={() => handleQuantityInputBlur(item.id, item)}
-                        onKeyPress={(e) => handleQuantityInputKeyPress(e, item.id, item)}
-                        className="text-center h-8 text-sm font-medium border-0 bg-transparent focus:bg-white focus:border focus:border-gray-300"
-                        data-testid={`input-quantity-${item.id}`}
+                <div className="flex flex-col gap-4 w-full lg:w-auto">
+                  {/* Quantity Controls */}
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-sm font-medium text-gray-700 whitespace-nowrap">Quantity:</span>
+                    <div className="flex items-center gap-2 bg-gray-50 rounded-lg p-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => updateQuantity(item.id, item.quantity - (item.pricingType === "linear_meter" ? 0.2 : 1))}
+                        disabled={updateItemMutation.isPending || (item.pricingType === "linear_meter" && item.quantity <= 0.2) || (item.pricingType !== "linear_meter" && item.quantity <= 1)}
+                        data-testid={`button-decrease-${item.id}`}
+                        className="h-8 w-8 p-0"
+                      >
+                        <Minus className="h-3 w-3" />
+                      </Button>
+                      
+                      <div className="min-w-[4rem] text-center">
+                        <Input
+                          type="number"
+                          step={item.pricingType === "linear_meter" ? "0.2" : "1"}
+                          min={item.pricingType === "linear_meter" ? "0.2" : "1"}
+                          value={editingQuantity[item.id] !== undefined ? editingQuantity[item.id] : item.quantity}
+                          onChange={(e) => handleQuantityInputChange(item.id, e.target.value)}
+                          onBlur={() => handleQuantityInputBlur(item.id, item)}
+                          onKeyPress={(e) => handleQuantityInputKeyPress(e, item.id, item)}
+                          className="text-center h-8 text-sm font-medium w-16"
+                          data-testid={`input-quantity-${item.id}`}
+                          disabled={updateItemMutation.isPending}
+                        />
+                      </div>
+                      
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => updateQuantity(item.id, item.quantity + (item.pricingType === "linear_meter" ? 0.2 : 1))}
                         disabled={updateItemMutation.isPending}
-                      />
-                      <div className="text-xs text-gray-500 mt-1">
-                        {item.pricingType === "linear_meter" ? "meters" : "items"}
+                        data-testid={`button-increase-${item.id}`}
+                        className="h-8 w-8 p-0"
+                      >
+                        <Plus className="h-3 w-3" />
+                      </Button>
+                    </div>
+                    <span className="text-xs text-gray-500 whitespace-nowrap">
+                      {item.pricingType === "linear_meter" ? "meters" : "items"}
+                    </span>
+                  </div>
+
+                  {/* Price Display */}
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-col gap-1 text-right">
+                      <div className="font-bold text-lg text-gray-900" data-testid={`text-total-price-${item.id}`}>
+                        AED {item.totalPrice.toLocaleString()}
+                      </div>
+                      <div className="text-sm text-gray-600" data-testid={`text-unit-price-${item.id}`}>
+                        AED {item.unitPrice.toLocaleString()} per {item.pricingType === "linear_meter" ? "meter" : "item"}
                       </div>
                     </div>
-                    
+
                     <Button
-                      variant="outline"
+                      variant="ghost"
                       size="sm"
-                      onClick={() => updateQuantity(item.id, item.quantity + (item.pricingType === "linear_meter" ? 0.2 : 1))}
-                      disabled={updateItemMutation.isPending}
-                      data-testid={`button-increase-${item.id}`}
+                      onClick={() => removeItemMutation.mutate(item.id)}
+                      disabled={removeItemMutation.isPending}
+                      data-testid={`button-remove-${item.id}`}
+                      className="text-red-600 hover:text-red-700 hover:bg-red-50 h-8"
                     >
-                      <Plus className="h-3 w-3" />
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
-
-                  <div className="flex-1 text-center sm:text-right">
-                    <div className="font-bold text-lg text-green-600" data-testid={`text-total-price-${item.id}`}>
-                      AED {item.totalPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                    </div>
-                    <div className="text-sm text-muted-foreground" data-testid={`text-unit-price-${item.id}`}>
-                      AED {item.unitPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} per {item.pricingType === "linear_meter" ? "meter" : "item"}
-                    </div>
-                  </div>
-
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => removeItemMutation.mutate(item.id)}
-                    disabled={removeItemMutation.isPending}
-                    data-testid={`button-remove-${item.id}`}
-                    className="self-center"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
                 </div>
               </div>
             ))}
