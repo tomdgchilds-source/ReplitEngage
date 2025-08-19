@@ -19,7 +19,11 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
   const [selectedMeasurement, setSelectedMeasurement] = useState<string>('');
   
   // Check if product has size variations
-  const hasVariations = product.specifications?.variations && product.specifications.variations.length > 0;
+  const hasVariations = product.specifications && 
+    typeof product.specifications === 'object' && 
+    'variations' in product.specifications && 
+    Array.isArray(product.specifications.variations) && 
+    product.specifications.variations.length > 0;
   
   const handleViewDetails = () => {
     if (onViewDetails) {
@@ -104,7 +108,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
               {(product.features as string[]).slice(0, 3).map((feature, index) => (
                 <li key={index} className="flex items-center">
                   <span className="w-1 h-1 bg-yellow-400 rounded-full mr-2"></span>
-                  <span>{feature}</span>
+                  <span>{String(feature)}</span>
                 </li>
               ))}
             </ul>
@@ -117,7 +121,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
             <div className="flex flex-wrap gap-1">
               {(product.applications as string[]).slice(0, 3).map((application, index) => (
                 <Badge key={index} variant="secondary" className="text-xs">
-                  {application}
+                  {String(application)}
                 </Badge>
               ))}
             </div>
@@ -127,7 +131,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
         {/* Dynamic Price Calculator for products with variations */}
         {hasVariations && (
           <DynamicPriceCalculator 
-            product={product}
+            product={product as any}
             onPriceChange={(price, measurement) => {
               setDynamicPrice(price);
               setSelectedMeasurement(measurement);

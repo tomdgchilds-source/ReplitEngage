@@ -78,8 +78,8 @@ export function DynamicPriceCalculator({ product, onPriceChange }: DynamicPriceC
                 <SelectValue placeholder={`Choose ${specifications.measurementType}...`} />
               </SelectTrigger>
               <SelectContent>
-                {specifications.variations.map((variation) => (
-                  <SelectItem key={variation.measurement} value={variation.measurement}>
+                {specifications.variations.map((variation, index) => (
+                  <SelectItem key={`${variation.measurement}-${index}`} value={variation.measurement}>
                     <div className="flex justify-between items-center w-full">
                       <span>{variation.measurement}</span>
                       <Badge variant="outline" className="ml-2">
