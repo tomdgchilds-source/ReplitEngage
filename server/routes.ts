@@ -550,7 +550,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message += `Impact Rating: ${productInfo.impactRating}J\n`;
         message += `Quantity: ${otherData.quantity}\n`;
         if (productInfo.price) {
-          message += `Unit Price: AED ${parseFloat(productInfo.price).toLocaleString()}\n`;
+          message += `Unit Price: AED ${Math.round(parseFloat(productInfo.price)).toLocaleString()}\n`;
         }
         productNames = [productInfo.name];
       } else if (includeCart && cartItems && cartItems.length > 0) {
@@ -559,12 +559,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         cartItems.forEach((item: any, index: number) => {
           message += `${index + 1}. ${item.productName}\n`;
           message += `   Quantity: ${item.quantity} ${item.pricingType === 'per_meter' ? 'meters' : 'items'}\n`;
-          message += `   Unit Price: AED ${item.unitPrice.toLocaleString()}\n`;
-          message += `   Total: AED ${item.totalPrice.toLocaleString()}\n\n`;
+          message += `   Unit Price: AED ${Math.round(item.unitPrice).toLocaleString()}\n`;
+          message += `   Total: AED ${Math.round(item.totalPrice).toLocaleString()}\n\n`;
           totalValue += item.totalPrice;
           productNames.push(item.productName);
         });
-        message += `Cart Total: AED ${totalValue.toLocaleString()}\n\n`;
+        message += `Cart Total: AED ${Math.round(totalValue).toLocaleString()}\n\n`;
       }
 
       // Ensure default product names if none collected

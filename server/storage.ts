@@ -471,7 +471,7 @@ export class DatabaseStorage implements IStorage {
       '--- Product Details ---',
       `Product: ${request.productName || 'N/A'}`,
       `Category: ${request.productCategory || 'N/A'}`,
-      `Impact Rating: ${request.impactRating ? request.impactRating.toLocaleString() + 'J' : 'N/A'}`,
+      `Impact Rating: ${request.impactRating ? Math.round(request.impactRating).toLocaleString() + 'J' : 'N/A'}`,
       `Price: ${request.currency || 'AED'} ${request.price || 'Contact for pricing'}`,
       '',
       '--- Project Requirements ---',
