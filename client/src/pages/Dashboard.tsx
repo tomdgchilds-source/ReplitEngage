@@ -139,7 +139,7 @@ export default function Dashboard() {
         </div>
 
         {/* Stats Cards - Compressed Layout */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
           <Card className="hover:shadow-lg transition-shadow">
             <CardContent className="p-3">
               <div className="flex flex-col items-center text-center">
@@ -168,19 +168,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="hover:shadow-lg transition-shadow">
-            <CardContent className="p-3">
-              <div className="flex flex-col items-center text-center">
-                <div className="p-2 bg-blue-500 rounded-full mb-2">
-                  <Download className="h-4 w-4 text-white" />
-                </div>
-                <p className="text-gray-600 text-xs">Resource Downloads</p>
-                <p className="text-xl font-bold text-black" data-testid="stat-downloads">
-                  {Array.isArray(resources) ? resources.reduce((total: number, r: any) => total + (r.downloadCount || 0), 0) : 0}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+
 
           <Card className="hover:shadow-lg transition-shadow">
             <CardContent className="p-3">
@@ -312,8 +300,8 @@ export default function Dashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
-                {(Array.isArray(quoteRequests) ? quoteRequests : []).slice(0, 5).map((quote: QuoteRequest) => (
+              <div className="max-h-64 overflow-y-auto space-y-3">
+                {(Array.isArray(quoteRequests) ? quoteRequests : []).slice(0, 10).map((quote: QuoteRequest) => (
                   <div key={quote.id} className="flex items-center justify-between p-3 border rounded-lg">
                     <div className="flex-1">
                       <p className="font-semibold text-black">

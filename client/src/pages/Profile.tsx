@@ -14,7 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient, apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/hooks/useAuth';
-import { User, Building, Phone, Mail, MapPin, Briefcase, Camera, Upload } from 'lucide-react';
+import { User, Building, Phone, Mail, MapPin, Briefcase, Camera, Upload, Download } from 'lucide-react';
 import defaultAvatar from '@/assets/default-avatar.svg';
 
 const profileSchema = z.object({
@@ -41,6 +41,15 @@ export default function Profile() {
     queryKey: ['/api/auth/profile'],
     queryFn: async () => {
       const response = await apiRequest('GET', '/api/auth/profile');
+      return response.json();
+    },
+    enabled: !!user,
+  });
+
+  const { data: resources } = useQuery({
+    queryKey: ['/api/resources'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/resources');
       return response.json();
     },
     enabled: !!user,
@@ -427,6 +436,34 @@ export default function Profile() {
                   </div>
                 </form>
               </Form>
+            </CardContent>
+          </Card>
+
+          {/* Activity Statistics */}
+          <Card className="mt-6">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Download className="h-5 w-5" />
+                Account Activity
+              </CardTitle>
+              <CardDescription>
+                Your resource download statistics
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="bg-gray-50 rounded-lg p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-gray-600">Total Resource Downloads</p>
+                    <p className="text-2xl font-bold text-gray-900" data-testid="text-download-count">
+                      {Array.isArray(resources) ? resources.reduce((total: number, r: any) => total + (r.downloadCount || 0), 0) : 0}
+                    </p>
+                  </div>
+                  <div className="p-3 bg-blue-100 rounded-full">
+                    <Download className="h-6 w-6 text-blue-600" />
+                  </div>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </div>
