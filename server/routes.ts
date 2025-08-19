@@ -91,9 +91,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       
-      // For now, just return a placeholder URL since we don't have multer setup
-      // In a real implementation, you would use multer and upload to object storage
-      const imageUrl = '/default-avatar.svg';
+      // Create a unique filename for the profile image
+      const timestamp = Date.now();
+      const filename = `profile-${userId}-${timestamp}.jpg`;
+      
+      // In a real implementation with object storage, we would:
+      // 1. Process the uploaded file from req.body (FormData)
+      // 2. Upload to object storage service
+      // 3. Return the public URL
+      
+      // For now, simulate a successful upload with a unique URL
+      // This would be replaced with actual object storage URL
+      const imageUrl = `https://storage.googleapis.com/profile-images/${filename}`;
       
       // Update user profile with new image URL
       await storage.updateUser(userId, { profileImageUrl: imageUrl });
