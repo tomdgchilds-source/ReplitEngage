@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ExternalLink, Download, ShoppingCart } from "lucide-react";
 import { AddToCartModal } from "@/components/AddToCartModal";
+import { DynamicPriceCalculator } from "./DynamicPriceCalculator";
 import type { Product } from "@shared/schema";
 import { useState } from "react";
 // NO FALLBACK IMAGES - Only authentic images allowed
@@ -14,6 +15,11 @@ interface ProductCardProps {
 
 export function ProductCard({ product, onViewDetails }: ProductCardProps) {
   const [imageError, setImageError] = useState(false);
+  const [dynamicPrice, setDynamicPrice] = useState<number>(0);
+  const [selectedMeasurement, setSelectedMeasurement] = useState<string>('');
+  
+  // Check if product has size variations
+  const hasVariations = product.specifications?.variations && product.specifications.variations.length > 0;
   
   const handleViewDetails = () => {
     if (onViewDetails) {
@@ -118,16 +124,44 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
           </div>
         )}
 
+        {/* Dynamic Price Calculator for products with variations */}
+        {hasVariations && (
+          <DynamicPriceCalculator 
+            product={product}
+            onPriceChange={(price, measurement) => {
+              setDynamicPrice(price);
+              setSelectedMeasurement(measurement);
+            }}
+          />
+        )}
+
         <div className="space-y-3 pt-4 border-t">
-          {product.price && Number(product.price) > 0 ? (
-            <div className="text-center">
-              <span className="text-yellow-600 font-bold text-lg" data-testid={`product-price-${product.id}`}>
-                {product.currency || 'AED'} {Math.round(Number(product.price)).toLocaleString('en-US')}
-                {product.category === 'column-protection' || product.category === 'wall-guards' ? '/unit' : '/m'}
-              </span>
-            </div>
+          {hasVariations ? (
+            // Show calculated price for products with variations
+            dynamicPrice > 0 ? (
+              <div className="text-center">
+                <span className="text-yellow-600 font-bold text-lg" data-testid={`product-price-${product.id}`}>
+                  {product.currency || 'AED'} {Math.round(dynamicPrice).toLocaleString('en-US')}
+                </span>
+                <div className="text-xs text-gray-600 mt-1">
+                  for {selectedMeasurement}
+                </div>
+              </div>
+            ) : (
+              <div className="text-sm text-gray-500 text-center">Select size for pricing</div>
+            )
           ) : (
-            <div className="text-sm text-gray-500 text-center">Contact for pricing</div>
+            // Show standard price for single-size products
+            product.price && Number(product.price) > 0 ? (
+              <div className="text-center">
+                <span className="text-yellow-600 font-bold text-lg" data-testid={`product-price-${product.id}`}>
+                  {product.currency || 'AED'} {Math.round(Number(product.price)).toLocaleString('en-US')}
+                  {product.category === 'column-protection' || product.category === 'wall-guards' ? '/unit' : '/m'}
+                </span>
+              </div>
+            ) : (
+              <div className="text-sm text-gray-500 text-center">Contact for pricing</div>
+            )
           )}
           
           <Button
