@@ -19,7 +19,7 @@ const authenticAsafeProducts = [
       testEnergy: "15,100 Joules",
       vehicleWeight: "4.6 US Ton at 6 Mph"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: "@assets/IMG_8946_1755631684698.webp"
   },
   {
     name: "iFlex Double Traffic Barrier",
@@ -36,7 +36,7 @@ const authenticAsafeProducts = [
       testEnergy: "20,500 Joules",
       vehicleWeight: "6.3 US Ton at 6 Mph"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/4751/iflex-double-traffic-barrier_qu.jpg"
+    imageUrl: "@assets/IMG_8946_1755631684698.webp"
   },
   {
     name: "mFlex Single Traffic Barrier",
@@ -53,7 +53,7 @@ const authenticAsafeProducts = [
       testEnergy: "2,700 Joules",
       vehicleWeight: "1.2 US Ton at 5 Mph"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2976/mflex-single-traffic-barrier-micro-_qu.jpg"
+    imageUrl: "@assets/IMG_8947_1755631830861.webp"
   },
   {
     name: "eFlex Single Traffic Barrier",
@@ -88,7 +88,7 @@ const authenticAsafeProducts = [
       couplingTechnology: "Patented 3-phase system",
       dualPurpose: "Traffic protection + pedestrian handrail"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2969/iflex-single-trafficplus-barrier_qu.jpg"
+    imageUrl: "@assets/IMG_8946_1755631684698.webp"
   },
   {
     name: "eFlex Single Traffic Barrier+",
@@ -104,7 +104,7 @@ const authenticAsafeProducts = [
       couplingTechnology: "Patented coupling system",
       dualPurpose: "Traffic protection + pedestrian handrail"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2989/reflex-single-traffic-plus-barrier_qu.jpg"
+    imageUrl: "@assets/IMG_8947_1755631830861.webp"
   },
   {
     name: "iFlex Double Traffic Barrier+",
@@ -120,7 +120,7 @@ const authenticAsafeProducts = [
       couplingTechnology: "Patented 3-phase system",
       dualPurpose: "Heavy traffic protection + pedestrian handrail"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2957/iflex-double-trafficplus-barrier_qu.jpg"
+    imageUrl: "@assets/IMG_8946_1755631684698.webp"
   },
   
   // Pedestrian Barriers (Pure pedestrian protection)
@@ -140,7 +140,7 @@ const authenticAsafeProducts = [
       testEnergy: "5,800 Joules",
       vehicleWeight: "2.5 US Ton at 5 Mph"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/4140/iflex-pedestrian-3-rail-barrier-circular-rails-_qu.jpg"
+    imageUrl: "@assets/IMG_8946_1755631684698.webp"
   },
   {
     name: "eFlex Pedestrian 3 Rail",
@@ -156,7 +156,7 @@ const authenticAsafeProducts = [
       baseCoating: "Electrophoretic coated",
       application: "Pedestrian guidance and separation"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/4757/reflex-pedestian-3-rail-barrier-stadium-_qu.jpg"
+    imageUrl: "@assets/IMG_8947_1755631830861.webp"
   },
 
   // Dual-Purpose Products (Secondary in Pedestrian category - show handrail benefit)
@@ -175,7 +175,7 @@ const authenticAsafeProducts = [
       couplingTechnology: "Patented 3-phase system",
       dualPurpose: "Traffic protection + pedestrian handrail"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2969/iflex-single-trafficplus-barrier_qu.jpg"
+    imageUrl: "@assets/IMG_8946_1755631684698.webp"
   },
   {
     name: "eFlex Single Traffic Barrier+",
@@ -192,7 +192,7 @@ const authenticAsafeProducts = [
       couplingTechnology: "Patented coupling system",
       dualPurpose: "Traffic protection + pedestrian handrail"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2989/reflex-single-traffic-plus-barrier_qu.jpg"
+    imageUrl: "@assets/IMG_8947_1755631830861.webp"
   },
   {
     name: "iFlex Double Traffic Barrier+",
@@ -209,7 +209,7 @@ const authenticAsafeProducts = [
       couplingTechnology: "Patented 3-phase system",
       dualPurpose: "Heavy traffic protection + pedestrian handrail"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2957/iflex-double-trafficplus-barrier_qu.jpg"
+    imageUrl: "@assets/IMG_8946_1755631684698.webp"
   },
 
   // Rack Protection Products - Authentic A-SAFE Products
@@ -277,7 +277,7 @@ const authenticAsafeProducts = [
       installation: "Bolt-down base fixing",
       protection: "360° column protection"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/3051/flexishield-column-guard_qu.jpg"
+    imageUrl: "@assets/IMG_8944_1755632142306.webp"
   },
   {
     name: "iFlexRail™ Column Guard",
@@ -293,7 +293,7 @@ const authenticAsafeProducts = [
       columnTypes: "Round columns and posts",
       energyAbsorption: "Rails set apart from column to isolate collision forces"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/4715/iflexrail-column-guard_qu.jpg"
+    imageUrl: "@assets/IMG_8944_1755632142306.webp"
   },
   {
     name: "iFlexRail™ Column Guard+",
@@ -309,7 +309,7 @@ const authenticAsafeProducts = [
       columnTypes: "Round columns requiring maximum protection",
       energyAbsorption: "Superior impact energy dissipation"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/4716/iflexrail-column-guard-plus_qu.jpg"
+    imageUrl: "@assets/IMG_8944_1755632142306.webp"
   },
   {
     name: "Atlas™ Column Protector",
@@ -325,7 +325,7 @@ const authenticAsafeProducts = [
       baseType: "Chemical anchor fixing",
       impactAbsorption: "12,500 Joules per impact"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/3045/atlas-column-protector_qu.jpg"
+    imageUrl: "@assets/IMG_8944_1755632142306.webp"
   },
 
   // Bollards (Fixed posts for access control)
@@ -343,7 +343,7 @@ const authenticAsafeProducts = [
       baseType: "Bolt-down or root-fix installation",
       application: "Vehicle access control and protection"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2989/iflex-bollard_qu.jpg"
+    imageUrl: "@assets/IMG_8946_1755631684698.webp"
   },
 
   // Wall Guards removed - Verge Wall Guard was not a real A-SAFE product
