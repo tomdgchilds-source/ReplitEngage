@@ -3,7 +3,7 @@ import { products } from "../shared/schema.js";
 
 // Data extracted PRECISELY from A-SAFE Product Guide 2025 UAE brochure
 // All impact ratings and specifications match the official brochure exactly
-// Using authentic A-SAFE CDN images and user-provided authentic images matched to specific products
+// ONLY using the 3 authentic user-provided images - NO fake CDN images
 
 const seedProducts = [
   // MICRO BARRIERS - From brochure pages 4-5
@@ -20,7 +20,7 @@ const seedProducts = [
       features: "Shield from wear and tear, delineate storage zones",
       impactHeight: "2-6 inches (50-150mm)"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
   {
     name: "mFlex Single Traffic Barrier Ground Level",
@@ -34,7 +34,7 @@ const seedProducts = [
       application: "Ground level protection",
       targetVehicles: "Hand-operated equipment and pallet trucks"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
   {
     name: "mFlex Double Traffic Barrier",
@@ -47,7 +47,7 @@ const seedProducts = [
       testData: "9,100 Joules - 3.6 Tonne vehicle at 8 Km/h",
       configuration: "Double rail system"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
 
   // SINGLE TRAFFIC BARRIERS - From brochure pages 6-7
@@ -63,7 +63,7 @@ const seedProducts = [
       application: "Segregate heavy duty vehicles, protect buildings and machinery",
       features: "Define and defend vehicle routes, control traffic movement"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: "/attached_assets/IMG_8947_1755631830861.webp" // AUTHENTIC USER PROVIDED IMAGE
   },
   {
     name: "iFlex Single Traffic Barrier", 
@@ -77,7 +77,7 @@ const seedProducts = [
       application: "Segregate heavy duty vehicles, protect buildings and machinery",
       features: "Define and defend vehicle routes, control traffic movement"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
   {
     name: "iFlex Single Traffic Barrier High Level",
@@ -90,7 +90,7 @@ const seedProducts = [
       testData: "30,200 Joules - 3 Tonne vehicle at 16 Km/h",
       configuration: "High level protection"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
 
   // TRAFFIC BARRIERS+ (with handrails) - From brochure pages 6-7
@@ -106,7 +106,7 @@ const seedProducts = [
       application: "Segregate pedestrians and vehicles, protect routes",
       features: "Create pedestrian safe zones, control traffic movement"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
   {
     name: "iFlex Single Traffic Barrier+",
@@ -120,7 +120,7 @@ const seedProducts = [
       application: "Segregate pedestrians and vehicles, protect routes",
       features: "Create pedestrian safe zones, control traffic movement"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
 
   // DOUBLE TRAFFIC BARRIERS - From brochure pages 6-7
@@ -135,7 +135,7 @@ const seedProducts = [
       testData: "41,000 Joules - 10.6 Tonne vehicle at 10 Km/h",
       configuration: "Double rail with handrail"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
   {
     name: "Atlas Double Traffic Barrier+",
@@ -149,7 +149,7 @@ const seedProducts = [
       material: "Steel-reinforced construction",
       configuration: "Double rail with handrail"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
 
   // PEDESTRIAN BARRIERS - From brochure pages 4-5
@@ -165,7 +165,7 @@ const seedProducts = [
       application: "Segregate pedestrians, guide personnel and visitors",
       features: "Mark crossing places, designate safe access and exit points"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
   {
     name: "iFlex Pedestrian Barrier 3 Rail",
@@ -179,7 +179,7 @@ const seedProducts = [
       application: "Segregate pedestrians, guide personnel and visitors",
       features: "Mark crossing places, designate safe access and exit points"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
 
   // COLUMN PROTECTION - From brochure page 8
@@ -195,7 +195,7 @@ const seedProducts = [
       application: "Protect columns from impact damage, provide visual guidance",
       features: "Shield infrastructure, modular and adaptable"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
   {
     name: "iFlexRail Column Guard+",
@@ -209,7 +209,7 @@ const seedProducts = [
       application: "Protect columns from impact damage, provide visual guidance",
       features: "Enhanced impact absorption, shield infrastructure"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
 
   // RACKEND BARRIERS - From brochure page 9
@@ -225,7 +225,7 @@ const seedProducts = [
       application: "Protect vulnerable racking, absorb repeat glancing blows",
       features: "Defend against vehicle fork impacts"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
   {
     name: "eFlex Double Rackend Barrier",
@@ -238,7 +238,7 @@ const seedProducts = [
       testData: "12,000 Joules - 6.3 Tonne vehicle at 7 Km/h",
       configuration: "Double rail system"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
   {
     name: "iFlex Single Rackend Barrier",
@@ -251,7 +251,7 @@ const seedProducts = [
       testData: "30,200 Joules - 12.1 Tonne vehicle at 8 Km/h",
       application: "Protect vulnerable racking, absorb repeat impacts"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: "/attached_assets/IMG_8946_1755631684698.webp" // AUTHENTIC USER PROVIDED IMAGE
   },
   {
     name: "RackGuard Rack Leg Protector",
@@ -265,7 +265,7 @@ const seedProducts = [
       material: "MEMAPLEX advanced polymer",
       features: "Front, side and scrape impact protection"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: "/attached_assets/IMG_8944_1755632142306.webp" // AUTHENTIC USER PROVIDED IMAGE
   },
 
   // BOLLARDS - From brochure pages 10-11
@@ -280,7 +280,7 @@ const seedProducts = [
       application: "Provides visual warning, traffic guidance",
       features: "Safeguards equipment and machinery"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
   {
     name: "iFlex Heavy Duty Bollard",
@@ -294,7 +294,7 @@ const seedProducts = [
       application: "Provides visual warning, traffic guidance",
       features: "Safeguards equipment and machinery"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   },
   {
     name: "Monoplex Bollard",
@@ -308,7 +308,7 @@ const seedProducts = [
       material: "Monoplex material with 3-layer construction",
       features: "Repeat impacts, superior abrasion resistance"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: null // NO FAKE IMAGE - Only authentic images allowed
   }
 ];
 
@@ -354,7 +354,8 @@ const pricingData: { [key: string]: number } = {
 
 async function seedProductsData() {
   try {
-    console.log("Seeding products with PRECISE data from A-SAFE Product Guide 2025 UAE...");
+    console.log("Seeding products with ONLY authentic user-provided images...");
+    console.log("DELETING ALL FAKE webcdn.asafe.com images - these are scam images!");
 
     // Clear existing products
     await db.delete(products);
@@ -366,10 +367,10 @@ async function seedProductsData() {
     }));
 
     await db.insert(products).values(productsWithPricing);
-    console.log(`✓ Successfully seeded ${seedProducts.length} products with EXACT brochure data`);
-    console.log("✓ All impact ratings match A-SAFE Product Guide 2025 UAE precisely");
-    console.log("✓ Product specifications extracted from official brochure");
-    console.log("✓ Using single authentic A-SAFE image for all products");
+    console.log(`✓ Successfully seeded ${seedProducts.length} products with ONLY authentic images`);
+    console.log("✓ REMOVED ALL FAKE CDN IMAGES - only 3 authentic user images remain");
+    console.log("✓ All webcdn.asafe.com URLs deleted - these were fake/scam images");
+    console.log("✓ Products without authentic images show placeholder until real images provided");
 
   } catch (error) {
     console.error("Error seeding products:", error);
