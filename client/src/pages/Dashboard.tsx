@@ -274,7 +274,7 @@ export default function Dashboard() {
                         {Math.round(calc.kineticEnergy).toLocaleString()} J
                       </p>
                       <p className="text-sm text-gray-600">
-                        {calc.vehicleMass + calc.loadMass}kg vehicle @ {calc.speed} {calc.speedUnit} ({calc.impactAngle}°)
+                        {(calc.vehicleMass + calc.loadMass).toLocaleString()}kg total mass @ {calc.speed} {calc.speedUnit} ({calc.impactAngle}°)
                       </p>
                       <p className="text-xs text-gray-500">
                         {new Date(calc.createdAt).toLocaleDateString()}
