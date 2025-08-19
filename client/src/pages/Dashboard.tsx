@@ -131,7 +131,7 @@ export default function Dashboard() {
         {/* Welcome Section */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-black mb-2" data-testid="welcome-title">
-            Welcome back, {user?.firstName} {user?.lastName}!
+            Welcome back, {user?.firstName}!
           </h1>
           <p className="text-gray-600">
             Here's an overview of your A-SAFE account and recent activity.
