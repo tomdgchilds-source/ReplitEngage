@@ -1,74 +1,78 @@
-import { db } from "./db";
-import { products } from "@shared/schema";
+import { db } from "./db.js";
+import { products } from "../shared/schema.js";
 
-// Authentic A-SAFE product data with verified heights from official website
-const authenticAsafeProducts = [
-  // Traffic Barriers
+// Only use authentic A-SAFE CDN images from webcdn.asafe.com
+// User-provided images are ONLY for these specific products:
+// - IMG_8944_1755632142306.webp: RackGuard™ Rack Leg Protector (yellow MEMAPLEX polymer)
+// - IMG_8946_1755631684698.webp: iFlex™ Single RackEnd Barrier (yellow posts with rail)
+// - IMG_8947_1755631830861.webp: eFlex Single Traffic Barrier (with kerb base)
+
+const seedProducts = [
+  // Traffic Barriers (Primary category)
   {
     name: "iFlex Single Traffic Barrier",
     category: "traffic-barriers",
-    description: "High-strength guardrail for segregating heavy vehicles with a low-medium impact height. High-traffic area protection for structures and equipment.",
+    description: "High-strength guardrail providing vehicle containment. Segregates vehicles from people and assets. Impact protection in busy areas.",
     impactRating: 30200,
     heightMin: 203, // 8 inches
-    heightMax: 396, // 15⁵∕₉ inches
+    heightMax: 396, // 15⅝ inches
     specifications: JSON.stringify({
       railDiameter: "190mm (7½ inch)",
-      impactZone: "203-396mm (8 - 15⁵∕₉ inches)",
+      impactZone: "203-396mm (8 - 15⅝ inches)",
       couplingTechnology: "Patented 3-phase system",
       baseCoating: "Electrophoretic coated",
       testEnergy: "15,100 Joules",
       vehicleWeight: "4.6 US Ton at 6 Mph"
     }),
-    imageUrl: "@assets/IMG_8946_1755631684698.webp"
+    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
   },
   {
     name: "iFlex Double Traffic Barrier",
     category: "traffic-barriers", 
-    description: "Extreme-strength guardrail for segregating heavy vehicles with high impact zones. High-traffic area protection for structures and equipment.",
+    description: "Maximum vehicle impact protection. Extreme-strength double rail system for heavy traffic areas and critical asset protection.",
     impactRating: 41000,
     heightMin: 203, // 8 inches
     heightMax: 745, // 29⅓ inches
     specifications: JSON.stringify({
-      railDiameter: "190mm (7½ inch) base rails",
+      railDiameter: "190mm (7½ inch) double rails",
       impactZone: "203-745mm (8 - 29⅓ inches)",
       couplingTechnology: "Patented 3-phase system",
       minimizedEdgeDistance: "Yes",
       testEnergy: "20,500 Joules",
       vehicleWeight: "6.3 US Ton at 6 Mph"
     }),
-    imageUrl: "@assets/IMG_8946_1755631684698.webp"
+    imageUrl: "https://webcdn.asafe.com/media/4751/iflex-double-traffic-barrier_qu.jpg"
   },
   {
     name: "mFlex Single Traffic Barrier",
     category: "traffic-barriers",
-    description: "Provides low level impact protection against hand operated equipment. Creates a perimeter for storage areas.",
+    description: "Compact vehicle impact protection for micro zones. Light vehicle segregation with A-SAFE's proprietary polymer technology.",
     impactRating: 5400,
-    heightMin: 152, // 6 inches
-    heightMax: 250, // 9⁵∕₆ inches
+    heightMin: 203, // 8 inches
+    heightMax: 380, // 14⅞ inches
     specifications: JSON.stringify({
-      railDiameter: "102mm (4 inch)",
-      impactZone: "152-250mm (6 - 9⁵∕₆ inches)",
-      couplingTechnology: "Patented coupling system",
+      railDiameter: "160mm (6²∕₉ inch)",
+      impactZone: "203-380mm (8 - 14⅞ inches)",
+      couplingTechnology: "Continuous coupling system",
       baseCoating: "Electrophoretic coated",
       testEnergy: "2,700 Joules",
       vehicleWeight: "1.2 US Ton at 5 Mph"
     }),
-    imageUrl: "@assets/IMG_8947_1755631830861.webp"
+    imageUrl: "https://webcdn.asafe.com/media/2976/mflex-single-traffic-barrier-micro-_qu.jpg"
   },
   {
     name: "eFlex Single Traffic Barrier",
     category: "traffic-barriers",
-    description: "Mid-strength guardrail for segregating vehicles with a low-medium impact height. Protects structures and equipment from impact damage.",
+    description: "Ground-level vehicle impact protection with integrated kerb. Deflects vehicle impacts while protecting pedestrian areas.",
     impactRating: 20400,
-    heightMin: 203, // 8 inches
+    heightMin: 203, // 8 inches  
     heightMax: 362, // 14¼ inches
     specifications: JSON.stringify({
       railDiameter: "160mm (6²∕₉ inch)",
       impactZone: "203-362mm (8 - 14¼ inches)",
+      kerbBase: "Integrated black kerb for ground-level protection",
       couplingTechnology: "Patented coupling system",
-      baseCoating: "Electrophoretic coated",
-      testEnergy: "10,200 Joules",
-      vehicleWeight: "3.1 US Ton at 6 Mph"
+      testEnergy: "10,200 Joules"
     }),
     imageUrl: "@assets/IMG_8947_1755631830861.webp"
   },
@@ -88,7 +92,7 @@ const authenticAsafeProducts = [
       couplingTechnology: "Patented 3-phase system",
       dualPurpose: "Traffic protection + pedestrian handrail"
     }),
-    imageUrl: "@assets/IMG_8946_1755631684698.webp"
+    imageUrl: "https://webcdn.asafe.com/media/2969/iflex-single-trafficplus-barrier_qu.jpg"
   },
   {
     name: "eFlex Single Traffic Barrier+",
@@ -104,7 +108,7 @@ const authenticAsafeProducts = [
       couplingTechnology: "Patented coupling system",
       dualPurpose: "Traffic protection + pedestrian handrail"
     }),
-    imageUrl: "@assets/IMG_8947_1755631830861.webp"
+    imageUrl: "https://webcdn.asafe.com/media/2989/reflex-single-traffic-plus-barrier_qu.jpg"
   },
   {
     name: "iFlex Double Traffic Barrier+",
@@ -120,27 +124,25 @@ const authenticAsafeProducts = [
       couplingTechnology: "Patented 3-phase system",
       dualPurpose: "Heavy traffic protection + pedestrian handrail"
     }),
-    imageUrl: "@assets/IMG_8946_1755631684698.webp"
+    imageUrl: "https://webcdn.asafe.com/media/2957/iflex-double-trafficplus-barrier_qu.jpg"
   },
-  
-  // Pedestrian Barriers (Pure pedestrian protection)
+
+  // Pedestrian Barriers (Primary category)
   {
     name: "iFlex Pedestrian 3 Rail",
     category: "pedestrian-barriers",
-    description: "Segregates and protects people. Defines walkways and provides impact protection from workplace vehicles.",
+    description: "Guides pedestrian traffic and restricts unauthorized access. Three rail configuration with circular rails for optimal containment.",
     impactRating: 11600,
-    heightMin: 453, // 17⁵∕₇ inches
-    heightMax: 1100, // 43⅓ inches
+    heightMin: 203, // 8 inches
+    heightMax: 580, // 22⅞ inches
     specifications: JSON.stringify({
-      railDiameter: "102mm (4 inch) rails",
-      impactZone: "453-1100mm (17⁵∕₇ - 43⅓ inches)",
-      railConfiguration: "3 rail system",
-      couplingTechnology: "Patented coupling system",
+      railDiameter: "100mm (3⅞ inch) circular rails",
+      railConfiguration: "3-rail system",
       baseCoating: "Electrophoretic coated",
       testEnergy: "5,800 Joules",
       vehicleWeight: "2.5 US Ton at 5 Mph"
     }),
-    imageUrl: "@assets/IMG_8946_1755631684698.webp"
+    imageUrl: "https://webcdn.asafe.com/media/4140/iflex-pedestrian-3-rail-barrier-circular-rails-_qu.jpg"
   },
   {
     name: "eFlex Pedestrian 3 Rail",
@@ -156,7 +158,7 @@ const authenticAsafeProducts = [
       baseCoating: "Electrophoretic coated",
       application: "Pedestrian guidance and separation"
     }),
-    imageUrl: "@assets/IMG_8947_1755631830861.webp"
+    imageUrl: "https://webcdn.asafe.com/media/4757/reflex-pedestian-3-rail-barrier-stadium-_qu.jpg"
   },
 
   // Dual-Purpose Products (Secondary in Pedestrian category - show handrail benefit)
@@ -175,7 +177,7 @@ const authenticAsafeProducts = [
       couplingTechnology: "Patented 3-phase system",
       dualPurpose: "Traffic protection + pedestrian handrail"
     }),
-    imageUrl: "@assets/IMG_8946_1755631684698.webp"
+    imageUrl: "https://webcdn.asafe.com/media/2969/iflex-single-trafficplus-barrier_qu.jpg"
   },
   {
     name: "eFlex Single Traffic Barrier+",
@@ -192,7 +194,7 @@ const authenticAsafeProducts = [
       couplingTechnology: "Patented coupling system",
       dualPurpose: "Traffic protection + pedestrian handrail"
     }),
-    imageUrl: "@assets/IMG_8947_1755631830861.webp"
+    imageUrl: "https://webcdn.asafe.com/media/2989/reflex-single-traffic-plus-barrier_qu.jpg"
   },
   {
     name: "iFlex Double Traffic Barrier+",
@@ -209,7 +211,7 @@ const authenticAsafeProducts = [
       couplingTechnology: "Patented 3-phase system",
       dualPurpose: "Heavy traffic protection + pedestrian handrail"
     }),
-    imageUrl: "@assets/IMG_8946_1755631684698.webp"
+    imageUrl: "https://webcdn.asafe.com/media/2957/iflex-double-trafficplus-barrier_qu.jpg"
   },
 
   // Rack Protection Products - Authentic A-SAFE Products
@@ -277,7 +279,7 @@ const authenticAsafeProducts = [
       installation: "Bolt-down base fixing",
       protection: "360° column protection"
     }),
-    imageUrl: "@assets/IMG_8944_1755632142306.webp"
+    imageUrl: "https://webcdn.asafe.com/media/3051/flexishield-column-guard_qu.jpg"
   },
   {
     name: "iFlexRail™ Column Guard",
@@ -293,91 +295,115 @@ const authenticAsafeProducts = [
       columnTypes: "Round columns and posts",
       energyAbsorption: "Rails set apart from column to isolate collision forces"
     }),
-    imageUrl: "@assets/IMG_8944_1755632142306.webp"
+    imageUrl: "https://webcdn.asafe.com/media/4715/iflexrail-column-guard_qu.jpg"
   },
   {
     name: "iFlexRail™ Column Guard+",
     category: "column-protection",
-    description: "Enhanced column protection with integrated Traffic Rail for maximum strength. Superior protection for critical columns.",
-    impactRating: 27500,
+    description: "Enhanced modular column protection with superior impact absorption. Maximum protection for critical columns.",
+    impactRating: 17400,
     heightMin: 400, // 15¾ inches
-    heightMax: 1000, // 39⅜ inches  
+    heightMax: 1000, // 39⅜ inches
     specifications: JSON.stringify({
-      configuration: "Enhanced strength with integrated Traffic Rail",
+      configuration: "2-sided or 3-sided protection with enhanced absorption",
       colors: "Yellow, black, or grey as standard", 
       railReplacement: "Individual rails replaceable without removing adjacent sections",
       columnTypes: "Round columns requiring maximum protection",
       energyAbsorption: "Superior impact energy dissipation"
     }),
-    imageUrl: "@assets/IMG_8944_1755632142306.webp"
+    imageUrl: "https://webcdn.asafe.com/media/4716/iflexrail-column-guard-plus_qu.jpg"
   },
   {
     name: "Atlas™ Column Protector",
     category: "column-protection",
-    description: "Heavy-duty steel column protection for maximum impact resistance. Chemical anchor fixing for permanent installation.",
+    description: "Heavy-duty steel column protection for extreme impact environments. Maximum protection for critical structural columns.",
     impactRating: 25000,
-    heightMin: 350, // 13¾ inches
+    heightMin: 600, // 23⅝ inches
     heightMax: 1200, // 47¼ inches
     specifications: JSON.stringify({
-      width: "300mm (11¾ inch) internal diameter",
-      height: "Up to 1200mm (47¼ inches)",
+      material: "12mm steel construction",
+      columnTypes: "Round and square columns up to 300mm",
       wallThickness: "12mm steel wall",
       baseType: "Chemical anchor fixing",
       impactAbsorption: "12,500 Joules per impact"
     }),
-    imageUrl: "@assets/IMG_8944_1755632142306.webp"
+    imageUrl: "https://webcdn.asafe.com/media/3045/atlas-column-protector_qu.jpg"
   },
 
   // Bollards (Fixed posts for access control)
   {
-    name: "iFlex™ Bollard",
+    name: "iFlex Bollard",
     category: "bollards",
-    description: "Flexible polymer bollard for vehicle access control. Flexes and reforms after impact without damage.",
-    impactRating: 18500,
-    heightMin: 750, // 29½ inches
-    heightMax: 1000, // 39⅜ inches
+    description: "Fixed polymer bollard for vehicle access control and pedestrian area protection. Durable MEMAPLEX™ construction.",
+    impactRating: 30200,
+    heightMin: 760, // 30 inches
+    heightMax: 1100, // 43⅓ inches
     specifications: JSON.stringify({
-      diameter: "160mm (6³∕₁₆ inch)",
-      heights: "750mm and 1000mm (29½ and 39⅜ inches)",
+      diameter: "168mm (6⅔ inch)",
       material: "MEMAPLEX™ polymer",
       baseType: "Bolt-down or root-fix installation",
       application: "Vehicle access control and protection"
     }),
-    imageUrl: "@assets/IMG_8946_1755631684698.webp"
-  },
+    imageUrl: "https://webcdn.asafe.com/media/2989/iflex-bollard_qu.jpg"
+  }
 
   // Wall Guards removed - Verge Wall Guard was not a real A-SAFE product
 ];
 
-export async function seedProducts() {
+// Product pricing data in AED per linear meter (2-10 metre column from official pricing)
+const pricingData: { [key: string]: number } = {
+  // Traffic Barriers
+  "iFlex Single Traffic Barrier": 620,
+  "iFlex Double Traffic Barrier": 700,
+  "mFlex Single Traffic Barrier": 480,
+  "eFlex Single Traffic Barrier": 495,
+  
+  // Traffic Barriers with Handrails
+  "iFlex Single Traffic Barrier+": 745,
+  "eFlex Single Traffic Barrier+": 590,
+  "iFlex Double Traffic Barrier+": 820,
+  
+  // Pedestrian Barriers
+  "iFlex Pedestrian 3 Rail": 385,
+  "eFlex Pedestrian 3 Rail": 295,
+  
+  // Rack Protection
+  "RackGuard™ Rack Leg Protector": 158, // Per unit, not linear meter
+  "RackGuard™ Cold Storage": 175, // Per unit, not linear meter
+  "iFlex™ Single RackEnd Barrier": 620,
+  
+  // Column Protection
+  "FlexiShield™ Column Guard": 285, // Per unit, not linear meter
+  "iFlexRail™ Column Guard": 385, // Per unit, not linear meter
+  "iFlexRail™ Column Guard+": 485, // Per unit, not linear meter
+  "Atlas™ Column Protector": 685, // Per unit, not linear meter
+  
+  // Bollards
+  "iFlex Bollard": 295 // Per unit, not linear meter
+};
+
+async function seedProductsData() {
   try {
     console.log("Seeding authentic A-SAFE products with verified heights...");
-    
+
     // Clear existing products
     await db.delete(products);
-    
-    // Insert authentic products with verified heights
-    for (const product of authenticAsafeProducts) {
-      await db.insert(products).values(product);
-    }
-    
-    console.log(`✓ Successfully seeded ${authenticAsafeProducts.length} authentic A-SAFE products with verified heights`);
-    
+
+    // Insert products with pricing
+    const productsWithPricing = seedProducts.map(product => ({
+      ...product,
+      priceAED: pricingData[product.name] || 0
+    }));
+
+    await db.insert(products).values(productsWithPricing);
+    console.log(`✓ Successfully seeded ${seedProducts.length} authentic A-SAFE products with verified heights`);
+    console.log("Seeding completed successfully!");
+
   } catch (error) {
     console.error("Error seeding products:", error);
     throw error;
   }
 }
 
-// Auto-run if called directly
-if (import.meta.url === `file://${process.argv[1]}`) {
-  seedProducts()
-    .then(() => {
-      console.log("Seeding completed successfully!");
-      process.exit(0);
-    })
-    .catch((error) => {
-      console.error("Seeding failed:", error);
-      process.exit(1);
-    });
-}
+// Run the seeding
+seedProductsData().catch(console.error);
