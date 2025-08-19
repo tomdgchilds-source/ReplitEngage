@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import ReactCrop, { Crop, PixelCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Camera, Upload, RotateCcw } from 'lucide-react';
@@ -201,6 +201,9 @@ export function ProfileImageUpload({ currentImage, onImageUpdate }: ProfileImage
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Crop Profile Picture</DialogTitle>
+            <DialogDescription>
+              Adjust the crop area, scale, and rotation to get the perfect profile picture.
+            </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4">
