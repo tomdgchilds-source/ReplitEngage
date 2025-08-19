@@ -212,29 +212,109 @@ const authenticAsafeProducts = [
     imageUrl: "https://webcdn.asafe.com/media/2957/iflex-double-trafficplus-barrier_qu.jpg"
   },
 
-  // Bollards (Fixed posts for access control)
+  // Rack Protection Products - Authentic A-SAFE Products
   {
-    name: "RackEnd+ Static Bollard",
-    category: "bollards",
-    description: "High-strength steel bollard for warehouse rack protection. Prevents forklift damage to rack ends and structural columns.",
-    impactRating: 8000,
-    heightMin: 600, // 23⅝ inches
+    name: "RackGuard™ Rack Leg Protector",
+    category: "rack-protection",
+    description: "Protects pallet rack legs from forklift damage with exclusive MEMAPLEX™ material. TÜV tested and certified to EN standards.",
+    impactRating: 1000,
+    heightMin: 400, // 15¾ inches
+    heightMax: 600, // 23⅝ inches  
+    specifications: JSON.stringify({
+      heights: "400mm (15¾ inches) and 600mm (23⅝ inches)",
+      material: "MEMAPLEX™ advanced polymer",
+      protection: "Front, side and scrape impacts up to 23⅜ inch height",
+      certification: "TÜV tested, EN 15512, EN 15635, AS 4084 compliant",
+      features: "10 frictional grip points, compression hinge, centralizing rubber lug"
+    }),
+    imageUrl: "https://webcdn.asafe.com/media/4811/rackguard-standard_qu.jpg"
+  },
+  {
+    name: "RackGuard™ Cold Storage",
+    category: "rack-protection",
+    description: "Specialized rack leg protection for sub-zero environments down to -30°C. Same protection capabilities as standard RackGuard.",
+    impactRating: 1000,
+    heightMin: 400, // 15¾ inches
     heightMax: 600, // 23⅝ inches
     specifications: JSON.stringify({
-      diameter: "114mm (4½ inch)",
-      height: "600mm (23⅝ inches)",
-      construction: "High-strength steel",
-      baseType: "Bolt-down fixed base",
-      application: "Rack end protection"
+      heights: "400mm (15¾ inches) and 600mm (23⅝ inches)",
+      material: "Cold-resistant MEMAPLEX™ polymer",
+      temperatureRange: "Down to -30°C (-22°F)",
+      protection: "Same as standard RackGuard with enhanced cold performance",
+      certification: "TÜV tested for extreme temperature environments"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/3016/rackend-bollard_qu.jpg"
+    imageUrl: "https://webcdn.asafe.com/media/4812/rackguard-cold-storage_qu.jpg"
+  },
+  {
+    name: "iFlex™ Single RackEnd Barrier", 
+    category: "rack-protection",
+    description: "End-of-aisle protection for warehouse racking. Deflects forklift impacts away from rack structures.",
+    impactRating: 30200,
+    heightMin: 203, // 8 inches
+    heightMax: 396, // 15⅝ inches
+    specifications: JSON.stringify({
+      railDiameter: "190mm (7½ inch)",
+      impactZone: "203-396mm (8 - 15⅝ inches)",
+      couplingTechnology: "Patented 3-phase system",
+      application: "End-of-aisle rack protection",
+      testEnergy: "15,100 Joules"
+    }),
+    imageUrl: "https://webcdn.asafe.com/media/2978/iflex-single-rackend-barrier_qu.jpg"
   },
 
-  // Column Protection
+  // Column Protection - Authentic A-SAFE Products
   {
-    name: "Atlas Column Protector",
+    name: "FlexiShield™ Column Guard",
+    category: "column-protection", 
+    description: "Protects square and rectangular columns from forklift impacts. Easy installation with bolt-down base fixing.",
+    impactRating: 11600,
+    heightMin: 600, // 23⅝ inches
+    heightMax: 1200, // 47¼ inches
+    specifications: JSON.stringify({
+      columnTypes: "Square and rectangular columns",
+      material: "MEMAPLEX™ polymer with steel base",
+      heightOptions: "600mm to 1200mm (23⅝ - 47¼ inches)",
+      installation: "Bolt-down base fixing",
+      protection: "360° column protection"
+    }),
+    imageUrl: "https://webcdn.asafe.com/media/3051/flexishield-column-guard_qu.jpg"
+  },
+  {
+    name: "iFlexRail™ Column Guard",
     category: "column-protection",
-    description: "Heavy-duty column protection for warehouse and industrial environments. Maximum impact absorption for structural columns.",
+    description: "Modular column protection system with replaceable rail components. Protects round columns from vehicle impacts.",
+    impactRating: 11600,
+    heightMin: 400, // 15¾ inches  
+    heightMax: 1000, // 39⅜ inches
+    specifications: JSON.stringify({
+      configuration: "2-sided or 3-sided protection",
+      colors: "Yellow, black, or grey as standard",
+      railReplacement: "Individual rails replaceable without removing adjacent sections",
+      columnTypes: "Round columns and posts",
+      energyAbsorption: "Rails set apart from column to isolate collision forces"
+    }),
+    imageUrl: "https://webcdn.asafe.com/media/4715/iflexrail-column-guard_qu.jpg"
+  },
+  {
+    name: "iFlexRail™ Column Guard+",
+    category: "column-protection",
+    description: "Enhanced column protection with integrated Traffic Rail for maximum strength. Superior protection for critical columns.",
+    impactRating: 27500,
+    heightMin: 400, // 15¾ inches
+    heightMax: 1000, // 39⅜ inches  
+    specifications: JSON.stringify({
+      configuration: "Enhanced strength with integrated Traffic Rail",
+      colors: "Yellow, black, or grey as standard", 
+      railReplacement: "Individual rails replaceable without removing adjacent sections",
+      columnTypes: "Round columns requiring maximum protection",
+      energyAbsorption: "Superior impact energy dissipation"
+    }),
+    imageUrl: "https://webcdn.asafe.com/media/4716/iflexrail-column-guard-plus_qu.jpg"
+  },
+  {
+    name: "Atlas™ Column Protector",
+    category: "column-protection",
+    description: "Heavy-duty steel column protection for maximum impact resistance. Chemical anchor fixing for permanent installation.",
     impactRating: 25000,
     heightMin: 350, // 13¾ inches
     heightMax: 1200, // 47¼ inches
@@ -246,6 +326,24 @@ const authenticAsafeProducts = [
       impactAbsorption: "12,500 Joules per impact"
     }),
     imageUrl: "https://webcdn.asafe.com/media/3045/atlas-column-protector_qu.jpg"
+  },
+
+  // Bollards (Fixed posts for access control)
+  {
+    name: "iFlex™ Bollard",
+    category: "bollards",
+    description: "Flexible polymer bollard for vehicle access control. Flexes and reforms after impact without damage.",
+    impactRating: 18500,
+    heightMin: 750, // 29½ inches
+    heightMax: 1000, // 39⅜ inches
+    specifications: JSON.stringify({
+      diameter: "160mm (6³∕₁₆ inch)",
+      heights: "750mm and 1000mm (29½ and 39⅜ inches)",
+      material: "MEMAPLEX™ polymer",
+      baseType: "Bolt-down or root-fix installation",
+      application: "Vehicle access control and protection"
+    }),
+    imageUrl: "https://webcdn.asafe.com/media/2989/iflex-bollard_qu.jpg"
   },
 
   // Wall Guards removed - Verge Wall Guard was not a real A-SAFE product
