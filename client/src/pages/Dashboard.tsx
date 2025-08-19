@@ -138,68 +138,60 @@ export default function Dashboard() {
           </p>
         </div>
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+        {/* Stats Cards - Compressed Layout */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
           <Card className="hover:shadow-lg transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="p-3 bg-yellow-400 rounded-full">
-                  <ShoppingCart className="h-6 w-6 text-black" />
+            <CardContent className="p-3">
+              <div className="flex flex-col items-center text-center">
+                <div className="p-2 bg-yellow-400 rounded-full mb-2">
+                  <ShoppingCart className="h-4 w-4 text-black" />
                 </div>
-                <div className="ml-4">
-                  <p className="text-gray-600 text-sm">Active Orders</p>
-                  <p className="text-2xl font-bold text-black" data-testid="stat-active-orders">
-                    {activeOrders.length}
-                  </p>
-                </div>
+                <p className="text-gray-600 text-xs">Active Orders</p>
+                <p className="text-xl font-bold text-black" data-testid="stat-active-orders">
+                  {activeOrders.length}
+                </p>
               </div>
             </CardContent>
           </Card>
 
           <Card className="hover:shadow-lg transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="p-3 bg-green-500 rounded-full">
-                  <CheckCircle className="h-6 w-6 text-white" />
+            <CardContent className="p-3">
+              <div className="flex flex-col items-center text-center">
+                <div className="p-2 bg-green-500 rounded-full mb-2">
+                  <CheckCircle className="h-4 w-4 text-white" />
                 </div>
-                <div className="ml-4">
-                  <p className="text-gray-600 text-sm">Completed Orders</p>
-                  <p className="text-2xl font-bold text-black" data-testid="stat-completed-orders">
-                    {completedOrders.length}
-                  </p>
-                </div>
+                <p className="text-gray-600 text-xs">Completed Orders</p>
+                <p className="text-xl font-bold text-black" data-testid="stat-completed-orders">
+                  {completedOrders.length}
+                </p>
               </div>
             </CardContent>
           </Card>
 
           <Card className="hover:shadow-lg transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="p-3 bg-blue-500 rounded-full">
-                  <Download className="h-6 w-6 text-white" />
+            <CardContent className="p-3">
+              <div className="flex flex-col items-center text-center">
+                <div className="p-2 bg-blue-500 rounded-full mb-2">
+                  <Download className="h-4 w-4 text-white" />
                 </div>
-                <div className="ml-4">
-                  <p className="text-gray-600 text-sm">Resource Downloads</p>
-                  <p className="text-2xl font-bold text-black" data-testid="stat-downloads">
-                    {Array.isArray(resources) ? resources.reduce((total: number, r: any) => total + (r.downloadCount || 0), 0) : 0}
-                  </p>
-                </div>
+                <p className="text-gray-600 text-xs">Resource Downloads</p>
+                <p className="text-xl font-bold text-black" data-testid="stat-downloads">
+                  {Array.isArray(resources) ? resources.reduce((total: number, r: any) => total + (r.downloadCount || 0), 0) : 0}
+                </p>
               </div>
             </CardContent>
           </Card>
 
           <Card className="hover:shadow-lg transition-shadow">
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="p-3 bg-purple-500 rounded-full">
-                  <Calculator className="h-6 w-6 text-white" />
+            <CardContent className="p-3">
+              <div className="flex flex-col items-center text-center">
+                <div className="p-2 bg-purple-500 rounded-full mb-2">
+                  <Calculator className="h-4 w-4 text-white" />
                 </div>
-                <div className="ml-4">
-                  <p className="text-gray-600 text-sm">Impact Calculations</p>
-                  <p className="text-2xl font-bold text-black" data-testid="stat-calculations">
-                    {Array.isArray(calculations) ? calculations.length : 0}
-                  </p>
-                </div>
+                <p className="text-gray-600 text-xs">Impact Calculations</p>
+                <p className="text-xl font-bold text-black" data-testid="stat-calculations">
+                  {Array.isArray(calculations) ? calculations.length : 0}
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -209,24 +201,22 @@ export default function Dashboard() {
             onClick={() => setQuoteListModalOpen(true)}
             data-testid="card-quote-requests"
           >
-            <CardContent className="p-6">
-              <div className="flex items-center">
-                <div className="p-3 bg-orange-500 rounded-full">
-                  <FileText className="h-6 w-6 text-white" />
+            <CardContent className="p-3">
+              <div className="flex flex-col items-center text-center">
+                <div className="p-2 bg-orange-500 rounded-full mb-2">
+                  <FileText className="h-4 w-4 text-white" />
                 </div>
-                <div className="ml-4">
-                  <p className="text-gray-600 text-sm">Quote Requests</p>
-                  <p className="text-2xl font-bold text-black" data-testid="stat-quote-requests">
-                    {(quoteStats as any)?.total || 0}
-                  </p>
-                  <p className="text-xs text-orange-600">Click to view details</p>
-                </div>
+                <p className="text-gray-600 text-xs">Quote Requests</p>
+                <p className="text-xl font-bold text-black" data-testid="stat-quote-requests">
+                  {(quoteStats as any)?.total || 0}
+                </p>
+                <p className="text-xs text-orange-600">Click to view</p>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Shopping Cart */}
           <Cart className="lg:col-span-1" />
 
@@ -239,38 +229,38 @@ export default function Dashboard() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 gap-4">
-                <Button asChild className="h-20 flex-col bg-yellow-400 text-black hover:bg-yellow-500">
+              <div className="grid grid-cols-2 gap-3">
+                <Button asChild className="h-16 flex-col bg-yellow-400 text-black hover:bg-yellow-500">
                   <Link href="/calculator">
-                    <Calculator className="h-6 w-6 mb-2" />
-                    Impact Calculator
+                    <Calculator className="h-5 w-5 mb-1" />
+                    <span className="text-sm">Impact Calculator</span>
                   </Link>
                 </Button>
-                <Button asChild variant="outline" className="h-20 flex-col hover:bg-gray-50">
+                <Button asChild variant="outline" className="h-16 flex-col hover:bg-gray-50">
                   <Link href="/products">
-                    <Package className="h-6 w-6 mb-2" />
-                    Browse Products
+                    <Package className="h-5 w-5 mb-1" />
+                    <span className="text-sm">Browse Products</span>
                   </Link>
                 </Button>
-                <Button asChild variant="outline" className="h-20 flex-col hover:bg-gray-50">
+                <Button asChild variant="outline" className="h-16 flex-col hover:bg-gray-50">
                   <Link href="/resources">
-                    <Download className="h-6 w-6 mb-2" />
-                    Download Resources
+                    <Download className="h-5 w-5 mb-1" />
+                    <span className="text-sm">Download Resources</span>
                   </Link>
                 </Button>
                 <Button 
                   asChild
                   variant="outline" 
-                  className="h-20 flex-col hover:bg-gray-50"
+                  className="h-16 flex-col hover:bg-gray-50"
                   data-testid="button-virtual-tour"
                 >
                   <a href="https://virtualtour.asafe.com/" target="_blank" rel="noopener noreferrer">
-                    <svg className="h-6 w-6 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <svg className="h-5 w-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                       <path d="M12 2L2 7l10 5 10-5-10-5z"/>
                       <path d="M2 17l10 5 10-5"/>
                       <path d="M2 12l10 5 10-5"/>
                     </svg>
-                    Virtual Tour
+                    <span className="text-sm">Virtual Tour</span>
                   </a>
                 </Button>
               </div>
@@ -280,7 +270,7 @@ export default function Dashboard() {
 
         {/* Recent Calculations */}
         {calculations && calculations.length > 0 && (
-          <Card className="mt-8">
+          <Card className="mt-6">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Calculator className="h-5 w-5" />
@@ -314,7 +304,7 @@ export default function Dashboard() {
 
         {/* Recent Quote Requests */}
         {Array.isArray(quoteRequests) && quoteRequests.length > 0 && (
-          <Card className="mt-8">
+          <Card className="mt-6">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5" />
