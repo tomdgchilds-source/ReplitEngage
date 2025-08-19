@@ -121,15 +121,18 @@ async function importProducts() {
         const impactRating = parseImpactJoules(productData.impact_joules);
         const price = getPrice(productData);
         
-        // Check for authentic user-provided image first, then use CDN image, then null
+        // Check for authentic user-provided image first, then use authentic CDN image from data
         let imageUrl: string | null = null;
         const authenticImage = authenticImageMapping[productData.product_name.toLowerCase()];
         
         if (authenticImage) {
+          // Use user-provided authentic image (highest priority)
           imageUrl = authenticImage;
+        } else if (productData.image_url && productData.image_url.includes('webcdn.asafe.com')) {
+          // Use authentic A-SAFE CDN image from your data
+          imageUrl = productData.image_url;
         } else {
-          // Only use CDN images that are NOT fake webcdn.asafe.com images
-          // For now, set to null to prevent any fake images
+          // No authentic image available
           imageUrl = null;
         }
         
