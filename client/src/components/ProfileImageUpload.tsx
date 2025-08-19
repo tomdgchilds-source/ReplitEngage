@@ -198,7 +198,7 @@ export function ProfileImageUpload({ currentImage, onImageUpdate }: ProfileImage
       </div>
 
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Crop Profile Picture</DialogTitle>
             <DialogDescription>
@@ -206,7 +206,7 @@ export function ProfileImageUpload({ currentImage, onImageUpdate }: ProfileImage
             </DialogDescription>
           </DialogHeader>
           
-          <div className="space-y-4">
+          <div className="space-y-4 pb-4">
             {imageSrc && (
               <div className="flex flex-col items-center space-y-4">
                 <ReactCrop
@@ -225,12 +225,12 @@ export function ProfileImageUpload({ currentImage, onImageUpdate }: ProfileImage
                       transform: `scale(${scale}) rotate(${rotate}deg)`,
                     }}
                     onLoad={onImageLoad}
-                    className="max-w-full max-h-96"
+                    className="max-w-full max-h-64"
                   />
                 </ReactCrop>
 
-                <div className="flex items-center space-x-4 w-full max-w-sm">
-                  <div className="flex flex-col space-y-2 flex-1">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-lg">
+                  <div className="flex flex-col space-y-2">
                     <label className="text-sm font-medium">Scale</label>
                     <input
                       type="range"
@@ -241,10 +241,10 @@ export function ProfileImageUpload({ currentImage, onImageUpdate }: ProfileImage
                       onChange={(e) => setScale(Number(e.target.value))}
                       className="w-full"
                     />
-                    <span className="text-xs text-gray-500">{Math.round(scale * 100)}%</span>
+                    <span className="text-xs text-gray-500 text-center">{Math.round(scale * 100)}%</span>
                   </div>
                   
-                  <div className="flex flex-col space-y-2 flex-1">
+                  <div className="flex flex-col space-y-2">
                     <label className="text-sm font-medium">Rotate</label>
                     <input
                       type="range"
@@ -255,18 +255,21 @@ export function ProfileImageUpload({ currentImage, onImageUpdate }: ProfileImage
                       onChange={(e) => setRotate(Number(e.target.value))}
                       className="w-full"
                     />
-                    <span className="text-xs text-gray-500">{rotate}°</span>
+                    <span className="text-xs text-gray-500 text-center">{rotate}°</span>
                   </div>
                 </div>
 
-                <Button 
-                  variant="outline" 
-                  onClick={resetCrop}
-                  className="flex items-center gap-2"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  Reset
-                </Button>
+                <div className="flex justify-center pt-2">
+                  <Button
+                    onClick={resetCrop}
+                    variant="outline"
+                    size="sm"
+                    className="text-xs"
+                  >
+                    <RotateCcw className="h-3 w-3 mr-1" />
+                    Reset
+                  </Button>
+                </div>
               </div>
             )}
           </div>
