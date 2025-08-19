@@ -254,14 +254,14 @@ export function Cart({ className }: CartProps) {
                       })()}
                       
                       <p className="text-sm text-gray-600">
-                        Unit Price: AED {item.unitPrice?.toLocaleString()}/meter
+                        Unit Price: AED {item.unitPrice ? Math.round(item.unitPrice).toLocaleString() : 0}/meter
                       </p>
                     </div>
                   </div>
 
                   <div className="text-right flex-shrink-0">
                     <div className="font-bold text-lg text-gray-900">
-                      AED {item.totalPrice?.toLocaleString()}
+                      AED {item.totalPrice ? Math.round(item.totalPrice).toLocaleString() : 0}
                     </div>
                     <div className="text-sm text-gray-500">
                       {item.quantity}m total
@@ -356,10 +356,10 @@ export function Cart({ className }: CartProps) {
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex flex-col gap-1 text-right">
                       <div className="font-bold text-lg text-gray-900" data-testid={`text-total-price-${item.id}`}>
-                        AED {item.totalPrice.toLocaleString()}
+                        AED {Math.round(item.totalPrice).toLocaleString()}
                       </div>
                       <div className="text-sm text-gray-600" data-testid={`text-unit-price-${item.id}`}>
-                        AED {item.unitPrice.toLocaleString()} per {item.pricingType === "linear_meter" ? "meter" : "item"}
+                        AED {Math.round(item.unitPrice).toLocaleString()} per {item.pricingType === "linear_meter" ? "meter" : "item"}
                       </div>
                     </div>
 
@@ -384,7 +384,7 @@ export function Cart({ className }: CartProps) {
               <div className="text-xl font-bold text-center sm:text-left" data-testid="text-total-estimate">
                 <span className="text-gray-600">Total Estimate:</span>
                 <br className="sm:hidden" />
-                <span className="text-green-600">AED {getTotalEstimate().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <span className="text-green-600">AED {Math.round(getTotalEstimate()).toLocaleString('en-US')}</span>
               </div>
               <Button 
                 size="lg" 

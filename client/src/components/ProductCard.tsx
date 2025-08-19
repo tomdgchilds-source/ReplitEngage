@@ -131,7 +131,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
           {product.price && Number(product.price) > 0 ? (
             <div className="text-center">
               <span className="text-yellow-600 font-bold text-lg" data-testid={`product-price-${product.id}`}>
-                {product.currency || 'AED'} {Number(product.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                {product.currency || 'AED'} {Math.round(Number(product.price)).toLocaleString('en-US')}
                 {product.category === 'column-protection' || product.category === 'wall-guards' ? '/unit' : '/m'}
               </span>
             </div>

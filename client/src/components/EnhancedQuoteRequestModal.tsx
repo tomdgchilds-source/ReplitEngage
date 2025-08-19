@@ -598,7 +598,7 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
                     </div>
                     {product.price && (
                       <div className="text-sm text-gray-600">
-                        AED {parseFloat(product.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}/m
+                        AED {Math.round(parseFloat(product.price)).toLocaleString('en-US')}/m
                       </div>
                     )}
                   </div>
@@ -622,7 +622,7 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
                         </div>
                         <div className="text-right">
                           <div className="font-medium">
-                            AED {item.totalPrice.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                            AED {Math.round(item.totalPrice).toLocaleString('en-US')}
                           </div>
                         </div>
                       </div>

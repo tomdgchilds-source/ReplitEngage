@@ -172,7 +172,7 @@ export default function Cart() {
                               {item.productName}
                             </h3>
                             <p className="text-sm text-gray-600">
-                              {item.impactRating?.toLocaleString()}J Impact Rating
+                              {item.impactRating ? Math.round(item.impactRating).toLocaleString() : 0}J Impact Rating
                             </p>
                             <div className="flex items-center gap-2 mt-2">
                               <Badge variant="secondary" className="text-xs">
@@ -216,10 +216,10 @@ export default function Cart() {
                             
                             <div className="text-right min-w-0">
                               <p className="font-semibold text-gray-900">
-                                AED {item.totalPrice?.toLocaleString() || 0}
+                                AED {item.totalPrice ? Math.round(item.totalPrice).toLocaleString() : 0}
                               </p>
                               <p className="text-xs text-gray-500">
-                                {item.quantity}m @ AED {item.unitPrice?.toLocaleString() || 0}/m
+                                {item.quantity}m @ AED {item.unitPrice ? Math.round(item.unitPrice).toLocaleString() : 0}/m
                               </p>
                             </div>
 

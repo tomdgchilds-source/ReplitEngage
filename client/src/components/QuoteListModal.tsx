@@ -172,7 +172,7 @@ function QuoteItems({ quoteId, isExpanded }: QuoteItemsProps) {
         
         <div className="flex justify-between items-center font-semibold text-sm pt-2">
           <span>Total Quote Value:</span>
-          <span className="text-lg">AED {totalValue.toLocaleString()}</span>
+          <span className="text-lg">AED {Math.round(totalValue).toLocaleString()}</span>
         </div>
       </div>
     </div>

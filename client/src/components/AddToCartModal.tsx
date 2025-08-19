@@ -396,7 +396,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
               <div className="flex justify-between items-center">
                 <span>Unit Price:</span>
                 <span className="font-medium" data-testid="text-unit-price">
-                  {pricingData.unitPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED/{isLinearMeter ? "m" : "item"}
+                  {Math.round(pricingData.unitPrice).toLocaleString('en-US')} AED/{isLinearMeter ? "m" : "item"}
                 </span>
               </div>
               <div className="flex justify-between items-center">
@@ -409,14 +409,14 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
               <div className="flex justify-between items-center">
                 <span>Product Subtotal:</span>
                 <span data-testid="text-product-subtotal">
-                  {pricingData.totalPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED
+                  {Math.round(pricingData.totalPrice).toLocaleString('en-US')} AED
                 </span>
               </div>
               {requiresDelivery && (
                 <div className="flex justify-between items-center text-blue-600">
                   <span>Delivery:</span>
                   <span data-testid="text-delivery-cost">
-                    {getDeliveryCost().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED
+                    {Math.round(getDeliveryCost()).toLocaleString('en-US')} AED
                   </span>
                 </div>
               )}
@@ -424,7 +424,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
                 <div className="flex justify-between items-center text-orange-600">
                   <span>Installation:</span>
                   <span data-testid="text-installation-cost">
-                    {getInstallationCost().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED
+                    {Math.round(getInstallationCost()).toLocaleString('en-US')} AED
                   </span>
                 </div>
               )}
@@ -432,7 +432,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
               <div className="flex justify-between items-center text-lg font-semibold">
                 <span>Total:</span>
                 <span data-testid="text-total-price">
-                  {getFinalTotal().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED
+                  {Math.round(getFinalTotal()).toLocaleString('en-US')} AED
                 </span>
               </div>
             </div>
@@ -453,7 +453,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4" />
                   <Label className="text-base font-medium">
-                    Delivery {pricingData && `(${getDeliveryCost().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED)`}
+                    Delivery {pricingData && `(${Math.round(getDeliveryCost()).toLocaleString('en-US')} AED)`}
                   </Label>
                 </div>
                 <div className="flex items-center gap-3">
