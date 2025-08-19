@@ -99,21 +99,19 @@ export default function Cart() {
 
   if (isLoading) {
     return (
-      <Layout>
-        <div className="min-h-screen bg-gray-50 py-8">
-          <div className="container mx-auto px-4">
-            <div className="text-center py-12">
-              <ShoppingCart className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-              <p className="text-gray-600">Loading cart...</p>
-            </div>
+      <div className="min-h-screen bg-gray-50 py-8">
+        <div className="container mx-auto px-4">
+          <div className="text-center py-12">
+            <ShoppingCart className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+            <p className="text-gray-600">Loading cart...</p>
           </div>
         </div>
-      </Layout>
+      </div>
     );
   }
 
   return (
-    <Layout>
+    <>
       <div className="min-h-screen bg-gray-50 py-8">
         <div className="container mx-auto px-4 max-w-6xl">
           <div className="mb-8">
@@ -289,6 +287,7 @@ export default function Cart() {
             </div>
           )}
         </div>
+
       </div>
 
       {/* Quote Request Modal */}
@@ -297,6 +296,6 @@ export default function Cart() {
         onClose={() => setQuoteModalOpen(false)}
         user={user as any}
       />
-    </Layout>
+    </>
   );
 }
