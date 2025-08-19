@@ -6,6 +6,9 @@ import { AddToCartModal } from "@/components/AddToCartModal";
 import type { Product } from "@shared/schema";
 import { useState } from "react";
 import rackProtectionFallback from "@/assets/rack-protection-fallback.svg";
+import iflexSingleRackend from "@/assets/iflex-single-rackend.svg";
+import eflexSingleRackend from "@/assets/eflex-single-rackend.svg";
+import rackguardColdStorage from "@/assets/rackguard-cold-storage.svg";
 
 interface ProductCardProps {
   product: Product;
@@ -34,6 +37,16 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
   const getImageSrc = () => {
     if (imageError || !product.imageUrl) {
       if (product.category === 'rack-protection') {
+        // Use specific A-SAFE product images for rack protection
+        if (product.id === 'iflex-single-rackend' || product.id === 'iflex-single-rackend-kerb') {
+          return iflexSingleRackend;
+        }
+        if (product.id === 'eflex-single-rackend' || product.id === 'eflex-single-rackend-kerb' || product.id === 'eflex-double-rackend') {
+          return eflexSingleRackend;
+        }
+        if (product.id === 'rackguard-cold-storage' || product.id === 'rackguard-standard') {
+          return rackguardColdStorage;
+        }
         return rackProtectionFallback;
       }
       return rackProtectionFallback; // Default fallback for any product
