@@ -26,6 +26,8 @@ interface CartItem {
   deliveryLatitude?: number;
   deliveryLongitude?: number;
   requiresInstallation?: boolean;
+  category?: string;
+  impactRating?: number;
 }
 
 interface CartProps {
@@ -49,9 +51,14 @@ export function Cart({ className }: CartProps) {
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
   });
 
+  // Helper function to find product by name
+  const getProductDetails = (productName: string) => {
+    return products.find(p => p.name === productName);
+  };
+
   // Helper function to find product image by name
   const getProductImage = (productName: string): string | null => {
-    const product = products.find(p => p.name === productName);
+    const product = getProductDetails(productName);
     return product?.imageUrl || null;
   };
 
@@ -192,69 +199,111 @@ export function Cart({ className }: CartProps) {
                 className="flex flex-col gap-4 p-4 border rounded-lg"
                 data-testid={`cart-item-${item.id}`}
               >
-                {/* Product Thumbnail */}
-                <div className="flex-shrink-0">
-                  <div className="w-20 h-20 rounded-lg overflow-hidden bg-gray-100 border">
-                    {getProductImage(item.productName) ? (
-                      <img
-                        src={getProductImage(item.productName)!}
-                        alt={item.productName}
-                        className="w-full h-full object-contain"
-                        data-testid={`img-product-thumbnail-${item.id}`}
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-400">
-                        <ShoppingCart className="h-8 w-8" />
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex-1 min-w-0">
-                  <h4 className="font-medium break-words" data-testid={`text-product-name-${item.id}`}>
-                    {item.productName}
-                  </h4>
-                  <div className="flex items-center gap-2 mt-1">
-                    <Badge variant="secondary" data-testid={`badge-pricing-type-${item.id}`}>
-                      {item.pricingType === "linear_meter" ? "Linear Meter" : "Per Item"}
-                    </Badge>
-                    {item.pricingTier && (
-                      <Badge variant="outline" data-testid={`badge-pricing-tier-${item.id}`}>
-                        {item.pricingTier}
-                      </Badge>
-                    )}
-                  </div>
-                  {item.notes && (
-                    <p className="text-sm text-muted-foreground mt-1" data-testid={`text-notes-${item.id}`}>
-                      {item.notes}
-                    </p>
-                  )}
-                  
-                  {/* Delivery and Installation Options */}
-                  {(item.requiresDelivery || item.requiresInstallation) && (
-                    <div className="flex flex-wrap items-center gap-2 mt-2">
-                      {item.requiresDelivery && (
-                        <div className="flex items-center gap-1 text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-full" data-testid={`badge-delivery-${item.id}`}>
-                          <MapPin className="h-3 w-3" />
-                          Delivery Required
-                        </div>
-                      )}
-                      {item.requiresInstallation && (
-                        <div className="flex items-center gap-1 text-xs text-orange-600 bg-orange-50 px-2 py-1 rounded-full" data-testid={`badge-installation-${item.id}`}>
-                          <Wrench className="h-3 w-3" />
-                          Installation Required
+                {/* Product Header - Name and Image */}
+                <div className="flex items-start gap-3 mb-3">
+                  <div className="flex-shrink-0">
+                    <div className="w-16 h-16 rounded-lg overflow-hidden bg-gray-100 border">
+                      {getProductImage(item.productName) ? (
+                        <img
+                          src={getProductImage(item.productName)!}
+                          alt={item.productName}
+                          className="w-full h-full object-contain"
+                          data-testid={`img-product-thumbnail-${item.id}`}
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-gray-400">
+                          <ShoppingCart className="h-6 w-6" />
                         </div>
                       )}
                     </div>
-                  )}
-                  
-                  {/* Delivery Address */}
-                  {item.requiresDelivery && item.deliveryAddress && (
-                    <p className="text-xs text-muted-foreground mt-1 bg-muted p-2 rounded" data-testid={`text-delivery-address-${item.id}`}>
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-semibold text-gray-900 leading-tight mb-1" data-testid={`text-product-name-${item.id}`}>
+                      {item.productName}
+                    </h4>
+                    
+                    {/* Product Details */}
+                    <div className="space-y-1">
+                      {(() => {
+                        const product = getProductDetails(item.productName);
+                        return (
+                          <>
+                            {product?.impactRating && (
+                              <p className="text-sm text-gray-600">
+                                <span className="font-medium">{product.impactRating.toLocaleString()}J</span> Impact Rating
+                              </p>
+                            )}
+                            {product?.category && (
+                              <p className="text-xs text-gray-500 capitalize">
+                                {product.category.replace(/-/g, ' ')}
+                              </p>
+                            )}
+                            <div className="flex items-center gap-2 mt-1">
+                              <Badge variant="secondary" className="text-xs">
+                                {item.pricingType === "linear_meter" ? "Linear Meter" : "Per Item"}
+                              </Badge>
+                              {item.pricingTier && (
+                                <Badge variant="outline" className="text-xs">
+                                  {item.pricingTier}
+                                </Badge>
+                              )}
+                            </div>
+                          </>
+                        );
+                      })()}
+                      
+                      <p className="text-sm text-gray-600">
+                        Unit Price: AED {item.unitPrice?.toLocaleString()}/meter
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="text-right flex-shrink-0">
+                    <div className="font-bold text-lg text-gray-900">
+                      AED {item.totalPrice?.toLocaleString()}
+                    </div>
+                    <div className="text-sm text-gray-500">
+                      {item.quantity}m total
+                    </div>
+                  </div>
+                </div>
+
+                {/* Service Options */}
+                {(item.requiresDelivery || item.requiresInstallation) && (
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    {item.requiresDelivery && (
+                      <div className="flex items-center gap-1 text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-full">
+                        <MapPin className="h-3 w-3" />
+                        Delivery Required
+                      </div>
+                    )}
+                    {item.requiresInstallation && (
+                      <div className="flex items-center gap-1 text-xs text-orange-600 bg-orange-50 px-2 py-1 rounded-full">
+                        <Wrench className="h-3 w-3" />
+                        Installation Required
+                      </div>
+                    )}
+                  </div>
+                )}
+                
+                {/* Delivery Address */}
+                {item.requiresDelivery && item.deliveryAddress && (
+                  <div className="mb-3">
+                    <p className="text-xs text-gray-600 bg-gray-50 p-2 rounded">
                       <strong>Delivery to:</strong> {item.deliveryAddress}
                     </p>
-                  )}
-                </div>
+                  </div>
+                )}
+
+                {/* Notes */}
+                {item.notes && (
+                  <div className="mb-3">
+                    <p className="text-sm text-gray-600 bg-gray-50 p-2 rounded">
+                      <strong>Notes:</strong> {item.notes}
+                    </p>
+                  </div>
+                )}
 
                 <div className="flex flex-col gap-4 w-full lg:w-auto">
                   {/* Quantity Controls */}
