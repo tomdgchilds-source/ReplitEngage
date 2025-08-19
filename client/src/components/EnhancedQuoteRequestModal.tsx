@@ -125,29 +125,24 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
         }
       }
       
-      toast({
-        title: "Quote Request Sent",
-        description: selectedMethod === "email" 
-          ? "Your quote request has been sent via email and cart cleared. We'll respond within 24 hours."
-          : "Redirecting to WhatsApp to complete your quote request. Cart cleared.",
-      });
-      
+      // Refresh quote request stats and lists
       queryClient.invalidateQueries({ queryKey: ["/api/quote-requests"] });
       queryClient.invalidateQueries({ queryKey: ["/api/quote-requests/stats"] });
-      onClose();
+      
+      // Reset form state
       form.reset();
       setSelectedMethod(null);
     },
     onError: (error: any) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to send quote request. Please try again.",
+        description: error.message || "Failed to log quote request. Please try again.",
         variant: "destructive",
       });
     },
   });
 
-  const onSubmit = (data: QuoteRequestForm) => {
+  const onSubmit = async (data: QuoteRequestForm) => {
     if (!selectedMethod) {
       toast({
         title: "Select Contact Method",
@@ -157,66 +152,55 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
       return;
     }
 
-    if (selectedMethod === "whatsapp") {
-      // Generate WhatsApp message
-      const message = generateWhatsAppMessage(data, product, cartItems, user);
-      const whatsappUrl = `https://wa.me/971503881285?text=${encodeURIComponent(message)}`;
-      
-      // Clear cart if cart items were included
-      if (cartItems.length > 0 && !product) {
-        apiRequest("/api/cart", "DELETE").then(() => {
-          queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
-          queryClient.invalidateQueries({ queryKey: ["/api/quote-requests/stats"] });
-        }).catch(error => {
-          console.error("Failed to clear cart after WhatsApp quote:", error);
-        });
-      }
-      
-      window.open(whatsappUrl, '_blank');
-      toast({
-        title: "WhatsApp Opened",
-        description: cartItems.length > 0 && !product 
-          ? "Your cart has been cleared. Complete your quote request in WhatsApp."
-          : "Complete your quote request in WhatsApp.",
+    // First log the quote request to the database with timestamp
+    try {
+      await createQuoteRequestMutation.mutateAsync({
+        ...data,
+        requestMethod: selectedMethod
       });
-      onClose();
-      return;
-    }
 
-    if (selectedMethod === "email") {
-      // Generate email content
-      const emailBody = generateEmailMessage(data, product, cartItems, user);
-      const subject = product 
-        ? `Quote Request - ${product.name}`
-        : `Quote Request - Cart Items (${cartItems.length} items)`;
-      
-      const mailtoUrl = `mailto:support@asafe.ae?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
-      
-      // Clear cart if cart items were included
-      if (cartItems.length > 0 && !product) {
-        apiRequest("/api/cart", "DELETE").then(() => {
-          queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
-          queryClient.invalidateQueries({ queryKey: ["/api/quote-requests/stats"] });
-        }).catch(error => {
-          console.error("Failed to clear cart after email quote:", error);
-        });
-      }
-      
-      try {
-        window.open(mailtoUrl, '_blank');
+      // After successful database logging, proceed with the selected method
+      if (selectedMethod === "whatsapp") {
+        // Generate WhatsApp message
+        const message = generateWhatsAppMessage(data, product, cartItems, user);
+        const whatsappUrl = `https://wa.me/971503881285?text=${encodeURIComponent(message)}`;
+        
+        window.open(whatsappUrl, '_blank');
         toast({
-          title: "Email Client Opened",
-          description: cartItems.length > 0 && !product 
-            ? "Your cart has been cleared. Please send the email to complete your request."
-            : "Your email client should open with the quote request. Please send the email to complete your request.",
+          title: "Quote Request Logged & WhatsApp Opened",
+          description: "Quote request has been logged with timestamp. Complete your request in WhatsApp.",
         });
-      } catch (error) {
-        // Fallback for some browsers
-        window.location.href = mailtoUrl;
       }
-      
+
+      if (selectedMethod === "email") {
+        // Generate email content
+        const emailBody = generateEmailMessage(data, product, cartItems, user);
+        const subject = product 
+          ? `Quote Request - ${product.name}`
+          : `Quote Request - Cart Items (${cartItems.length} items)`;
+        
+        const mailtoUrl = `mailto:support@asafe.ae?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
+        
+        try {
+          window.open(mailtoUrl, '_blank');
+          toast({
+            title: "Quote Request Logged & Email Opened",
+            description: "Quote request has been logged with timestamp. Please send the email to complete your request.",
+          });
+        } catch (error) {
+          // Fallback for some browsers
+          window.location.href = mailtoUrl;
+        }
+      }
+
       onClose();
-      return;
+    } catch (error) {
+      console.error("Failed to log quote request:", error);
+      toast({
+        title: "Error",
+        description: "Failed to log quote request. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
