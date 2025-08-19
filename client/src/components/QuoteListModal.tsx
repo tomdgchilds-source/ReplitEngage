@@ -81,14 +81,14 @@ function QuoteItems({ quoteId, isExpanded }: QuoteItemsProps) {
       <div className="space-y-3">
         {items.map((item, index) => (
           <div key={item.id} className="bg-white p-3 rounded border">
-            <div className="flex justify-between items-start mb-2">
-              <div className="flex-1">
-                <h5 className="font-medium text-sm">{item.productName}</h5>
+            <div className="flex justify-between items-start mb-2 gap-3">
+              <div className="flex-1 min-w-0">
+                <h5 className="font-medium text-sm break-words">{item.productName}</h5>
                 <div className="text-xs text-gray-600 mt-1">
                   Quantity: {item.quantity} {item.pricingType === 'per_meter' ? 'meters' : 'items'}
                 </div>
               </div>
-              <div className="text-right">
+              <div className="text-right flex-shrink-0">
                 <div className="font-semibold text-sm">AED {item.totalPrice.toLocaleString()}</div>
                 <div className="text-xs text-gray-500">AED {item.unitPrice.toLocaleString()} per {item.pricingType === 'per_meter' ? 'meter' : 'item'}</div>
               </div>
@@ -98,25 +98,25 @@ function QuoteItems({ quoteId, isExpanded }: QuoteItemsProps) {
             <div className="flex flex-wrap gap-3 text-xs text-gray-600">
               {item.requiresDelivery && (
                 <div className="flex items-center gap-1">
-                  <Truck className="h-3 w-3" />
+                  <Truck className="h-3 w-3 flex-shrink-0" />
                   <span>Delivery Required</span>
                 </div>
               )}
               {item.requiresInstallation && (
                 <div className="flex items-center gap-1">
-                  <Wrench className="h-3 w-3" />
+                  <Wrench className="h-3 w-3 flex-shrink-0" />
                   <span>Installation Required</span>
                 </div>
               )}
               {item.columnLength && item.columnWidth && (
                 <div className="flex items-center gap-1">
-                  <Package className="h-3 w-3" />
+                  <Package className="h-3 w-3 flex-shrink-0" />
                   <span>Dimensions: {item.columnLength}mm × {item.columnWidth}mm</span>
                 </div>
               )}
               {item.sidesToProtect && (
                 <div className="flex items-center gap-1">
-                  <Package className="h-3 w-3" />
+                  <Package className="h-3 w-3 flex-shrink-0" />
                   <span>{item.sidesToProtect} sides protection</span>
                 </div>
               )}
@@ -124,7 +124,8 @@ function QuoteItems({ quoteId, isExpanded }: QuoteItemsProps) {
             
             {item.notes && (
               <div className="mt-2 text-xs text-gray-600">
-                <span className="font-medium">Notes:</span> {item.notes}
+                <span className="font-medium">Notes:</span> 
+                <span className="break-words whitespace-pre-wrap ml-1">{item.notes}</span>
               </div>
             )}
           </div>
@@ -196,8 +197,8 @@ export function QuoteListModal({ isOpen, onClose }: QuoteListModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl max-h-[90vh] overflow-hidden" data-testid="dialog-quote-list">
-        <DialogHeader>
+      <DialogContent className="max-w-6xl h-[90vh] flex flex-col overflow-hidden" data-testid="dialog-quote-list">
+        <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5" />
             Quote Request History
@@ -207,9 +208,9 @@ export function QuoteListModal({ isOpen, onClose }: QuoteListModalProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="flex-1 flex flex-col space-y-4 overflow-hidden">
           {/* Status Filter */}
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 flex-shrink-0">
             <Button
               variant={selectedStatus === "all" ? "default" : "outline"}
               size="sm"
@@ -244,10 +245,10 @@ export function QuoteListModal({ isOpen, onClose }: QuoteListModalProps) {
             </Button>
           </div>
 
-          <Separator />
+          <Separator className="flex-shrink-0" />
 
           {/* Quote List */}
-          <ScrollArea className="h-[500px] pr-4">
+          <ScrollArea className="flex-1 pr-4">
             {isLoading ? (
               <div className="flex items-center justify-center py-8">
                 <div className="animate-spin h-8 w-8 border-2 border-yellow-400 border-t-transparent rounded-full"></div>
@@ -289,22 +290,22 @@ export function QuoteListModal({ isOpen, onClose }: QuoteListModalProps) {
                     <CardContent className="space-y-3">
                       {/* Contact Information */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                        <div className="flex items-center gap-2">
-                          <User className="h-3 w-3 text-muted-foreground" />
-                          <span>{quote.contactPerson}</span>
+                        <div className="flex items-start gap-2">
+                          <User className="h-3 w-3 text-muted-foreground mt-0.5 flex-shrink-0" />
+                          <span className="break-words min-w-0">{quote.contactPerson}</span>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Phone className="h-3 w-3 text-muted-foreground" />
-                          <span>{quote.phone}</span>
+                        <div className="flex items-start gap-2">
+                          <Phone className="h-3 w-3 text-muted-foreground mt-0.5 flex-shrink-0" />
+                          <span className="break-words min-w-0">{quote.phone}</span>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <Mail className="h-3 w-3 text-muted-foreground" />
-                          <span>{quote.contactEmail}</span>
+                        <div className="flex items-start gap-2">
+                          <Mail className="h-3 w-3 text-muted-foreground mt-0.5 flex-shrink-0" />
+                          <span className="break-words min-w-0">{quote.contactEmail}</span>
                         </div>
                         {quote.company && (
-                          <div className="flex items-center gap-2">
-                            <Building2 className="h-3 w-3 text-muted-foreground" />
-                            <span>{quote.company}</span>
+                          <div className="flex items-start gap-2">
+                            <Building2 className="h-3 w-3 text-muted-foreground mt-0.5 flex-shrink-0" />
+                            <span className="break-words min-w-0">{quote.company}</span>
                           </div>
                         )}
                       </div>
@@ -314,28 +315,32 @@ export function QuoteListModal({ isOpen, onClose }: QuoteListModalProps) {
                       {/* Project Details */}
                       <div className="space-y-2 text-sm">
                         <div className="flex items-start gap-2">
-                          <MapPin className="h-3 w-3 text-muted-foreground mt-0.5" />
-                          <div>
-                            <span className="font-medium">Location:</span> {quote.projectLocation}
+                          <MapPin className="h-3 w-3 text-muted-foreground mt-0.5 flex-shrink-0" />
+                          <div className="min-w-0">
+                            <span className="font-medium">Location:</span> 
+                            <span className="break-words ml-1">{quote.projectLocation}</span>
                           </div>
                         </div>
                         <div className="flex items-start gap-2">
-                          <Clock className="h-3 w-3 text-muted-foreground mt-0.5" />
-                          <div>
-                            <span className="font-medium">Timeline:</span> {quote.timeline}
+                          <Clock className="h-3 w-3 text-muted-foreground mt-0.5 flex-shrink-0" />
+                          <div className="min-w-0">
+                            <span className="font-medium">Timeline:</span> 
+                            <span className="break-words ml-1">{quote.timeline}</span>
                           </div>
                         </div>
                         <div className="flex items-start gap-2">
-                          <Package className="h-3 w-3 text-muted-foreground mt-0.5" />
-                          <div>
-                            <span className="font-medium">Application:</span> {quote.specificApplication}
+                          <Package className="h-3 w-3 text-muted-foreground mt-0.5 flex-shrink-0" />
+                          <div className="min-w-0">
+                            <span className="font-medium">Application:</span> 
+                            <span className="break-words ml-1">{quote.specificApplication}</span>
                           </div>
                         </div>
                         {quote.additionalRequirements && (
                           <div className="flex items-start gap-2">
-                            <MessageCircle className="h-3 w-3 text-muted-foreground mt-0.5" />
-                            <div>
-                              <span className="font-medium">Additional Notes:</span> {quote.additionalRequirements}
+                            <MessageCircle className="h-3 w-3 text-muted-foreground mt-0.5 flex-shrink-0" />
+                            <div className="min-w-0">
+                              <span className="font-medium">Additional Notes:</span> 
+                              <span className="break-words ml-1 whitespace-pre-wrap">{quote.additionalRequirements}</span>
                             </div>
                           </div>
                         )}
@@ -391,7 +396,7 @@ export function QuoteListModal({ isOpen, onClose }: QuoteListModalProps) {
           </ScrollArea>
         </div>
 
-        <div className="flex justify-end pt-4">
+        <div className="flex justify-end pt-4 flex-shrink-0 border-t">
           <Button onClick={onClose} data-testid="button-close">
             Close
           </Button>
