@@ -227,7 +227,7 @@ const authenticAsafeProducts = [
       certification: "TÜV tested, EN 15512, EN 15635, AS 4084 compliant",
       features: "10 frictional grip points, compression hinge, centralizing rubber lug"
     }),
-    imageUrl: "@assets/IMG_8944_1755631953334.webp"
+    imageUrl: "@assets/IMG_8944_1755632142306.webp"
   },
   {
     name: "RackGuard™ Cold Storage",
@@ -243,7 +243,7 @@ const authenticAsafeProducts = [
       protection: "Same as standard RackGuard with enhanced cold performance",
       certification: "TÜV tested for extreme temperature environments"
     }),
-    imageUrl: "@assets/IMG_8944_1755631953334.webp"
+    imageUrl: "@assets/IMG_8944_1755632142306.webp"
   },
   {
     name: "iFlex™ Single RackEnd Barrier", 
