@@ -259,7 +259,7 @@ const authenticAsafeProducts = [
       application: "End-of-aisle rack protection",
       testEnergy: "15,100 Joules"
     }),
-    imageUrl: "https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg"
+    imageUrl: "@assets/IMG_8946_1755631684698.webp"
   },
 
   // Column Protection - Authentic A-SAFE Products
