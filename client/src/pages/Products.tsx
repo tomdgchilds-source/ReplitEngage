@@ -191,10 +191,10 @@ export default function Products() {
                       <p className="font-semibold">Price:</p>
                       <p className="text-green-600 font-bold">{individualProduct.currency} {individualProduct.price ? parseFloat(individualProduct.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}</p>
                     </div>
-                    {individualProduct.specifications && typeof individualProduct.specifications === 'object' && individualProduct.specifications && Object.entries(individualProduct.specifications as Record<string, string>).map(([key, value]) => (
+                    {individualProduct.specifications && typeof individualProduct.specifications === 'object' && Object.entries(individualProduct.specifications as Record<string, string>).map(([key, value]) => (
                       <div key={key}>
                         <p className="font-semibold">{key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}:</p>
-                        <p>{value}</p>
+                        <p>{String(value)}</p>
                       </div>
                     ))}
                   </div>
