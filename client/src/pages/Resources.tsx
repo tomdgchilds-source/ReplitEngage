@@ -30,7 +30,7 @@ export default function Resources() {
 
   const trackDownloadMutation = useMutation({
     mutationFn: async (resourceId: string) => {
-      const response = await apiRequest("POST", `/api/resources/${resourceId}/download`);
+      const response = await apiRequest(`/api/resources/${resourceId}/download`, "POST");
       return response.json();
     },
     onSuccess: () => {
@@ -41,40 +41,32 @@ export default function Resources() {
 
   const categories = [
     { 
-      value: "technical-specs", 
+      value: "Technical Specifications", 
       label: "Product Catalogs & Specs", 
       icon: FileText,
       description: "Complete product guides, technical specifications, and detailed drawings",
       color: "bg-orange-100 text-orange-800"
     },
     { 
-      value: "pricing", 
-      label: "Pricing Guides", 
+      value: "Video Guides", 
+      label: "Video Guides", 
       icon: ClipboardList,
-      description: "Official pricing documents and cost estimation guides",
+      description: "Installation tutorials, product demonstrations, and educational videos",
       color: "bg-green-100 text-green-800"
     },
-
     { 
-      value: "certificates", 
+      value: "Certificates", 
       label: "PAS 13 Certificates", 
       icon: Shield,
       description: "Official testing certifications and compliance documents",
       color: "bg-purple-100 text-purple-800"
     },
     { 
-      value: "installation-guides", 
+      value: "Installation Guides", 
       label: "Installation Guides", 
       icon: Wrench,
       description: "Step-by-step installation procedures and best practices",
       color: "bg-cyan-100 text-cyan-800"
-    },
-    { 
-      value: "safety-templates", 
-      label: "Safety Templates", 
-      icon: ClipboardList,
-      description: "Risk assessment forms, safety checklists, and compliance templates",
-      color: "bg-yellow-100 text-yellow-800"
     },
   ];
 
