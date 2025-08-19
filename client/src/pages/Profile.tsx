@@ -15,7 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 import { queryClient, apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/hooks/useAuth';
 import { User, Building, Phone, Mail, MapPin, Briefcase, Camera, Upload, Download } from 'lucide-react';
-import defaultAvatar from '@/assets/default-avatar.svg';
+import { ProfileImageUpload } from '@/components/ProfileImageUpload';
 
 const profileSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
@@ -90,38 +90,10 @@ export default function Profile() {
     }
   }, [profile, form]);
 
-  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      try {
-        const formData = new FormData();
-        formData.append('image', file);
-        
-        const uploadResponse = await fetch('/api/auth/profile/image', {
-          method: 'POST',
-          credentials: 'include',
-          body: formData,
-        });
-        
-        if (uploadResponse.ok) {
-          const { imageUrl } = await uploadResponse.json();
-          setProfileImage(imageUrl);
-          toast({
-            title: 'Success',
-            description: 'Profile picture uploaded successfully.',
-          });
-        } else {
-          throw new Error('Failed to upload image');
-        }
-      } catch (error) {
-        console.error('Image upload error:', error);
-        toast({
-          title: 'Error',
-          description: 'Failed to upload profile picture.',
-          variant: 'destructive',
-        });
-      }
-    }
+  const handleImageUpdate = (imageUrl: string) => {
+    setProfileImage(imageUrl);
+    // Refresh profile data to get updated image
+    queryClient.invalidateQueries({ queryKey: ['/api/auth/profile'] });
   };
 
   const updateProfileMutation = useMutation({
@@ -219,33 +191,11 @@ export default function Profile() {
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                   {/* Profile Picture Section */}
                   <div className="flex flex-col items-center space-y-4">
-                    <div className="relative">
-                      <Avatar className="w-24 h-24">
-                        <AvatarImage 
-                          src={profileImage || defaultAvatar} 
-                          alt="Profile picture"
-                        />
-                        <AvatarFallback>
-                          <img src={defaultAvatar} alt="Default avatar" className="w-full h-full" />
-                        </AvatarFallback>
-                      </Avatar>
-                      <label 
-                        htmlFor="profile-image-upload" 
-                        className="absolute bottom-0 right-0 bg-yellow-400 hover:bg-yellow-500 text-black p-2 rounded-full cursor-pointer transition-colors"
-                        data-testid="button-upload-image"
-                      >
-                        <Camera className="h-4 w-4" />
-                      </label>
-                      <input
-                        id="profile-image-upload"
-                        type="file"
-                        accept="image/*"
-                        onChange={handleImageUpload}
-                        className="hidden"
-                        data-testid="input-profile-image"
-                      />
-                    </div>
-                    <p className="text-sm text-gray-600">Click the camera icon to upload a profile picture</p>
+                    <ProfileImageUpload 
+                      currentImage={profileImage}
+                      onImageUpdate={handleImageUpdate}
+                    />
+                    <p className="text-sm text-gray-600">Click the camera icon to upload and crop your profile picture</p>
                   </div>
                   {/* Personal Details */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
