@@ -91,23 +91,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       
-      // Create a unique filename for the profile image
-      const timestamp = Date.now();
-      const filename = `profile-${userId}-${timestamp}.jpg`;
+      // Parse the multipart form data manually
+      const contentType = req.headers['content-type'];
+      if (!contentType || !contentType.includes('multipart/form-data')) {
+        return res.status(400).json({ message: 'Invalid content type' });
+      }
       
-      // In a real implementation with object storage, we would:
-      // 1. Process the uploaded file from req.body (FormData)
-      // 2. Upload to object storage service
-      // 3. Return the public URL
+      let body = '';
+      req.setEncoding('binary');
       
-      // For now, simulate a successful upload with a unique URL
-      // This would be replaced with actual object storage URL
-      const imageUrl = `https://storage.googleapis.com/profile-images/${filename}`;
+      req.on('data', (chunk: string) => {
+        body += chunk;
+      });
       
-      // Update user profile with new image URL
-      await storage.updateUser(userId, { profileImageUrl: imageUrl });
+      req.on('end', async () => {
+        try {
+          // Extract the boundary from content-type header
+          const boundary = contentType.split('boundary=')[1];
+          const parts = body.split(`--${boundary}`);
+          
+          // Find the image part
+          let imageBuffer: Buffer | null = null;
+          for (const part of parts) {
+            if (part.includes('Content-Disposition: form-data') && part.includes('name="image"')) {
+              // Extract the binary data after the headers
+              const headerEnd = part.indexOf('\r\n\r\n');
+              if (headerEnd !== -1) {
+                const binaryData = part.substring(headerEnd + 4);
+                // Remove the trailing boundary and convert to buffer
+                const cleanData = binaryData.substring(0, binaryData.lastIndexOf('\r\n'));
+                imageBuffer = Buffer.from(cleanData, 'binary');
+                break;
+              }
+            }
+          }
+          
+          if (!imageBuffer) {
+            return res.status(400).json({ message: 'No image found in upload' });
+          }
+          
+          // Convert to base64 data URL for direct storage
+          const base64Data = imageBuffer.toString('base64');
+          const imageUrl = `data:image/jpeg;base64,${base64Data}`;
+          
+          // Update user profile with the base64 image data
+          await storage.updateUser(userId, { profileImageUrl: imageUrl });
+          
+          res.json({ imageUrl });
+        } catch (error) {
+          console.error("Error processing image:", error);
+          res.status(500).json({ message: "Failed to process image" });
+        }
+      });
       
-      res.json({ imageUrl });
     } catch (error) {
       console.error("Error uploading profile image:", error);
       res.status(500).json({ message: "Failed to upload profile image" });
