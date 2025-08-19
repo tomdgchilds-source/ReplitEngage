@@ -199,13 +199,13 @@ export function Cart({ className }: CartProps) {
                 className="border rounded-lg p-4 space-y-4"
                 data-testid={`cart-item-${item.id}`}
               >
-                {/* Responsive Grid Layout */}
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+                {/* Mobile-First Responsive Layout */}
+                <div className="space-y-3 lg:grid lg:grid-cols-4 lg:gap-4 lg:space-y-0">
                   
-                  {/* Product Image and Name - Takes 2 columns on large screens */}
+                  {/* Product Image and Name - Mobile: full width, Desktop: 2 columns */}
                   <div className="lg:col-span-2 flex items-start gap-3">
                     <div className="flex-shrink-0">
-                      <div className="w-16 h-16 rounded-lg overflow-hidden bg-gray-100 border">
+                      <div className="w-12 h-12 lg:w-16 lg:h-16 rounded-lg overflow-hidden bg-gray-100 border">
                         {getProductImage(item.productName) ? (
                           <img
                             src={getProductImage(item.productName)!}
@@ -215,40 +215,41 @@ export function Cart({ className }: CartProps) {
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-gray-400">
-                            <ShoppingCart className="h-6 w-6" />
+                            <ShoppingCart className="h-4 w-4 lg:h-6 lg:w-6" />
                           </div>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-semibold text-gray-900 leading-tight mb-2 break-words text-sm lg:text-base" 
-                          data-testid={`text-product-name-${item.id}`}>
+                    <div className="flex-1 min-w-0 overflow-hidden">
+                      <h4 className="font-semibold text-gray-900 leading-tight mb-1 text-xs lg:text-base truncate" 
+                          data-testid={`text-product-name-${item.id}`}
+                          title={item.productName}>
                         {item.productName}
                       </h4>
                       
-                      {/* Product Details */}
+                      {/* Product Details - Compact on mobile */}
                       <div className="space-y-1">
                         {(() => {
                           const product = getProductDetails(item.productName);
                           return (
                             <>
                               {product?.impactRating && (
-                                <p className="text-xs lg:text-sm text-gray-600">
-                                  <span className="font-medium">{product.impactRating.toLocaleString()}J</span> Impact Rating
+                                <p className="text-xs text-gray-600 truncate">
+                                  <span className="font-medium">{product.impactRating.toLocaleString()}J</span> Impact
                                 </p>
                               )}
                               {product?.category && (
-                                <p className="text-xs text-gray-500 capitalize">
+                                <p className="text-xs text-gray-500 capitalize truncate">
                                   {product.category.replace(/-/g, ' ')}
                                 </p>
                               )}
                               <div className="flex flex-wrap items-center gap-1">
-                                <Badge variant="secondary" className="text-xs">
-                                  {item.pricingType === "linear_meter" ? "Linear Meter" : "Per Item"}
+                                <Badge variant="secondary" className="text-xs px-1 py-0">
+                                  {item.pricingType === "linear_meter" ? "Linear" : "Item"}
                                 </Badge>
                                 {item.pricingTier && (
-                                  <Badge variant="outline" className="text-xs">
+                                  <Badge variant="outline" className="text-xs px-1 py-0">
                                     {item.pricingTier}
                                   </Badge>
                                 )}
@@ -260,73 +261,77 @@ export function Cart({ className }: CartProps) {
                     </div>
                   </div>
 
-                  {/* Quantity Controls - 1 column */}
-                  <div className="flex flex-col justify-center">
-                    <span className="text-xs lg:text-sm font-medium text-gray-700 mb-2">Quantity:</span>
-                    <div className="flex items-center gap-1 bg-gray-50 rounded-lg p-1">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => updateQuantity(item.id, item.quantity - (item.pricingType === "linear_meter" ? 0.2 : 1))}
-                        disabled={updateItemMutation.isPending || (item.pricingType === "linear_meter" && item.quantity <= 0.2) || (item.pricingType !== "linear_meter" && item.quantity <= 1)}
-                        data-testid={`button-decrease-${item.id}`}
-                        className="h-7 w-7 p-0"
-                      >
-                        <Minus className="h-3 w-3" />
-                      </Button>
-                      
-                      <Input
-                        type="number"
-                        step={item.pricingType === "linear_meter" ? "0.2" : "1"}
-                        min={item.pricingType === "linear_meter" ? "0.2" : "1"}
-                        value={editingQuantity[item.id] !== undefined ? editingQuantity[item.id] : item.quantity}
-                        onChange={(e) => handleQuantityInputChange(item.id, e.target.value)}
-                        onBlur={() => handleQuantityInputBlur(item.id, item)}
-                        onKeyPress={(e) => handleQuantityInputKeyPress(e, item.id, item)}
-                        className="text-center h-7 text-xs font-medium w-14"
-                        data-testid={`input-quantity-${item.id}`}
-                        disabled={updateItemMutation.isPending}
-                      />
-                      
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => updateQuantity(item.id, item.quantity + (item.pricingType === "linear_meter" ? 0.2 : 1))}
-                        disabled={updateItemMutation.isPending}
-                        data-testid={`button-increase-${item.id}`}
-                        className="h-7 w-7 p-0"
-                      >
-                        <Plus className="h-3 w-3" />
-                      </Button>
+                  {/* Quantity Controls - Mobile: inline with price, Desktop: separate column */}
+                  <div className="flex justify-between items-center lg:flex-col lg:justify-center">
+                    <div className="flex items-center gap-2 lg:flex-col lg:gap-1">
+                      <span className="text-xs font-medium text-gray-700 lg:mb-1">Qty:</span>
+                      <div className="flex items-center gap-1 bg-gray-50 rounded-lg p-1">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => updateQuantity(item.id, item.quantity - (item.pricingType === "linear_meter" ? 0.2 : 1))}
+                          disabled={updateItemMutation.isPending || (item.pricingType === "linear_meter" && item.quantity <= 0.2) || (item.pricingType !== "linear_meter" && item.quantity <= 1)}
+                          data-testid={`button-decrease-${item.id}`}
+                          className="h-6 w-6 p-0 lg:h-7 lg:w-7"
+                        >
+                          <Minus className="h-2 w-2 lg:h-3 lg:w-3" />
+                        </Button>
+                        
+                        <Input
+                          type="number"
+                          step={item.pricingType === "linear_meter" ? "0.2" : "1"}
+                          min={item.pricingType === "linear_meter" ? "0.2" : "1"}
+                          value={editingQuantity[item.id] !== undefined ? editingQuantity[item.id] : item.quantity}
+                          onChange={(e) => handleQuantityInputChange(item.id, e.target.value)}
+                          onBlur={() => handleQuantityInputBlur(item.id, item)}
+                          onKeyPress={(e) => handleQuantityInputKeyPress(e, item.id, item)}
+                          className="text-center h-6 text-xs font-medium w-10 lg:h-7 lg:w-14"
+                          data-testid={`input-quantity-${item.id}`}
+                          disabled={updateItemMutation.isPending}
+                        />
+                        
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => updateQuantity(item.id, item.quantity + (item.pricingType === "linear_meter" ? 0.2 : 1))}
+                          disabled={updateItemMutation.isPending}
+                          data-testid={`button-increase-${item.id}`}
+                          className="h-6 w-6 p-0 lg:h-7 lg:w-7"
+                        >
+                          <Plus className="h-2 w-2 lg:h-3 lg:w-3" />
+                        </Button>
+                      </div>
+                      <span className="text-xs text-gray-500 lg:mt-1 lg:text-center">
+                        {item.pricingType === "linear_meter" ? "m" : "items"}
+                      </span>
                     </div>
-                    <span className="text-xs text-gray-500 mt-1 text-center">
-                      {item.pricingType === "linear_meter" ? "meters" : "items"}
-                    </span>
-                  </div>
 
-                  {/* Price and Actions - 1 column */}
-                  <div className="flex flex-col justify-center items-center lg:items-end text-center lg:text-right">
-                    <div className="font-bold text-base lg:text-lg text-gray-900 mb-1" 
-                         data-testid={`text-total-price-${item.id}`}>
-                      AED {Math.round(item.totalPrice).toLocaleString()}
+                    {/* Price and Actions - Mobile: inline with quantity, Desktop: separate column */}
+                    <div className="flex flex-col items-end text-right lg:justify-center">
+                      <div className="font-bold text-sm lg:text-lg text-gray-900 mb-1 truncate max-w-[120px]" 
+                           data-testid={`text-total-price-${item.id}`}
+                           title={`AED ${Math.round(item.totalPrice).toLocaleString()}`}>
+                        AED {Math.round(item.totalPrice).toLocaleString()}
+                      </div>
+                      <div className="text-xs text-gray-600 mb-1 truncate max-w-[120px]" 
+                           data-testid={`text-unit-price-${item.id}`}
+                           title={`AED ${Math.round(item.unitPrice).toLocaleString()} per ${item.pricingType === "linear_meter" ? "m" : "item"}`}>
+                        AED {Math.round(item.unitPrice).toLocaleString()}/m
+                      </div>
+                      <div className="text-xs text-gray-500 mb-1 truncate">
+                        {item.quantity}m total
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => removeItemMutation.mutate(item.id)}
+                        disabled={removeItemMutation.isPending}
+                        data-testid={`button-remove-${item.id}`}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50 h-6 w-6 p-0 lg:h-7 lg:w-7"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
                     </div>
-                    <div className="text-xs text-gray-600 mb-2" 
-                         data-testid={`text-unit-price-${item.id}`}>
-                      AED {Math.round(item.unitPrice).toLocaleString()} per {item.pricingType === "linear_meter" ? "m" : "item"}
-                    </div>
-                    <div className="text-xs text-gray-500 mb-2">
-                      {item.quantity}m total
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => removeItemMutation.mutate(item.id)}
-                      disabled={removeItemMutation.isPending}
-                      data-testid={`button-remove-${item.id}`}
-                      className="text-red-600 hover:text-red-700 hover:bg-red-50 h-7 w-7 p-0"
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </Button>
                   </div>
                 </div>
 
