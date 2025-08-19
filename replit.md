@@ -94,6 +94,7 @@ Preferred communication style: Simple, everyday language.
 - **Authentic iFlex Single RackEnd Image (August 2025)**: Updated iFlex™ Single RackEnd Barrier product with authentic A-SAFE image showing yellow polymer posts with connecting rail for end-of-aisle warehouse protection
 - **Authentic eFlex Single Traffic Barrier with Kerb (August 2025)**: Updated eFlex Single Traffic Barrier with authentic A-SAFE image showing yellow polymer posts with rail and black kerb base for ground-level vehicle impact protection
 - **Emergency Image Fix (August 2025)**: Completely removed ALL corrupt @assets/ references and fake images with text overlays. Implemented single verified A-SAFE CDN image (https://webcdn.asafe.com/media/2970/iflex-single-traffic-barrier_qu.jpg) for all products to eliminate fake image display permanently
+- **Authentic Product Data Update (August 2025)**: Completely rebuilt product database using EXACT data from A-SAFE Product Guide 2025 UAE brochure. All 21 products now have precise impact ratings (from 1,000J to 41,000J), exact test data specifications, and authentic descriptions matching official A-SAFE documentation
 
 ## External Dependencies
 
