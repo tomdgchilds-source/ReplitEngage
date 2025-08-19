@@ -63,7 +63,7 @@ const seedProducts = [
       application: "Segregate heavy duty vehicles, protect buildings and machinery",
       features: "Define and defend vehicle routes, control traffic movement"
     }),
-    imageUrl: "/attached_assets/IMG_8947_1755631830861.webp" // AUTHENTIC USER PROVIDED IMAGE
+    imageUrl: null // NO IMAGE - awaiting fresh authentic images from user
   },
   {
     name: "iFlex Single Traffic Barrier", 
@@ -251,7 +251,7 @@ const seedProducts = [
       testData: "30,200 Joules - 12.1 Tonne vehicle at 8 Km/h",
       application: "Protect vulnerable racking, absorb repeat impacts"
     }),
-    imageUrl: "/attached_assets/IMG_8946_1755631684698.webp" // AUTHENTIC USER PROVIDED IMAGE
+    imageUrl: null // NO IMAGE - awaiting fresh authentic images from user
   },
   {
     name: "RackGuard Rack Leg Protector",
@@ -265,7 +265,7 @@ const seedProducts = [
       material: "MEMAPLEX advanced polymer",
       features: "Front, side and scrape impact protection"
     }),
-    imageUrl: "/attached_assets/IMG_8944_1755632142306.webp" // AUTHENTIC USER PROVIDED IMAGE
+    imageUrl: null // NO IMAGE - awaiting fresh authentic images from user
   },
 
   // BOLLARDS - From brochure pages 10-11
