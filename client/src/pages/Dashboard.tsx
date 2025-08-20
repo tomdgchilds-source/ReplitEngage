@@ -256,39 +256,7 @@ export default function Dashboard() {
           </Card>
         </div>
 
-        {/* Recent Calculations */}
-        {calculations && calculations.length > 0 && (
-          <Card className="mt-6">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Calculator className="h-5 w-5" />
-                Recent Impact Calculations
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {calculations.slice(0, 3).map((calc: any) => (
-                  <div key={calc.id} className="flex items-center justify-between p-3 border rounded-lg">
-                    <div>
-                      <p className="font-semibold text-black">
-                        {Math.round(calc.kineticEnergy).toLocaleString()} J
-                      </p>
-                      <p className="text-sm text-gray-600">
-                        {Math.round(parseFloat(calc.vehicleMass) + parseFloat(calc.loadMass)).toLocaleString()}kg total mass @ {calc.speed} {calc.speedUnit} ({calc.impactAngle}°)
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        {new Date(calc.createdAt).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <Button variant="outline" size="sm" asChild>
-                      <Link href="/calculator">Recalculate</Link>
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
+        
 
         {/* Recent Quote Requests */}
         {Array.isArray(quoteRequests) && quoteRequests.length > 0 && (
