@@ -139,37 +139,7 @@ export default function Dashboard() {
         </div>
 
         {/* Stats Cards - Compressed Layout */}
-        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-          <Card className="hover:shadow-lg transition-shadow">
-            <CardContent className="p-3">
-              <div className="flex flex-col items-center text-center">
-                <div className="p-2 bg-yellow-400 rounded-full mb-2">
-                  <ShoppingCart className="h-4 w-4 text-black" />
-                </div>
-                <p className="text-gray-600 text-xs">Active Orders</p>
-                <p className="text-xl font-bold text-black" data-testid="stat-active-orders">
-                  {activeOrders.length}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="hover:shadow-lg transition-shadow">
-            <CardContent className="p-3">
-              <div className="flex flex-col items-center text-center">
-                <div className="p-2 bg-green-500 rounded-full mb-2">
-                  <CheckCircle className="h-4 w-4 text-white" />
-                </div>
-                <p className="text-gray-600 text-xs">Completed Orders</p>
-                <p className="text-xl font-bold text-black" data-testid="stat-completed-orders">
-                  {completedOrders.length}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-
-
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
           <Card className="hover:shadow-lg transition-shadow">
             <CardContent className="p-3">
               <div className="flex flex-col items-center text-center">
