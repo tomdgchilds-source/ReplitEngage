@@ -258,39 +258,7 @@ export default function Dashboard() {
 
         
 
-        {/* Recent Quote Requests */}
-        {Array.isArray(quoteRequests) && quoteRequests.length > 0 && (
-          <Card className="mt-6">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FileText className="h-5 w-5" />
-                Recent Quote Requests
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="max-h-64 overflow-y-auto space-y-3">
-                {(Array.isArray(quoteRequests) ? quoteRequests : []).slice(0, 10).map((quote: QuoteRequest) => (
-                  <div key={quote.id} className="flex items-center justify-between p-3 border rounded-lg">
-                    <div className="flex-1">
-                      <p className="font-semibold text-black">
-                        {quote.productName}
-                      </p>
-                      <p className="text-sm text-gray-600">
-                        Quantity: {quote.quantity} • Method: {quote.requestMethod}
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        {quote.createdAt ? new Date(quote.createdAt).toLocaleDateString() : 'N/A'}
-                      </p>
-                    </div>
-                    <Badge variant="secondary">
-                      {quote.requestMethod === 'whatsapp' ? 'WhatsApp' : 'Email'}
-                    </Badge>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        )}
+        
       </div>
       
       {/* Quote Request Modal */}
