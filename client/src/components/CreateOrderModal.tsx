@@ -54,6 +54,7 @@ export function CreateOrderModal({
       return apiRequest("/api/orders", "POST", orderData);
     },
     onSuccess: (data: any) => {
+      console.log('Order creation response:', data);
       queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
       toast({
         title: "Order Form Created",
@@ -61,6 +62,7 @@ export function CreateOrderModal({
       });
       
       // Redirect to the order form page
+      console.log('Redirecting to order form with ID:', data.id);
       setLocation(`/order-form/${data.id}`);
       onClose();
       resetForm();

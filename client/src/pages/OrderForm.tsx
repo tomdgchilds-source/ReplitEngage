@@ -60,6 +60,7 @@ interface OrderFormData {
 
 export function OrderForm() {
   const { id } = useParams();
+  console.log('OrderForm ID from useParams:', id);
   const { formatPrice } = useCurrency();
   const { toast } = useToast();
   const [technicalSignature, setTechnicalSignature] = useState("");
@@ -77,10 +78,12 @@ export function OrderForm() {
     }
   }, [id]);
 
-  const { data: orderData, isLoading } = useQuery<OrderFormData>({
+  const { data: orderData, isLoading, error } = useQuery<OrderFormData>({
     queryKey: ["/api/orders", id],
     enabled: !!id,
   });
+  
+  console.log('Query enabled:', !!id, 'isLoading:', isLoading, 'error:', error, 'data:', orderData);
 
   const signOrderMutation = useMutation({
     mutationFn: async (signatureData: any) => {

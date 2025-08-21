@@ -372,6 +372,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       const order = await storage.createOrder(orderData);
+      console.log('Created order:', order);
       res.json(order);
     } catch (error) {
       console.error("Error creating order:", error);
