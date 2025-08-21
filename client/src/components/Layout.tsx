@@ -33,8 +33,8 @@ export function Layout({ children }: LayoutProps) {
   const navigation = [
     { name: "Profile", href: "/profile", icon: User },
     { name: "Dashboard", href: "/", icon: Home },
-    { name: "Products", href: "/products", icon: Package },
     { name: "Calculator", href: "/calculator", icon: Calculator },
+    { name: "Products", href: "/products", icon: Package },
     { name: "Case Studies", href: "/case-studies", icon: FileText },
     { name: "Resources", href: "/resources", icon: Download },
     { name: "Cart", href: "/cart", icon: ShoppingCart },
