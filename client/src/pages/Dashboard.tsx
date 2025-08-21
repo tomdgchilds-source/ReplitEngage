@@ -15,7 +15,7 @@ import {
   Package,
   FileText
 } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { isUnauthorizedError } from "../lib/authUtils";
 import { Cart } from "@/components/Cart";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
@@ -27,6 +27,7 @@ export default function Dashboard() {
   const { toast } = useToast();
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [quoteListModalOpen, setQuoteListModalOpen] = useState(false);
+  const [, setLocation] = useLocation();
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -131,7 +132,7 @@ export default function Dashboard() {
         {/* Welcome Section */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-black mb-2" data-testid="welcome-title">
-            Welcome back, {user?.firstName}!
+            Welcome back, {(user as any)?.firstName || 'User'}!
           </h1>
           <p className="text-gray-600">
             Here's an overview of your A-SAFE account and recent activity.
@@ -140,7 +141,11 @@ export default function Dashboard() {
 
         {/* Stats Cards - Compressed Layout */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
-          <Card className="hover:shadow-lg transition-shadow">
+          <Card 
+            className="hover:shadow-lg transition-shadow cursor-pointer"
+            onClick={() => setLocation('/calculations-history')}
+            data-testid="card-impact-calculations"
+          >
             <CardContent className="p-3">
               <div className="flex flex-col items-center text-center">
                 <div className="p-2 bg-purple-500 rounded-full mb-2">
@@ -150,6 +155,7 @@ export default function Dashboard() {
                 <p className="text-xl font-bold text-black" data-testid="stat-calculations">
                   {Array.isArray(calculations) ? calculations.length : 0}
                 </p>
+                <p className="text-xs text-purple-600">Click to view</p>
               </div>
             </CardContent>
           </Card>
