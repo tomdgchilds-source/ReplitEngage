@@ -19,6 +19,7 @@ import Profile from "@/pages/Profile";
 import Admin from "@/pages/Admin";
 import Cart from "@/pages/Cart";
 import CalculationsHistory from "@/pages/CalculationsHistory";
+import { OrderForm } from "@/pages/OrderForm";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -42,6 +43,7 @@ function Router() {
           <Route path="/case-studies" component={CaseStudies} />
           <Route path="/resources" component={Resources} />
           <Route path="/cart" component={Cart} />
+          <Route path="/order-form" component={OrderForm} />
           <Route path="/contact" component={Contact} />
           <Route path="/profile" component={Profile} />
           <Route path="/admin" component={Admin} />

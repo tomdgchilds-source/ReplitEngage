@@ -438,23 +438,34 @@ export function Cart({ className }: CartProps) {
                     {cartItems.length} item{cartItems.length !== 1 ? 's' : ''} in cart
                   </div>
                 </div>
-                <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex flex-col gap-3">
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <Button 
+                      size="lg" 
+                      variant="outline"
+                      className="border-yellow-400 text-yellow-600 hover:bg-yellow-50" 
+                      data-testid="button-continue-shopping"
+                    >
+                      Continue Shopping
+                    </Button>
+                    <Button 
+                      size="lg" 
+                      className="bg-yellow-400 hover:bg-yellow-500 text-black font-semibold min-w-[160px]" 
+                      data-testid="button-avail-discounts"
+                      onClick={() => setDiscountModalOpen(true)}
+                      disabled={cartItems.length === 0}
+                    >
+                      Avail discounts
+                    </Button>
+                  </div>
                   <Button 
                     size="lg" 
-                    variant="outline"
-                    className="border-yellow-400 text-yellow-600 hover:bg-yellow-50" 
-                    data-testid="button-continue-shopping"
-                  >
-                    Continue Shopping
-                  </Button>
-                  <Button 
-                    size="lg" 
-                    className="bg-yellow-400 hover:bg-yellow-500 text-black font-semibold min-w-[160px]" 
-                    data-testid="button-avail-discounts"
-                    onClick={() => setDiscountModalOpen(true)}
+                    className="bg-green-600 hover:bg-green-700 text-white font-semibold w-full py-4 text-lg" 
+                    data-testid="button-create-order-form"
+                    onClick={() => window.open('/order-form', '_blank')}
                     disabled={cartItems.length === 0}
                   >
-                    Avail discounts
+                    Create Order Form
                   </Button>
                 </div>
               </div>
