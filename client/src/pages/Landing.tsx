@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Shield, Calculator, Package, FileText, Download, Users } from "lucide-react";
+import { Shield, Calculator, Package, FileText, Download, Users, Star, ExternalLink, MapPin, Mail, Phone } from "lucide-react";
 
 export default function Landing() {
   return (
@@ -154,12 +154,43 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Why A-SAFE Section */}
+      {/* About A-SAFE Section */}
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="text-3xl font-bold text-black mb-6">Why Choose A-SAFE?</h2>
+              <h2 className="text-3xl font-bold text-black mb-6">About A-SAFE</h2>
+              <p className="text-gray-700 mb-6 text-lg">
+                A-SAFE is the global leader in workplace safety solutions, protecting people, assets, and operations across 65+ countries. Our patented Memaplex™ technology and PAS 13 certified products have set the industry standard for nearly 40 years.
+              </p>
+              
+              {/* Google Maps Rating in About Section */}
+              <div className="bg-gray-50 p-4 rounded-lg mb-6">
+                <h3 className="font-semibold text-lg mb-3 flex items-center gap-2">
+                  <Star className="h-5 w-5 text-yellow-500" />
+                  Trusted by Our Customers
+                </h3>
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="flex items-center">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                    ))}
+                  </div>
+                  <span className="text-lg font-bold text-gray-800">5.0</span>
+                  <span className="text-gray-600">• Google Reviews</span>
+                </div>
+                <a 
+                  href="https://maps.app.goo.gl/55wf4FPkAe2NfKDHA?g_st=ipc" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 transition-colors font-medium"
+                >
+                  <span>See what our customers say</span>
+                  <ExternalLink className="h-4 w-4" />
+                </a>
+              </div>
+              
+              <h3 className="text-xl font-bold text-black mb-4">Why Choose A-SAFE?</h3>
               <div className="space-y-4">
                 <div className="flex items-start space-x-3">
                   <div className="w-6 h-6 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
@@ -244,10 +275,43 @@ export default function Landing() {
             <div>
               <h3 className="font-bold mb-4 text-yellow-400">A-SAFE Middle East</h3>
               <div className="space-y-2 text-sm">
-                <p>Office 220, Dubai South Business Park</p>
-                <p>Dubai, UAE</p>
-                <p>Phone: +971 4224 5678</p>
-                <p>Email: support@asafe.ae</p>
+                <div className="flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-yellow-400" />
+                  <div>
+                    <p>Office 220, Dubai South Business Park</p>
+                    <p>Dubai, UAE</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Phone className="h-4 w-4 text-yellow-400" />
+                  <p>+971 4224 5678</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Mail className="h-4 w-4 text-yellow-400" />
+                  <p>support@asafe.ae</p>
+                </div>
+                
+                {/* Google Maps Rating */}
+                <div className="mt-4 pt-3 border-t border-gray-500">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="flex items-center">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                      ))}
+                    </div>
+                    <span className="text-sm font-medium">5.0</span>
+                    <span className="text-xs text-gray-300">Google Reviews</span>
+                  </div>
+                  <a 
+                    href="https://maps.app.goo.gl/55wf4FPkAe2NfKDHA?g_st=ipc" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-yellow-400 hover:text-yellow-300 transition-colors text-sm"
+                  >
+                    <span>Visit us on Google Maps</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
               </div>
             </div>
             <div>
