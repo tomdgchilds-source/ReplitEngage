@@ -143,7 +143,7 @@ export function Layout({ children }: LayoutProps) {
         </div>
 
         <div className="container mx-auto px-4">
-          <div className="flex items-center h-16 w-full">
+          <div className="flex items-center h-16 w-full relative">
             {/* Logo */}
             <div className="flex items-center flex-shrink-0">
               <img 
@@ -160,7 +160,7 @@ export function Layout({ children }: LayoutProps) {
 
 
             {/* User Menu */}
-            <div className="flex items-center space-x-2 flex-shrink-0">
+            <div className="flex items-center space-x-2 flex-shrink-0 mr-2">
               {/* Mobile Menu - show only on small screens */}
               <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                 <SheetTrigger asChild className="sm:hidden">
@@ -175,7 +175,9 @@ export function Layout({ children }: LayoutProps) {
                 </SheetContent>
               </Sheet>
 
-              <CurrencySelector />
+              <div className="z-50">
+                <CurrencySelector />
+              </div>
 
               <div className="hidden sm:flex items-center space-x-2">
                 <User className="h-4 w-4" />

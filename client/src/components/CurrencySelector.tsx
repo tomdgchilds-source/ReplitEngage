@@ -18,13 +18,13 @@ export function CurrencySelector() {
       onValueChange={setCurrency}
       disabled={isLoading}
     >
-      <SelectTrigger className="w-32 h-8 text-sm" data-testid="select-currency">
+      <SelectTrigger className="w-36 h-10 text-sm border-2 border-gray-300 hover:border-yellow-400" data-testid="select-currency">
         <div className="flex items-center gap-2">
-          <Globe className="h-3 w-3" />
+          <Globe className="h-4 w-4 text-yellow-600" />
           <SelectValue />
         </div>
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent align="end" side="bottom" className="min-w-36">
         {CURRENCY_OPTIONS.map((currency) => (
           <SelectItem 
             key={currency.code} 
