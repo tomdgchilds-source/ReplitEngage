@@ -4,6 +4,7 @@ import express from "express";
 import path from "path";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { CurrencyService } from "./currencyService";
 import { 
   insertOrderSchema,
   insertProductSchema,
@@ -536,6 +537,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.error("Error creating case study:", error);
       res.status(500).json({ message: "Failed to create case study" });
+    }
+  });
+
+  // Currency exchange rate routes
+  app.get('/api/currency/rates', async (req, res) => {
+    try {
+      const currencyService = new CurrencyService();
+      const rates = await currencyService.getAllRatesFromAED();
+      res.json(rates);
+    } catch (error) {
+      console.error("Error fetching currency rates:", error);
+      res.status(500).json({ message: "Failed to fetch currency rates" });
     }
   });
 

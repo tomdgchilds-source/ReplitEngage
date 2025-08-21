@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { WhatsAppButton } from "./WhatsAppButton";
+import { CurrencySelector } from "@/components/CurrencySelector";
 
 interface LayoutProps {
   children: ReactNode;
@@ -173,6 +174,8 @@ export function Layout({ children }: LayoutProps) {
                   </div>
                 </SheetContent>
               </Sheet>
+
+              <CurrencySelector />
 
               <div className="hidden sm:flex items-center space-x-2">
                 <User className="h-4 w-4" />

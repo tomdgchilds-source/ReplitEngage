@@ -10,6 +10,7 @@ import {
   integer,
   boolean,
   real,
+  unique,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -350,6 +351,16 @@ export const userServiceSelections = pgTable("user_service_selections", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
+
+export const currencyRates = pgTable("currency_rates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  baseCurrency: varchar("base_currency", { length: 3 }).notNull().default("AED"),
+  targetCurrency: varchar("target_currency", { length: 3 }).notNull(),
+  rate: decimal("rate", { precision: 12, scale: 6 }).notNull(),
+  lastUpdated: timestamp("last_updated").defaultNow(),
+}, (table) => ({
+  uniqueCurrencyPair: unique().on(table.baseCurrency, table.targetCurrency),
+}));
 
 export const insertServiceCareOptionSchema = createInsertSchema(serviceCareOptions).omit({
   createdAt: true,
