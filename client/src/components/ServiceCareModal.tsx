@@ -162,6 +162,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                     ? getServiceColor(option.id)
                     : 'border-gray-200 hover:border-gray-300'
                 }`}
+                onClick={() => setSelectedService(option.id)}
               >
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
@@ -171,7 +172,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                         id={option.id}
                         data-testid={`radio-service-${option.id}`}
                       />
-                      <Label htmlFor={option.id} className="cursor-pointer">
+                      <Label htmlFor={option.id} className="cursor-pointer flex-1">
                         <div className="flex items-center gap-2">
                           {getServiceIcon(option.id)}
                           <CardTitle className="text-lg">{option.title}</CardTitle>
