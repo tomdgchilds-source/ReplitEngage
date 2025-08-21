@@ -9,6 +9,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Link } from "wouter";
 import { AddToCartModal } from "@/components/AddToCartModal";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import type { Product } from "@shared/schema";
 
 interface CalculationResult {
@@ -28,6 +29,7 @@ interface CalculationInputs {
 }
 
 export function VehicleImpactCalculator() {
+  const { formatPrice } = useCurrency();
   const [inputs, setInputs] = useState<CalculationInputs>({
     vehicleMass: 2000,
     loadMass: 500,
@@ -364,7 +366,7 @@ export function VehicleImpactCalculator() {
                             )}
                             {product.applications && Array.isArray(product.applications) && product.applications.length > 0 && (
                               <span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded">
-                                {String(product.applications[0])}
+                                {product.applications[0] as string}
                               </span>
                             )}
                           </div>
@@ -372,7 +374,7 @@ export function VehicleImpactCalculator() {
                         <div className="flex-shrink-0 flex flex-row md:flex-col items-center md:items-end gap-2 md:gap-2 md:min-w-[120px]">
                           {product.price && (
                             <p className="font-bold text-black text-lg">
-                              {product.currency} {product.price}
+                              {formatPrice(parseFloat(String(product.price)))}
                             </p>
                           )}
                           {product.imageUrl && (
@@ -384,7 +386,7 @@ export function VehicleImpactCalculator() {
                           )}
                           <div className="flex flex-col gap-2 w-full">
                             <AddToCartModal 
-                              product={product}
+                              product={product as any}
                               impactCalculationId={savedCalculationId}
                               calculationContext={result ? {
                                 vehicleMass: inputs.vehicleMass,

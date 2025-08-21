@@ -31,6 +31,7 @@ import {
   Wrench
 } from "lucide-react";
 import { format } from "date-fns";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import type { QuoteRequest, QuoteRequestItem, Product } from "@shared/schema";
 
 interface QuoteListModalProps {
@@ -44,6 +45,7 @@ interface QuoteItemsProps {
 }
 
 function QuoteItems({ quoteId, isExpanded }: QuoteItemsProps) {
+  const { formatPrice } = useCurrency();
   const { data: items = [], isLoading } = useQuery<QuoteRequestItem[]>({
     queryKey: [`/api/quote-requests/${quoteId}/items`],
     enabled: isExpanded && !!quoteId,
@@ -172,7 +174,7 @@ function QuoteItems({ quoteId, isExpanded }: QuoteItemsProps) {
         
         <div className="flex justify-between items-center font-semibold text-sm pt-2">
           <span>Total Quote Value:</span>
-          <span className="text-lg">AED {Math.round(totalValue).toLocaleString()}</span>
+          <span className="text-lg">{formatPrice(Math.round(totalValue))}</span>
         </div>
       </div>
     </div>

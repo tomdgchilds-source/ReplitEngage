@@ -26,6 +26,7 @@ export default function Products() {
   
   // Get authenticated user data for quote requests
   const { user } = useAuth();
+  const { formatPrice } = useCurrency();
 
   // If we have a product ID, fetch individual product, otherwise fetch all products
   const { data: products, isLoading, error } = useQuery({
@@ -190,7 +191,7 @@ export default function Products() {
                     </div>
                     <div>
                       <p className="font-semibold">Price:</p>
-                      <p className="text-green-600 font-bold">{individualProduct.currency} {individualProduct.price ? parseFloat(individualProduct.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A'}</p>
+                      <p className="text-green-600 font-bold">{individualProduct.price ? formatPrice(parseFloat(String(individualProduct.price))) : 'Contact for pricing'}</p>
                     </div>
                     {individualProduct.specifications && typeof individualProduct.specifications === 'object' && Object.entries(individualProduct.specifications as Record<string, string>).map(([key, value]) => (
                       <div key={key}>
