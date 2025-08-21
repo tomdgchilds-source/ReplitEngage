@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useParams } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { 
   FileText, 
   User, 
@@ -21,7 +22,15 @@ import {
   PenTool,
   Signature,
   Download,
-  CheckCircle
+  CheckCircle,
+  Share2,
+  Copy,
+  Calendar,
+  MapPin,
+  Truck,
+  Wrench,
+  Star,
+  Zap
 } from "lucide-react";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useToast } from "@/hooks/use-toast";
@@ -55,8 +64,18 @@ export function OrderForm() {
   const { toast } = useToast();
   const [technicalSignature, setTechnicalSignature] = useState("");
   const [commercialSignature, setCommercialSignature] = useState("");
+  const [technicalSignerName, setTechnicalSignerName] = useState("");
+  const [commercialSignerName, setCommercialSignerName] = useState("");
+  const [shareableUrl, setShareableUrl] = useState("");
   const technicalCanvasRef = useRef<HTMLCanvasElement>(null);
   const commercialCanvasRef = useRef<HTMLCanvasElement>(null);
+
+  // Generate shareable URL
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setShareableUrl(window.location.href);
+    }
+  }, [id]);
 
   const { data: orderData, isLoading } = useQuery<OrderFormData>({
     queryKey: ["/api/orders", id],
@@ -82,11 +101,14 @@ export function OrderForm() {
     },
   });
 
-  const handleSignature = (type: 'technical' | 'commercial', signature: string) => {
-    if (!signature.trim()) {
+  const handleSignature = (type: 'technical' | 'commercial') => {
+    const signature = type === 'technical' ? technicalSignature : commercialSignature;
+    const signerName = type === 'technical' ? technicalSignerName : commercialSignerName;
+
+    if (!signature.trim() || !signerName.trim()) {
       toast({
-        title: "Missing Signature",
-        description: "Please enter your signature",
+        title: "Missing Information",
+        description: "Please enter both your name and signature",
         variant: "destructive",
       });
       return;
@@ -95,14 +117,25 @@ export function OrderForm() {
     signOrderMutation.mutate({
       signatureType: type,
       signature: signature.trim(),
+      signerName: signerName.trim(),
       signedAt: new Date().toISOString(),
     });
 
     if (type === 'technical') {
       setTechnicalSignature("");
+      setTechnicalSignerName("");
     } else {
       setCommercialSignature("");
+      setCommercialSignerName("");
     }
+  };
+
+  const copyShareableUrl = () => {
+    navigator.clipboard.writeText(shareableUrl);
+    toast({
+      title: "Link Copied",
+      description: "Shareable order form link copied to clipboard",
+    });
   };
 
   const downloadPDF = () => {
@@ -151,23 +184,42 @@ export function OrderForm() {
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-4xl mx-auto p-4 space-y-6">
-        {/* Header */}
+        {/* Header with Shareable Link */}
         <Card>
           <CardHeader className="text-center">
             <div className="flex items-center justify-center gap-2 mb-4">
-              <img src="/api/placeholder/120/40" alt="A-SAFE Logo" className="h-10" />
+              <img src="/asafe-logo.jpeg" alt="A-SAFE Logo" className="h-10" />
             </div>
             <CardTitle className="text-2xl font-bold text-gray-900">
               ORDER FORM
             </CardTitle>
-            <div className="flex justify-between items-center mt-4">
+            <div className="flex flex-col sm:flex-row justify-between items-center mt-4 gap-4">
               <Badge variant="outline" className="text-lg px-4 py-2">
                 Order #{orderData.orderNumber}
               </Badge>
-              <Button onClick={downloadPDF} variant="outline" size="sm">
-                <Download className="h-4 w-4 mr-2" />
-                Download PDF
-              </Button>
+              <div className="flex gap-2">
+                <Button onClick={copyShareableUrl} variant="outline" size="sm">
+                  <Share2 className="h-4 w-4 mr-2" />
+                  Share Link
+                </Button>
+                <Button onClick={downloadPDF} variant="outline" size="sm">
+                  <Download className="h-4 w-4 mr-2" />
+                  Download PDF
+                </Button>
+              </div>
+            </div>
+            <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+              <Label className="text-sm font-medium text-blue-800">Shareable Order Form URL:</Label>
+              <div className="flex items-center gap-2 mt-1">
+                <Input 
+                  value={shareableUrl} 
+                  readOnly 
+                  className="text-sm bg-white border-blue-200"
+                />
+                <Button onClick={copyShareableUrl} size="sm" variant="outline">
+                  <Copy className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </CardHeader>
         </Card>
@@ -272,35 +324,73 @@ export function OrderForm() {
           <CardContent>
             <div className="space-y-4">
               {orderData.items.map((item: any, index: number) => (
-                <div key={index} className="border rounded-lg p-4">
-                  <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-medium text-lg">{item.productName}</h3>
-                    <Badge variant="outline">{item.category}</Badge>
+                <div key={index} className="border rounded-lg p-4 bg-white">
+                  <div className="flex gap-4">
+                    {/* Product Image */}
+                    <div className="flex-shrink-0">
+                      <img 
+                        src={item.imageUrl || '/api/placeholder/120/120'} 
+                        alt={item.productName}
+                        className="w-24 h-24 object-cover rounded-lg border"
+                      />
+                    </div>
+                    
+                    {/* Product Details */}
+                    <div className="flex-1">
+                      <div className="flex justify-between items-start mb-2">
+                        <h3 className="font-medium text-lg">{item.productName}</h3>
+                        <Badge variant="outline">{item.category}</Badge>
+                      </div>
+                      
+                      {/* Product Specifications */}
+                      <div className="mb-3 p-2 bg-gray-50 rounded">
+                        <Label className="text-gray-500 text-sm">Specifications:</Label>
+                        <div className="grid grid-cols-2 gap-2 text-sm mt-1">
+                          <div>Impact Rating: <span className="font-medium">{item.impactRating}J</span></div>
+                          <div>Material: <span className="font-medium">Memaplex™</span></div>
+                          <div>Height: <span className="font-medium">{item.dimensions?.height || 'Standard'}</span></div>
+                          <div>Length: <span className="font-medium">{item.dimensions?.length || 'Variable'}</span></div>
+                        </div>
+                      </div>
+                      
+                      {/* Pricing Details */}
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                        <div>
+                          <Label className="text-gray-500">Quantity</Label>
+                          <p className="font-medium">{item.quantity} {item.pricingType === 'linear_meter' ? 'm' : 'units'}</p>
+                        </div>
+                        <div>
+                          <Label className="text-gray-500">Unit Price</Label>
+                          <p className="font-medium">{formatPrice(item.unitPrice)}</p>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Label className="text-gray-500">Delivery</Label>
+                          {item.requiresDelivery && <Truck className="h-3 w-3 text-green-600" />}
+                          <p className="text-xs">{item.requiresDelivery ? 'Included' : 'Not required'}</p>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Label className="text-gray-500">Installation</Label>
+                          {item.requiresInstallation && <Wrench className="h-3 w-3 text-blue-600" />}
+                          <p className="text-xs">{item.requiresInstallation ? 'Included' : 'Not required'}</p>
+                        </div>
+                      </div>
+                      
+                      <div className="mt-2 pt-2 border-t flex justify-between items-center">
+                        <div>
+                          {item.applicationArea && (
+                            <div>
+                              <Label className="text-gray-500 text-sm">Application Area:</Label>
+                              <p className="text-sm font-medium">{item.applicationArea}</p>
+                            </div>
+                          )}
+                        </div>
+                        <div className="text-right">
+                          <Label className="text-gray-500 text-sm">Item Total</Label>
+                          <p className="text-lg font-bold text-green-600">{formatPrice(item.totalPrice)}</p>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
-                    <div>
-                      <Label className="text-gray-500">Quantity</Label>
-                      <p>{item.quantity} {item.pricingType === 'linear_meter' ? 'm' : 'units'}</p>
-                    </div>
-                    <div>
-                      <Label className="text-gray-500">Unit Price</Label>
-                      <p>{formatPrice(item.unitPrice)}</p>
-                    </div>
-                    <div>
-                      <Label className="text-gray-500">Impact Rating</Label>
-                      <p>{item.impactRating}J</p>
-                    </div>
-                    <div>
-                      <Label className="text-gray-500">Total</Label>
-                      <p className="font-medium">{formatPrice(item.totalPrice)}</p>
-                    </div>
-                  </div>
-                  {item.applicationArea && (
-                    <div className="mt-2">
-                      <Label className="text-gray-500">Application Area</Label>
-                      <p>{item.applicationArea}</p>
-                    </div>
-                  )}
                 </div>
               ))}
             </div>
@@ -417,9 +507,19 @@ export function OrderForm() {
                       rows={2}
                     />
                   </div>
+                  <div>
+                    <Label htmlFor="technical-signer-name">Signer Name</Label>
+                    <Input
+                      id="technical-signer-name"
+                      value={technicalSignerName}
+                      onChange={(e) => setTechnicalSignerName(e.target.value)}
+                      placeholder="Enter your full name"
+                      className="mb-2"
+                    />
+                  </div>
                   <Button 
-                    onClick={() => handleSignature('technical', technicalSignature)}
-                    disabled={!technicalSignature.trim() || signOrderMutation.isPending}
+                    onClick={() => handleSignature('technical')}
+                    disabled={!technicalSignature.trim() || !technicalSignerName.trim() || signOrderMutation.isPending}
                     className="w-full"
                   >
                     Sign Technical Approval
@@ -467,9 +567,19 @@ export function OrderForm() {
                       rows={2}
                     />
                   </div>
+                  <div>
+                    <Label htmlFor="commercial-signer-name">Signer Name</Label>
+                    <Input
+                      id="commercial-signer-name"
+                      value={commercialSignerName}
+                      onChange={(e) => setCommercialSignerName(e.target.value)}
+                      placeholder="Enter your full name"
+                      className="mb-2"
+                    />
+                  </div>
                   <Button 
-                    onClick={() => handleSignature('commercial', commercialSignature)}
-                    disabled={!commercialSignature.trim() || signOrderMutation.isPending}
+                    onClick={() => handleSignature('commercial')}
+                    disabled={!commercialSignature.trim() || !commercialSignerName.trim() || signOrderMutation.isPending}
                     className="w-full"
                   >
                     Sign Commercial Approval
@@ -480,10 +590,63 @@ export function OrderForm() {
           </CardContent>
         </Card>
 
+        {/* A-SAFE Contact Information */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Building className="h-5 w-5" />
+              A-SAFE Middle East Contact
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div className="flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-yellow-600" />
+                <div>
+                  <p className="font-medium">Dubai Office</p>
+                  <p>Office 220, Dubai South Business Park, Dubai, UAE</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Phone className="h-4 w-4 text-yellow-600" />
+                <div>
+                  <p className="font-medium">Phone</p>
+                  <p>+971 4884 2422</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Mail className="h-4 w-4 text-yellow-600" />
+                <div>
+                  <p className="font-medium">Email</p>
+                  <p>support@asafe.ae</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Star className="h-4 w-4 text-yellow-500" />
+                <div>
+                  <p className="font-medium">5.0 ⭐ Google Reviews</p>
+                  <a 
+                    href="https://maps.app.goo.gl/55wf4FPkAe2NfKDHA?g_st=ipc" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-blue-600 hover:underline"
+                  >
+                    View on Google Maps
+                  </a>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Footer */}
         <Card>
           <CardContent className="text-center py-6 text-gray-500">
-            <p>This order form was generated by A-SAFE ENGAGE</p>
+            <div className="flex items-center justify-center gap-2 mb-2">
+              <img src="/asafe-logo.jpeg" alt="A-SAFE Logo" className="h-6" />
+              <p className="font-medium">A-SAFE ENGAGE Portal</p>
+            </div>
+            <p className="text-sm">This order form was generated on {new Date().toLocaleDateString()}</p>
             <p className="text-sm">For inquiries, please contact your A-SAFE representative</p>
           </CardContent>
         </Card>
