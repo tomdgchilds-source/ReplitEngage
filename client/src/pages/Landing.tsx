@@ -284,7 +284,7 @@ export default function Landing() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Phone className="h-4 w-4 text-yellow-400" />
-                  <p>+971 4224 5678</p>
+                  <p>+971 4884 2422</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Mail className="h-4 w-4 text-yellow-400" />

@@ -121,10 +121,10 @@ export default function Contact() {
                   <div>
                     <h3 className="font-semibold text-black mb-1">Phone</h3>
                     <a 
-                      href="tel:+97142245678" 
+                      href="tel:+97148842422" 
                       className="text-yellow-600 hover:text-yellow-700 transition-colors"
                     >
-                      +971 4224 5678
+                      +971 4884 2422
                     </a>
                   </div>
                 </div>
@@ -178,9 +178,8 @@ export default function Contact() {
                   <div>
                     <h3 className="font-semibold text-black mb-1">Business Hours</h3>
                     <div className="text-gray-600 text-sm space-y-1">
-                      <p>Sunday - Thursday: 8:00 AM - 6:00 PM</p>
-                      <p>Friday: 8:00 AM - 12:00 PM</p>
-                      <p>Saturday: Closed</p>
+                      <p>Monday - Friday: 8:30 AM - 5:30 PM</p>
+                      <p>Saturday - Sunday: Closed</p>
                       <p className="text-xs text-gray-500 mt-2">Gulf Standard Time (GST)</p>
                     </div>
                   </div>
@@ -232,7 +231,7 @@ export default function Contact() {
                   data-testid="phone-contact"
                 >
                   <a 
-                    href="tel:+97142245678"
+                    href="tel:+97148842422"
                     className="flex items-center justify-center gap-2"
                   >
                     <Phone className="h-4 w-4" />
