@@ -34,6 +34,7 @@ interface CartItem {
   impactRating?: number;
   impactCalculationId?: string;
   calculationContext?: {
+    operatingZone?: string;
     vehicleMass: number | string;
     loadMass: number | string;
     speed: number | string;
@@ -350,6 +351,12 @@ export function Cart({ className }: CartProps) {
                                     <Calculator className="h-3 w-3 text-green-600" />
                                     <span className="text-xs font-medium text-green-800">Linked Impact Test</span>
                                   </div>
+                                  {item.calculationContext.operatingZone && (
+                                    <div className="mb-2 p-1.5 bg-blue-50 border border-blue-200 rounded text-xs">
+                                      <span className="font-medium text-blue-800">📍 Operating Zone:</span>
+                                      <span className="text-blue-700 ml-1">{item.calculationContext.operatingZone}</span>
+                                    </div>
+                                  )}
                                   <div className="grid grid-cols-2 gap-1 text-xs text-green-700">
                                     <div>
                                       <span className="font-medium">{Math.round(item.calculationContext.kineticEnergy).toLocaleString()}J</span> Energy

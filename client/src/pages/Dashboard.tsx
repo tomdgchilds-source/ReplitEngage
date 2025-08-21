@@ -262,6 +262,11 @@ export default function Dashboard() {
                       <p className="font-semibold text-black">
                         {Math.round(calc.kineticEnergy).toLocaleString()} J
                       </p>
+                      {calc.operatingZone && (
+                        <p className="text-sm text-blue-700 font-medium mb-1">
+                          📍 {calc.operatingZone}
+                        </p>
+                      )}
                       <p className="text-sm text-gray-600">
                         {Math.round(parseFloat(calc.vehicleMass) + parseFloat(calc.loadMass)).toLocaleString()}kg total mass @ {calc.speed} {calc.speedUnit} ({calc.impactAngle}°)
                       </p>

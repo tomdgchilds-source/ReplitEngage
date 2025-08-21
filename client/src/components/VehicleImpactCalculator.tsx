@@ -21,6 +21,7 @@ interface CalculationResult {
 }
 
 interface CalculationInputs {
+  operatingZone: string;
   vehicleMass: number | string;
   loadMass: number | string;
   speed: number | string;
@@ -31,6 +32,7 @@ interface CalculationInputs {
 export function VehicleImpactCalculator() {
   const { formatPrice } = useCurrency();
   const [inputs, setInputs] = useState<CalculationInputs>({
+    operatingZone: "",
     vehicleMass: 2000,
     loadMass: 500,
     speed: 5,
@@ -62,7 +64,13 @@ export function VehicleImpactCalculator() {
   });
 
   const calculateImpact = () => {
-    const { vehicleMass, loadMass, speed, speedUnit, impactAngle } = inputs;
+    const { operatingZone, vehicleMass, loadMass, speed, speedUnit, impactAngle } = inputs;
+
+    // Validate operating zone is provided
+    if (!operatingZone.trim()) {
+      alert("Operating zone is required for impact calculations");
+      return;
+    }
 
     // Convert inputs to numbers and validate
     const vehicleMassNum = typeof vehicleMass === 'string' ? parseFloat(vehicleMass) : vehicleMass;
@@ -105,6 +113,7 @@ export function VehicleImpactCalculator() {
 
     // Save calculation for logged-in users
     saveCalculation.mutate({
+      operatingZone: operatingZone,
       vehicleMass: vehicleMassNum.toString(),
       loadMass: loadMassNum.toString(),
       speed: speedNum.toString(),
@@ -169,6 +178,23 @@ export function VehicleImpactCalculator() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="operatingZone" className="text-gray-700 font-semibold">
+                Operating Zone *
+              </Label>
+              <Input
+                id="operatingZone"
+                type="text"
+                value={inputs.operatingZone}
+                onChange={(e) => handleInputChange("operatingZone", e.target.value)}
+                className="focus:ring-yellow-400 focus:border-yellow-400"
+                data-testid="input-operating-zone"
+                placeholder="e.g., Warehouse Loading Bay, Production Line A, Parking Area 2"
+                required
+              />
+              <p className="text-sm text-gray-500 mt-1">Specify the exact location/zone where protection is needed</p>
+            </div>
+
             <div>
               <Label htmlFor="vehicleMass" className="text-gray-700 font-semibold">
                 Vehicle Mass (kg)
@@ -270,6 +296,13 @@ export function VehicleImpactCalculator() {
                     {Math.round(result.kineticEnergy).toLocaleString()} J
                   </div>
                   <p className="text-gray-600">Kinetic Energy Required</p>
+                </div>
+
+                <div className="mb-4">
+                  <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
+                    <p className="font-semibold text-sm text-blue-800">Operating Zone:</p>
+                    <p className="text-blue-700" data-testid="result-operating-zone">{inputs.operatingZone}</p>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 text-sm">
@@ -389,6 +422,7 @@ export function VehicleImpactCalculator() {
                               product={product as any}
                               impactCalculationId={savedCalculationId}
                               calculationContext={result ? {
+                                operatingZone: inputs.operatingZone,
                                 vehicleMass: inputs.vehicleMass,
                                 loadMass: inputs.loadMass,
                                 speed: inputs.speed,

@@ -132,6 +132,7 @@ export const faqs = pgTable("faqs", {
 export const impactCalculations = pgTable("impact_calculations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id),
+  operatingZone: varchar("operating_zone").notNull(), // Mandatory operating zone field
   vehicleMass: decimal("vehicle_mass", { precision: 8, scale: 2 }).notNull(),
   loadMass: decimal("load_mass", { precision: 8, scale: 2 }).notNull(),
   speed: decimal("speed", { precision: 6, scale: 2 }).notNull(),
