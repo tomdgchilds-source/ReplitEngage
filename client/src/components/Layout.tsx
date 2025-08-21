@@ -202,7 +202,7 @@ export function Layout({ children }: LayoutProps) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 pt-[104px]">
+      <main className="flex-1 pt-16 md:pt-20">
         {children}
       </main>
 
