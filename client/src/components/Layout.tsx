@@ -102,7 +102,7 @@ export function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white text-black shadow-lg sticky-header z-40">
+      <header className="bg-white text-black shadow-lg fixed top-0 left-0 right-0 z-40">
         {/* Desktop Navigation - positioned above main header on laptop and larger screens */}
         <div className="hidden md:flex justify-center bg-gray-100 px-4 py-1 shadow-sm">
           <nav className="flex space-x-1">
@@ -202,7 +202,7 @@ export function Layout({ children }: LayoutProps) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1">
+      <main className="flex-1 pt-[104px]">
         {children}
       </main>
 

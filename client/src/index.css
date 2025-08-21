@@ -74,14 +74,15 @@
   }
 }
 
-/* Fix for sticky header duplication during scroll */
+/* Header positioning fix */
 @layer utilities {
-  .sticky-header {
-    position: sticky;
+  .header-fixed {
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
     transform: translateZ(0);
     backface-visibility: hidden;
-    will-change: transform;
   }
 }
 
