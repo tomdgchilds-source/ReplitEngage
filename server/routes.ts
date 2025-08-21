@@ -299,20 +299,130 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/orders/:id', isAuthenticated, async (req: any, res) => {
+  // Create order form route
+  app.post('/api/orders', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { 
+        cartItems, 
+        isForUser, 
+        servicePackage, 
+        discountOptions, 
+        impactCalculationId,
+        customerName,
+        customerJobTitle,
+        customerCompany,
+        customerMobile,
+        customerEmail
+      } = req.body;
+
+      // Generate order number
+      const orderNumber = `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 5).toUpperCase()}`;
+
+      // Calculate total amount
+      const productTotal = cartItems.reduce((sum: number, item: any) => sum + item.totalPrice, 0);
+      
+      // Calculate delivery costs
+      const deliveryTotal = cartItems
+        .filter((item: any) => item.requiresDelivery)
+        .reduce((sum: number, item: any) => sum + (item.totalPrice * 0.096271916), 0);
+      
+      // Calculate installation costs
+      const installationTotal = cartItems
+        .filter((item: any) => item.requiresInstallation)
+        .reduce((sum: number, item: any) => sum + (item.totalPrice * 0.235679237), 0);
+      
+      // Calculate service package cost
+      let servicePackageCost = 0;
+      if (servicePackage && servicePackage.chargeable && servicePackage.value) {
+        const percentageMatch = servicePackage.value.match(/(\d+(?:\.\d+)?)%/);
+        if (percentageMatch) {
+          const percentage = parseFloat(percentageMatch[1]);
+          servicePackageCost = productTotal * (percentage / 100);
+        }
+      }
+
+      // Calculate discount amount
+      const totalDiscountPercent = discountOptions.reduce((sum: number, discount: any) => {
+        return sum + (discount.discountPercent || 0);
+      }, 0);
+      
+      const appliedDiscountPercent = Math.min(totalDiscountPercent, 20);
+      const subtotal = productTotal + deliveryTotal + installationTotal + servicePackageCost;
+      const discountAmount = subtotal * (appliedDiscountPercent / 100);
+      const totalAmount = Math.max(subtotal - discountAmount, 0);
+
+      const orderData = {
+        userId,
+        orderNumber,
+        totalAmount,
+        currency: 'AED',
+        items: cartItems,
+        isForUser,
+        servicePackage,
+        discountOptions,
+        impactCalculationId,
+        ...(isForUser ? {} : {
+          customerName,
+          customerJobTitle,
+          customerCompany,
+          customerMobile,
+          customerEmail
+        })
+      };
+
+      const order = await storage.createOrder(orderData);
+      res.json(order);
+    } catch (error) {
+      console.error("Error creating order:", error);
+      res.status(500).json({ message: "Failed to create order" });
+    }
+  });
+
+  // Sign order route
+  app.post('/api/orders/:id/sign', async (req: any, res) => {
+    try {
+      const { signatureType, signature, signedAt } = req.body;
+      const orderId = req.params.id;
+
+      const signatureData = {
+        signed: true,
+        signature,
+        signedAt
+      };
+
+      if (signatureType === 'technical') {
+        await storage.updateOrder(orderId, { technicalSignature: signatureData });
+      } else if (signatureType === 'commercial') {
+        await storage.updateOrder(orderId, { commercialSignature: signatureData });
+      } else {
+        return res.status(400).json({ message: "Invalid signature type" });
+      }
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error signing order:", error);
+      res.status(500).json({ message: "Failed to sign order" });
+    }
+  });
+
+  app.get('/api/orders/:id', async (req: any, res) => {
     try {
       const order = await storage.getOrder(req.params.id);
       if (!order) {
         return res.status(404).json({ message: "Order not found" });
       }
       
-      // Check if user owns this order
-      const userId = req.user.claims.sub;
-      if (order.userId !== userId) {
-        return res.status(403).json({ message: "Access denied" });
-      }
+      // Include related data for order form display
+      const orderWithDetails = {
+        ...order,
+        user: order.isForUser ? await storage.getUser(order.userId) : null,
+        impactCalculation: order.impactCalculationId 
+          ? await storage.getImpactCalculation(order.impactCalculationId)
+          : null
+      };
       
-      res.json(order);
+      res.json(orderWithDetails);
     } catch (error) {
       console.error("Error fetching order:", error);
       res.status(500).json({ message: "Failed to fetch order" });

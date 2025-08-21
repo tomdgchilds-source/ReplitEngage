@@ -52,11 +52,26 @@ export const orders = pgTable("orders", {
   orderNumber: varchar("order_number").notNull().unique(),
   status: varchar("status").notNull().default("pending"), // pending, processing, shipped, delivered, cancelled
   totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
-  currency: varchar("currency").notNull().default("SAR"),
+  currency: varchar("currency").notNull().default("AED"),
   orderDate: timestamp("order_date").defaultNow(),
   deliveryDate: timestamp("delivery_date"),
   items: jsonb("items").notNull(), // Array of order items
   notes: text("notes"),
+  // Customer information (can be different from user if order is for someone else)
+  isForUser: boolean("is_for_user").notNull().default(true),
+  customerName: varchar("customer_name"),
+  customerJobTitle: varchar("customer_job_title"),
+  customerCompany: varchar("customer_company"),
+  customerMobile: varchar("customer_mobile"),
+  customerEmail: varchar("customer_email"),
+  // Service and discount information
+  servicePackage: jsonb("service_package"),
+  discountOptions: jsonb("discount_options"),
+  // Impact calculation data
+  impactCalculationId: varchar("impact_calculation_id").references(() => impactCalculations.id),
+  // Signature tracking
+  technicalSignature: jsonb("technical_signature"), // {signed: boolean, signedAt: timestamp, signedBy: string}
+  commercialSignature: jsonb("commercial_signature"), // {signed: boolean, signedAt: timestamp, signedBy: string}
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

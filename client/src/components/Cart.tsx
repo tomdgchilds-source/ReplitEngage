@@ -10,6 +10,7 @@ import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Ca
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import { DiscountModal } from "@/components/DiscountModal";
 import { ServiceCareModal } from "@/components/ServiceCareModal";
+import { CreateOrderModal } from "@/components/CreateOrderModal";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -55,6 +56,7 @@ export function Cart({ className }: CartProps) {
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [discountModalOpen, setDiscountModalOpen] = useState(false);
   const [serviceCareModalOpen, setServiceCareModalOpen] = useState(false);
+  const [createOrderModalOpen, setCreateOrderModalOpen] = useState(false);
   const [editingQuantity, setEditingQuantity] = useState<{[key: string]: string}>({});
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -634,7 +636,7 @@ export function Cart({ className }: CartProps) {
                     size="lg" 
                     className="bg-green-600 hover:bg-green-700 text-white font-semibold w-full py-4 text-lg" 
                     data-testid="button-create-order-form"
-                    onClick={() => window.open('/order-form', '_blank')}
+                    onClick={() => setCreateOrderModalOpen(true)}
                     disabled={cartItems.length === 0}
                   >
                     Create Order Form
@@ -667,6 +669,17 @@ export function Cart({ className }: CartProps) {
       isOpen={serviceCareModalOpen}
       onClose={() => setServiceCareModalOpen(false)}
       user={user as any}
+    />
+    
+    {/* Create Order Modal */}
+    <CreateOrderModal
+      isOpen={createOrderModalOpen}
+      onClose={() => setCreateOrderModalOpen(false)}
+      user={user as any}
+      cartItems={cartItems}
+      userServiceSelection={userServiceSelection}
+      userDiscountSelections={userDiscountSelections}
+      impactCalculationId={cartItems.find(item => item.impactCalculationId)?.impactCalculationId}
     />
     </>
   );

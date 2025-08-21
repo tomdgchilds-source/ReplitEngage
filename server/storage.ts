@@ -60,6 +60,7 @@ export interface IStorage {
   getOrder(id: string): Promise<Order | undefined>;
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrder(id: string, updates: Partial<InsertOrder>): Promise<Order>;
+  updateOrder(id: string, updates: Partial<InsertOrder>): Promise<Order>;
   
   // Product operations
   getProducts(filters?: { category?: string; industry?: string; search?: string }): Promise<Product[]>;
@@ -94,6 +95,7 @@ export interface IStorage {
   // Impact Calculation operations
   getUserCalculations(userId: string): Promise<ImpactCalculation[]>;
   getCalculation(id: string): Promise<ImpactCalculation | undefined>;
+  getImpactCalculation(id: string): Promise<ImpactCalculation | undefined>;
   createCalculation(calculation: InsertImpactCalculation): Promise<ImpactCalculation>;
   saveImpactCalculation(calculation: InsertImpactCalculation): Promise<ImpactCalculation>;
   deleteCalculation(id: string): Promise<void>;
@@ -436,6 +438,10 @@ export class DatabaseStorage implements IStorage {
   async getCalculation(id: string): Promise<ImpactCalculation | undefined> {
     const [calculation] = await db.select().from(impactCalculations).where(eq(impactCalculations.id, id));
     return calculation;
+  }
+
+  async getImpactCalculation(id: string): Promise<ImpactCalculation | undefined> {
+    return this.getCalculation(id);
   }
 
   async createCalculation(calculation: InsertImpactCalculation): Promise<ImpactCalculation> {

@@ -1,465 +1,492 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState, useRef } from "react";
+import { useParams } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Button } from "@/components/ui/button";
-import { CheckSquare, FileText, Shield, Tag, Building2, Phone, Mail, Calendar } from "lucide-react";
-import { useAuth } from "@/hooks/useAuth";
-import type { Product } from "@shared/schema";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { 
+  FileText, 
+  User, 
+  Building, 
+  Phone, 
+  Mail, 
+  Package, 
+  Calculator,
+  Shield,
+  Crown,
+  Percent,
+  PenTool,
+  Signature,
+  Download,
+  CheckCircle
+} from "lucide-react";
+import { useCurrency } from "@/contexts/CurrencyContext";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
-interface CartItem {
+interface OrderFormData {
   id: string;
-  productName: string;
-  quantity: number;
-  pricingType: string;
-  unitPrice: number;
-  totalPrice: number;
-  pricingTier?: string;
-  notes?: string;
-  applicationArea?: string;
-  requiresDelivery?: boolean;
-  deliveryAddress?: string;
-  requiresInstallation?: boolean;
-  category?: string;
-  impactRating?: number;
-}
-
-interface DiscountOption {
-  id: string;
-  title: string;
-  description: string;
-  discountPercent: number;
-  category: string;
-}
-
-interface UserDiscountSelection {
-  id: string;
-  userId: string;
-  discountOptionId: string;
-  isSelected: boolean;
-}
-
-interface ServiceCareOption {
-  id: string;
-  title: string;
-  description: string;
-  chargeable: boolean;
-  value: string;
+  orderNumber: string;
+  isForUser: boolean;
+  customerName?: string;
+  customerJobTitle?: string;
+  customerCompany?: string;
+  customerMobile?: string;
+  customerEmail?: string;
+  items: any[];
+  servicePackage?: any;
+  discountOptions?: any[];
+  impactCalculationId?: string;
+  totalAmount: number;
+  currency: string;
+  technicalSignature?: any;
+  commercialSignature?: any;
+  createdAt: string;
+  user: any;
+  impactCalculation?: any;
 }
 
 export function OrderForm() {
-  const { user } = useAuth();
+  const { id } = useParams();
+  const { formatPrice } = useCurrency();
+  const { toast } = useToast();
+  const [technicalSignature, setTechnicalSignature] = useState("");
+  const [commercialSignature, setCommercialSignature] = useState("");
+  const technicalCanvasRef = useRef<HTMLCanvasElement>(null);
+  const commercialCanvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Fetch cart items
-  const { data: cartItems = [], isLoading: cartLoading } = useQuery<CartItem[]>({
-    queryKey: ["/api/cart"],
+  const { data: orderData, isLoading } = useQuery<OrderFormData>({
+    queryKey: ["/api/orders", id],
+    enabled: !!id,
   });
 
-  // Fetch all products for additional details
-  const { data: products = [] } = useQuery<Product[]>({
-    queryKey: ["/api/products"],
-    staleTime: 5 * 60 * 1000,
+  const signOrderMutation = useMutation({
+    mutationFn: async (signatureData: any) => {
+      return apiRequest(`/api/orders/${id}/sign`, "POST", signatureData);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Signature Added",
+        description: "Your signature has been recorded successfully",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to save signature",
+        variant: "destructive",
+      });
+    },
   });
 
-  // Fetch discount options
-  const { data: discountOptions = [] } = useQuery<DiscountOption[]>({
-    queryKey: ["/api/discount-options"],
-  });
+  const handleSignature = (type: 'technical' | 'commercial', signature: string) => {
+    if (!signature.trim()) {
+      toast({
+        title: "Missing Signature",
+        description: "Please enter your signature",
+        variant: "destructive",
+      });
+      return;
+    }
 
-  // Fetch user's discount selections
-  const { data: userDiscountSelections = [] } = useQuery<UserDiscountSelection[]>({
-    queryKey: ["/api/user-discount-selections"],
-    enabled: !!user,
-  });
+    signOrderMutation.mutate({
+      signatureType: type,
+      signature: signature.trim(),
+      signedAt: new Date().toISOString(),
+    });
 
-  // Fetch service care options
-  const { data: serviceOptions = [] } = useQuery<ServiceCareOption[]>({
-    queryKey: ["/api/service-care-options"],
-  });
-
-  // Fetch user's service selection
-  const { data: userServiceSelection } = useQuery<any>({
-    queryKey: ["/api/user-service-selection"],
-    enabled: !!user,
-  });
-
-  // Helper functions
-  const getProductDetails = (productName: string) => {
-    return products.find(p => p.name === productName);
+    if (type === 'technical') {
+      setTechnicalSignature("");
+    } else {
+      setCommercialSignature("");
+    }
   };
 
-  const getSelectedDiscounts = () => {
-    return userDiscountSelections.map(selection => {
-      const option = discountOptions.find(opt => opt.id === selection.discountOptionId);
-      return option;
-    }).filter(Boolean);
+  const downloadPDF = () => {
+    // This would integrate with a PDF generation service
+    toast({
+      title: "PDF Download",
+      description: "PDF generation feature will be implemented",
+    });
   };
 
-  const getTotalDiscountPercent = () => {
-    return getSelectedDiscounts().reduce((total, discount) => total + (discount?.discountPercent || 0), 0);
-  };
-
-  const getSelectedServicePackage = () => {
-    if (!userServiceSelection?.serviceOptionId) return null;
-    return serviceOptions.find(opt => opt.id === userServiceSelection.serviceOptionId);
-  };
-
-  const calculateSubtotal = () => {
-    return cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
-  };
-
-  const calculateDiscountAmount = () => {
-    const subtotal = calculateSubtotal();
-    const discountPercent = getTotalDiscountPercent();
-    return (subtotal * discountPercent) / 100;
-  };
-
-  const calculateServiceCost = () => {
-    const servicePackage = getSelectedServicePackage();
-    if (!servicePackage || !servicePackage.chargeable) return 0;
-    
-    const subtotal = calculateSubtotal();
-    const servicePercent = parseFloat(servicePackage.value.replace('%', ''));
-    return (subtotal * servicePercent) / 100;
-  };
-
-  const calculateDeliveryCost = () => {
-    const subtotal = calculateSubtotal();
-    const hasDelivery = cartItems.some(item => item.requiresDelivery);
-    return hasDelivery ? (subtotal * 9.6271916) / 100 : 0;
-  };
-
-  const calculateInstallationCost = () => {
-    const subtotal = calculateSubtotal();
-    const hasInstallation = cartItems.some(item => item.requiresInstallation);
-    return hasInstallation ? (subtotal * 23.5679237) / 100 : 0;
-  };
-
-  const calculateVAT = () => {
-    const subtotal = calculateSubtotal();
-    const serviceCost = calculateServiceCost();
-    const deliveryCost = calculateDeliveryCost();
-    const installationCost = calculateInstallationCost();
-    const discountAmount = calculateDiscountAmount();
-    
-    const totalBeforeVAT = subtotal + serviceCost + deliveryCost + installationCost - discountAmount;
-    return totalBeforeVAT * 0.05; // 5% VAT
-  };
-
-  const calculateGrandTotal = () => {
-    const subtotal = calculateSubtotal();
-    const serviceCost = calculateServiceCost();
-    const deliveryCost = calculateDeliveryCost();
-    const installationCost = calculateInstallationCost();
-    const discountAmount = calculateDiscountAmount();
-    const vat = calculateVAT();
-    
-    return subtotal + serviceCost + deliveryCost + installationCost - discountAmount + vat;
-  };
-
-  if (cartLoading) {
+  if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 p-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="space-y-4">
-            <div className="h-8 bg-gray-200 rounded animate-pulse" />
-            <div className="h-64 bg-gray-200 rounded animate-pulse" />
-          </div>
+      <div className="min-h-screen bg-gray-50 p-4">
+        <div className="max-w-4xl mx-auto space-y-4">
+          <div className="h-8 bg-gray-200 rounded animate-pulse" />
+          <div className="h-64 bg-gray-200 rounded animate-pulse" />
+          <div className="h-32 bg-gray-200 rounded animate-pulse" />
         </div>
       </div>
     );
   }
 
-  const currentDate = new Date().toLocaleDateString('en-GB');
+  if (!orderData) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Card className="max-w-md">
+          <CardContent className="p-8 text-center">
+            <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+            <h2 className="text-xl font-semibold mb-2">Order Form Not Found</h2>
+            <p className="text-gray-600">The requested order form could not be found.</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  const customer = orderData.isForUser ? orderData.user : {
+    firstName: orderData.customerName?.split(' ')[0] || '',
+    lastName: orderData.customerName?.split(' ').slice(1).join(' ') || '',
+    email: orderData.customerEmail,
+    company: orderData.customerCompany,
+    phone: orderData.customerMobile,
+    jobTitle: orderData.customerJobTitle,
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <div className="max-w-4xl mx-auto bg-white shadow-lg">
+    <div className="min-h-screen bg-gray-50">
+      <div className="max-w-4xl mx-auto p-4 space-y-6">
         {/* Header */}
-        <div className="bg-yellow-400 p-6 text-black">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold">A-SAFE ORDER FORM</h1>
-              <p className="text-lg mt-2">Industrial Safety Barrier Solutions</p>
+        <Card>
+          <CardHeader className="text-center">
+            <div className="flex items-center justify-center gap-2 mb-4">
+              <img src="/api/placeholder/120/40" alt="A-SAFE Logo" className="h-10" />
             </div>
-            <div className="text-right">
-              <div className="flex items-center gap-2 mb-2">
-                <Calendar className="h-4 w-4" />
-                <span className="font-semibold">Date: {currentDate}</span>
-              </div>
-              <div className="text-sm">Order Form #{Date.now().toString().slice(-6)}</div>
+            <CardTitle className="text-2xl font-bold text-gray-900">
+              ORDER FORM
+            </CardTitle>
+            <div className="flex justify-between items-center mt-4">
+              <Badge variant="outline" className="text-lg px-4 py-2">
+                Order #{orderData.orderNumber}
+              </Badge>
+              <Button onClick={downloadPDF} variant="outline" size="sm">
+                <Download className="h-4 w-4 mr-2" />
+                Download PDF
+              </Button>
             </div>
-          </div>
-        </div>
+          </CardHeader>
+        </Card>
 
-        <div className="p-6 space-y-6">
-          {/* Customer Information */}
+        {/* Customer Information */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <User className="h-5 w-5" />
+              Customer Information
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label className="text-sm font-medium text-gray-500">Customer Name</Label>
+              <p className="text-lg font-medium">
+                {customer.firstName} {customer.lastName}
+              </p>
+            </div>
+            {customer.jobTitle && (
+              <div>
+                <Label className="text-sm font-medium text-gray-500">Job Title</Label>
+                <p className="text-lg">{customer.jobTitle}</p>
+              </div>
+            )}
+            {customer.company && (
+              <div>
+                <Label className="text-sm font-medium text-gray-500">Company</Label>
+                <p className="text-lg flex items-center gap-2">
+                  <Building className="h-4 w-4" />
+                  {customer.company}
+                </p>
+              </div>
+            )}
+            <div>
+              <Label className="text-sm font-medium text-gray-500">Email</Label>
+              <p className="text-lg flex items-center gap-2">
+                <Mail className="h-4 w-4" />
+                {customer.email}
+              </p>
+            </div>
+            {customer.phone && (
+              <div>
+                <Label className="text-sm font-medium text-gray-500">Mobile</Label>
+                <p className="text-lg flex items-center gap-2">
+                  <Phone className="h-4 w-4" />
+                  {customer.phone}
+                </p>
+              </div>
+            )}
+            <div>
+              <Label className="text-sm font-medium text-gray-500">Order Date</Label>
+              <p className="text-lg">
+                {new Date(orderData.createdAt).toLocaleDateString()}
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Impact Calculation Results */}
+        {orderData.impactCalculation && (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Building2 className="h-5 w-5" />
-                Customer Information
+                <Calculator className="h-5 w-5" />
+                Impact Calculation Results
               </CardTitle>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-sm text-gray-600">Customer Name</p>
-                <p className="font-semibold">{user?.name || user?.email || 'Customer Name'}</p>
+            <CardContent className="space-y-3">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <Label className="text-sm font-medium text-gray-500">Operating Zone</Label>
+                  <p className="text-lg font-medium">{orderData.impactCalculation.operatingZone}</p>
+                </div>
+                <div>
+                  <Label className="text-sm font-medium text-gray-500">Impact Rating</Label>
+                  <p className="text-lg font-medium">{orderData.impactCalculation.impactRating}J</p>
+                </div>
+                <div>
+                  <Label className="text-sm font-medium text-gray-500">Speed</Label>
+                  <p className="text-lg">{orderData.impactCalculation.speed} km/h</p>
+                </div>
               </div>
-              <div>
-                <p className="text-sm text-gray-600">Email</p>
-                <p className="font-semibold">{user?.email || 'customer@email.com'}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600">Phone</p>
-                <p className="font-semibold">{user?.phone || '+971 XX XXX XXXX'}</p>
-              </div>
-              <div>
-                <p className="text-sm text-gray-600">Company</p>
-                <p className="font-semibold">{user?.company || 'Company Name'}</p>
-              </div>
+              {orderData.impactCalculation.vehicleType && (
+                <div>
+                  <Label className="text-sm font-medium text-gray-500">Vehicle Type</Label>
+                  <p className="text-lg">{orderData.impactCalculation.vehicleType}</p>
+                </div>
+              )}
             </CardContent>
           </Card>
+        )}
 
-          {/* Product Details */}
+        {/* Product Items */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Package className="h-5 w-5" />
+              Order Items
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {orderData.items.map((item: any, index: number) => (
+                <div key={index} className="border rounded-lg p-4">
+                  <div className="flex justify-between items-start mb-2">
+                    <h3 className="font-medium text-lg">{item.productName}</h3>
+                    <Badge variant="outline">{item.category}</Badge>
+                  </div>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
+                    <div>
+                      <Label className="text-gray-500">Quantity</Label>
+                      <p>{item.quantity} {item.pricingType === 'linear_meter' ? 'm' : 'units'}</p>
+                    </div>
+                    <div>
+                      <Label className="text-gray-500">Unit Price</Label>
+                      <p>{formatPrice(item.unitPrice)}</p>
+                    </div>
+                    <div>
+                      <Label className="text-gray-500">Impact Rating</Label>
+                      <p>{item.impactRating}J</p>
+                    </div>
+                    <div>
+                      <Label className="text-gray-500">Total</Label>
+                      <p className="font-medium">{formatPrice(item.totalPrice)}</p>
+                    </div>
+                  </div>
+                  {item.applicationArea && (
+                    <div className="mt-2">
+                      <Label className="text-gray-500">Application Area</Label>
+                      <p>{item.applicationArea}</p>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Service Package */}
+        {orderData.servicePackage && (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <FileText className="h-5 w-5" />
-                Product Details
+                <Shield className="h-5 w-5" />
+                Service Package
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {cartItems.map((item, index) => {
-                  const product = getProductDetails(item.productName);
-                  return (
-                    <div key={item.id} className="border-b pb-4 last:border-b-0">
-                      <div className="grid grid-cols-12 gap-4 items-center">
-                        <div className="col-span-1 text-center font-semibold">{index + 1}</div>
-                        <div className="col-span-5">
-                          <h4 className="font-semibold">{item.productName}</h4>
-                          {product?.impactRating && (
-                            <p className="text-sm text-gray-600">{product.impactRating.toLocaleString()}J Impact Rating</p>
-                          )}
-                          {item.applicationArea && (
-                            <p className="text-sm text-blue-600">Application: {item.applicationArea}</p>
-                          )}
-                        </div>
-                        <div className="col-span-2 text-center">
-                          <p className="font-semibold">{item.quantity}</p>
-                          <p className="text-sm text-gray-600">{item.pricingType === "linear_meter" ? "meters" : "items"}</p>
-                        </div>
-                        <div className="col-span-2 text-center">
-                          <p className="font-semibold">AED {Math.round(item.unitPrice).toLocaleString()}</p>
-                          <p className="text-sm text-gray-600">per {item.pricingType === "linear_meter" ? "meter" : "item"}</p>
-                        </div>
-                        <div className="col-span-2 text-right">
-                          <p className="font-bold text-lg">AED {Math.round(item.totalPrice).toLocaleString()}</p>
-                        </div>
-                      </div>
-                      
-                      {/* Service indicators */}
-                      <div className="mt-2 flex gap-2">
-                        {item.requiresDelivery && (
-                          <Badge variant="outline" className="text-xs">Delivery Required</Badge>
-                        )}
-                        {item.requiresInstallation && (
-                          <Badge variant="outline" className="text-xs">Installation Required</Badge>
-                        )}
-                        {item.pricingTier && (
-                          <Badge variant="secondary" className="text-xs">{item.pricingTier}</Badge>
-                        )}
-                      </div>
-
-                      {item.notes && (
-                        <div className="mt-2 p-2 bg-gray-50 rounded text-sm">
-                          <strong>Notes:</strong> {item.notes}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-medium text-lg">{orderData.servicePackage.title}</h3>
+                  <p className="text-gray-600">{orderData.servicePackage.description}</p>
+                </div>
+                <Badge variant="secondary" className="text-lg px-3 py-1">
+                  {orderData.servicePackage.value}
+                </Badge>
               </div>
             </CardContent>
           </Card>
+        )}
 
-          {/* Service Care Package */}
-          {getSelectedServicePackage() && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Shield className="h-5 w-5" />
-                  Service Care Package
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="font-semibold">{getSelectedServicePackage()?.title}</h4>
-                    <p className="text-sm text-gray-600">{getSelectedServicePackage()?.description}</p>
-                  </div>
-                  <Badge className="bg-blue-100 text-blue-800">
-                    {getSelectedServicePackage()?.value}
-                  </Badge>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Applied Discounts */}
-          {getSelectedDiscounts().length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Tag className="h-5 w-5" />
-                  Applied Discounts ({getTotalDiscountPercent()}%)
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {getSelectedDiscounts().map((discount) => (
-                    <div key={discount?.id} className="flex items-center justify-between">
-                      <div>
-                        <h4 className="font-semibold">{discount?.title}</h4>
-                        <p className="text-sm text-gray-600">{discount?.description}</p>
-                      </div>
-                      <Badge variant="outline">{discount?.discountPercent}%</Badge>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Pricing Summary */}
+        {/* Discount Options */}
+        {orderData.discountOptions && orderData.discountOptions.length > 0 && (
           <Card>
             <CardHeader>
-              <CardTitle>Pricing Summary</CardTitle>
+              <CardTitle className="flex items-center gap-2">
+                <Percent className="h-5 w-5" />
+                Applied Discounts
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex justify-between">
-                <span>Subtotal:</span>
-                <span className="font-semibold">AED {Math.round(calculateSubtotal()).toLocaleString()}</span>
-              </div>
-              
-              {calculateServiceCost() > 0 && (
-                <div className="flex justify-between">
-                  <span>Service Care Package:</span>
-                  <span className="font-semibold">AED {Math.round(calculateServiceCost()).toLocaleString()}</span>
-                </div>
-              )}
-              
-              {calculateDeliveryCost() > 0 && (
-                <div className="flex justify-between">
-                  <span>Delivery (9.63%):</span>
-                  <span className="font-semibold">AED {Math.round(calculateDeliveryCost()).toLocaleString()}</span>
-                </div>
-              )}
-              
-              {calculateInstallationCost() > 0 && (
-                <div className="flex justify-between">
-                  <span>Installation (23.57%):</span>
-                  <span className="font-semibold">AED {Math.round(calculateInstallationCost()).toLocaleString()}</span>
-                </div>
-              )}
-              
-              {calculateDiscountAmount() > 0 && (
-                <div className="flex justify-between text-green-600">
-                  <span>Discount ({getTotalDiscountPercent()}%):</span>
-                  <span className="font-semibold">-AED {Math.round(calculateDiscountAmount()).toLocaleString()}</span>
-                </div>
-              )}
-              
-              <div className="flex justify-between">
-                <span>VAT (5%):</span>
-                <span className="font-semibold">AED {Math.round(calculateVAT()).toLocaleString()}</span>
-              </div>
-              
-              <Separator />
-              
-              <div className="flex justify-between text-lg font-bold">
-                <span>Grand Total:</span>
-                <span className="text-green-600">AED {Math.round(calculateGrandTotal()).toLocaleString()}</span>
+            <CardContent>
+              <div className="space-y-3">
+                {orderData.discountOptions.map((discount: any, index: number) => (
+                  <div key={index} className="flex items-center justify-between p-3 border rounded">
+                    <div>
+                      <h4 className="font-medium">{discount.title}</h4>
+                      <p className="text-sm text-gray-600">{discount.description}</p>
+                    </div>
+                    <Badge variant="outline">{discount.discountPercent}%</Badge>
+                  </div>
+                ))}
               </div>
             </CardContent>
           </Card>
+        )}
 
-          {/* Approval Sections */}
-          <div className="grid grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <CheckSquare className="h-5 w-5" />
-                  Technical Approval
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <p className="text-sm text-gray-600">Approved By:</p>
-                  <div className="border-b border-gray-300 pb-1 min-h-[40px]"></div>
-                </div>
-                <div className="space-y-2">
-                  <p className="text-sm text-gray-600">Signature:</p>
-                  <div className="border-b border-gray-300 pb-1 min-h-[60px]"></div>
-                </div>
-                <div className="space-y-2">
-                  <p className="text-sm text-gray-600">Date:</p>
-                  <div className="border-b border-gray-300 pb-1 min-h-[30px]"></div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <CheckSquare className="h-5 w-5" />
-                  Commercial Approval
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <p className="text-sm text-gray-600">Approved By:</p>
-                  <div className="border-b border-gray-300 pb-1 min-h-[40px]"></div>
-                </div>
-                <div className="space-y-2">
-                  <p className="text-sm text-gray-600">Signature:</p>
-                  <div className="border-b border-gray-300 pb-1 min-h-[60px]"></div>
-                </div>
-                <div className="space-y-2">
-                  <p className="text-sm text-gray-600">Date:</p>
-                  <div className="border-b border-gray-300 pb-1 min-h-[30px]"></div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Footer */}
-          <div className="bg-gray-50 p-4 rounded-lg text-center text-sm text-gray-600">
-            <p className="font-semibold">A-SAFE (Middle East) FZE</p>
-            <div className="flex justify-center gap-6 mt-2">
-              <div className="flex items-center gap-1">
-                <Phone className="h-3 w-3" />
-                <span>+971 4 123 4567</span>
-              </div>
-              <div className="flex items-center gap-1">
-                <Mail className="h-3 w-3" />
-                <span>info@asafe.ae</span>
-              </div>
+        {/* Order Total */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Order Summary</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-right">
+              <p className="text-2xl font-bold text-green-600">
+                Total: {formatPrice(orderData.totalAmount)}
+              </p>
             </div>
-            <p className="mt-2">This order form is valid for 30 days from the date of issue.</p>
-          </div>
+          </CardContent>
+        </Card>
 
-          {/* Print/Export Actions */}
-          <div className="flex gap-4 justify-center pt-4 border-t">
-            <Button onClick={() => window.print()} className="bg-blue-600 hover:bg-blue-700">
-              Print Order Form
-            </Button>
-            <Button variant="outline" onClick={() => window.close()}>
-              Close
-            </Button>
-          </div>
-        </div>
+        {/* Signature Section */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Signature className="h-5 w-5" />
+              Customer Approval
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Technical Signature */}
+            <div className="border rounded-lg p-4">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="font-medium flex items-center gap-2">
+                    <PenTool className="h-4 w-4" />
+                    Technical Approval
+                  </h3>
+                  <p className="text-sm text-gray-600">
+                    I confirm the technical specifications meet our requirements
+                  </p>
+                </div>
+                {orderData.technicalSignature?.signed && (
+                  <CheckCircle className="h-5 w-5 text-green-600" />
+                )}
+              </div>
+              
+              {orderData.technicalSignature?.signed ? (
+                <div className="bg-green-50 border border-green-200 rounded p-3">
+                  <p className="text-green-800 font-medium">
+                    Signed by: {orderData.technicalSignature.signature}
+                  </p>
+                  <p className="text-sm text-green-600">
+                    Date: {new Date(orderData.technicalSignature.signedAt).toLocaleString()}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div>
+                    <Label htmlFor="technical-signature">Your Signature</Label>
+                    <Textarea
+                      id="technical-signature"
+                      value={technicalSignature}
+                      onChange={(e) => setTechnicalSignature(e.target.value)}
+                      placeholder="Type your full name to sign"
+                      className="resize-none"
+                      rows={2}
+                    />
+                  </div>
+                  <Button 
+                    onClick={() => handleSignature('technical', technicalSignature)}
+                    disabled={!technicalSignature.trim() || signOrderMutation.isPending}
+                    className="w-full"
+                  >
+                    Sign Technical Approval
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            {/* Commercial Signature */}
+            <div className="border rounded-lg p-4">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h3 className="font-medium flex items-center gap-2">
+                    <Crown className="h-4 w-4" />
+                    Commercial Approval
+                  </h3>
+                  <p className="text-sm text-gray-600">
+                    I approve the commercial terms and pricing
+                  </p>
+                </div>
+                {orderData.commercialSignature?.signed && (
+                  <CheckCircle className="h-5 w-5 text-green-600" />
+                )}
+              </div>
+              
+              {orderData.commercialSignature?.signed ? (
+                <div className="bg-green-50 border border-green-200 rounded p-3">
+                  <p className="text-green-800 font-medium">
+                    Signed by: {orderData.commercialSignature.signature}
+                  </p>
+                  <p className="text-sm text-green-600">
+                    Date: {new Date(orderData.commercialSignature.signedAt).toLocaleString()}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div>
+                    <Label htmlFor="commercial-signature">Your Signature</Label>
+                    <Textarea
+                      id="commercial-signature"
+                      value={commercialSignature}
+                      onChange={(e) => setCommercialSignature(e.target.value)}
+                      placeholder="Type your full name to sign"
+                      className="resize-none"
+                      rows={2}
+                    />
+                  </div>
+                  <Button 
+                    onClick={() => handleSignature('commercial', commercialSignature)}
+                    disabled={!commercialSignature.trim() || signOrderMutation.isPending}
+                    className="w-full"
+                  >
+                    Sign Commercial Approval
+                  </Button>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Footer */}
+        <Card>
+          <CardContent className="text-center py-6 text-gray-500">
+            <p>This order form was generated by A-SAFE ENGAGE</p>
+            <p className="text-sm">For inquiries, please contact your A-SAFE representative</p>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
