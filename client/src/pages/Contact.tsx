@@ -91,6 +91,50 @@ export default function Contact() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
+                {/* Google Maps Profile & Rating - Now at top */}
+                <div className="flex items-start gap-4">
+                  <Star className="h-6 w-6 text-yellow-500 mt-1 flex-shrink-0" />
+                  <div>
+                    <h3 className="font-semibold text-black mb-1">Visit Us on Google Maps</h3>
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="flex items-center">
+                        {[...Array(5)].map((_, i) => (
+                          <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                        ))}
+                      </div>
+                      <span className="text-sm font-medium text-gray-700">5.0</span>
+                      <span className="text-sm text-gray-500">• Google Reviews</span>
+                    </div>
+                    <a 
+                      href="https://maps.app.goo.gl/55wf4FPkAe2NfKDHA?g_st=ipc" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 transition-colors"
+                    >
+                      <span>View on Google Maps</span>
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
+                    <p className="text-sm text-gray-600 mt-1">
+                      See our location, reviews, and get directions
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <MessageCircle className="h-6 w-6 text-green-600 mt-1 flex-shrink-0" />
+                  <div>
+                    <h3 className="font-semibold text-black mb-1">WhatsApp</h3>
+                    <a 
+                      href="https://wa.me/971503881285" 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-green-600 hover:text-green-700 transition-colors"
+                    >
+                      +971 503881285
+                    </a>
+                  </div>
+                </div>
+
                 <div className="flex items-start gap-4">
                   <MapPin className="h-6 w-6 text-yellow-600 mt-1 flex-shrink-0" />
                   <div>
@@ -126,50 +170,6 @@ export default function Contact() {
                     >
                       +971 4884 2422
                     </a>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <MessageCircle className="h-6 w-6 text-green-600 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-black mb-1">WhatsApp</h3>
-                    <a 
-                      href="https://wa.me/971503881285" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-green-600 hover:text-green-700 transition-colors"
-                    >
-                      +971 503881285
-                    </a>
-                  </div>
-                </div>
-
-                {/* Google Maps Profile & Rating */}
-                <div className="flex items-start gap-4">
-                  <Star className="h-6 w-6 text-yellow-500 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-black mb-1">Visit Us on Google Maps</h3>
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="flex items-center">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                        ))}
-                      </div>
-                      <span className="text-sm font-medium text-gray-700">5.0</span>
-                      <span className="text-sm text-gray-500">• Google Reviews</span>
-                    </div>
-                    <a 
-                      href="https://maps.app.goo.gl/55wf4FPkAe2NfKDHA?g_st=ipc" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 transition-colors"
-                    >
-                      <span>View on Google Maps</span>
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                    <p className="text-sm text-gray-600 mt-1">
-                      See our location, reviews, and get directions
-                    </p>
                   </div>
                 </div>
 
