@@ -50,6 +50,7 @@ Preferred communication style: Simple, everyday language.
 - **Admin Panel**: Content management for products, resources, and case studies.
 - **Profile Picture System**: Advanced image cropping and scaling for user profile pictures.
 - **Price Formatting**: All pricing displays use whole number format with thousand comma separators.
+- **Cart Pricing System**: Sophisticated reciprocal discount commitment system with VAT calculation, delivery (9.6271916%), and installation costs (23.5679237%). Discount system available only in main cart/checkout, not individual product modals.
 
 ## External Dependencies
 
