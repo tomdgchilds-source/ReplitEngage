@@ -134,12 +134,10 @@ export default function Profile() {
   if (authLoading || isLoading) {
     return (
       <Layout>
-        <div className="min-h-screen bg-gray-50 py-8">
-          <div className="container mx-auto px-4">
-            <div className="text-center py-12">
-              <div className="animate-spin h-8 w-8 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto mb-4"></div>
-              <p className="text-gray-600">Loading profile...</p>
-            </div>
+        <div className="container mx-auto px-4 py-8">
+          <div className="text-center py-12">
+            <div className="animate-spin h-8 w-8 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading profile...</p>
           </div>
         </div>
       </Layout>
@@ -149,12 +147,10 @@ export default function Profile() {
   if (!user) {
     return (
       <Layout>
-        <div className="min-h-screen bg-gray-50 py-8">
-          <div className="container mx-auto px-4">
-            <div className="text-center py-12">
-              <h1 className="text-2xl font-bold text-gray-900 mb-4">Access Denied</h1>
-              <p className="text-gray-600">Please log in to view your profile.</p>
-            </div>
+        <div className="container mx-auto px-4 py-8">
+          <div className="text-center py-12">
+            <h1 className="text-2xl font-bold text-gray-900 mb-4">Access Denied</h1>
+            <p className="text-gray-600">Please log in to view your profile.</p>
           </div>
         </div>
       </Layout>
@@ -163,14 +159,13 @@ export default function Profile() {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-gray-50 py-8">
-        <div className="container mx-auto px-4 max-w-4xl">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">My Profile</h1>
-            <p className="text-gray-600">
-              Manage your personal information and preferences. These details will automatically populate quote request forms.
-            </p>
-          </div>
+      <div className="container mx-auto px-4 py-8 max-w-4xl">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">My Profile</h1>
+          <p className="text-gray-600">
+            Manage your personal information and preferences. These details will automatically populate quote request forms.
+          </p>
+        </div>
 
           <Card>
             <CardHeader>
@@ -413,7 +408,6 @@ export default function Profile() {
             </CardContent>
           </Card>
         </div>
-      </div>
-    </Layout>
-  );
-}
+      </Layout>
+    );
+  }
