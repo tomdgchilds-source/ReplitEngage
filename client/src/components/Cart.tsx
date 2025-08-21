@@ -215,8 +215,13 @@ export function Cart({ className }: CartProps) {
     let servicePackageCost = 0;
     if (userServiceSelection?.serviceOptionId) {
       const selectedOption = serviceOptions.find(opt => opt.id === userServiceSelection.serviceOptionId);
-      if (selectedOption && selectedOption.priceAED) {
-        servicePackageCost = selectedOption.priceAED;
+      if (selectedOption && selectedOption.chargeable && selectedOption.value) {
+        // Parse percentage value (e.g., "5%" -> 5)
+        const percentageMatch = selectedOption.value.match(/(\d+(?:\.\d+)?)%/);
+        if (percentageMatch) {
+          const percentage = parseFloat(percentageMatch[1]);
+          servicePackageCost = productTotal * (percentage / 100);
+        }
       }
     }
     
