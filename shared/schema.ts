@@ -329,6 +329,39 @@ export const insertUserDiscountSelectionSchema = createInsertSchema(userDiscount
   updatedAt: true,
 });
 
+// Service Care Options table
+export const serviceCareOptions = pgTable("service_care_options", {
+  id: varchar("id").primaryKey(),
+  title: varchar("title").notNull(),
+  description: text("description").notNull(),
+  chargeable: boolean("chargeable").notNull(),
+  value: varchar("value").notNull(), // "Free", "5%", "10%", etc.
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// User Service Selection table
+export const userServiceSelections = pgTable("user_service_selections", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  serviceOptionId: varchar("service_option_id").notNull().references(() => serviceCareOptions.id),
+  isSelected: boolean("is_selected").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertServiceCareOptionSchema = createInsertSchema(serviceCareOptions).omit({
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertUserServiceSelectionSchema = createInsertSchema(userServiceSelections).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -379,3 +412,7 @@ export type InsertDiscountOption = z.infer<typeof insertDiscountOptionSchema>;
 export type DiscountOption = typeof discountOptions.$inferSelect;
 export type InsertUserDiscountSelection = z.infer<typeof insertUserDiscountSelectionSchema>;
 export type UserDiscountSelection = typeof userDiscountSelections.$inferSelect;
+export type InsertServiceCareOption = z.infer<typeof insertServiceCareOptionSchema>;
+export type ServiceCareOption = typeof serviceCareOptions.$inferSelect;
+export type InsertUserServiceSelection = z.infer<typeof insertUserServiceSelectionSchema>;
+export type UserServiceSelection = typeof userServiceSelections.$inferSelect;

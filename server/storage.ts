@@ -12,6 +12,8 @@ import {
   productPricing,
   discountOptions,
   userDiscountSelections,
+  serviceCareOptions,
+  userServiceSelections,
   type User,
   type UpsertUser,
   type InsertUser,
@@ -39,6 +41,10 @@ import {
   type InsertDiscountOption,
   type UserDiscountSelection,
   type InsertUserDiscountSelection,
+  type ServiceCareOption,
+  type InsertServiceCareOption,
+  type UserServiceSelection,
+  type InsertUserServiceSelection,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, or, sql } from "drizzle-orm";
@@ -126,6 +132,11 @@ export interface IStorage {
   getDiscountOptions(): Promise<DiscountOption[]>;
   getUserDiscountSelections(userId: string): Promise<UserDiscountSelection[]>;
   saveUserDiscountSelections(userId: string, selections: string[]): Promise<UserDiscountSelection[]>;
+  
+  // Service Care operations
+  getServiceCareOptions(): Promise<ServiceCareOption[]>;
+  getUserServiceSelection(userId: string): Promise<UserServiceSelection | undefined>;
+  saveUserServiceSelection(userId: string, serviceOptionId: string): Promise<UserServiceSelection>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -757,6 +768,45 @@ export class DatabaseStorage implements IStorage {
 
     // Return the updated selections
     return await this.getUserDiscountSelections(userId);
+  }
+
+  // Service Care operations
+  async getServiceCareOptions(): Promise<ServiceCareOption[]> {
+    return await db
+      .select()
+      .from(serviceCareOptions)
+      .where(eq(serviceCareOptions.isActive, true))
+      .orderBy(serviceCareOptions.id);
+  }
+
+  async getUserServiceSelection(userId: string): Promise<UserServiceSelection | undefined> {
+    const [selection] = await db
+      .select()
+      .from(userServiceSelections)
+      .where(and(
+        eq(userServiceSelections.userId, userId),
+        eq(userServiceSelections.isSelected, true)
+      ));
+    return selection;
+  }
+
+  async saveUserServiceSelection(userId: string, serviceOptionId: string): Promise<UserServiceSelection> {
+    // First, clear any existing selection for this user
+    await db
+      .delete(userServiceSelections)
+      .where(eq(userServiceSelections.userId, userId));
+
+    // Insert new selection
+    const [newSelection] = await db
+      .insert(userServiceSelections)
+      .values({
+        userId,
+        serviceOptionId,
+        isSelected: true,
+      })
+      .returning();
+
+    return newSelection;
   }
 }
 

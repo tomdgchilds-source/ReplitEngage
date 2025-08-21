@@ -6,9 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench } from "lucide-react";
+import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings } from "lucide-react";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import { DiscountModal } from "@/components/DiscountModal";
+import { ServiceCareModal } from "@/components/ServiceCareModal";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import type { Product } from "@shared/schema";
@@ -39,6 +40,7 @@ interface CartProps {
 export function Cart({ className }: CartProps) {
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [discountModalOpen, setDiscountModalOpen] = useState(false);
+  const [serviceCareModalOpen, setServiceCareModalOpen] = useState(false);
   const [editingQuantity, setEditingQuantity] = useState<{[key: string]: string}>({});
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -52,6 +54,18 @@ export function Cart({ className }: CartProps) {
   const { data: products = [] } = useQuery<Product[]>({
     queryKey: ["/api/products"],
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
+
+  // Fetch user's current service selection
+  const { data: userServiceSelection } = useQuery({
+    queryKey: ["/api/user-service-selection"],
+    enabled: !!user,
+  });
+
+  // Fetch service care options to get the title
+  const { data: serviceOptions = [] } = useQuery({
+    queryKey: ["/api/service-care-options"],
+    enabled: !!user,
   });
 
   // Helper function to find product by name
@@ -383,6 +397,36 @@ export function Cart({ className }: CartProps) {
 
             <Separator />
 
+            {/* Service Care Package Selection */}
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Shield className="h-5 w-5 text-blue-600" />
+                  <div>
+                    <h3 className="font-semibold text-blue-900">Service Care Package</h3>
+                    <p className="text-sm text-blue-700">
+                      {userServiceSelection?.serviceOptionId 
+                        ? (() => {
+                            const selectedOption = serviceOptions.find(opt => opt.id === userServiceSelection.serviceOptionId);
+                            return selectedOption ? `${selectedOption.title} - ${selectedOption.value}` : "Essential Care - Free";
+                          })()
+                        : "Essential Care - Free"}
+                    </p>
+                  </div>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setServiceCareModalOpen(true)}
+                  className="border-blue-300 text-blue-700 hover:bg-blue-100"
+                  data-testid="button-change-service"
+                >
+                  <Settings className="h-4 w-4 mr-1" />
+                  Change
+                </Button>
+              </div>
+            </div>
+
             <div className="bg-gray-50 rounded-lg p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
                 <div className="text-center sm:text-left">
@@ -431,6 +475,13 @@ export function Cart({ className }: CartProps) {
     <DiscountModal
       isOpen={discountModalOpen}
       onClose={() => setDiscountModalOpen(false)}
+      user={user as any}
+    />
+    
+    {/* Service Care Modal */}
+    <ServiceCareModal
+      isOpen={serviceCareModalOpen}
+      onClose={() => setServiceCareModalOpen(false)}
       user={user as any}
     />
     </>

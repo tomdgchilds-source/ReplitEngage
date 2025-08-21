@@ -864,7 +864,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.get('/api/user-discount-selections', async (req, res) => {
-    const userId = req.user?.claims?.sub;
+    const userId = (req as any).user?.claims?.sub;
     if (!userId) {
       return res.status(401).json({ message: "Authentication required" });
     }
@@ -879,7 +879,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post('/api/user-discount-selections', async (req, res) => {
-    const userId = req.user?.claims?.sub;
+    const userId = (req as any).user?.claims?.sub;
     if (!userId) {
       return res.status(401).json({ message: "Authentication required" });
     }
@@ -895,6 +895,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error saving user discount selections:", error);
       res.status(500).json({ message: "Failed to save discount selections" });
+    }
+  });
+
+  // Service Care routes
+  app.get('/api/service-care-options', async (req, res) => {
+    try {
+      const options = await storage.getServiceCareOptions();
+      res.json(options);
+    } catch (error) {
+      console.error("Error fetching service care options:", error);
+      res.status(500).json({ message: "Failed to fetch service care options" });
+    }
+  });
+
+  app.get('/api/user-service-selection', async (req, res) => {
+    const userId = (req as any).user?.claims?.sub;
+    if (!userId) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+
+    try {
+      const selection = await storage.getUserServiceSelection(userId);
+      res.json(selection || null);
+    } catch (error) {
+      console.error("Error fetching user service selection:", error);
+      res.status(500).json({ message: "Failed to fetch service selection" });
+    }
+  });
+
+  app.post('/api/user-service-selection', async (req, res) => {
+    const userId = (req as any).user?.claims?.sub;
+    if (!userId) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+
+    try {
+      const { serviceOptionId } = req.body;
+      if (!serviceOptionId) {
+        return res.status(400).json({ message: "Service option ID is required" });
+      }
+
+      const savedSelection = await storage.saveUserServiceSelection(userId, serviceOptionId);
+      res.json(savedSelection);
+    } catch (error) {
+      console.error("Error saving user service selection:", error);
+      res.status(500).json({ message: "Failed to save service selection" });
     }
   });
 
