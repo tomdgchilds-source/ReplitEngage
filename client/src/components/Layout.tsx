@@ -144,13 +144,39 @@ export function Layout({ children }: LayoutProps) {
 
         <div className="container mx-auto px-4">
           <div className="flex items-center h-16 w-full relative">
-            {/* Logo */}
+            {/* Logo - Clickable to open menu */}
             <div className="flex items-center flex-shrink-0">
-              <img 
-                src="/asafe-logo.jpeg" 
-                alt="A-SAFE Logo" 
-                className="h-10 w-auto"
-              />
+              <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+                <SheetTrigger asChild>
+                  <Button 
+                    variant="ghost" 
+                    className="p-0 hover:bg-transparent"
+                    data-testid="logo-menu-trigger"
+                  >
+                    <img 
+                      src="/asafe-logo.jpeg" 
+                      alt="A-SAFE Logo - Click to open menu" 
+                      className="h-10 w-auto cursor-pointer hover:opacity-80 transition-opacity"
+                    />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="bg-white text-black w-64">
+                  <div className="flex flex-col space-y-1 mt-8">
+                    <div className="flex items-center mb-6 pb-4 border-b border-gray-200">
+                      <img 
+                        src="/asafe-logo.jpeg" 
+                        alt="A-SAFE Logo" 
+                        className="h-8 w-auto mr-3"
+                      />
+                      <div>
+                        <h2 className="font-bold text-lg text-yellow-600">A-SAFE</h2>
+                        <p className="text-sm text-gray-600">ENGAGE Portal</p>
+                      </div>
+                    </div>
+                    <NavItems onItemClick={() => setIsSheetOpen(false)} />
+                  </div>
+                </SheetContent>
+              </Sheet>
             </div>
 
             {/* Centered ENGAGE Title - Responsive sizing */}
@@ -161,19 +187,16 @@ export function Layout({ children }: LayoutProps) {
 
             {/* User Menu */}
             <div className="flex items-center space-x-2 flex-shrink-0 mr-2">
-              {/* Mobile Menu - show only on small screens */}
-              <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-                <SheetTrigger asChild className="sm:hidden">
-                  <Button variant="ghost" size="sm" data-testid="mobile-menu-trigger">
-                    <Menu className="h-5 w-5" />
-                  </Button>
-                </SheetTrigger>
-                <SheetContent side="left" className="bg-white text-black w-64">
-                  <div className="flex flex-col space-y-1 mt-8">
-                    <NavItems onItemClick={() => setIsSheetOpen(false)} />
-                  </div>
-                </SheetContent>
-              </Sheet>
+              {/* Mobile Menu Button - show only on small screens */}
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="sm:hidden"
+                onClick={() => setIsSheetOpen(true)}
+                data-testid="mobile-menu-trigger"
+              >
+                <Menu className="h-5 w-5" />
+              </Button>
 
               <div className="z-30">
                 <CurrencySelector />
