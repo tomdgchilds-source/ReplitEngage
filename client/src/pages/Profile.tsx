@@ -39,10 +39,6 @@ export default function Profile() {
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ['/api/auth/profile'],
-    queryFn: async () => {
-      const response = await apiRequest('GET', '/api/auth/profile');
-      return response.json();
-    },
     enabled: !!user,
   });
 

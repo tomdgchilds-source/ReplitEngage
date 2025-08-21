@@ -34,7 +34,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
-      res.json(user);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Map database columns to camelCase for frontend
+      const userData = {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        company: user.company,
+        phone: user.phone,
+        jobTitle: user.jobTitle,
+        department: user.department,
+        address: user.address,
+        city: user.city,
+        country: user.country,
+        profileImageUrl: user.profileImageUrl,
+        role: user.role,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      };
+      
+      res.json(userData);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
@@ -46,7 +70,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       const user = await storage.getUser(userId);
-      res.json(user);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Map database columns to camelCase for frontend
+      const profileData = {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        company: user.company,
+        phone: user.phone,
+        jobTitle: user.jobTitle,
+        department: user.department,
+        address: user.address,
+        city: user.city,
+        country: user.country,
+        profileImageUrl: user.profileImageUrl,
+        role: user.role,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      };
+      
+      res.json(profileData);
     } catch (error) {
       console.error("Error fetching profile:", error);
       res.status(500).json({ message: "Failed to fetch profile" });
@@ -56,7 +104,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/auth/profile', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const profileData = req.body;
+      const requestData = req.body;
       
       // Validate profile data
       const profileSchema = z.object({
@@ -72,14 +120,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         country: z.string().optional(),
       });
 
-      const validatedData = profileSchema.parse(profileData);
+      const validatedData = profileSchema.parse(requestData);
       
       console.log('Updating profile for user:', userId, 'with data:', validatedData);
       
       const updatedUser = await storage.updateUser(userId, validatedData);
       
       console.log('Profile updated successfully:', updatedUser);
-      res.json(updatedUser);
+      
+      // Map database columns to camelCase for frontend
+      const profileData = {
+        id: updatedUser.id,
+        email: updatedUser.email,
+        firstName: updatedUser.firstName,
+        lastName: updatedUser.lastName,
+        company: updatedUser.company,
+        phone: updatedUser.phone,
+        jobTitle: updatedUser.jobTitle,
+        department: updatedUser.department,
+        address: updatedUser.address,
+        city: updatedUser.city,
+        country: updatedUser.country,
+        profileImageUrl: updatedUser.profileImageUrl,
+        role: updatedUser.role,
+        createdAt: updatedUser.createdAt,
+        updatedAt: updatedUser.updatedAt,
+      };
+      
+      res.json(profileData);
     } catch (error) {
       console.error("Error updating profile:", error);
       if (error instanceof z.ZodError) {
