@@ -624,7 +624,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                 <div className="flex items-center gap-2">
                   <Wrench className="h-4 w-4" />
                   <Label className="text-base font-medium">
-                    Installation {pricingData && `(${getInstallationCost().toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} AED)`}
+                    Installation {pricingData && `(${formatPrice(getInstallationCost())})`}
                   </Label>
                 </div>
                 <div className="flex items-center gap-3">
