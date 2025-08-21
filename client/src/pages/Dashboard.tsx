@@ -139,98 +139,145 @@ export default function Dashboard() {
           </p>
         </div>
 
-        {/* Stats Cards - Compressed Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
-          <Card 
-            className="hover:shadow-lg transition-shadow cursor-pointer"
-            onClick={() => setLocation('/calculations-history')}
-            data-testid="card-impact-calculations"
-          >
-            <CardContent className="p-3">
-              <div className="flex flex-col items-center text-center">
-                <div className="p-2 bg-purple-500 rounded-full mb-2">
-                  <Calculator className="h-4 w-4 text-white" />
-                </div>
-                <p className="text-gray-600 text-xs">Impact Calculations</p>
-                <p className="text-xl font-bold text-black" data-testid="stat-calculations">
-                  {Array.isArray(calculations) ? calculations.length : 0}
-                </p>
-                <p className="text-xs text-purple-600">Click to view</p>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card 
-            className="hover:shadow-lg transition-shadow cursor-pointer"
-            onClick={() => setQuoteListModalOpen(true)}
-            data-testid="card-quote-requests"
-          >
-            <CardContent className="p-3">
-              <div className="flex flex-col items-center text-center">
-                <div className="p-2 bg-orange-500 rounded-full mb-2">
-                  <FileText className="h-4 w-4 text-white" />
-                </div>
-                <p className="text-gray-600 text-xs">Quote Requests</p>
-                <p className="text-xl font-bold text-black" data-testid="stat-quote-requests">
-                  {(quoteStats as any)?.total || 0}
-                </p>
-                <p className="text-xs text-orange-600">Click to view</p>
-              </div>
-            </CardContent>
-          </Card>
+        {/* 1. Shopping Cart - At the top */}
+        <div className="mb-6">
+          <Cart />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Shopping Cart */}
-          <Cart className="lg:col-span-1" />
+        {/* 2. Quick Actions - Useful links boxes */}
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5" />
+              Quick Actions
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <Button asChild className="h-16 flex-col bg-yellow-400 text-black hover:bg-yellow-500">
+                <Link href="/calculator">
+                  <Calculator className="h-5 w-5 mb-1" />
+                  <span className="text-sm">Impact Calculator</span>
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="h-16 flex-col hover:bg-gray-50">
+                <Link href="/products">
+                  <Package className="h-5 w-5 mb-1" />
+                  <span className="text-sm">Browse Products</span>
+                </Link>
+              </Button>
+              <Button asChild variant="outline" className="h-16 flex-col hover:bg-gray-50">
+                <Link href="/resources">
+                  <Download className="h-5 w-5 mb-1" />
+                  <span className="text-sm">Download Resources</span>
+                </Link>
+              </Button>
+              <Button 
+                asChild
+                variant="outline" 
+                className="h-16 flex-col hover:bg-gray-50"
+                data-testid="button-virtual-tour"
+              >
+                <a href="https://virtualtour.asafe.com/" target="_blank" rel="noopener noreferrer">
+                  <svg className="h-5 w-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                  </svg>
+                  <span className="text-sm">Virtual Tour</span>
+                </a>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
-          {/* Quick Actions */}
-          <Card className="lg:col-span-1">
+        {/* 3. Recent Quote Requests */}
+        {Array.isArray(quoteRequests) && quoteRequests.length > 0 && (
+          <Card className="mb-6">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="h-5 w-5" />
-                Quick Actions
+              <CardTitle className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <FileText className="h-5 w-5" />
+                  Recent Quote Requests
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setQuoteListModalOpen(true)}
+                  data-testid="button-view-all-quotes"
+                >
+                  View All ({(quoteStats as any)?.total || 0})
+                </Button>
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 gap-3">
-                <Button asChild className="h-16 flex-col bg-yellow-400 text-black hover:bg-yellow-500">
-                  <Link href="/calculator">
-                    <Calculator className="h-5 w-5 mb-1" />
-                    <span className="text-sm">Impact Calculator</span>
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" className="h-16 flex-col hover:bg-gray-50">
-                  <Link href="/products">
-                    <Package className="h-5 w-5 mb-1" />
-                    <span className="text-sm">Browse Products</span>
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" className="h-16 flex-col hover:bg-gray-50">
-                  <Link href="/resources">
-                    <Download className="h-5 w-5 mb-1" />
-                    <span className="text-sm">Download Resources</span>
-                  </Link>
-                </Button>
-                <Button 
-                  asChild
-                  variant="outline" 
-                  className="h-16 flex-col hover:bg-gray-50"
-                  data-testid="button-virtual-tour"
-                >
-                  <a href="https://virtualtour.asafe.com/" target="_blank" rel="noopener noreferrer">
-                    <svg className="h-5 w-5 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                      <path d="M2 17l10 5 10-5"/>
-                      <path d="M2 12l10 5 10-5"/>
-                    </svg>
-                    <span className="text-sm">Virtual Tour</span>
-                  </a>
-                </Button>
+              <div className="max-h-64 overflow-y-auto space-y-3">
+                {(Array.isArray(quoteRequests) ? quoteRequests : []).slice(0, 3).map((quote: any) => (
+                  <div key={quote.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex-1">
+                      <p className="font-semibold text-black">
+                        {quote.productName}
+                      </p>
+                      <p className="text-sm text-gray-600">
+                        Quantity: {quote.quantity} • Method: {quote.requestMethod}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {quote.createdAt ? new Date(quote.createdAt).toLocaleDateString() : 'N/A'}
+                      </p>
+                    </div>
+                    <Badge variant="secondary">
+                      {quote.requestMethod === 'whatsapp' ? 'WhatsApp' : 'Email'}
+                    </Badge>
+                  </div>
+                ))}
               </div>
             </CardContent>
           </Card>
-        </div>
+        )}
+
+        {/* 4. Recent Impact Calculations */}
+        {Array.isArray(calculations) && calculations.length > 0 && (
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Calculator className="h-5 w-5" />
+                  Recent Impact Calculations
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setLocation('/calculations-history')}
+                  data-testid="button-view-all-calculations"
+                >
+                  View All ({Array.isArray(calculations) ? calculations.length : 0})
+                </Button>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="max-h-64 overflow-y-auto space-y-3">
+                {calculations.slice(0, 3).map((calc: any) => (
+                  <div key={calc.id} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div>
+                      <p className="font-semibold text-black">
+                        {Math.round(calc.kineticEnergy).toLocaleString()} J
+                      </p>
+                      <p className="text-sm text-gray-600">
+                        {Math.round(parseFloat(calc.vehicleMass) + parseFloat(calc.loadMass)).toLocaleString()}kg total mass @ {calc.speed} {calc.speedUnit} ({calc.impactAngle}°)
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {new Date(calc.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href="/calculator">Recalculate</Link>
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         
 
