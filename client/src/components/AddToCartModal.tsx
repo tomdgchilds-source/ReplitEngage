@@ -79,7 +79,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
 
   const getInstallationCost = () => {
     if (!pricingData || !requiresInstallation) return 0;
-    return pricingData.totalPrice * 0.117382954; // 11.7382954% of total product cost
+    return pricingData.totalPrice * 0.235679237; // 23.5679237% of total product cost
   };
 
   const getFinalTotal = () => {
