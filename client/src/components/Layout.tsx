@@ -102,7 +102,7 @@ export function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white text-black shadow-lg sticky top-0 z-50">
+      <header className="bg-white text-black shadow-lg sticky-header z-40">
         {/* Desktop Navigation - positioned above main header on laptop and larger screens */}
         <div className="hidden md:flex justify-center bg-gray-100 px-4 py-1 shadow-sm">
           <nav className="flex space-x-1">
@@ -175,7 +175,7 @@ export function Layout({ children }: LayoutProps) {
                 </SheetContent>
               </Sheet>
 
-              <div className="z-50">
+              <div className="z-30">
                 <CurrencySelector />
               </div>
 

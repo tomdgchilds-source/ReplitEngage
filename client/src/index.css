@@ -74,6 +74,17 @@
   }
 }
 
+/* Fix for sticky header duplication during scroll */
+@layer utilities {
+  .sticky-header {
+    position: sticky;
+    top: 0;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    will-change: transform;
+  }
+}
+
 /* A-SAFE Brand Utilities */
 .text-asafe-yellow {
   color: var(--asafe-yellow);
