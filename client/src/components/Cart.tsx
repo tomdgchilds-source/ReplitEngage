@@ -487,6 +487,7 @@ export function Cart({ className }: CartProps) {
       isOpen={discountModalOpen}
       onClose={() => setDiscountModalOpen(false)}
       user={user as any}
+      cartItems={cartItems}
     />
     
     {/* Service Care Modal */}

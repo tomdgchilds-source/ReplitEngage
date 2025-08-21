@@ -36,9 +36,10 @@ interface DiscountModalProps {
   isOpen: boolean;
   onClose: () => void;
   user: any;
+  cartItems: any[];
 }
 
-export function DiscountModal({ isOpen, onClose, user }: DiscountModalProps) {
+export function DiscountModal({ isOpen, onClose, user, cartItems }: DiscountModalProps) {
   const [selectedDiscounts, setSelectedDiscounts] = useState<string[]>([]);
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -132,6 +133,11 @@ export function DiscountModal({ isOpen, onClose, user }: DiscountModalProps) {
     return categories;
   };
 
+  // Calculate cart total for eligibility checks
+  const getCartTotal = () => {
+    return cartItems?.reduce((sum: number, item: any) => sum + item.totalPrice, 0) || 0;
+  };
+
   const groupedOptions = discountOptions.reduce((acc, option) => {
     if (!acc[option.category]) {
       acc[option.category] = [];
@@ -141,6 +147,7 @@ export function DiscountModal({ isOpen, onClose, user }: DiscountModalProps) {
   }, {} as { [key: string]: DiscountOption[] });
 
   const totalDiscount = getTotalDiscount();
+  const cartTotal = getCartTotal();
 
   if (optionsLoading || selectionsLoading) {
     return (
@@ -229,23 +236,30 @@ export function DiscountModal({ isOpen, onClose, user }: DiscountModalProps) {
                     const isSelected = selectedDiscounts.includes(option.id);
                     const wouldExceedLimit = !isSelected && (totalDiscount + option.discountPercent > 23);
                     
+                    // Check if this is the 10% flagship discount that requires 500k AED minimum
+                    const isEligibleForFlagship = option.discountPercent === 10 && option.id === 'FLAGSHIP_SHOWCASE' 
+                      ? cartTotal >= 500000 
+                      : true;
+                    
+                    const isDisabled = wouldExceedLimit || !isEligibleForFlagship;
+                    
                     return (
                       <div 
                         key={option.id}
                         className={`border rounded-lg p-4 transition-colors cursor-pointer ${
                           isSelected 
                             ? 'border-green-300 bg-green-50' 
-                            : wouldExceedLimit 
+                            : isDisabled 
                               ? 'border-gray-200 bg-gray-50 opacity-50' 
                               : 'border-gray-200 hover:border-gray-300'
                         }`}
-                        onClick={() => !wouldExceedLimit && handleDiscountToggle(option.id, option.discountPercent)}
+                        onClick={() => !isDisabled && handleDiscountToggle(option.id, option.discountPercent)}
                       >
                         <div className="flex items-start gap-3">
                           <Checkbox
                             checked={isSelected}
                             onCheckedChange={() => handleDiscountToggle(option.id, option.discountPercent)}
-                            disabled={wouldExceedLimit}
+                            disabled={isDisabled}
                             className="mt-1"
                             data-testid={`checkbox-discount-${option.id}`}
                           />
@@ -264,6 +278,12 @@ export function DiscountModal({ isOpen, onClose, user }: DiscountModalProps) {
                               <div className="flex items-center gap-1 mt-2 text-xs text-amber-600">
                                 <AlertCircle className="h-3 w-3" />
                                 <span>Would exceed 23% limit</span>
+                              </div>
+                            )}
+                            {!isEligibleForFlagship && option.id === 'FLAGSHIP_SHOWCASE' && (
+                              <div className="flex items-center gap-1 mt-2 text-xs text-red-600">
+                                <AlertCircle className="h-3 w-3" />
+                                <span>Requires cart total of AED 500,000+ (Current: AED {Math.round(cartTotal).toLocaleString()})</span>
                               </div>
                             )}
                           </div>
