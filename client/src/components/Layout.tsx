@@ -103,7 +103,7 @@ export function Layout({ children }: LayoutProps) {
       {/* Header */}
       <header className="bg-white text-black shadow-lg sticky top-0 z-40">
         <div className="container mx-auto px-4">
-          <div className="flex items-center h-16 w-full">
+          <div className="flex items-center h-16 md:h-20 w-full relative">
             {/* Logo */}
             <div className="flex items-center flex-shrink-0">
               <img 
@@ -113,13 +113,13 @@ export function Layout({ children }: LayoutProps) {
               />
             </div>
 
-            {/* Centered ENGAGE Title */}
+            {/* Centered ENGAGE Title - Responsive sizing */}
             <div className="flex-1 flex justify-center">
-              <h1 className="text-2xl font-bold leading-tight text-gray-600 ml-4" data-testid="brand-title">ENGAGE</h1>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-4xl xl:text-5xl font-bold leading-tight text-gray-600 ml-4" data-testid="brand-title">ENGAGE</h1>
             </div>
 
-            {/* Desktop Navigation - positioned above main header on larger screens */}
-            <nav className="hidden lg:flex absolute top-0 left-1/2 transform -translate-x-1/2 bg-gray-100 px-4 py-1 rounded-b-lg shadow-sm">
+            {/* Desktop Navigation - positioned above main header on laptop and larger screens */}
+            <nav className="hidden md:flex absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-100 px-4 py-1 rounded-b-lg shadow-sm">
               {navigation.map((item) => {
                 const isActive = location === item.href;
                 if (item.external) {
@@ -157,9 +157,9 @@ export function Layout({ children }: LayoutProps) {
 
             {/* User Menu */}
             <div className="flex items-center space-x-2 flex-shrink-0">
-              {/* Mobile Menu */}
+              {/* Mobile Menu - show only on small screens */}
               <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-                <SheetTrigger asChild className="md:hidden">
+                <SheetTrigger asChild className="sm:hidden">
                   <Button variant="ghost" size="sm" data-testid="mobile-menu-trigger">
                     <Menu className="h-5 w-5" />
                   </Button>
@@ -171,7 +171,7 @@ export function Layout({ children }: LayoutProps) {
                 </SheetContent>
               </Sheet>
 
-              <div className="hidden lg:flex items-center space-x-2">
+              <div className="hidden sm:flex items-center space-x-2">
                 <User className="h-4 w-4" />
                 <span className="text-sm whitespace-nowrap" data-testid="user-name">
                   {(user as any)?.firstName} {(user as any)?.lastName}
@@ -186,7 +186,7 @@ export function Layout({ children }: LayoutProps) {
                 data-testid="logout-button"
               >
                 <LogOut className="h-4 w-4" />
-                <span className="hidden lg:inline ml-1">Logout</span>
+                <span className="hidden sm:inline ml-1">Logout</span>
               </Button>
             </div>
           </div>
