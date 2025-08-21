@@ -183,48 +183,17 @@ export function DiscountModal({ isOpen, onClose, user, cartItems }: DiscountModa
         </DialogHeader>
 
         <div className="space-y-6">
-          {/* Current Selection Summary */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between text-lg">
-                <span>Your Current Selection</span>
-                <Badge 
-                  variant={totalDiscount >= 20 ? "destructive" : totalDiscount >= 15 ? "secondary" : "default"}
-                  className="text-base px-3 py-1"
-                >
-                  {totalDiscount}%{totalDiscount >= 23 && " / 23%"}
-                </Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {selectedDiscounts.length === 0 ? (
-                <p className="text-gray-500 text-center py-4">No discounts selected</p>
-              ) : (
-                <div className="space-y-3">
-                  {Object.entries(getSelectedDiscountsByCategory()).map(([category, options]) => (
-                    <div key={category} className="space-y-2">
-                      <h4 className="font-medium text-sm text-gray-700">{category}</h4>
-                      {options.map(option => (
-                        <div key={option.id} className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg p-3">
-                          <div className="flex-1">
-                            <h5 className="font-medium text-green-800">{option.title}</h5>
-                            <p className="text-sm text-green-600">{option.description}</p>
-                          </div>
-                          <Badge variant="outline" className="ml-3 bg-green-100 text-green-800">
-                            {option.discountPercent}%
-                          </Badge>
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
           {/* Available Options by Category */}
           <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Available Discount Options</h3>
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-semibold">Available Discount Options</h3>
+              <Badge 
+                variant={totalDiscount >= 20 ? "destructive" : totalDiscount >= 15 ? "secondary" : "default"}
+                className="text-base px-3 py-1"
+              >
+                Total: {totalDiscount}%{totalDiscount >= 23 && " / 23%"}
+              </Badge>
+            </div>
             
             {Object.entries(groupedOptions).map(([category, options]) => (
               <Card key={category}>
