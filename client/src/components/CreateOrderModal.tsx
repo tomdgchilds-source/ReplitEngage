@@ -51,7 +51,8 @@ export function CreateOrderModal({
 
   const createOrderMutation = useMutation({
     mutationFn: async (orderData: any) => {
-      return apiRequest("/api/orders", "POST", orderData);
+      const response = await apiRequest("/api/orders", "POST", orderData);
+      return response.json();
     },
     onSuccess: (data: any) => {
       console.log('Order creation response:', data);

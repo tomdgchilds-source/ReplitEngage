@@ -161,19 +161,17 @@ export function Layout({ children }: LayoutProps) {
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="bg-white text-black w-64">
-                  <div className="flex flex-col space-y-1 mt-8">
-                    <div className="flex items-center mb-6 pb-4 border-b border-gray-200">
+                  <div className="flex flex-col space-y-1 mt-4">
+                    <div className="flex items-center justify-center mb-4 pb-3 border-b border-gray-200">
                       <img 
                         src="/asafe-logo.jpeg" 
                         alt="A-SAFE Logo" 
-                        className="h-8 w-auto mr-3"
+                        className="h-10 w-auto"
                       />
-                      <div>
-                        <h2 className="font-bold text-lg text-yellow-600">A-SAFE</h2>
-                        <p className="text-sm text-gray-600">ENGAGE Portal</p>
-                      </div>
                     </div>
-                    <NavItems onItemClick={() => setIsSheetOpen(false)} />
+                    <div className="flex-1 overflow-y-auto px-2 space-y-1 max-h-[calc(100vh-8rem)]">
+                      <NavItems onItemClick={() => setIsSheetOpen(false)} />
+                    </div>
                   </div>
                 </SheetContent>
               </Sheet>
