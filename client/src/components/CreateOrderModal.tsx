@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import {
   Dialog,
@@ -46,20 +47,21 @@ export function CreateOrderModal({
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
 
   const createOrderMutation = useMutation({
     mutationFn: async (orderData: any) => {
       return apiRequest("/api/orders", "POST", orderData);
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
       toast({
         title: "Order Form Created",
         description: "Your order form has been created successfully",
       });
       
-      // Open the order form in a new tab
-      window.open(`/order-form/${data.id}`, '_blank');
+      // Redirect to the order form page
+      setLocation(`/order-form/${data.id}`);
       onClose();
       resetForm();
     },
