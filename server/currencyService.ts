@@ -17,7 +17,8 @@ export class CurrencyService {
     'AED': 1,
     'SAR': 1.02, // 1 AED ≈ 1.02 SAR
     'GBP': 0.21, // 1 AED ≈ 0.21 GBP
-    'USD': 0.27  // 1 AED ≈ 0.27 USD
+    'USD': 0.27, // 1 AED ≈ 0.27 USD
+    'EUR': 0.25  // 1 AED ≈ 0.25 EUR
   };
 
   async getExchangeRate(fromCurrency: string, toCurrency: string): Promise<number> {
@@ -127,7 +128,7 @@ export class CurrencyService {
   }
 
   async getAllRatesFromAED(): Promise<Record<string, number>> {
-    const currencies = ['SAR', 'GBP', 'USD'];
+    const currencies = ['SAR', 'GBP', 'USD', 'EUR'];
     const rates: Record<string, number> = { 'AED': 1 };
     
     for (const currency of currencies) {

@@ -49,7 +49,7 @@ Preferred communication style: Simple, everyday language.
 - **Order Management**: User order tracking and history.
 - **Admin Panel**: Content management for products, resources, and case studies.
 - **Profile Picture System**: Advanced image cropping and scaling for user profile pictures.
-- **Multi-Currency System**: Full currency conversion system supporting AED (default), SAR, GBP, and USD with live exchange rates from exchangerate-api.com. Includes 1-hour caching, fallback rates, and automatic price conversion throughout the application.
+- **Multi-Currency System**: Full currency conversion system supporting AED (default), SAR, GBP, USD, and EUR with live exchange rates from exchangerate-api.com. Includes 1-hour caching, fallback rates, and automatic price conversion throughout the application.
 - **Cart Pricing System**: Sophisticated reciprocal discount commitment system with VAT calculation, delivery (9.6271916%), and installation costs (23.5679237%). Discount system available only in main cart/checkout, not individual product modals.
 - **Discount System**: Updated exclusive supplier agreement discount to 12% with 24-month validity period.
 
