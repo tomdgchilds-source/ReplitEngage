@@ -562,13 +562,13 @@ export function Cart({ className }: CartProps) {
                       </div>
                       {deliveryTotal > 0 && (
                         <div className="flex justify-between text-blue-600">
-                          <span>Delivery (9.63%):</span>
+                          <span>Delivery:</span>
                           <span className="font-medium">{formatPrice(deliveryTotal)}</span>
                         </div>
                       )}
                       {installationTotal > 0 && (
                         <div className="flex justify-between text-orange-600">
-                          <span>Installation (23.57%):</span>
+                          <span>Installation:</span>
                           <span className="font-medium">{formatPrice(installationTotal)}</span>
                         </div>
                       )}
