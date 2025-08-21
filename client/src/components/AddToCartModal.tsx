@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import {
@@ -18,9 +18,10 @@ import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp, Package } from "lucide-react";
+import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp, Package, Percent } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { GoogleMapSelector } from "./GoogleMapSelector";
+import { computeCartTotals, DEFAULT_RECIPROCAL_COMMITMENTS, type Cart, type ReciprocalCommitmentItem } from "@/utils/cart-pricing";
 
 interface Product {
   id: string;
@@ -61,6 +62,11 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
   const [columnWidth, setColumnWidth] = useState("");
   const [sidesToProtect, setSidesToProtect] = useState<number>(4);
   
+  // Reciprocal commitment options
+  const [reciprocalCommitments, setReciprocalCommitments] = useState<ReciprocalCommitmentItem[]>(DEFAULT_RECIPROCAL_COMMITMENTS);
+  const [showDiscountOptions, setShowDiscountOptions] = useState(false);
+  const [cartTotals, setCartTotals] = useState<Cart['totals'] | null>(null);
+  
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -82,9 +88,52 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
     return pricingData.totalPrice * 0.235679237; // 23.5679237% of total product cost
   };
 
+  // Enhanced cart calculation with reciprocal commitments
+  const calculateCartTotals = () => {
+    if (!pricingData) return null;
+
+    const cart: Cart = {
+      line_items: [{
+        qty: quantity,
+        unit_price: pricingData.unitPrice,
+      }],
+      reciprocal_commitments: {
+        items: reciprocalCommitments,
+        max_discount_percent: 25, // Max 25% total discount
+      },
+      delivery_installation: {
+        delivery_cost: getDeliveryCost(),
+        installation_cost: getInstallationCost(),
+      },
+      taxes: {
+        vat_percent: 5, // 5% VAT for UAE
+        apply_vat_to: ['products', 'delivery', 'installation'],
+      },
+      rules: {
+        max_total_discount_percent: 25,
+        allow_offset_of_service_package_with_discounts: false,
+      },
+    };
+
+    return computeCartTotals(cart);
+  };
+
+  // Update cart totals when pricing data or selections change
+  useEffect(() => {
+    const totals = calculateCartTotals();
+    setCartTotals(totals?.totals || null);
+  }, [pricingData, quantity, requiresDelivery, requiresInstallation, reciprocalCommitments]);
+
+  const handleCommitmentToggle = (id: string) => {
+    setReciprocalCommitments(prev => 
+      prev.map(item => 
+        item.id === id ? { ...item, selected: !item.selected } : item
+      )
+    );
+  };
+
   const getFinalTotal = () => {
-    if (!pricingData) return 0;
-    return pricingData.totalPrice + getDeliveryCost() + getInstallationCost();
+    return cartTotals?.grand_total || 0;
   };
 
   // Determine pricing type based on product category
@@ -448,14 +497,78 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
               <div className="flex justify-between items-center">
                 <span>Product Subtotal:</span>
                 <span data-testid="text-product-subtotal">
-                  {Math.round(pricingData.totalPrice).toLocaleString('en-US')} AED
+                  {cartTotals?.products_subtotal ? Math.round(cartTotals.products_subtotal).toLocaleString('en-US') : Math.round(pricingData.totalPrice).toLocaleString('en-US')} AED
                 </span>
               </div>
+              
+              {/* Reciprocal Discount Commitments Section */}
+              <Collapsible open={showDiscountOptions} onOpenChange={setShowDiscountOptions}>
+                <CollapsibleTrigger asChild>
+                  <Button variant="ghost" size="sm" className="w-full justify-between p-2 h-auto" data-testid="button-toggle-discount-options">
+                    <div className="flex items-center gap-2">
+                      <Percent className="h-4 w-4 text-green-600" />
+                      <span className="text-green-600 font-medium">Available Discounts</span>
+                      {cartTotals && cartTotals.reciprocal_discount_percent > 0 && (
+                        <Badge variant="secondary" className="bg-green-100 text-green-700">
+                          -{cartTotals.reciprocal_discount_percent.toFixed(1)}%
+                        </Badge>
+                      )}
+                    </div>
+                    {showDiscountOptions ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </Button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="space-y-3 pt-2">
+                  <div className="text-sm text-muted-foreground mb-3">
+                    Select commitment options to unlock project discounts (max 25%):
+                  </div>
+                  <div className="space-y-2 max-h-48 overflow-y-auto">
+                    {reciprocalCommitments.map((commitment) => (
+                      <div key={commitment.id} className="flex items-start gap-3 p-3 border rounded-lg hover:bg-muted/50" data-testid={`commitment-${commitment.id}`}>
+                        <Checkbox
+                          checked={commitment.selected}
+                          onCheckedChange={() => handleCommitmentToggle(commitment.id)}
+                          className="mt-0.5"
+                          data-testid={`checkbox-commitment-${commitment.id}`}
+                        />
+                        <div className="flex-1 space-y-1">
+                          <div className="flex items-center justify-between">
+                            <h4 className="text-sm font-medium">{commitment.title}</h4>
+                            <Badge variant="outline" className="text-green-600 border-green-200">
+                              {commitment.discount_percent}%
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground">{commitment.description}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  {cartTotals && cartTotals.reciprocal_discount_percent > 0 && (
+                    <div className="pt-2 border-t">
+                      <div className="flex justify-between items-center text-sm">
+                        <span>Selected Discounts:</span>
+                        <span className="font-medium text-green-600">
+                          -{cartTotals.reciprocal_discount_percent.toFixed(1)}%
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </CollapsibleContent>
+              </Collapsible>
+              
+              {cartTotals && cartTotals.products_discount_value > 0 && (
+                <div className="flex justify-between items-center text-green-600">
+                  <span>Discount Applied:</span>
+                  <span data-testid="text-discount-amount">
+                    -{Math.round(cartTotals.products_discount_value).toLocaleString('en-US')} AED
+                  </span>
+                </div>
+              )}
+              
               {requiresDelivery && (
                 <div className="flex justify-between items-center text-blue-600">
                   <span>Delivery:</span>
                   <span data-testid="text-delivery-cost">
-                    {Math.round(getDeliveryCost()).toLocaleString('en-US')} AED
+                    {cartTotals ? Math.round(cartTotals.delivery_cost).toLocaleString('en-US') : Math.round(getDeliveryCost()).toLocaleString('en-US')} AED
                   </span>
                 </div>
               )}
@@ -463,10 +576,20 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
                 <div className="flex justify-between items-center text-orange-600">
                   <span>Installation:</span>
                   <span data-testid="text-installation-cost">
-                    {Math.round(getInstallationCost()).toLocaleString('en-US')} AED
+                    {cartTotals ? Math.round(cartTotals.installation_cost).toLocaleString('en-US') : Math.round(getInstallationCost()).toLocaleString('en-US')} AED
                   </span>
                 </div>
               )}
+              
+              {cartTotals && cartTotals.vat_value > 0 && (
+                <div className="flex justify-between items-center text-muted-foreground">
+                  <span>VAT (5%):</span>
+                  <span data-testid="text-vat-amount">
+                    {Math.round(cartTotals.vat_value).toLocaleString('en-US')} AED
+                  </span>
+                </div>
+              )}
+              
               <Separator />
               <div className="flex justify-between items-center text-lg font-semibold">
                 <span>Total:</span>
@@ -474,6 +597,12 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
                   {Math.round(getFinalTotal()).toLocaleString('en-US')} AED
                 </span>
               </div>
+              
+              {cartTotals && cartTotals.reciprocal_discount_percent > 0 && (
+                <div className="text-xs text-center text-green-600 font-medium">
+                  You saved {Math.round(cartTotals.products_discount_value).toLocaleString('en-US')} AED with selected commitments!
+                </div>
+              )}
             </div>
           )}
 
