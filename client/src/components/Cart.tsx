@@ -57,13 +57,13 @@ export function Cart({ className }: CartProps) {
   });
 
   // Fetch user's current service selection
-  const { data: userServiceSelection } = useQuery({
+  const { data: userServiceSelection } = useQuery<any>({
     queryKey: ["/api/user-service-selection"],
     enabled: !!user,
   });
 
   // Fetch service care options to get the title
-  const { data: serviceOptions = [] } = useQuery({
+  const { data: serviceOptions = [] } = useQuery<any[]>({
     queryKey: ["/api/service-care-options"],
     enabled: !!user,
   });

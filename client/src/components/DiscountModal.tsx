@@ -171,7 +171,7 @@ export function DiscountModal({ isOpen, onClose, user }: DiscountModalProps) {
             Avail Discounts
           </DialogTitle>
           <DialogDescription>
-            Select discount options to apply to your cart. Maximum total discount: 23%
+            Select discount options to apply to your cart{totalDiscount >= 23 ? '. Maximum total discount: 23%' : ''}
           </DialogDescription>
         </DialogHeader>
 
@@ -185,7 +185,7 @@ export function DiscountModal({ isOpen, onClose, user }: DiscountModalProps) {
                   variant={totalDiscount >= 20 ? "destructive" : totalDiscount >= 15 ? "secondary" : "default"}
                   className="text-base px-3 py-1"
                 >
-                  {totalDiscount}% / 23%
+                  {totalDiscount}%{totalDiscount >= 23 && " / 23%"}
                 </Badge>
               </CardTitle>
             </CardHeader>
@@ -232,13 +232,14 @@ export function DiscountModal({ isOpen, onClose, user }: DiscountModalProps) {
                     return (
                       <div 
                         key={option.id}
-                        className={`border rounded-lg p-4 transition-colors ${
+                        className={`border rounded-lg p-4 transition-colors cursor-pointer ${
                           isSelected 
                             ? 'border-green-300 bg-green-50' 
                             : wouldExceedLimit 
                               ? 'border-gray-200 bg-gray-50 opacity-50' 
                               : 'border-gray-200 hover:border-gray-300'
                         }`}
+                        onClick={() => !wouldExceedLimit && handleDiscountToggle(option.id, option.discountPercent)}
                       >
                         <div className="flex items-start gap-3">
                           <Checkbox
@@ -293,7 +294,7 @@ export function DiscountModal({ isOpen, onClose, user }: DiscountModalProps) {
               className="flex-1 bg-yellow-400 text-black hover:bg-yellow-500"
               data-testid="button-save-discounts"
             >
-              {saveSelectionsMutation.isPending ? "Saving..." : `Apply ${totalDiscount}% Discount`}
+              {saveSelectionsMutation.isPending ? "Saving..." : `Apply ${totalDiscount > 0 ? `${totalDiscount}% ` : ""}Discount${totalDiscount > 0 ? 's' : ''}`}
             </Button>
           </div>
         </div>
