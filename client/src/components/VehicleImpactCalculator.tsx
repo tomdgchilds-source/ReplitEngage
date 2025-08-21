@@ -37,6 +37,7 @@ export function VehicleImpactCalculator() {
   });
 
   const [result, setResult] = useState<CalculationResult | null>(null);
+  const [savedCalculationId, setSavedCalculationId] = useState<string | null>(null);
 
   // Fetch product recommendations when calculation is complete
   const { data: recommendations, isLoading: loadingRecommendations } = useQuery({
@@ -108,6 +109,10 @@ export function VehicleImpactCalculator() {
       speedUnit,
       impactAngle: impactAngleNum.toString(),
       kineticEnergy: kineticEnergy.toString(),
+    }, {
+      onSuccess: (data) => {
+        setSavedCalculationId(data.id);
+      }
     });
   };
 
@@ -378,7 +383,21 @@ export function VehicleImpactCalculator() {
                             />
                           )}
                           <div className="flex flex-col gap-2 w-full">
-                            <AddToCartModal product={product}>
+                            <AddToCartModal 
+                              product={product}
+                              impactCalculationId={savedCalculationId}
+                              calculationContext={result ? {
+                                vehicleMass: inputs.vehicleMass,
+                                loadMass: inputs.loadMass,
+                                speed: inputs.speed,
+                                speedUnit: inputs.speedUnit,
+                                impactAngle: inputs.impactAngle,
+                                kineticEnergy: result.kineticEnergy,
+                                riskLevel: result.riskLevel,
+                                totalMass: result.totalMass,
+                                speedMs: result.speedMs
+                              } : undefined}
+                            >
                               <Button size="sm" className="text-xs whitespace-nowrap w-full" data-testid={`add-to-cart-${product.id}`}>
                                 <ShoppingCart className="w-3 h-3 mr-1" />
                                 Add to Cart

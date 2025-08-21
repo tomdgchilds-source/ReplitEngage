@@ -18,7 +18,7 @@ import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp, Package } from "lucide-react";
+import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp, Package, Calculator } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { GoogleMapSelector } from "./GoogleMapSelector";
@@ -33,6 +33,18 @@ interface Product {
 interface AddToCartModalProps {
   product: Product;
   children?: React.ReactNode;
+  impactCalculationId?: string | null;
+  calculationContext?: {
+    vehicleMass: number | string;
+    loadMass: number | string;
+    speed: number | string;
+    speedUnit: string;
+    impactAngle: number | string;
+    kineticEnergy: number;
+    riskLevel: string;
+    totalMass: number;
+    speedMs: number;
+  };
 }
 
 interface PricingData {
@@ -41,7 +53,7 @@ interface PricingData {
   tier: string;
 }
 
-export function AddToCartModal({ product, children }: AddToCartModalProps) {
+export function AddToCartModal({ product, children, impactCalculationId, calculationContext }: AddToCartModalProps) {
   const [open, setOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [notes, setNotes] = useState("");
@@ -149,6 +161,9 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
         columnLength: isColumnGuard ? columnLength : undefined,
         columnWidth: isColumnGuard ? columnWidth : undefined,
         sidesToProtect: isColumnGuard && !isFlexiShieldColumnGuard ? sidesToProtect : undefined,
+        // Impact calculation linkage
+        impactCalculationId,
+        calculationContext,
       });
       return response.json();
     },
@@ -231,6 +246,47 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
         </DialogHeader>
 
         <div className="space-y-4">
+          {/* Impact Calculation Context - Display when available */}
+          {calculationContext && (
+            <div className="space-y-3 border border-green-200 bg-green-50 p-4 rounded-lg">
+              <div className="flex items-center gap-2">
+                <Calculator className="h-4 w-4 text-green-600" />
+                <Label className="text-base font-medium text-green-800">Linked Impact Test Result</Label>
+              </div>
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="font-medium">Kinetic Energy:</span>
+                  <div className="text-lg font-bold text-green-700">
+                    {Math.round(calculationContext.kineticEnergy).toLocaleString()} J
+                  </div>
+                </div>
+                <div>
+                  <span className="font-medium">Risk Level:</span>
+                  <div className="font-semibold text-green-700">{calculationContext.riskLevel}</div>
+                </div>
+                <div>
+                  <span className="font-medium">Vehicle Mass:</span>
+                  <div>{calculationContext.vehicleMass} kg</div>
+                </div>
+                <div>
+                  <span className="font-medium">Load Mass:</span>
+                  <div>{calculationContext.loadMass} kg</div>
+                </div>
+                <div>
+                  <span className="font-medium">Speed:</span>
+                  <div>{calculationContext.speed} {calculationContext.speedUnit}</div>
+                </div>
+                <div>
+                  <span className="font-medium">Impact Angle:</span>
+                  <div>{calculationContext.impactAngle}°</div>
+                </div>
+              </div>
+              <div className="text-xs text-green-600 bg-green-100 p-2 rounded">
+                This product was recommended based on your impact calculation results. The test details will be linked to this cart item.
+              </div>
+            </div>
+          )}
+
           {/* Column Guard Specific Options - At Top */}
           {isColumnGuard && (
             <div className="space-y-4 border border-blue-200 bg-blue-50 p-4 rounded-lg">

@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings } from "lucide-react";
+import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator } from "lucide-react";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import { DiscountModal } from "@/components/DiscountModal";
 import { ServiceCareModal } from "@/components/ServiceCareModal";
@@ -32,6 +32,18 @@ interface CartItem {
   requiresInstallation?: boolean;
   category?: string;
   impactRating?: number;
+  impactCalculationId?: string;
+  calculationContext?: {
+    vehicleMass: number | string;
+    loadMass: number | string;
+    speed: number | string;
+    speedUnit: string;
+    impactAngle: number | string;
+    kineticEnergy: number;
+    riskLevel: string;
+    totalMass: number;
+    speedMs: number;
+  };
 }
 
 interface CartProps {
@@ -278,6 +290,26 @@ export function Cart({ className }: CartProps) {
                                   </Badge>
                                 )}
                               </div>
+                              
+                              {/* Impact Calculation Context Display */}
+                              {item.calculationContext && (
+                                <div className="mt-2 p-2 bg-green-50 border border-green-200 rounded-lg">
+                                  <div className="flex items-center gap-1 mb-1">
+                                    <Calculator className="h-3 w-3 text-green-600" />
+                                    <span className="text-xs font-medium text-green-800">Linked Impact Test</span>
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-1 text-xs text-green-700">
+                                    <div>
+                                      <span className="font-medium">{Math.round(item.calculationContext.kineticEnergy).toLocaleString()}J</span> Energy
+                                    </div>
+                                    <div>
+                                      <span className="font-medium">{item.calculationContext.riskLevel}</span>
+                                    </div>
+                                    <div>Vehicle: {item.calculationContext.vehicleMass}kg</div>
+                                    <div>Speed: {item.calculationContext.speed} {item.calculationContext.speedUnit}</div>
+                                  </div>
+                                </div>
+                              )}
                             </>
                           );
                         })()}
