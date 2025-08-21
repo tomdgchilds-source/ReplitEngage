@@ -82,6 +82,18 @@ export function Cart({ className }: CartProps) {
     enabled: !!user,
   });
 
+  // Fetch discount options to calculate discount amounts
+  const { data: discountOptions = [] } = useQuery<any[]>({
+    queryKey: ["/api/discount-options"],
+    enabled: !!user,
+  });
+
+  // Fetch user's discount selections
+  const { data: userDiscountSelections = [] } = useQuery<any[]>({
+    queryKey: ["/api/user-discount-selections"],
+    enabled: !!user,
+  });
+
   // Helper function to find product by name
   const getProductDetails = (productName: string) => {
     return products.find(p => p.name === productName);
@@ -185,7 +197,47 @@ export function Cart({ className }: CartProps) {
   };
 
   const getTotalEstimate = () => {
-    return cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
+    // Calculate base product total
+    const productTotal = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
+    
+    // Calculate delivery costs (9.6271916% of products requiring delivery)
+    const deliveryTotal = cartItems
+      .filter(item => item.requiresDelivery)
+      .reduce((sum, item) => sum + (item.totalPrice * 0.096271916), 0);
+    
+    // Calculate installation costs (23.5679237% of products requiring installation)
+    const installationTotal = cartItems
+      .filter(item => item.requiresInstallation)
+      .reduce((sum, item) => sum + (item.totalPrice * 0.235679237), 0);
+    
+    // Calculate service package cost
+    let servicePackageCost = 0;
+    if (userServiceSelection?.serviceOptionId) {
+      const selectedOption = serviceOptions.find(opt => opt.id === userServiceSelection.serviceOptionId);
+      if (selectedOption && selectedOption.priceAED) {
+        servicePackageCost = selectedOption.priceAED;
+      }
+    }
+    
+    // Calculate discount amount
+    const selectedDiscountOptions = userDiscountSelections
+      .filter((selection: any) => selection.isSelected)
+      .map((selection: any) => selection.discountOptionId);
+    
+    const totalDiscountPercent = selectedDiscountOptions.reduce((sum: number, optionId: string) => {
+      const option = discountOptions.find((opt: any) => opt.id === optionId);
+      return sum + (option?.discountPercent || 0);
+    }, 0);
+    
+    // Apply discount to products and service package (cap at 20%)
+    const appliedDiscountPercent = Math.min(totalDiscountPercent, 20);
+    const subtotal = productTotal + deliveryTotal + installationTotal + servicePackageCost;
+    const discountAmount = subtotal * (appliedDiscountPercent / 100);
+    
+    // Calculate final total
+    const finalTotal = subtotal - discountAmount;
+    
+    return Math.max(finalTotal, 0); // Ensure total doesn't go negative
   };
 
   if (isLoading) {
@@ -458,6 +510,80 @@ export function Cart({ className }: CartProps) {
                   <Settings className="h-4 w-4 mr-1" />
                   Change
                 </Button>
+              </div>
+            </div>
+
+            {/* Cost Breakdown */}
+            <div className="bg-white border rounded-lg p-4">
+              <h3 className="font-semibold text-gray-800 mb-3">Cost Breakdown</h3>
+              <div className="space-y-2 text-sm">
+                {(() => {
+                  const productTotal = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
+                  const deliveryTotal = cartItems
+                    .filter(item => item.requiresDelivery)
+                    .reduce((sum, item) => sum + (item.totalPrice * 0.096271916), 0);
+                  const installationTotal = cartItems
+                    .filter(item => item.requiresInstallation)
+                    .reduce((sum, item) => sum + (item.totalPrice * 0.235679237), 0);
+                  
+                  let servicePackageCost = 0;
+                  if (userServiceSelection?.serviceOptionId) {
+                    const selectedOption = serviceOptions.find(opt => opt.id === userServiceSelection.serviceOptionId);
+                    if (selectedOption && selectedOption.priceAED) {
+                      servicePackageCost = selectedOption.priceAED;
+                    }
+                  }
+                  
+                  const selectedDiscountOptions = userDiscountSelections
+                    .filter((selection: any) => selection.isSelected)
+                    .map((selection: any) => selection.discountOptionId);
+                  
+                  const totalDiscountPercent = selectedDiscountOptions.reduce((sum: number, optionId: string) => {
+                    const option = discountOptions.find((opt: any) => opt.id === optionId);
+                    return sum + (option?.discountPercent || 0);
+                  }, 0);
+                  
+                  const appliedDiscountPercent = Math.min(totalDiscountPercent, 20);
+                  const subtotal = productTotal + deliveryTotal + installationTotal + servicePackageCost;
+                  const discountAmount = subtotal * (appliedDiscountPercent / 100);
+                  
+                  return (
+                    <>
+                      <div className="flex justify-between">
+                        <span>Products Total:</span>
+                        <span className="font-medium">{formatPrice(productTotal)}</span>
+                      </div>
+                      {deliveryTotal > 0 && (
+                        <div className="flex justify-between text-blue-600">
+                          <span>Delivery (9.63%):</span>
+                          <span className="font-medium">{formatPrice(deliveryTotal)}</span>
+                        </div>
+                      )}
+                      {installationTotal > 0 && (
+                        <div className="flex justify-between text-orange-600">
+                          <span>Installation (23.57%):</span>
+                          <span className="font-medium">{formatPrice(installationTotal)}</span>
+                        </div>
+                      )}
+                      {servicePackageCost > 0 && (
+                        <div className="flex justify-between text-purple-600">
+                          <span>Service Package:</span>
+                          <span className="font-medium">{formatPrice(servicePackageCost)}</span>
+                        </div>
+                      )}
+                      <div className="flex justify-between pt-2 border-t">
+                        <span>Subtotal:</span>
+                        <span className="font-medium">{formatPrice(subtotal)}</span>
+                      </div>
+                      {discountAmount > 0 && (
+                        <div className="flex justify-between text-green-600">
+                          <span>Discount ({appliedDiscountPercent.toFixed(1)}%):</span>
+                          <span className="font-medium">-{formatPrice(discountAmount)}</span>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             </div>
 
