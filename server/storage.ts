@@ -86,7 +86,7 @@ export interface IStorage {
   saveImpactCalculation(calculation: InsertImpactCalculation): Promise<ImpactCalculation>;
   deleteCalculation(id: string): Promise<void>;
   
-  // Quote Request operations
+  // Order Form Request operations
   getUserQuoteRequests(userId: string): Promise<QuoteRequest[]>;
   getAllQuoteRequests(): Promise<QuoteRequest[]>;
   getQuoteRequestsByStatus(status: string): Promise<QuoteRequest[]>;
@@ -97,7 +97,7 @@ export interface IStorage {
   deleteQuoteRequest(id: string): Promise<void>;
   getQuoteRequestStats(): Promise<{ total: number; pending: number; inProgress: number; completed: number }>;
   
-  // Quote Request Item operations
+  // Order Form Request Item operations
   getQuoteRequestItems(quoteRequestId: string): Promise<QuoteRequestItem[]>;
   createQuoteRequestItem(item: InsertQuoteRequestItem): Promise<QuoteRequestItem>;
   
@@ -429,7 +429,7 @@ export class DatabaseStorage implements IStorage {
     await db.delete(impactCalculations).where(eq(impactCalculations.id, id));
   }
 
-  // Quote Request operations
+  // Order Form Request operations
   async getUserQuoteRequests(userId: string): Promise<any[]> {
     const result = await db.execute(sql`
       SELECT * FROM quote_requests 
@@ -466,7 +466,7 @@ export class DatabaseStorage implements IStorage {
     
     // Create a comprehensive message with all the quote details
     const messageLines = [
-      `Quote Request for: ${request.productName || 'Various products'}`,
+      `Order Form Request for: ${request.productName || 'Various products'}`,
       '',
       '--- Product Details ---',
       `Product: ${request.productName || 'N/A'}`,
@@ -520,7 +520,7 @@ export class DatabaseStorage implements IStorage {
       return newQuoteRequest;
     } catch (error) {
       console.error("Database insert error:", error);
-      throw new Error(`Failed to create quote request: ${error.message}`);
+      throw new Error(`Failed to create quote request: ${(error as Error).message}`);
     }
   }
 
@@ -559,7 +559,7 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  // Quote Request Item operations
+  // Order Form Request Item operations
   async getQuoteRequestItems(quoteRequestId: string): Promise<QuoteRequestItem[]> {
     return await db
       .select()

@@ -167,8 +167,8 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
         
         window.open(whatsappUrl, '_blank');
         toast({
-          title: "Quote Request Logged & WhatsApp Opened",
-          description: "Quote request has been logged with timestamp. Complete your request in WhatsApp.",
+          title: "Order Form Request Logged & WhatsApp Opened",
+          description: "Order form request has been logged with timestamp. Complete your request in WhatsApp.",
         });
       }
 
@@ -246,13 +246,13 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
       message += `Cart Total: AED ${totalValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}\n\n`;
     }
 
-    message += `Please provide a detailed quotation for the above requirements.\n\nThank you for your assistance.\n\nBest regards,\n${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Customer';
+    message += `Please provide a detailed order form for the above requirements.\n\nThank you for your assistance.\n\nBest regards,\n${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Customer';
     
     return message;
   };
 
   const generateWhatsAppMessage = (data: QuoteRequestForm, product?: Product, cartItems: CartItem[] = [], user?: UserType | null) => {
-    let message = `🏗️ A-SAFE Quote Request\n\n`;
+    let message = `🏗️ A-SAFE Order Form Request\n\n`;
     
     // Customer Info
     message += `👤 Customer Information:\n`;
@@ -306,10 +306,10 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Package className="h-5 w-5" />
-            Request Quote
+            Request Order Form
           </DialogTitle>
           <DialogDescription>
-            Get a personalized quote for your safety barrier requirements
+            Get a personalized order form for your safety barrier requirements
           </DialogDescription>
         </DialogHeader>
 
@@ -340,7 +340,7 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
                       data-testid="button-select-whatsapp"
                     >
                       <MessageCircle className="h-4 w-4" />
-                      WhatsApp Quote
+                      WhatsApp Order Form
                     </Button>
                   </div>
                 </div>
@@ -541,7 +541,7 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
                       : selectedMethod === "whatsapp"
                       ? "Continue on WhatsApp"
                       : selectedMethod === "email"
-                      ? "Send Email Quote"
+                      ? "Send Email Order Form"
                       : "Select Contact Method"}
                   </Button>
                   <Button type="button" variant="outline" onClick={onClose} data-testid="button-cancel">
@@ -649,12 +649,12 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
                       <MessageCircle className="h-4 w-4" />
                     )}
                     <span className="font-medium">
-                      {selectedMethod === "email" ? "Email Quote" : "WhatsApp Quote"}
+                      {selectedMethod === "email" ? "Email Order Form" : "WhatsApp Order Form"}
                     </span>
                   </div>
                   <p className="text-sm text-gray-600">
                     {selectedMethod === "email"
-                      ? "We'll send a detailed quote to your email within 24 hours."
+                      ? "We'll send a detailed order form to your email within 24 hours."
                       : "Continue the conversation on WhatsApp for instant communication."}
                   </p>
                 </CardContent>

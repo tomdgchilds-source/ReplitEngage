@@ -82,7 +82,7 @@ function QuoteItems({ quoteId, isExpanded }: QuoteItemsProps) {
   if (items.length === 0) {
     return (
       <div className="mt-4 p-4 border rounded-lg bg-gray-50">
-        <p className="text-sm text-gray-500 text-center">No itemized details available for this quote request.</p>
+        <p className="text-sm text-gray-500 text-center">No itemized details available for this order form request.</p>
       </div>
     );
   }
@@ -93,7 +93,7 @@ function QuoteItems({ quoteId, isExpanded }: QuoteItemsProps) {
     <div className="mt-4 p-4 border rounded-lg bg-gray-50">
       <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
         <ShoppingCart className="h-4 w-4" />
-        Quote Request Items ({items.length})
+        Order Form Request Items ({items.length})
       </h4>
       <div className="space-y-3">
         {items.map((item, index) => (
@@ -238,10 +238,10 @@ export function QuoteListModal({ isOpen, onClose }: QuoteListModalProps) {
         <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5" />
-            Quote Request History
+            Order Form Request History
           </DialogTitle>
           <DialogDescription>
-            View all your submitted quote requests and their current status
+            View all your submitted order form requests and their current status
           </DialogDescription>
         </DialogHeader>
 
@@ -293,8 +293,8 @@ export function QuoteListModal({ isOpen, onClose }: QuoteListModalProps) {
             ) : filteredQuotes.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 {selectedStatus === "all" 
-                  ? "No quote requests found. Start by adding products to your cart and requesting a quote."
-                  : `No ${selectedStatus} quote requests found.`
+                  ? "No order form requests found. Start by adding products to your cart and requesting an order form."
+                  : `No ${selectedStatus} order form requests found.`
                 }
               </div>
             ) : (

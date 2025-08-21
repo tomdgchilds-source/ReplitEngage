@@ -464,7 +464,7 @@ export default function Products() {
         </Card>
       </div>
 
-      {/* Enhanced Quote Request Modal */}
+      {/* Enhanced Order Form Request Modal */}
       {selectedProduct && (
         <EnhancedQuoteRequestModal
           isOpen={quoteModalOpen}

@@ -274,7 +274,7 @@ export default function Cart() {
                       data-testid="button-request-quote"
                     >
                       <CreditCard className="h-4 w-4 mr-2" />
-                      Request Quote
+                      Request Order Form
                     </Button>
 
                     <div className="text-xs text-gray-500 text-center">
@@ -290,7 +290,7 @@ export default function Cart() {
 
       </div>
 
-      {/* Quote Request Modal */}
+      {/* Order Form Request Modal */}
       <EnhancedQuoteRequestModal
         isOpen={quoteModalOpen}
         onClose={() => setQuoteModalOpen(false)}

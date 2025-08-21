@@ -141,7 +141,7 @@ export const impactCalculations = pgTable("impact_calculations", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Quote Requests table - Updated to match actual database structure
+// Order Form Requests table - Updated to match actual database structure
 export const quoteRequests = pgTable("quote_requests", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
@@ -156,7 +156,7 @@ export const quoteRequests = pgTable("quote_requests", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Quote Request Items table - For itemized cart items in quotes
+// Order Form Request Items table - For itemized cart items in order form requests
 export const quoteRequestItems = pgTable("quote_request_items", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   quoteRequestId: varchar("quote_request_id").notNull().references(() => quoteRequests.id),

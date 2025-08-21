@@ -523,7 +523,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } = req.body;
 
       // Prepare the message content
-      let message = `Quote Request from ${contactPerson || user?.firstName + ' ' + user?.lastName}\n\n`;
+      let message = `Order Form Request from ${contactPerson || user?.firstName + ' ' + user?.lastName}\n\n`;
       message += `Contact Information:\n`;
       message += `Name: ${contactPerson || user?.firstName + ' ' + user?.lastName}\n`;
       message += `Email: ${contactEmail || user?.email}\n`;
@@ -610,8 +610,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json(quoteRequest);
     } catch (error) {
-      console.error("Error creating quote request:", error);
-      res.status(500).json({ message: "Failed to create quote request" });
+      console.error("Error creating order form request:", error);
+      res.status(500).json({ message: "Failed to create order form request" });
     }
   });
 
@@ -621,8 +621,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const quoteRequests = await storage.getUserQuoteRequests(userId);
       res.json(quoteRequests);
     } catch (error) {
-      console.error("Error fetching quote requests:", error);
-      res.status(500).json({ message: "Failed to fetch quote requests" });
+      console.error("Error fetching order form requests:", error);
+      res.status(500).json({ message: "Failed to fetch order form requests" });
     }
   });
 
@@ -658,8 +658,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.json(stats);
       }
     } catch (error) {
-      console.error("Error fetching quote request stats:", error);
-      res.status(500).json({ message: "Failed to fetch quote request stats" });
+      console.error("Error fetching order form request stats:", error);
+      res.status(500).json({ message: "Failed to fetch order form request stats" });
     }
   });
 

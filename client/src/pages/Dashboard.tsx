@@ -191,14 +191,14 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* 3. Recent Quote Requests */}
+        {/* 3. Recent Order Form Requests */}
         {Array.isArray(quoteRequests) && quoteRequests.length > 0 && (
           <Card className="mb-6">
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <FileText className="h-5 w-5" />
-                  Recent Quote Requests
+                  Recent Order Form Requests
                 </div>
                 <Button 
                   variant="outline" 
