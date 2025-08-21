@@ -10,6 +10,8 @@ import {
   quoteRequestItems,
   cartItems,
   productPricing,
+  discountOptions,
+  userDiscountSelections,
   type User,
   type UpsertUser,
   type InsertUser,
@@ -33,6 +35,10 @@ import {
   type InsertCartItem,
   type ProductPricing,
   type InsertProductPricing,
+  type DiscountOption,
+  type InsertDiscountOption,
+  type UserDiscountSelection,
+  type InsertUserDiscountSelection,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, or, sql } from "drizzle-orm";
@@ -115,6 +121,11 @@ export interface IStorage {
   createProductPricing(pricing: InsertProductPricing): Promise<ProductPricing>;
   updateProductPricing(id: string, updates: Partial<InsertProductPricing>): Promise<ProductPricing>;
   deleteProductPricing(id: string): Promise<void>;
+  
+  // Discount operations
+  getDiscountOptions(): Promise<DiscountOption[]>;
+  getUserDiscountSelections(userId: string): Promise<UserDiscountSelection[]>;
+  saveUserDiscountSelections(userId: string, selections: string[]): Promise<UserDiscountSelection[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -706,6 +717,46 @@ export class DatabaseStorage implements IStorage {
 
   async deleteProductPricing(id: string): Promise<void> {
     throw new Error("Product pricing is now managed directly in the products table");
+  }
+
+  // Discount operations
+  async getDiscountOptions(): Promise<DiscountOption[]> {
+    return await db
+      .select()
+      .from(discountOptions)
+      .where(eq(discountOptions.isActive, true))
+      .orderBy(discountOptions.category, discountOptions.discountPercent);
+  }
+
+  async getUserDiscountSelections(userId: string): Promise<UserDiscountSelection[]> {
+    return await db
+      .select()
+      .from(userDiscountSelections)
+      .where(and(
+        eq(userDiscountSelections.userId, userId),
+        eq(userDiscountSelections.isSelected, true)
+      ));
+  }
+
+  async saveUserDiscountSelections(userId: string, selections: string[]): Promise<UserDiscountSelection[]> {
+    // First, clear all existing selections for this user
+    await db
+      .delete(userDiscountSelections)
+      .where(eq(userDiscountSelections.userId, userId));
+
+    // Insert new selections
+    if (selections.length > 0) {
+      const newSelections = selections.map(discountOptionId => ({
+        userId,
+        discountOptionId,
+        isSelected: true,
+      }));
+
+      await db.insert(userDiscountSelections).values(newSelections);
+    }
+
+    // Return the updated selections
+    return await this.getUserDiscountSelections(userId);
   }
 }
 

@@ -852,6 +852,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Discount routes
+  app.get('/api/discount-options', async (req, res) => {
+    try {
+      const options = await storage.getDiscountOptions();
+      res.json(options);
+    } catch (error) {
+      console.error("Error fetching discount options:", error);
+      res.status(500).json({ message: "Failed to fetch discount options" });
+    }
+  });
+
+  app.get('/api/user-discount-selections', async (req, res) => {
+    const userId = req.user?.claims?.sub;
+    if (!userId) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+
+    try {
+      const selections = await storage.getUserDiscountSelections(userId);
+      res.json(selections);
+    } catch (error) {
+      console.error("Error fetching user discount selections:", error);
+      res.status(500).json({ message: "Failed to fetch discount selections" });
+    }
+  });
+
+  app.post('/api/user-discount-selections', async (req, res) => {
+    const userId = req.user?.claims?.sub;
+    if (!userId) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+
+    try {
+      const { selections } = req.body;
+      if (!Array.isArray(selections)) {
+        return res.status(400).json({ message: "Selections must be an array" });
+      }
+
+      const savedSelections = await storage.saveUserDiscountSelections(userId, selections);
+      res.json(savedSelections);
+    } catch (error) {
+      console.error("Error saving user discount selections:", error);
+      res.status(500).json({ message: "Failed to save discount selections" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

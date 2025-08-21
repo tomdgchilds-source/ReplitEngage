@@ -8,6 +8,7 @@ import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench } from "lucide-react";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
+import { DiscountModal } from "@/components/DiscountModal";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import type { Product } from "@shared/schema";
@@ -37,6 +38,7 @@ interface CartProps {
 
 export function Cart({ className }: CartProps) {
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
+  const [discountModalOpen, setDiscountModalOpen] = useState(false);
   const [editingQuantity, setEditingQuantity] = useState<{[key: string]: string}>({});
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -404,11 +406,11 @@ export function Cart({ className }: CartProps) {
                   <Button 
                     size="lg" 
                     className="bg-yellow-400 hover:bg-yellow-500 text-black font-semibold min-w-[160px]" 
-                    data-testid="button-request-quote"
-                    onClick={() => setQuoteModalOpen(true)}
+                    data-testid="button-avail-discounts"
+                    onClick={() => setDiscountModalOpen(true)}
                     disabled={cartItems.length === 0}
                   >
-                    Request Quote
+                    Avail discounts
                   </Button>
                 </div>
               </div>
@@ -422,6 +424,13 @@ export function Cart({ className }: CartProps) {
     <EnhancedQuoteRequestModal
       isOpen={quoteModalOpen}
       onClose={() => setQuoteModalOpen(false)}
+      user={user as any}
+    />
+    
+    {/* Discount Modal */}
+    <DiscountModal
+      isOpen={discountModalOpen}
+      onClose={() => setDiscountModalOpen(false)}
       user={user as any}
     />
     </>

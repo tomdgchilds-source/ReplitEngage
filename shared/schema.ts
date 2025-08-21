@@ -296,6 +296,39 @@ export const insertProductPricingSchema = createInsertSchema(productPricing).omi
   updatedAt: true,
 });
 
+// Discount Options table
+export const discountOptions = pgTable("discount_options", {
+  id: varchar("id").primaryKey(),
+  title: varchar("title").notNull(),
+  description: text("description").notNull(),
+  discountPercent: integer("discount_percent").notNull(),
+  category: varchar("category").notNull(),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// User Discount Selections table (tracks what discounts a user has selected for their cart)
+export const userDiscountSelections = pgTable("user_discount_selections", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  discountOptionId: varchar("discount_option_id").notNull().references(() => discountOptions.id),
+  isSelected: boolean("is_selected").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertDiscountOptionSchema = createInsertSchema(discountOptions).omit({
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertUserDiscountSelectionSchema = createInsertSchema(userDiscountSelections).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -342,3 +375,7 @@ export type InsertCartItem = z.infer<typeof insertCartItemSchema>;
 export type CartItem = typeof cartItems.$inferSelect;
 export type InsertProductPricing = z.infer<typeof insertProductPricingSchema>;
 export type ProductPricing = typeof productPricing.$inferSelect;
+export type InsertDiscountOption = z.infer<typeof insertDiscountOptionSchema>;
+export type DiscountOption = typeof discountOptions.$inferSelect;
+export type InsertUserDiscountSelection = z.infer<typeof insertUserDiscountSelectionSchema>;
+export type UserDiscountSelection = typeof userDiscountSelections.$inferSelect;

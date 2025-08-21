@@ -1,0 +1,303 @@
+import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Percent, Tag, AlertCircle } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+interface DiscountOption {
+  id: string;
+  title: string;
+  description: string;
+  discountPercent: number;
+  category: string;
+  isActive: boolean;
+}
+
+interface UserDiscountSelection {
+  id: string;
+  userId: string;
+  discountOptionId: string;
+  isSelected: boolean;
+}
+
+interface DiscountModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  user: any;
+}
+
+export function DiscountModal({ isOpen, onClose, user }: DiscountModalProps) {
+  const [selectedDiscounts, setSelectedDiscounts] = useState<string[]>([]);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch available discount options
+  const { data: discountOptions = [], isLoading: optionsLoading } = useQuery<DiscountOption[]>({
+    queryKey: ["/api/discount-options"],
+    enabled: isOpen && !!user,
+  });
+
+  // Fetch user's current selections
+  const { data: userSelections = [], isLoading: selectionsLoading } = useQuery<UserDiscountSelection[]>({
+    queryKey: ["/api/user-discount-selections"],
+    enabled: isOpen && !!user,
+  });
+
+  // Update selected discounts when user selections load
+  useEffect(() => {
+    if (userSelections.length > 0) {
+      const selected = userSelections
+        .filter(selection => selection.isSelected)
+        .map(selection => selection.discountOptionId);
+      setSelectedDiscounts(selected);
+    }
+  }, [userSelections]);
+
+  // Save selections mutation
+  const saveSelectionsMutation = useMutation({
+    mutationFn: async (selections: string[]) => {
+      return apiRequest("/api/user-discount-selections", "POST", {
+        selections
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/user-discount-selections"] });
+      toast({
+        title: "Success",
+        description: "Your discount selections have been saved",
+      });
+      onClose();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to save discount selections",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDiscountToggle = (discountId: string, discountPercent: number) => {
+    const isCurrentlySelected = selectedDiscounts.includes(discountId);
+    
+    if (isCurrentlySelected) {
+      // Remove the discount
+      setSelectedDiscounts(prev => prev.filter(id => id !== discountId));
+    } else {
+      // Check if adding this discount would exceed 23%
+      const currentTotal = getTotalDiscount();
+      if (currentTotal + discountPercent > 23) {
+        toast({
+          title: "Discount Limit Exceeded",
+          description: `Adding this discount would exceed the 23% maximum limit. Current total: ${currentTotal}%`,
+          variant: "destructive",
+        });
+        return;
+      }
+      // Add the discount
+      setSelectedDiscounts(prev => [...prev, discountId]);
+    }
+  };
+
+  const getTotalDiscount = () => {
+    return selectedDiscounts.reduce((total, discountId) => {
+      const option = discountOptions.find(opt => opt.id === discountId);
+      return total + (option?.discountPercent || 0);
+    }, 0);
+  };
+
+  const getSelectedDiscountsByCategory = () => {
+    const selectedOptions = discountOptions.filter(opt => selectedDiscounts.includes(opt.id));
+    const categories: { [key: string]: DiscountOption[] } = {};
+    
+    selectedOptions.forEach(option => {
+      if (!categories[option.category]) {
+        categories[option.category] = [];
+      }
+      categories[option.category].push(option);
+    });
+    
+    return categories;
+  };
+
+  const groupedOptions = discountOptions.reduce((acc, option) => {
+    if (!acc[option.category]) {
+      acc[option.category] = [];
+    }
+    acc[option.category].push(option);
+    return acc;
+  }, {} as { [key: string]: DiscountOption[] });
+
+  const totalDiscount = getTotalDiscount();
+
+  if (optionsLoading || selectionsLoading) {
+    return (
+      <Dialog open={isOpen} onOpenChange={onClose}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Percent className="h-5 w-5" />
+              Loading Discount Options...
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-8">
+            <div className="h-6 bg-gray-200 rounded animate-pulse" />
+            <div className="h-20 bg-gray-200 rounded animate-pulse" />
+            <div className="h-20 bg-gray-200 rounded animate-pulse" />
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Tag className="h-5 w-5" />
+            Avail Discounts
+          </DialogTitle>
+          <DialogDescription>
+            Select discount options to apply to your cart. Maximum total discount: 23%
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-6">
+          {/* Current Selection Summary */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between text-lg">
+                <span>Your Current Selection</span>
+                <Badge 
+                  variant={totalDiscount >= 20 ? "destructive" : totalDiscount >= 15 ? "secondary" : "default"}
+                  className="text-base px-3 py-1"
+                >
+                  {totalDiscount}% / 23%
+                </Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {selectedDiscounts.length === 0 ? (
+                <p className="text-gray-500 text-center py-4">No discounts selected</p>
+              ) : (
+                <div className="space-y-3">
+                  {Object.entries(getSelectedDiscountsByCategory()).map(([category, options]) => (
+                    <div key={category} className="space-y-2">
+                      <h4 className="font-medium text-sm text-gray-700">{category}</h4>
+                      {options.map(option => (
+                        <div key={option.id} className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg p-3">
+                          <div className="flex-1">
+                            <h5 className="font-medium text-green-800">{option.title}</h5>
+                            <p className="text-sm text-green-600">{option.description}</p>
+                          </div>
+                          <Badge variant="outline" className="ml-3 bg-green-100 text-green-800">
+                            {option.discountPercent}%
+                          </Badge>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Available Options by Category */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold">Available Discount Options</h3>
+            
+            {Object.entries(groupedOptions).map(([category, options]) => (
+              <Card key={category}>
+                <CardHeader>
+                  <CardTitle className="text-base">{category}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {options.map(option => {
+                    const isSelected = selectedDiscounts.includes(option.id);
+                    const wouldExceedLimit = !isSelected && (totalDiscount + option.discountPercent > 23);
+                    
+                    return (
+                      <div 
+                        key={option.id}
+                        className={`border rounded-lg p-4 transition-colors ${
+                          isSelected 
+                            ? 'border-green-300 bg-green-50' 
+                            : wouldExceedLimit 
+                              ? 'border-gray-200 bg-gray-50 opacity-50' 
+                              : 'border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        <div className="flex items-start gap-3">
+                          <Checkbox
+                            checked={isSelected}
+                            onCheckedChange={() => handleDiscountToggle(option.id, option.discountPercent)}
+                            disabled={wouldExceedLimit}
+                            className="mt-1"
+                            data-testid={`checkbox-discount-${option.id}`}
+                          />
+                          <div className="flex-1">
+                            <div className="flex items-center justify-between mb-2">
+                              <h4 className="font-medium">{option.title}</h4>
+                              <Badge 
+                                variant={isSelected ? "default" : "outline"}
+                                className="ml-2"
+                              >
+                                {option.discountPercent}%
+                              </Badge>
+                            </div>
+                            <p className="text-sm text-gray-600">{option.description}</p>
+                            {wouldExceedLimit && (
+                              <div className="flex items-center gap-1 mt-2 text-xs text-amber-600">
+                                <AlertCircle className="h-3 w-3" />
+                                <span>Would exceed 23% limit</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <Separator />
+
+          {/* Action Buttons */}
+          <div className="flex gap-3 pt-4">
+            <Button
+              variant="outline"
+              onClick={onClose}
+              className="flex-1"
+              data-testid="button-cancel-discounts"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => saveSelectionsMutation.mutate(selectedDiscounts)}
+              disabled={saveSelectionsMutation.isPending}
+              className="flex-1 bg-yellow-400 text-black hover:bg-yellow-500"
+              data-testid="button-save-discounts"
+            >
+              {saveSelectionsMutation.isPending ? "Saving..." : `Apply ${totalDiscount}% Discount`}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
