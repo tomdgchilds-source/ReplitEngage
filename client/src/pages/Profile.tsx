@@ -14,7 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient, apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/hooks/useAuth';
-import { User, Building, Phone, Mail, MapPin, Briefcase, Camera, Upload, Download } from 'lucide-react';
+import { User, Building, Phone, Mail, MapPin, Briefcase, Camera, Upload, Download, FileText, Calendar, ExternalLink, Eye } from 'lucide-react';
 import { ProfileImageUpload } from '@/components/ProfileImageUpload';
 
 const profileSchema = z.object({
@@ -45,9 +45,14 @@ export default function Profile() {
   const { data: resources } = useQuery({
     queryKey: ['/api/resources'],
     queryFn: async () => {
-      const response = await apiRequest('GET', '/api/resources');
+      const response = await apiRequest('/api/resources', 'GET');
       return response.json();
     },
+    enabled: !!user,
+  });
+
+  const { data: userOrders } = useQuery({
+    queryKey: ['/api/orders'],
     enabled: !!user,
   });
 
@@ -405,6 +410,101 @@ export default function Profile() {
                   </div>
                 </div>
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Order Form Submissions */}
+          <Card className="mt-6">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5" />
+                Order Form Submissions
+              </CardTitle>
+              <CardDescription>
+                All your submitted order forms and their status
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {Array.isArray(userOrders) && userOrders.length > 0 ? (
+                <div className="space-y-3">
+                  {userOrders.map((order: any) => (
+                    <div key={order.id} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                      <div className="flex items-center justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <FileText className="h-4 w-4 text-blue-600" />
+                            <h4 className="font-medium text-gray-900">Order #{order.orderNumber}</h4>
+                            <span className={`px-2 py-1 text-xs rounded-full ${
+                              order.status === 'completed' ? 'bg-green-100 text-green-800' :
+                              order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                              'bg-gray-100 text-gray-800'
+                            }`}>
+                              {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-4 text-sm text-gray-600">
+                            <div className="flex items-center gap-1">
+                              <Calendar className="h-3 w-3" />
+                              {new Date(order.createdAt).toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <span>Total: {order.currency} {parseFloat(order.totalAmount).toLocaleString()}</span>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <span>{order.items?.length || 0} items</span>
+                            </div>
+                          </div>
+                          {order.isForUser ? (
+                            <p className="text-xs text-blue-600 mt-1">Personal Order</p>
+                          ) : (
+                            <p className="text-xs text-gray-600 mt-1">
+                              Customer: {order.customerName || 'External Customer'}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => window.open(`/order-form/${order.id}`, '_blank')}
+                            className="text-xs"
+                          >
+                            <Eye className="h-3 w-3 mr-1" />
+                            View
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              navigator.clipboard.writeText(`${window.location.origin}/order-form/${order.id}`);
+                              toast({
+                                title: "Link Copied",
+                                description: "Order form link copied to clipboard",
+                              });
+                            }}
+                            className="text-xs"
+                          >
+                            <ExternalLink className="h-3 w-3 mr-1" />
+                            Share
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8 text-gray-500">
+                  <FileText className="h-12 w-12 mx-auto mb-4 text-gray-300" />
+                  <p className="text-lg font-medium">No Order Forms Yet</p>
+                  <p className="text-sm">Create your first order form from the cart to get started</p>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
