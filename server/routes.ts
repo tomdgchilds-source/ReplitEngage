@@ -74,7 +74,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const validatedData = profileSchema.parse(profileData);
       
+      console.log('Updating profile for user:', userId, 'with data:', validatedData);
+      
       const updatedUser = await storage.updateUser(userId, validatedData);
+      
+      console.log('Profile updated successfully:', updatedUser);
       res.json(updatedUser);
     } catch (error) {
       console.error("Error updating profile:", error);
