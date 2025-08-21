@@ -192,6 +192,7 @@ export const cartItems = pgTable("cart_items", {
   pricingTier: varchar("pricing_tier"),
   pricingType: varchar("pricing_type").notNull(),
   notes: text("notes"),
+  applicationArea: text("application_area"), // Optional field for specific application/location reference
   // Delivery options
   requiresDelivery: boolean("requires_delivery").default(false),
   deliveryAddress: text("delivery_address"),

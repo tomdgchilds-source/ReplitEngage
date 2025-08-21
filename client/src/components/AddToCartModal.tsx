@@ -44,6 +44,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
   const [open, setOpen] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [notes, setNotes] = useState("");
+  const [applicationArea, setApplicationArea] = useState("");
   const [pricingData, setPricingData] = useState<PricingData | null>(null);
   const [isLoadingPrice, setIsLoadingPrice] = useState(false);
   
@@ -134,6 +135,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
         totalPrice: pricingData.totalPrice,
         pricingTier: pricingData.tier,
         notes: notes.trim() || undefined,
+        applicationArea: applicationArea.trim() || undefined,
         // Delivery options
         requiresDelivery,
         deliveryAddress: requiresDelivery ? finalDeliveryAddress : null,
@@ -157,6 +159,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
       setOpen(false);
       setQuantity(minQuantity);
       setNotes("");
+      setApplicationArea("");
       setPricingData(null);
       setRequiresDelivery(false);
       setShowDeliveryOptions(false);
@@ -586,6 +589,22 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
           </div>
 
 
+
+          <div className="space-y-2">
+            <Label htmlFor="application-area">
+              Application Area (Optional)
+            </Label>
+            <Input
+              id="application-area"
+              value={applicationArea}
+              onChange={(e) => setApplicationArea(e.target.value)}
+              placeholder="e.g. Inbound Workstation A"
+              data-testid="input-application-area"
+            />
+            <p className="text-xs text-muted-foreground">
+              Specify the location or area where this product will be installed for reference
+            </p>
+          </div>
 
           <div className="space-y-2">
             <Label htmlFor="notes">

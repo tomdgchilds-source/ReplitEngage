@@ -21,6 +21,7 @@ interface CartItem {
   totalPrice: number;
   pricingTier?: string;
   notes?: string;
+  applicationArea?: string;
   requiresDelivery?: boolean;
   deliveryAddress?: string;
   deliveryLatitude?: number;
@@ -242,6 +243,11 @@ export function Cart({ className }: CartProps) {
                               {product?.category && (
                                 <p className="text-xs sm:text-sm text-gray-500 capitalize">
                                   {product.category.replace(/-/g, ' ')}
+                                </p>
+                              )}
+                              {item.applicationArea && (
+                                <p className="text-xs sm:text-sm text-blue-600 bg-blue-50 px-2 py-1 rounded">
+                                  <span className="font-medium">Application:</span> {item.applicationArea}
                                 </p>
                               )}
                               <div className="flex flex-wrap items-center gap-1.5">
