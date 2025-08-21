@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { Calculator } from 'lucide-react';
 
 interface ProductVariation {
@@ -29,6 +30,7 @@ export function DynamicPriceCalculator({ product, onPriceChange }: DynamicPriceC
   const [selectedMeasurement, setSelectedMeasurement] = useState<string>('');
   const [customQuantity, setCustomQuantity] = useState<number>(1);
   const [calculatedPrice, setCalculatedPrice] = useState<number>(0);
+  const { formatPrice } = useCurrency();
 
   const specifications = product.specifications;
   if (!specifications?.variations || specifications.variations.length === 0) {
@@ -83,7 +85,7 @@ export function DynamicPriceCalculator({ product, onPriceChange }: DynamicPriceC
                     <div className="flex justify-between items-center w-full">
                       <span>{variation.measurement}</span>
                       <Badge variant="outline" className="ml-2">
-                        {product.currency || 'AED'} {Math.round(variation.price).toLocaleString('en-US')}
+                        {formatPrice(variation.price)}
                       </Badge>
                     </div>
                   </SelectItem>
@@ -114,7 +116,7 @@ export function DynamicPriceCalculator({ product, onPriceChange }: DynamicPriceC
               <div className="flex justify-between items-center">
                 <span className="text-sm font-medium">Total Price:</span>
                 <span className="text-lg font-bold text-yellow-600">
-                  {product.currency || 'AED'} {Math.round(calculatedPrice).toLocaleString('en-US')}
+                  {formatPrice(calculatedPrice)}
                 </span>
               </div>
               <div className="text-xs text-gray-600 mt-1">

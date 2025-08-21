@@ -20,6 +20,7 @@ import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp, Package } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import { GoogleMapSelector } from "./GoogleMapSelector";
 
 interface Product {
@@ -64,6 +65,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
   
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { formatPrice } = useCurrency();
 
   // Helper functions to determine product types
   const isColumnGuard = product.category === "column-protection" || 
@@ -438,7 +440,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
               <div className="flex justify-between items-center">
                 <span>Unit Price:</span>
                 <span className="font-medium" data-testid="text-unit-price">
-                  {Math.round(pricingData.unitPrice).toLocaleString('en-US')} AED/{isLinearMeter ? "m" : "item"}
+                  {formatPrice(pricingData.unitPrice)}/{isLinearMeter ? "m" : "item"}
                 </span>
               </div>
               <div className="flex justify-between items-center">
@@ -451,14 +453,14 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
               <div className="flex justify-between items-center">
                 <span>Product Subtotal:</span>
                 <span data-testid="text-product-subtotal">
-                  {Math.round(pricingData.totalPrice).toLocaleString('en-US')} AED
+                  {formatPrice(pricingData.totalPrice)}
                 </span>
               </div>
               {requiresDelivery && (
                 <div className="flex justify-between items-center text-blue-600">
                   <span>Delivery:</span>
                   <span data-testid="text-delivery-cost">
-                    {Math.round(getDeliveryCost()).toLocaleString('en-US')} AED
+                    {formatPrice(getDeliveryCost())}
                   </span>
                 </div>
               )}
@@ -466,7 +468,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
                 <div className="flex justify-between items-center text-orange-600">
                   <span>Installation:</span>
                   <span data-testid="text-installation-cost">
-                    {Math.round(getInstallationCost()).toLocaleString('en-US')} AED
+                    {formatPrice(getInstallationCost())}
                   </span>
                 </div>
               )}
@@ -474,7 +476,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
               <div className="flex justify-between items-center text-lg font-semibold">
                 <span>Total:</span>
                 <span data-testid="text-total-price">
-                  {Math.round(getFinalTotal()).toLocaleString('en-US')} AED
+                  {formatPrice(getFinalTotal())}
                 </span>
               </div>
             </div>
@@ -495,7 +497,7 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4" />
                   <Label className="text-base font-medium">
-                    Delivery {pricingData && `(${Math.round(getDeliveryCost()).toLocaleString('en-US')} AED)`}
+                    Delivery {pricingData && `(${formatPrice(getDeliveryCost())})`}
                   </Label>
                 </div>
                 <div className="flex items-center gap-3">

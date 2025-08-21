@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { ExternalLink, Download, ShoppingCart } from "lucide-react";
 import { AddToCartModal } from "@/components/AddToCartModal";
 import { DynamicPriceCalculator } from "./DynamicPriceCalculator";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import type { Product } from "@shared/schema";
 import { useState } from "react";
 // NO FALLBACK IMAGES - Only authentic images allowed
@@ -17,6 +18,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
   const [imageError, setImageError] = useState(false);
   const [dynamicPrice, setDynamicPrice] = useState<number>(0);
   const [selectedMeasurement, setSelectedMeasurement] = useState<string>('');
+  const { formatPrice } = useCurrency();
   
   // Check if product has size variations
   const hasVariations = product.specifications && 
@@ -145,7 +147,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
             dynamicPrice > 0 ? (
               <div className="text-center">
                 <span className="text-yellow-600 font-bold text-lg" data-testid={`product-price-${product.id}`}>
-                  {product.currency || 'AED'} {Math.round(dynamicPrice).toLocaleString('en-US')}
+                  {formatPrice(dynamicPrice)}
                 </span>
                 <div className="text-xs text-gray-600 mt-1">
                   for {selectedMeasurement}
@@ -159,7 +161,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
             product.price && Number(product.price) > 0 ? (
               <div className="text-center">
                 <span className="text-yellow-600 font-bold text-lg" data-testid={`product-price-${product.id}`}>
-                  {product.currency || 'AED'} {Math.round(Number(product.price)).toLocaleString('en-US')}
+                  {formatPrice(Number(product.price))}
                   {product.category === 'column-protection' || product.category === 'wall-guards' ? '/unit' : '/m'}
                 </span>
               </div>

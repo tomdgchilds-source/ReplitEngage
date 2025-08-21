@@ -12,6 +12,7 @@ import { DiscountModal } from "@/components/DiscountModal";
 import { ServiceCareModal } from "@/components/ServiceCareModal";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import type { Product } from "@shared/schema";
 
 interface CartItem {
@@ -45,6 +46,7 @@ export function Cart({ className }: CartProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { formatPrice } = useCurrency();
 
   const { data: cartItems = [], isLoading } = useQuery<CartItem[]>({
     queryKey: ["/api/cart"],
@@ -334,11 +336,11 @@ export function Cart({ className }: CartProps) {
                     <div className="text-right md:text-center">
                       <div className="font-bold text-lg sm:text-xl text-gray-900 mb-1" 
                            data-testid={`text-total-price-${item.id}`}>
-                        AED {Math.round(item.totalPrice).toLocaleString()}
+                        {formatPrice(item.totalPrice)}
                       </div>
                       <div className="text-sm text-gray-600 mb-1" 
                            data-testid={`text-unit-price-${item.id}`}>
-                        AED {Math.round(item.unitPrice).toLocaleString()}/{item.pricingType === "linear_meter" ? "m" : "item"}
+                        {formatPrice(item.unitPrice)}/{item.pricingType === "linear_meter" ? "m" : "item"}
                       </div>
                       <div className="text-xs text-gray-500 mb-2">
                         {item.quantity}{item.pricingType === "linear_meter" ? "m" : " items"} total
@@ -432,7 +434,7 @@ export function Cart({ className }: CartProps) {
                 <div className="text-center sm:text-left">
                   <div className="text-lg text-gray-600 mb-1">Total Estimate</div>
                   <div className="text-2xl sm:text-3xl font-bold text-green-600" data-testid="text-total-estimate">
-                    AED {Math.round(getTotalEstimate()).toLocaleString('en-US')}
+                    {formatPrice(getTotalEstimate())}
                   </div>
                   <div className="text-sm text-gray-500 mt-1">
                     {cartItems.length} item{cartItems.length !== 1 ? 's' : ''} in cart

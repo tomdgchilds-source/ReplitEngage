@@ -11,6 +11,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import { AddToCartModal } from "@/components/AddToCartModal";
 import { useAuth } from "../hooks/useAuth";
+import { useCurrency } from "@/contexts/CurrencyContext";
 import type { Product } from "@shared/schema";
 
 export default function Products() {
