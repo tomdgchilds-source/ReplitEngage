@@ -101,9 +101,48 @@ export function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white text-black shadow-lg sticky top-0 z-40">
+      <header className="bg-white text-black shadow-lg sticky top-0 z-50">
+        {/* Desktop Navigation - positioned above main header on laptop and larger screens */}
+        <div className="hidden md:flex justify-center bg-gray-100 px-4 py-1 shadow-sm">
+          <nav className="flex space-x-1">
+            {navigation.map((item) => {
+              const isActive = location === item.href;
+              if (item.external) {
+                return (
+                  <a key={item.name} href={item.href} target="_blank" rel="noopener noreferrer">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-black hover:text-yellow-400 whitespace-nowrap text-xs transition-colors duration-100"
+                      data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
+                    >
+                      {item.name}
+                    </Button>
+                  </a>
+                );
+              }
+              return (
+                <Link key={item.name} href={item.href}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className={`transition-colors duration-100 ${
+                      isActive 
+                        ? "text-yellow-400" 
+                        : "text-black hover:text-yellow-400"
+                    } whitespace-nowrap text-xs`}
+                    data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
+                  >
+                    {item.name}
+                  </Button>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
         <div className="container mx-auto px-4">
-          <div className="flex items-center h-16 md:h-20 w-full relative">
+          <div className="flex items-center h-16 w-full">
             {/* Logo */}
             <div className="flex items-center flex-shrink-0">
               <img 
@@ -118,42 +157,6 @@ export function Layout({ children }: LayoutProps) {
               <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-4xl xl:text-5xl font-bold leading-tight text-gray-600 ml-4" data-testid="brand-title">ENGAGE</h1>
             </div>
 
-            {/* Desktop Navigation - positioned above main header on laptop and larger screens */}
-            <nav className="hidden md:flex absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-100 px-4 py-1 rounded-b-lg shadow-sm">
-              {navigation.map((item) => {
-                const isActive = location === item.href;
-                if (item.external) {
-                  return (
-                    <a key={item.name} href={item.href} target="_blank" rel="noopener noreferrer">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-black hover:text-yellow-400 whitespace-nowrap text-xs transition-colors duration-100"
-                        data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
-                      >
-                        {item.name}
-                      </Button>
-                    </a>
-                  );
-                }
-                return (
-                  <Link key={item.name} href={item.href}>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className={`transition-colors duration-100 ${
-                        isActive 
-                          ? "text-yellow-400" 
-                          : "text-black hover:text-yellow-400"
-                      } whitespace-nowrap text-xs`}
-                      data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
-                    >
-                      {item.name}
-                    </Button>
-                  </Link>
-                );
-              })}
-            </nav>
 
             {/* User Menu */}
             <div className="flex items-center space-x-2 flex-shrink-0">
