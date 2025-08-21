@@ -406,6 +406,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Quote request management routes
+  app.delete('/api/quote-requests/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const quoteRequestId = req.params.id;
+      
+      // Get the quote request first to check ownership
+      const quoteRequest = await storage.getQuoteRequest(quoteRequestId);
+      if (!quoteRequest) {
+        return res.status(404).json({ message: "Quote request not found" });
+      }
+      
+      // Check if user owns this quote request
+      if (quoteRequest.userId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      await storage.deleteQuoteRequest(quoteRequestId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting quote request:", error);
+      res.status(500).json({ message: "Failed to delete quote request" });
+    }
+  });
+
+  app.delete('/api/quote-requests', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Clear all quote requests for the current user
+      await storage.clearUserQuoteRequests(userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error clearing quote requests:", error);
+      res.status(500).json({ message: "Failed to clear quote requests" });
+    }
+  });
+
+  app.get('/api/quote-requests/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const quoteRequestId = req.params.id;
+      
+      // Get the quote request first to check ownership
+      const quoteRequest = await storage.getQuoteRequest(quoteRequestId);
+      if (!quoteRequest) {
+        return res.status(404).json({ message: "Quote request not found" });
+      }
+      
+      // Check if user owns this quote request
+      if (quoteRequest.userId !== userId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      res.json(quoteRequest);
+    } catch (error) {
+      console.error("Error fetching quote request:", error);
+      res.status(500).json({ message: "Failed to fetch quote request" });
+    }
+  });
+
   app.get('/api/orders/:id', async (req: any, res) => {
     try {
       const order = await storage.getOrder(req.params.id);

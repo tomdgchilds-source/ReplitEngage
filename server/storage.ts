@@ -109,6 +109,7 @@ export interface IStorage {
   updateQuoteRequest(id: string, updates: Partial<InsertQuoteRequest>): Promise<QuoteRequest>;
   updateQuoteRequestStatus(id: string, status: string): Promise<QuoteRequest>;
   deleteQuoteRequest(id: string): Promise<void>;
+  clearUserQuoteRequests(userId: string): Promise<void>;
   getQuoteRequestStats(): Promise<{ total: number; pending: number; inProgress: number; completed: number }>;
   
   // Order Form Request Item operations
@@ -567,6 +568,10 @@ export class DatabaseStorage implements IStorage {
 
   async deleteQuoteRequest(id: string): Promise<void> {
     await db.delete(quoteRequests).where(eq(quoteRequests.id, id));
+  }
+
+  async clearUserQuoteRequests(userId: string): Promise<void> {
+    await db.delete(quoteRequests).where(eq(quoteRequests.userId, userId));
   }
 
   async getQuoteRequestStats(): Promise<{ total: number; pending: number; inProgress: number; completed: number }> {
