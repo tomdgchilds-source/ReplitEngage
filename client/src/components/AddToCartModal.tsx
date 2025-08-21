@@ -245,6 +245,19 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
                     type="number"
                     value={columnLength}
                     onChange={(e) => setColumnLength(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        e.currentTarget.blur();
+                        // Scroll to pricing section after a brief delay
+                        setTimeout(() => {
+                          const pricingSection = document.querySelector('[data-testid="pricing-info"]');
+                          if (pricingSection) {
+                            pricingSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                          }
+                        }, 300);
+                      }
+                    }}
                     placeholder="e.g., 300"
                     min="1"
                     data-testid="input-column-length"
@@ -259,6 +272,19 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
                     type="number"
                     value={columnWidth}
                     onChange={(e) => setColumnWidth(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        e.currentTarget.blur();
+                        // Scroll to pricing section after a brief delay
+                        setTimeout(() => {
+                          const pricingSection = document.querySelector('[data-testid="pricing-info"]');
+                          if (pricingSection) {
+                            pricingSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                          }
+                        }, 300);
+                      }
+                    }}
                     placeholder="e.g., 300"
                     min="1"
                     data-testid="input-column-width"
@@ -357,11 +383,24 @@ export function AddToCartModal({ product, children }: AddToCartModalProps) {
                     }
                   }
                   
-                  // Calculate price on Enter key
+                  // Calculate price on Enter key and minimize keyboard
                   if (e.key === "Enter") {
+                    e.preventDefault();
                     const inputValue = parseFloat(e.currentTarget.value);
                     if (!isNaN(inputValue) && inputValue >= minQuantity) {
                       updateQuantity(inputValue);
+                      // Blur the input to minimize keyboard on mobile
+                      e.currentTarget.blur();
+                      // Scroll to pricing section after a brief delay
+                      setTimeout(() => {
+                        const pricingSection = document.querySelector('[data-testid="pricing-info"]');
+                        if (pricingSection) {
+                          pricingSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                        }
+                      }, 300);
+                    } else {
+                      // If invalid value, blur anyway to minimize keyboard
+                      e.currentTarget.blur();
                     }
                   }
                 }}
