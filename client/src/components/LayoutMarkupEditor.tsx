@@ -73,6 +73,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [pdfNumPages, setPdfNumPages] = useState<number>(1);
   const [pdfPageNumber, setPdfPageNumber] = useState<number>(1);
   const [pdfScale, setPdfScale] = useState<number>(1);
+  const [isImageLoading, setIsImageLoading] = useState<boolean>(true);
+  const [isPdfLoading, setIsPdfLoading] = useState<boolean>(true);
   const pdfContainerRef = useRef<HTMLDivElement>(null);
 
   const { data: existingMarkups = [] } = useQuery<LayoutMarkup[]>({
@@ -83,6 +85,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   useEffect(() => {
     if (isOpen && drawing?.id) {
       setMarkups(existingMarkups);
+      // Reset loading states when opening a new drawing
+      setIsImageLoading(true);
+      setIsPdfLoading(true);
     }
   }, [existingMarkups, isOpen, drawing?.id]);
 
@@ -191,6 +196,15 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const onPdfLoadSuccess = ({ numPages }: { numPages: number }) => {
     setPdfNumPages(numPages);
     setPdfPageNumber(1);
+    setIsPdfLoading(false);
+  };
+
+  const handleImageLoad = () => {
+    setIsImageLoading(false);
+  };
+
+  const handleImageError = () => {
+    setIsImageLoading(false);
   };
 
   const handleZoomIn = () => {
@@ -516,6 +530,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               >
               {isImageFile ? (
                 <div className="relative w-full h-full overflow-hidden">
+                  {/* Loading indicator for images */}
+                  {isImageLoading && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-gray-50">
+                      <div className="text-center">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4 mx-auto"></div>
+                        <p className="text-gray-600 font-medium">Loading image...</p>
+                        <p className="text-gray-400 text-sm mt-1">Please wait while the drawing loads</p>
+                      </div>
+                    </div>
+                  )}
+                  
                   <img
                     ref={imageRef}
                     src={drawing.fileUrl}
@@ -527,7 +552,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       transform: `scale(${zoomLevel}) translate(${imagePosition.x / zoomLevel}px, ${imagePosition.y / zoomLevel}px)`,
                       width: '100%',
                       height: '100%',
+                      opacity: isImageLoading ? 0 : 1,
+                      transition: 'opacity 0.3s ease-in-out',
                     }}
+                    onLoad={handleImageLoad}
+                    onError={handleImageError}
                     onMouseDown={handleMouseDown}
                     data-testid="markup-image"
                     draggable={false}
@@ -614,22 +643,35 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     cursor: isDragging ? 'grabbing' : (isAddingMarkup ? 'crosshair' : 'grab')
                   }}
                 >
+                  {/* Loading indicator for PDFs */}
+                  {isPdfLoading && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-white z-20">
+                      <div className="text-center">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4 mx-auto"></div>
+                        <p className="text-gray-600 font-medium">Loading PDF...</p>
+                        <p className="text-gray-400 text-sm mt-1">Please wait while the document loads</p>
+                      </div>
+                    </div>
+                  )}
+                  
                   <div
                     style={{
                       transform: `scale(${pdfScale}) translate(${imagePosition.x / pdfScale}px, ${imagePosition.y / pdfScale}px)`,
                       transformOrigin: 'center center',
+                      opacity: isPdfLoading ? 0 : 1,
+                      transition: 'opacity 0.3s ease-in-out',
                     }}
                   >
                     <Document
                       file={drawing.fileUrl}
                       onLoadSuccess={onPdfLoadSuccess}
-                      loading={<div className="text-gray-500">Loading PDF...</div>}
-                      error={<div className="text-red-500">Failed to load PDF</div>}
+                      loading={null}
+                      error={<div className="text-red-500 bg-white p-4 rounded">Failed to load PDF. Please try refreshing the page.</div>}
                     >
                       <Page
                         pageNumber={pdfPageNumber}
                         scale={1}
-                        loading={<div className="text-gray-500">Loading page...</div>}
+                        loading={null}
                         renderTextLayer={false}
                         renderAnnotationLayer={false}
                       />
