@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -81,8 +81,8 @@ export function LayoutDrawingUpload({
     },
   });
 
-  // Store the access path for later use
-  const [currentAccessPath, setCurrentAccessPath] = useState<string | null>(null);
+  // Store the access path for later use - using useRef to avoid state issues with async uploads
+  const currentAccessPathRef = useRef<string | null>(null);
 
   const handleGetUploadParameters = async () => {
     try {
@@ -101,12 +101,13 @@ export function LayoutDrawingUpload({
       const data = await response.json();
       console.log('Upload parameters:', data);
       
-      if (!data.uploadURL) {
-        throw new Error('No upload URL received from server');
+      if (!data.uploadURL || !data.accessPath) {
+        throw new Error('No upload URL or access path received from server');
       }
 
       // Store the access path for use when upload completes
-      setCurrentAccessPath(data.accessPath);
+      currentAccessPathRef.current = data.accessPath;
+      console.log('Stored access path:', data.accessPath);
       
       return {
         method: "PUT" as const,
@@ -130,7 +131,7 @@ export function LayoutDrawingUpload({
       console.log('Uploaded file:', uploadedFile);
       
       // Use the access path that goes through authenticated backend instead of direct URL
-      const fileUrl = currentAccessPath;
+      const fileUrl = currentAccessPathRef.current;
       const fileName = uploadedFile.name || 'Unknown file';
       const fileType = fileName.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image';
       
@@ -148,9 +149,10 @@ export function LayoutDrawingUpload({
         });
         
         // Clear the access path
-        setCurrentAccessPath(null);
+        currentAccessPathRef.current = null;
       } else {
         console.error('Missing file URL or name:', { fileUrl, fileName });
+        console.error('Access path ref:', currentAccessPathRef.current);
         toast({
           title: "Upload Error",
           description: "Failed to get file access path. Please try again.",
