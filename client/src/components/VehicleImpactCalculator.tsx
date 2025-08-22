@@ -189,6 +189,8 @@ export function VehicleImpactCalculator() {
       })
       .then(calculation => {
         setInputs({
+          applicationArea: calculation.operatingZone || "",
+          customApplicationArea: "",
           operatingZone: calculation.operatingZone || "",
           vehicleMass: parseFloat(calculation.vehicleMass) || 2000,
           loadMass: parseFloat(calculation.loadMass) || 500,
@@ -297,18 +299,24 @@ export function VehicleImpactCalculator() {
         setOperationalZoneImageUrls(prev => [...prev, ...newImageUrls]);
         toast({
           title: "Photos Uploaded",
-          description: `${newImageUrls.length} operational zone photo(s) have been attached to this calculation`,
+          description: `${newImageUrls.length} application area photo(s) have been attached to this calculation`,
         });
       }
     }
   };
 
   const calculateImpact = () => {
-    const { operatingZone, vehicleMass, loadMass, speed, speedUnit, impactAngle } = inputs;
+    const { applicationArea, customApplicationArea, vehicleMass, loadMass, speed, speedUnit, impactAngle } = inputs;
 
-    // Validate operating zone is provided
-    if (!operatingZone.trim()) {
-      alert("Operating zone is required for impact calculations");
+    // Validate application area is provided
+    if (!applicationArea.trim()) {
+      alert("Application area is required for impact calculations");
+      return;
+    }
+
+    // If "Other" is selected, validate custom application area
+    if (applicationArea === "Other" && !customApplicationArea.trim()) {
+      alert("Please describe your custom application area");
       return;
     }
 
@@ -352,8 +360,9 @@ export function VehicleImpactCalculator() {
     setResult(calculationResult);
 
     // Save calculation for logged-in users
+    const finalApplicationArea = applicationArea === "Other" ? customApplicationArea : applicationArea;
     saveCalculation.mutate({
-      operatingZone: operatingZone,
+      operatingZone: finalApplicationArea,
       operationalZoneImageUrl: operationalZoneImageUrls.join(','), // Store multiple URLs as comma-separated string
       vehicleMass: vehicleMassNum.toString(),
       loadMass: loadMassNum.toString(),
@@ -487,27 +496,10 @@ export function VehicleImpactCalculator() {
               </div>
             )}
 
-            <div>
-              <Label htmlFor="operatingZone" className="text-gray-700 font-semibold">
-                Operating Zone *
-              </Label>
-              <Input
-                id="operatingZone"
-                type="text"
-                value={inputs.operatingZone}
-                onChange={(e) => handleInputChange("operatingZone", e.target.value)}
-                className="focus:ring-yellow-400 focus:border-yellow-400"
-                data-testid="input-operating-zone"
-                placeholder="e.g., Warehouse Loading Bay, Production Line A, Parking Area 2"
-                required
-              />
-              <p className="text-sm text-gray-500 mt-1">Specify the exact location/zone where protection is needed</p>
-            </div>
-
-            {/* Operational Zone Photo Upload */}
+            {/* Application Area Photo Upload */}
             <div>
               <Label className="text-gray-700 font-semibold">
-                Operational Zone Photo (Optional)
+                Application Area Photos (Optional)
               </Label>
               <div className="mt-2">
                 {operationalZoneImageUrls.length > 0 ? (
@@ -517,7 +509,7 @@ export function VehicleImpactCalculator() {
                         <div key={index} className="relative">
                           <AuthenticatedImage 
                             src={imageUrl} 
-                            alt={`Operational Zone ${index + 1}`} 
+                            alt={`Application Area ${index + 1}`} 
                             className="w-full h-20 object-cover rounded-lg border border-gray-300 shadow-sm hover:shadow-md transition-shadow"
                           />
                           <Button
@@ -540,7 +532,7 @@ export function VehicleImpactCalculator() {
                     <div className="flex items-center gap-2 text-sm text-green-800">
                       <Image className="h-4 w-4 text-green-600" />
                       <span className="font-medium">
-                        {operationalZoneImageUrls.length} operational zone photo{operationalZoneImageUrls.length > 1 ? 's' : ''} attached
+                        {operationalZoneImageUrls.length} application area photo{operationalZoneImageUrls.length > 1 ? 's' : ''} attached
                       </span>
                     </div>
                   </div>
@@ -802,7 +794,7 @@ export function VehicleImpactCalculator() {
                               product={product as any}
                               impactCalculationId={savedCalculationId}
                               calculationContext={result ? {
-                                operatingZone: inputs.operatingZone,
+                                operatingZone: inputs.applicationArea === "Other" ? inputs.customApplicationArea : inputs.applicationArea,
                                 vehicleMass: inputs.vehicleMass,
                                 loadMass: inputs.loadMass,
                                 speed: inputs.speed,
