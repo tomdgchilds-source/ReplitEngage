@@ -177,6 +177,7 @@ export function LayoutDrawingUpload({
         <ObjectUploader
           maxNumberOfFiles={1}
           maxFileSize={50 * 1024 * 1024} // 50MB
+          allowedFileTypes={['image/*', 'application/pdf']} // Allow images and PDF files
           onGetUploadParameters={handleGetUploadParameters}
           onComplete={handleUploadComplete}
           buttonClassName="w-full bg-purple-600 hover:bg-purple-700 text-white"
