@@ -321,7 +321,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       if (lastPinchDistance > 0) {
         const scale = distance / lastPinchDistance;
         
-        // Calculate pinch center in screen coordinates
+        // Calculate pinch center in screen coordinates relative to container
         const containerRect = containerRef.current.getBoundingClientRect();
         const pinchCenterX = (event.touches[0].clientX + event.touches[1].clientX) / 2 - containerRect.left;
         const pinchCenterY = (event.touches[0].clientY + event.touches[1].clientY) / 2 - containerRect.top;
@@ -329,34 +329,34 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         if (isImageFile) {
           const newZoom = Math.min(Math.max(zoomLevel * scale, 0.25), 4);
           if (newZoom !== zoomLevel) {
-            const zoomFactor = newZoom / zoomLevel;
+            // CSS transform: scale(zoomLevel) translate(imagePosition.x/zoomLevel, imagePosition.y/zoomLevel)
+            // This is equivalent to: translate(imagePosition.x, imagePosition.y) scale(zoomLevel)
             
-            // Calculate the point in the image that's currently under the pinch center
-            // Account for current transform: (screen_point - position) / current_scale
-            const imagePointX = (pinchCenterX - imagePosition.x) / zoomLevel;
-            const imagePointY = (pinchCenterY - imagePosition.y) / zoomLevel;
+            // Find the point in unscaled image coordinates that corresponds to pinch center
+            // screen_point = unscaled_point * current_scale + current_position
+            // unscaled_point = (screen_point - current_position) / current_scale
+            const unscaledX = (pinchCenterX - imagePosition.x) / zoomLevel;
+            const unscaledY = (pinchCenterY - imagePosition.y) / zoomLevel;
             
-            // Calculate new position to keep the same image point under pinch center
-            // new_position = screen_point - (image_point * new_scale)
+            // Calculate new position to keep the same unscaled point at pinch center
+            // screen_point = unscaled_point * new_scale + new_position
+            // new_position = screen_point - unscaled_point * new_scale
             setImagePosition({
-              x: pinchCenterX - (imagePointX * newZoom),
-              y: pinchCenterY - (imagePointY * newZoom)
+              x: pinchCenterX - (unscaledX * newZoom),
+              y: pinchCenterY - (unscaledY * newZoom)
             });
             setZoomLevel(newZoom);
           }
         } else {
           const newScale = Math.min(Math.max(pdfScale * scale, 0.25), 4);
           if (newScale !== pdfScale) {
-            const scaleFactor = newScale / pdfScale;
+            // Same logic for PDF
+            const unscaledX = (pinchCenterX - imagePosition.x) / pdfScale;
+            const unscaledY = (pinchCenterY - imagePosition.y) / pdfScale;
             
-            // Calculate the point in the PDF that's currently under the pinch center
-            const pdfPointX = (pinchCenterX - imagePosition.x) / pdfScale;
-            const pdfPointY = (pinchCenterY - imagePosition.y) / pdfScale;
-            
-            // Calculate new position to keep the same PDF point under pinch center
             setImagePosition({
-              x: pinchCenterX - (pdfPointX * newScale),
-              y: pinchCenterY - (pdfPointY * newScale)
+              x: pinchCenterX - (unscaledX * newScale),
+              y: pinchCenterY - (unscaledY * newScale)
             });
             setPdfScale(newScale);
           }
