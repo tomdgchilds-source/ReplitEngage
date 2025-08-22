@@ -356,12 +356,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const discountAmount = subtotal * (appliedDiscountPercent / 100);
       const totalAmount = Math.max(subtotal - discountAmount, 0);
 
+      // Enrich cart items with product details including images
+      const enrichedCartItems = await Promise.all(cartItems.map(async (item: any) => {
+        const product = await storage.getProductByName(item.productName);
+        return {
+          ...item,
+          imageUrl: product?.imageUrl || null,
+          impactRating: product?.impactRating || null,
+          category: product?.category || 'safety-barriers'
+        };
+      }));
+
       const orderData = {
         userId,
         orderNumber,
         totalAmount,
         currency: 'AED',
-        items: cartItems,
+        items: enrichedCartItems,
         isForUser,
         servicePackage,
         discountOptions,

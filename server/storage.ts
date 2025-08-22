@@ -65,6 +65,7 @@ export interface IStorage {
   // Product operations
   getProducts(filters?: { category?: string; industry?: string; search?: string }): Promise<Product[]>;
   getProduct(id: string): Promise<Product | undefined>;
+  getProductByName(name: string): Promise<Product | undefined>;
   createProduct(product: InsertProduct): Promise<Product>;
   updateProduct(id: string, updates: Partial<InsertProduct>): Promise<Product>;
   deleteProduct(id: string): Promise<void>;
@@ -231,6 +232,14 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(products)
       .where(and(eq(products.id, id), eq(products.isActive, true)));
+    return product;
+  }
+
+  async getProductByName(name: string): Promise<Product | undefined> {
+    const [product] = await db
+      .select()
+      .from(products)
+      .where(and(eq(products.name, name), eq(products.isActive, true)));
     return product;
   }
 

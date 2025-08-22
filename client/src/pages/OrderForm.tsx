@@ -333,69 +333,113 @@ export function OrderForm() {
           <CardContent>
             <div className="space-y-4">
               {orderData.items.map((item: any, index: number) => (
-                <div key={index} className="border rounded-lg p-4 bg-white">
-                  <div className="flex gap-4">
+                <div key={index} className="border rounded-lg p-6 bg-white">
+                  <div className="flex flex-col md:flex-row gap-6">
                     {/* Product Image */}
-                    <div className="flex-shrink-0">
-                      <img 
-                        src={item.imageUrl || '/api/placeholder/120/120'} 
-                        alt={item.productName}
-                        className="w-24 h-24 object-cover rounded-lg border"
-                      />
+                    <div className="flex-shrink-0 mx-auto md:mx-0">
+                      <div className="w-32 h-32 bg-gray-100 rounded-lg border overflow-hidden">
+                        {item.imageUrl ? (
+                          <img 
+                            src={item.imageUrl} 
+                            alt={item.productName}
+                            className="w-full h-full object-contain"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.style.display = 'none';
+                              target.nextElementSibling?.classList.remove('hidden');
+                            }}
+                          />
+                        ) : null}
+                        <div className={`w-full h-full flex items-center justify-center text-gray-400 ${item.imageUrl ? 'hidden' : ''}`}>
+                          <div className="text-center">
+                            <Package className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+                            <p className="text-xs text-gray-500">A-SAFE Product</p>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                     
                     {/* Product Details */}
-                    <div className="flex-1">
-                      <div className="flex justify-between items-start mb-2">
-                        <h3 className="font-medium text-lg">{item.productName}</h3>
-                        <Badge variant="outline">{item.category}</Badge>
+                    <div className="flex-1 space-y-4">
+                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
+                        <h3 className="font-semibold text-xl text-gray-900">{item.productName}</h3>
+                        <Badge variant="outline" className="w-fit">{item.category}</Badge>
                       </div>
                       
                       {/* Product Specifications */}
-                      <div className="mb-3 p-2 bg-gray-50 rounded">
-                        <Label className="text-gray-500 text-sm">Specifications:</Label>
-                        <div className="grid grid-cols-2 gap-2 text-sm mt-1">
-                          <div>Impact Rating: <span className="font-medium">{item.impactRating}J</span></div>
-                          <div>Material: <span className="font-medium">Memaplex™</span></div>
-                          <div>Height: <span className="font-medium">{item.dimensions?.height || 'Standard'}</span></div>
-                          <div>Length: <span className="font-medium">{item.dimensions?.length || 'Variable'}</span></div>
+                      <div className="p-3 bg-gray-50 rounded-lg">
+                        <Label className="text-gray-700 text-sm font-medium mb-2 block">Specifications:</Label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">Impact Rating:</span>
+                            <span className="font-medium text-gray-900">{item.impactRating || 'N/A'}J</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">Material:</span>
+                            <span className="font-medium text-gray-900">Memaplex™</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">Height:</span>
+                            <span className="font-medium text-gray-900">{item.dimensions?.height || 'Standard'}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">Length:</span>
+                            <span className="font-medium text-gray-900">{item.dimensions?.length || 'Variable'}</span>
+                          </div>
                         </div>
                       </div>
                       
                       {/* Pricing Details */}
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                        <div>
-                          <Label className="text-gray-500">Quantity</Label>
-                          <p className="font-medium">{item.quantity} {item.pricingType === 'linear_meter' ? 'm' : 'units'}</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <div className="flex justify-between">
+                            <Label className="text-gray-600 text-sm">Quantity</Label>
+                            <p className="font-medium text-gray-900">
+                              {item.quantity} {item.pricingType === 'linear_meter' ? 'm' : 'units'}
+                            </p>
+                          </div>
+                          <div className="flex justify-between">
+                            <Label className="text-gray-600 text-sm">Unit Price</Label>
+                            <p className="font-medium text-gray-900">{formatPrice(item.unitPrice)}</p>
+                          </div>
                         </div>
-                        <div>
-                          <Label className="text-gray-500">Unit Price</Label>
-                          <p className="font-medium">{formatPrice(item.unitPrice)}</p>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Label className="text-gray-500">Delivery</Label>
-                          {item.requiresDelivery && <Truck className="h-3 w-3 text-green-600" />}
-                          <p className="text-xs">{item.requiresDelivery ? 'Included' : 'Not required'}</p>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Label className="text-gray-500">Installation</Label>
-                          {item.requiresInstallation && <Wrench className="h-3 w-3 text-blue-600" />}
-                          <p className="text-xs">{item.requiresInstallation ? 'Included' : 'Not required'}</p>
+                        <div className="space-y-2">
+                          <div className="flex justify-between items-center">
+                            <Label className="text-gray-600 text-sm">Delivery</Label>
+                            <div className="flex items-center gap-1">
+                              {item.requiresDelivery && <Truck className="h-3 w-3 text-green-600" />}
+                              <p className="text-sm font-medium text-gray-900">
+                                {item.requiresDelivery ? 'Included' : 'Not required'}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex justify-between items-center">
+                            <Label className="text-gray-600 text-sm">Installation</Label>
+                            <div className="flex items-center gap-1">
+                              {item.requiresInstallation && <Wrench className="h-3 w-3 text-blue-600" />}
+                              <p className="text-sm font-medium text-gray-900">
+                                {item.requiresInstallation ? 'Included' : 'Not required'}
+                              </p>
+                            </div>
+                          </div>
                         </div>
                       </div>
                       
-                      <div className="mt-2 pt-2 border-t flex justify-between items-center">
-                        <div>
-                          {item.applicationArea && (
-                            <div>
-                              <Label className="text-gray-500 text-sm">Application Area:</Label>
-                              <p className="text-sm font-medium">{item.applicationArea}</p>
-                            </div>
-                          )}
-                        </div>
-                        <div className="text-right">
-                          <Label className="text-gray-500 text-sm">Item Total</Label>
-                          <p className="text-lg font-bold text-green-600">{formatPrice(item.totalPrice)}</p>
+                      {/* Application Area and Total */}
+                      <div className="pt-3 border-t border-gray-200">
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-3">
+                          <div className="flex-1">
+                            {item.applicationArea && (
+                              <div>
+                                <Label className="text-gray-600 text-sm">Application Area:</Label>
+                                <p className="text-sm font-medium text-gray-900 mt-1">{item.applicationArea}</p>
+                              </div>
+                            )}
+                          </div>
+                          <div className="text-right">
+                            <Label className="text-gray-600 text-sm block">Item Total</Label>
+                            <p className="text-2xl font-bold text-green-600 mt-1">{formatPrice(item.totalPrice)}</p>
+                          </div>
                         </div>
                       </div>
                     </div>
