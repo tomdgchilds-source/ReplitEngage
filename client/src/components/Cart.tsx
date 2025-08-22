@@ -264,7 +264,7 @@ export function Cart({ className }: CartProps) {
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
         <CardTitle className="flex items-center gap-2">
           <ShoppingCart className="h-5 w-5" />
-          Cart ({cartItems.length} items)
+          Project Cart ({cartItems.length} items)
         </CardTitle>
         {cartItems.length > 0 && (
           <Button
@@ -615,14 +615,6 @@ export function Cart({ className }: CartProps) {
                 </div>
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-col sm:flex-row gap-3">
-                    <Button 
-                      size="lg" 
-                      variant="outline"
-                      className="border-yellow-400 text-yellow-600 hover:bg-yellow-50" 
-                      data-testid="button-continue-shopping"
-                    >
-                      Continue Shopping
-                    </Button>
                     <Button 
                       size="lg" 
                       className="bg-yellow-400 hover:bg-yellow-500 text-black font-semibold min-w-[160px]" 

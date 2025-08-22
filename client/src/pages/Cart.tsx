@@ -7,7 +7,7 @@ export default function CartPage() {
       <div className="min-h-screen bg-gray-50 py-8">
         <div className="container mx-auto px-4">
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-black mb-2">Shopping Cart</h1>
+            <h1 className="text-3xl font-bold text-black mb-2">Project Cart</h1>
             <p className="text-gray-600">Review your selected safety barrier solutions</p>
           </div>
 
