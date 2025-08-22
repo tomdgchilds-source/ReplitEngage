@@ -66,7 +66,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [imagePosition, setImagePosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0, clientX: 0, clientY: 0 });
-  const [dragStartTime, setDragStartTime] = useState<number>(0);
   const [isUnlocking, setIsUnlocking] = useState(false);
   const [unlockingMarkupId, setUnlockingMarkupId] = useState<string | null>(null);
   const [hoveredMarkupId, setHoveredMarkupId] = useState<string | null>(null);
@@ -183,26 +182,50 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     },
   });
 
-  const handleImageClick = (event: React.MouseEvent<HTMLImageElement>) => {
-    // Only handle clicks if we're in marking mode and it's a true single click
+  const handleImageClick = (event: React.MouseEvent<HTMLImageElement> | React.TouchEvent<HTMLImageElement>) => {
+    // Only handle clicks if we're in marking mode
     if (!isAddingMarkup || !imageRef.current || !containerRef.current) return;
 
     const rect = imageRef.current.getBoundingClientRect();
     
-    const x = ((event.clientX - rect.left) / rect.width) * 100;
-    const y = ((event.clientY - rect.top) / rect.height) * 100;
+    let clientX, clientY;
+    if ('touches' in event) {
+      // Touch event
+      const touch = event.touches[0] || event.changedTouches[0];
+      clientX = touch.clientX;
+      clientY = touch.clientY;
+    } else {
+      // Mouse event
+      clientX = event.clientX;
+      clientY = event.clientY;
+    }
+    
+    const x = ((clientX - rect.left) / rect.width) * 100;
+    const y = ((clientY - rect.top) / rect.height) * 100;
 
     setNewMarkup({ x, y });
   };
 
-  const handlePdfClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    // Only handle clicks if we're in marking mode and it's a true single click
+  const handlePdfClick = (event: React.MouseEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>) => {
+    // Only handle clicks if we're in marking mode
     if (!isAddingMarkup || !pdfContainerRef.current) return;
 
     const rect = pdfContainerRef.current.getBoundingClientRect();
     
-    const x = ((event.clientX - rect.left) / rect.width) * 100;
-    const y = ((event.clientY - rect.top) / rect.height) * 100;
+    let clientX, clientY;
+    if ('touches' in event) {
+      // Touch event
+      const touch = event.touches[0] || event.changedTouches[0];
+      clientX = touch.clientX;
+      clientY = touch.clientY;
+    } else {
+      // Mouse event
+      clientX = event.clientX;
+      clientY = event.clientY;
+    }
+    
+    const x = ((clientX - rect.left) / rect.width) * 100;
+    const y = ((clientY - rect.top) / rect.height) * 100;
 
     setNewMarkup({ x, y });
   };
@@ -287,8 +310,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   };
 
   const handleMouseDown = (event: React.MouseEvent) => {
-    // Always allow drag to start for navigation
-    setDragStartTime(Date.now());
+    // Immediate drag start for touch-like experience
+    setIsDragging(true);
     setDragStart({
       x: event.clientX - imagePosition.x,
       y: event.clientY - imagePosition.y,
@@ -297,40 +320,59 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     });
   };
 
-  const handleMouseMove = (event: React.MouseEvent) => {
-    if (!dragStartTime) return;
-    
-    const deltaX = Math.abs(event.clientX - dragStart.clientX);
-    const deltaY = Math.abs(event.clientY - dragStart.clientY);
-    const timeDelta = Date.now() - dragStartTime;
-    
-    // Start dragging if mouse moved more than 5px or held for more than 150ms
-    if (deltaX > 5 || deltaY > 5 || timeDelta > 150) {
-      if (!isDragging) {
-        setIsDragging(true);
-      }
-      
-      setImagePosition({
-        x: event.clientX - dragStart.x,
-        y: event.clientY - dragStart.y
+  const handleTouchStart = (event: React.TouchEvent) => {
+    if (event.touches.length === 1) {
+      // Single touch - start dragging
+      const touch = event.touches[0];
+      setIsDragging(true);
+      setDragStart({
+        x: touch.clientX - imagePosition.x,
+        y: touch.clientY - imagePosition.y,
+        clientX: touch.clientX,
+        clientY: touch.clientY
       });
     }
   };
 
-  const handleMouseUp = (event: React.MouseEvent) => {
-    const wasQuickClick = !isDragging && (Date.now() - dragStartTime) < 200;
+  const handleMouseMove = (event: React.MouseEvent) => {
+    if (!isDragging) return;
     
+    // Update position during drag
+    setImagePosition({
+      x: event.clientX - dragStart.x,
+      y: event.clientY - dragStart.y,
+    });
+  };
+
+  const handleTouchMove = (event: React.TouchEvent) => {
+    if (event.touches.length === 1 && isDragging) {
+      // Single touch drag
+      const touch = event.touches[0];
+      setImagePosition({
+        x: touch.clientX - dragStart.x,
+        y: touch.clientY - dragStart.y,
+      });
+    }
+  };
+
+  const handleMouseUp = () => {
     setIsDragging(false);
-    setDragStartTime(0);
+    setDragStart({ x: 0, y: 0, clientX: 0, clientY: 0 });
+  };
+
+  const handleTouchEnd = () => {
+    setIsDragging(false);
+    setDragStart({ x: 0, y: 0, clientX: 0, clientY: 0 });
+  };
+
+  // Single tap/click for pin placement
+  const handleSingleClick = (event: React.MouseEvent | React.TouchEvent) => {
+    if (!isAddingMarkup) return;
     
-    // Handle single click for markup placement if in marking mode
-    if (wasQuickClick && isAddingMarkup) {
-      // Determine if clicking on image or PDF
-      if (isImageFile && imageRef.current) {
-        handleImageClick(event as any);
-      } else if (!isImageFile && pdfContainerRef.current) {
-        handlePdfClick(event as any);
-      }
+    if (isImageFile) {
+      handleImageClick(event as any);
+    } else {
+      handlePdfClick(event as any);
     }
   };
 
@@ -558,6 +600,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 onMouseMove={handleMouseMove}
                 onMouseUp={handleMouseUp}
                 onMouseLeave={handleMouseUp}
+                onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
               >
               {isImageFile ? (
                 <div className="relative w-full h-full overflow-hidden">
@@ -589,6 +633,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     onLoad={handleImageLoad}
                     onError={handleImageError}
                     onMouseDown={handleMouseDown}
+                    onTouchStart={handleTouchStart}
+                    onTouchMove={handleTouchMove}
+                    onTouchEnd={handleTouchEnd}
+                    onClick={handleSingleClick}
                     data-testid="markup-image"
                     draggable={false}
                   />
@@ -682,6 +730,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   className="relative w-full h-full overflow-hidden flex items-center justify-center bg-white"
                   ref={pdfContainerRef}
                   onMouseDown={handleMouseDown}
+                  onTouchStart={handleTouchStart}
+                  onTouchMove={handleTouchMove}
+                  onTouchEnd={handleTouchEnd}
+                  onClick={handleSingleClick}
                   style={{
                     cursor: isDragging ? 'grabbing' : (isAddingMarkup ? 'crosshair' : 'grab')
                   }}
