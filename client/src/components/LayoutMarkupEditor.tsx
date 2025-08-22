@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { X, MapPin, Save, Trash2, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
+import { X, MapPin, Save, Trash2 } from "lucide-react";
 import { Document, Page, pdfjs } from 'react-pdf';
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -75,6 +75,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [isImageLoading, setIsImageLoading] = useState<boolean>(true);
   const [isPdfLoading, setIsPdfLoading] = useState<boolean>(true);
   const [confirmedMarkups, setConfirmedMarkups] = useState<Set<string>>(new Set());
+  const [lastPinchDistance, setLastPinchDistance] = useState<number>(0);
+  const [isPinching, setIsPinching] = useState<boolean>(false);
   const pdfContainerRef = useRef<HTMLDivElement>(null);
 
   const { data: existingMarkups = [] } = useQuery<LayoutMarkup[]>({
@@ -251,63 +253,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     setIsPdfLoading(false);
   };
 
-  const handleZoomIn = () => {
-    if (isImageFile) {
-      const newZoom = Math.min(zoomLevel * 1.2, 3);
-      const zoomFactor = newZoom / zoomLevel;
-      
-      // Zoom from current visible center
-      setImagePosition(prev => ({
-        x: prev.x - (prev.x * (zoomFactor - 1)) / zoomFactor,
-        y: prev.y - (prev.y * (zoomFactor - 1)) / zoomFactor
-      }));
-      setZoomLevel(newZoom);
-    } else {
-      const newScale = Math.min(pdfScale * 1.2, 3);
-      const scaleFactor = newScale / pdfScale;
-      
-      // Zoom from current visible center  
-      setImagePosition(prev => ({
-        x: prev.x - (prev.x * (scaleFactor - 1)) / scaleFactor,
-        y: prev.y - (prev.y * (scaleFactor - 1)) / scaleFactor
-      }));
-      setPdfScale(newScale);
-    }
-  };
-
-  const handleZoomOut = () => {
-    if (isImageFile) {
-      const newZoom = Math.max(zoomLevel / 1.2, 0.5);
-      const zoomFactor = newZoom / zoomLevel;
-      
-      // Zoom from current visible center
-      setImagePosition(prev => ({
-        x: prev.x - (prev.x * (zoomFactor - 1)) / zoomFactor,
-        y: prev.y - (prev.y * (zoomFactor - 1)) / zoomFactor
-      }));
-      setZoomLevel(newZoom);
-    } else {
-      const newScale = Math.max(pdfScale / 1.2, 0.5);
-      const scaleFactor = newScale / pdfScale;
-      
-      // Zoom from current visible center
-      setImagePosition(prev => ({
-        x: prev.x - (prev.x * (scaleFactor - 1)) / scaleFactor,
-        y: prev.y - (prev.y * (scaleFactor - 1)) / scaleFactor
-      }));
-      setPdfScale(newScale);
-    }
-  };
-
-  const handleResetZoom = () => {
-    if (isImageFile) {
-      setZoomLevel(1);
-      setImagePosition({ x: 0, y: 0 });
-    } else {
-      setPdfScale(1);
-      setImagePosition({ x: 0, y: 0 });
-    }
-  };
 
   const handleMouseDown = (event: React.MouseEvent) => {
     // Immediate drag start for touch-like experience
@@ -320,17 +265,30 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     });
   };
 
+  const getDistance = (touch1: React.Touch, touch2: React.Touch) => {
+    const dx = touch1.clientX - touch2.clientX;
+    const dy = touch1.clientY - touch2.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  };
+
   const handleTouchStart = (event: React.TouchEvent) => {
     if (event.touches.length === 1) {
       // Single touch - start dragging
       const touch = event.touches[0];
       setIsDragging(true);
+      setIsPinching(false);
       setDragStart({
         x: touch.clientX - imagePosition.x,
         y: touch.clientY - imagePosition.y,
         clientX: touch.clientX,
         clientY: touch.clientY
       });
+    } else if (event.touches.length === 2) {
+      // Two finger pinch - start zooming
+      setIsPinching(true);
+      setIsDragging(false);
+      const distance = getDistance(event.touches[0], event.touches[1]);
+      setLastPinchDistance(distance);
     }
   };
 
@@ -345,13 +303,44 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   };
 
   const handleTouchMove = (event: React.TouchEvent) => {
-    if (event.touches.length === 1 && isDragging) {
+    event.preventDefault(); // Prevent scrolling
+    
+    if (event.touches.length === 1 && isDragging && !isPinching) {
       // Single touch drag
       const touch = event.touches[0];
       setImagePosition({
         x: touch.clientX - dragStart.x,
         y: touch.clientY - dragStart.y,
       });
+    } else if (event.touches.length === 2 && isPinching) {
+      // Two finger pinch zoom
+      const distance = getDistance(event.touches[0], event.touches[1]);
+      if (lastPinchDistance > 0) {
+        const scale = distance / lastPinchDistance;
+        
+        if (isImageFile) {
+          const newZoom = Math.min(Math.max(zoomLevel * scale, 0.5), 3);
+          const zoomFactor = newZoom / zoomLevel;
+          
+          // Zoom from pinch center
+          setImagePosition(prev => ({
+            x: prev.x - (prev.x * (zoomFactor - 1)) / zoomFactor,
+            y: prev.y - (prev.y * (zoomFactor - 1)) / zoomFactor
+          }));
+          setZoomLevel(newZoom);
+        } else {
+          const newScale = Math.min(Math.max(pdfScale * scale, 0.5), 3);
+          const scaleFactor = newScale / pdfScale;
+          
+          // Zoom from pinch center
+          setImagePosition(prev => ({
+            x: prev.x - (prev.x * (scaleFactor - 1)) / scaleFactor,
+            y: prev.y - (prev.y * (scaleFactor - 1)) / scaleFactor
+          }));
+          setPdfScale(newScale);
+        }
+      }
+      setLastPinchDistance(distance);
     }
   };
 
@@ -362,6 +351,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
   const handleTouchEnd = () => {
     setIsDragging(false);
+    setIsPinching(false);
+    setLastPinchDistance(0);
     setDragStart({ x: 0, y: 0, clientX: 0, clientY: 0 });
   };
 
@@ -506,47 +497,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             <span className="truncate">Layout Markup Editor - {drawing.fileName}</span>
           </DialogTitle>
           <DialogDescription className="text-xs sm:text-sm">
-            Click on the drawing to mark product placement locations. Use zoom controls to get a better view, then select products from your cart and add comments.
+            Touch and drag to navigate the drawing. Use pinch gestures to zoom in and out. Tap on the drawing to mark product placement locations, then select products from your cart and add comments.
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          {/* Zoom Controls and Save Button - Always visible at top */}
+          {/* Touch Controls and Save Button - Always visible at top */}
           <div className="flex items-center justify-between bg-white border rounded-lg p-2 shadow-sm flex-shrink-0 mb-3">
-            {/* Left side - Zoom Controls */}
-            <div className="flex items-center gap-1 sm:gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleZoomOut}
-                disabled={(isImageFile ? zoomLevel : pdfScale) <= 0.5}
-                className="h-8 w-8 sm:h-9 sm:w-auto sm:px-3"
-              >
-                <ZoomOut className="h-3 w-3 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline ml-1">Out</span>
-              </Button>
-              <span className="text-xs sm:text-sm font-medium min-w-[50px] sm:min-w-[60px] text-center px-2">
-                {Math.round((isImageFile ? zoomLevel : pdfScale) * 100)}%
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleZoomIn}
-                disabled={(isImageFile ? zoomLevel : pdfScale) >= 3}
-                className="h-8 w-8 sm:h-9 sm:w-auto sm:px-3"
-              >
-                <ZoomIn className="h-3 w-3 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline ml-1">In</span>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleResetZoom}
-                className="h-8 w-8 sm:h-9 sm:w-auto sm:px-3"
-              >
-                <RotateCcw className="h-3 w-3 sm:h-4 sm:w-4" />
-                <span className="hidden sm:inline ml-1">Reset</span>
-              </Button>
+            {/* Left side - Touch Instructions */}
+            <div className="flex items-center gap-2 text-sm text-gray-600">
+              <span className="hidden sm:inline">📱 Touch: Drag to move • Pinch to zoom • Tap to place pins</span>
+              <span className="sm:hidden">📱 Drag • Pinch • Tap</span>
             </div>
 
             {/* Center - PDF Page Navigation */}
