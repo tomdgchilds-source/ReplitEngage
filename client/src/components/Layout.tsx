@@ -60,12 +60,12 @@ export function Layout({ children }: LayoutProps) {
             <a key={item.name} href={item.href} target="_blank" rel="noopener noreferrer">
               <Button
                 variant="ghost"
-                className="w-full justify-start text-black hover:bg-gray-100 hover:text-yellow-400"
+                className="w-full justify-start text-black hover:bg-gray-100 hover:text-yellow-400 h-auto py-2 px-3 text-left whitespace-normal"
                 data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
                 onClick={onItemClick}
               >
-                <Icon className="mr-2 h-4 w-4" />
-                {item.name}
+                <Icon className="mr-2 h-4 w-4 flex-shrink-0" />
+                <span className="text-sm break-words">{item.name}</span>
               </Button>
             </a>
           );
@@ -74,7 +74,7 @@ export function Layout({ children }: LayoutProps) {
           <Link key={item.name} href={item.href}>
             <Button
               variant={isActive ? "default" : "ghost"}
-              className={`w-full justify-start transition-colors duration-100 ${
+              className={`w-full justify-start transition-colors duration-100 h-auto py-2 px-3 text-left whitespace-normal ${
                 isActive 
                   ? "bg-yellow-400 text-black hover:bg-yellow-500" 
                   : "text-black hover:bg-gray-100 hover:text-yellow-400"
@@ -82,8 +82,8 @@ export function Layout({ children }: LayoutProps) {
               data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
               onClick={onItemClick}
             >
-              <Icon className="mr-2 h-4 w-4" />
-              {item.name}
+              <Icon className="mr-2 h-4 w-4 flex-shrink-0" />
+              <span className="text-sm break-words">{item.name}</span>
             </Button>
           </Link>
         );
@@ -124,7 +124,7 @@ export function Layout({ children }: LayoutProps) {
                     <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-600 hidden xs:block" data-testid="brand-title">ENGAGE</h1>
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="bg-white text-black w-64">
+                <SheetContent side="left" className="bg-white text-black w-80 max-w-[85vw]">
                   <div className="flex flex-col space-y-1 mt-4">
                     <div className="flex items-center justify-center mb-4 pb-3 border-b border-gray-200">
                       <img 
@@ -133,7 +133,7 @@ export function Layout({ children }: LayoutProps) {
                         className="h-10 w-auto"
                       />
                     </div>
-                    <div className="flex-1 overflow-y-auto px-2 space-y-1 max-h-[calc(100vh-8rem)]">
+                    <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 space-y-1 max-h-[calc(100vh-8rem)]">
                       <NavItems onItemClick={() => setIsSheetOpen(false)} />
                     </div>
                   </div>
