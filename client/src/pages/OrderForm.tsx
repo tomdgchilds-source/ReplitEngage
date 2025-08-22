@@ -30,7 +30,11 @@ import {
   Truck,
   Wrench,
   Star,
-  Zap
+  Zap,
+  Clock,
+  Send,
+  Cog,
+  CheckCircle2
 } from "lucide-react";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useToast } from "@/hooks/use-toast";
@@ -223,6 +227,66 @@ export function OrderForm() {
     jobTitle: orderData.customerJobTitle,
   };
 
+  // Progress bar logic
+  const getProgressStep = () => {
+    const hasTechnicalSignature = orderData.technicalSignature?.signed;
+    const hasCommercialSignature = orderData.commercialSignature?.signed;
+    const status = orderData.status;
+
+    if (!hasTechnicalSignature || !hasCommercialSignature) {
+      return 1; // Pending Signatures
+    }
+
+    switch (status) {
+      case 'submitted_for_review':
+      case 'processing':
+        return 2; // Submitted for Processing
+      case 'shipped':
+        return 3; // Order Shipped
+      case 'installation_in_progress':
+        return 4; // Installation in Progress
+      case 'fulfilled':
+        return 5; // Order Fulfilled
+      default:
+        return 1; // Default to pending signatures
+    }
+  };
+
+  const currentStep = getProgressStep();
+
+  const progressSteps = [
+    { 
+      step: 1, 
+      label: 'Pending Signatures', 
+      icon: Clock,
+      description: 'Awaiting technical and commercial approval'
+    },
+    { 
+      step: 2, 
+      label: 'Submitted for Processing', 
+      icon: Send,
+      description: 'Order submitted and under review'
+    },
+    { 
+      step: 3, 
+      label: 'Order Shipped', 
+      icon: Truck,
+      description: 'Products shipped and en route'
+    },
+    { 
+      step: 4, 
+      label: 'Installation in Progress', 
+      icon: Cog,
+      description: 'Installation team on-site'
+    },
+    { 
+      step: 5, 
+      label: 'Order Fulfilled', 
+      icon: CheckCircle2,
+      description: 'Installation complete and operational'
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-4xl mx-auto p-4 space-y-6">
@@ -235,6 +299,72 @@ export function OrderForm() {
             <CardTitle className="text-2xl font-bold text-gray-900">
               ORDER FORM
             </CardTitle>
+
+            {/* Progress Bar */}
+            <div className="mt-6 mb-4">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium text-gray-700">Order Progress</span>
+                <span className="text-sm text-gray-500">Step {currentStep} of 5</span>
+              </div>
+              
+              {/* Progress Steps */}
+              <div className="relative">
+                {/* Progress Line */}
+                <div className="absolute top-6 left-0 w-full h-0.5 bg-gray-200">
+                  <div 
+                    className="h-full bg-yellow-400 transition-all duration-500"
+                    style={{ width: `${((currentStep - 1) / 4) * 100}%` }}
+                  />
+                </div>
+                
+                {/* Step Circles and Labels */}
+                <div className="relative flex justify-between">
+                  {progressSteps.map((progressStep) => {
+                    const isCompleted = currentStep > progressStep.step;
+                    const isCurrent = currentStep === progressStep.step;
+                    const IconComponent = progressStep.icon;
+                    
+                    return (
+                      <div key={progressStep.step} className="flex flex-col items-center">
+                        <div 
+                          className={`
+                            flex items-center justify-center w-12 h-12 rounded-full border-2 transition-all duration-300
+                            ${isCompleted 
+                              ? 'bg-green-100 border-green-500 text-green-600' 
+                              : isCurrent 
+                                ? 'bg-yellow-100 border-yellow-400 text-yellow-600'
+                                : 'bg-gray-100 border-gray-300 text-gray-400'
+                            }
+                          `}
+                        >
+                          {isCompleted ? (
+                            <CheckCircle className="w-6 h-6" />
+                          ) : (
+                            <IconComponent className="w-6 h-6" />
+                          )}
+                        </div>
+                        <div className="mt-2 text-center max-w-24">
+                          <div 
+                            className={`
+                              text-xs font-medium leading-tight
+                              ${isCompleted || isCurrent ? 'text-gray-900' : 'text-gray-500'}
+                            `}
+                          >
+                            {progressStep.label}
+                          </div>
+                          {isCurrent && (
+                            <div className="text-xs text-gray-600 mt-1 leading-tight">
+                              {progressStep.description}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
             <div className="flex flex-col sm:flex-row justify-between items-center mt-4 gap-4">
               <Badge variant="outline" className="text-lg px-4 py-2">
                 Order #{orderData.orderNumber}
