@@ -205,14 +205,14 @@ export function LayoutDrawingUpload({
                         <FileIcon className="h-8 w-8 text-purple-600" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-gray-900 truncate">
+                        <p className="text-sm font-medium text-gray-900 truncate">
                           {drawing.fileName}
                         </p>
-                        <p className="text-sm text-gray-500">
+                        <p className="text-xs text-gray-500">
                           {drawing.fileType.toUpperCase()} • {drawing.createdAt ? new Date(drawing.createdAt).toLocaleDateString() : 'Unknown date'}
                         </p>
                         {drawing.company && (
-                          <p className="text-xs text-blue-600">
+                          <p className="text-xs text-blue-600 truncate">
                             {drawing.company} {drawing.location && ` • ${drawing.location}`}
                           </p>
                         )}
