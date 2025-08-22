@@ -76,7 +76,7 @@ export function ObjectUploader({
         mirror: false,
         modes: ['picture'],
         videoConstraints: {
-          facingMode: { ideal: 'environment' }, // Prefer back camera but fallback to front
+          facingMode: { ideal: 'environment' },
           width: { min: 320, ideal: 1280, max: 1920 },
           height: { min: 240, ideal: 720, max: 1080 }
         },
@@ -90,6 +90,12 @@ export function ObjectUploader({
       .on("complete", (result) => {
         onComplete?.(result);
         setShowModal(false);
+      })
+      .on("restriction-failed", (file, error) => {
+        console.warn("Upload restriction failed:", error);
+      })
+      .on("error", (error) => {
+        console.error("Upload error:", error);
       })
   );
 
