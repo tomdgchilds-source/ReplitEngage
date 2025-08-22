@@ -63,15 +63,26 @@ export function VehicleImpactCalculator() {
   // Save calculation mutation
   const saveCalculation = useMutation({
     mutationFn: async (calculationData: any) => {
-      const response = await apiRequest("POST", "/api/calculations", calculationData);
-      return response.json();
+      return await apiRequest("/api/calculations", "POST", calculationData);
     },
   });
 
   // Photo upload handlers
   const handleGetUploadParameters = async (): Promise<{ method: "PUT"; url: string; }> => {
     try {
-      const response = await apiRequest("POST", "/api/objects/upload", {});
+      const response = await fetch("/api/objects/upload", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({}),
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
       const data = await response.json();
       console.log("Upload parameters received:", data);
       return {
@@ -94,11 +105,10 @@ export function VehicleImpactCalculator() {
         
         try {
           // Set ACL policy for the uploaded image
-          const response = await apiRequest("PUT", "/api/operational-zone-images", {
+          const response = await apiRequest("/api/operational-zone-images", "PUT", {
             imageURL: imageURL,
           });
-          const data = await response.json();
-          newImageUrls.push(data.objectPath);
+          newImageUrls.push(response.objectPath);
         } catch (error) {
           console.error("Error setting image ACL:", error);
           toast({
