@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import { DiscountModal } from "@/components/DiscountModal";
+import { SpendMoreSaveMoreDiscount } from "@/components/SpendMoreSaveMoreDiscount";
 import { ServiceCareModal } from "@/components/ServiceCareModal";
 import { CreateOrderModal } from "@/components/CreateOrderModal";
 import { LayoutDrawingUpload } from "@/components/LayoutDrawingUpload";
@@ -865,18 +866,23 @@ export function Cart({ className }: CartProps) {
                   </div>
                 </div>
                 <div className="flex flex-col gap-4">
-                  {/* Unlock Savings Button */}
-                  <div className="space-y-2">
+                  {/* Spend More Save More Section */}
+                  <div className="space-y-3">
+                    <SpendMoreSaveMoreDiscount
+                      cartItems={cartItems}
+                      currency="AED"
+                    />
                     <Button 
-                      size="lg" 
-                      className="bg-yellow-400 hover:bg-yellow-500 text-black font-bold w-full py-4 text-base border-0 shadow-md transition-all duration-200" 
-                      data-testid="button-avail-discounts"
+                      size="sm" 
+                      variant="outline"
+                      className="w-full" 
+                      data-testid="button-traditional-discounts"
                       onClick={() => setDiscountModalOpen(true)}
                       disabled={cartItems.length === 0}
                     >
-                      Unlock Savings
+                      View Additional Discounts
                     </Button>
-                    <p className="text-sm text-gray-600 text-center">Select applicable discounts before finalizing your order</p>
+                    <p className="text-xs text-gray-500 text-center">Additional qualifying discounts may apply</p>
                   </div>
                   
                   {/* Special Summer Offer */}
