@@ -1,0 +1,212 @@
+import { useState } from "react";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Upload, FileImage, FileText, Trash2, Edit3 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import type { UploadResult } from "@uppy/core";
+import type { LayoutDrawing } from "@shared/schema";
+
+interface LayoutDrawingUploadProps {
+  company?: string;
+  location?: string;
+  projectName?: string;
+  onDrawingSelect?: (drawing: LayoutDrawing) => void;
+}
+
+export function LayoutDrawingUpload({ 
+  company, 
+  location, 
+  projectName, 
+  onDrawingSelect 
+}: LayoutDrawingUploadProps) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [isUploading, setIsUploading] = useState(false);
+
+  const { data: drawings = [], isLoading } = useQuery<LayoutDrawing[]>({
+    queryKey: ["/api/layout-drawings"],
+  });
+
+  const createDrawingMutation = useMutation({
+    mutationFn: async (drawingData: {
+      projectName?: string;
+      company?: string; 
+      location?: string;
+      fileName: string;
+      fileUrl: string;
+      fileType: string;
+      thumbnailUrl?: string;
+    }) => {
+      return apiRequest("/api/layout-drawings", "POST", drawingData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings"] });
+      toast({
+        title: "Layout Drawing Uploaded",
+        description: "Your layout drawing has been saved successfully.",
+      });
+      setIsUploading(false);
+    },
+    onError: () => {
+      toast({
+        title: "Upload Failed",
+        description: "Failed to save layout drawing. Please try again.",
+        variant: "destructive",
+      });
+      setIsUploading(false);
+    },
+  });
+
+  const deleteDrawingMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest(`/api/layout-drawings/${id}`, "DELETE");
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings"] });
+      toast({
+        title: "Drawing Deleted",
+        description: "Layout drawing has been removed.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Delete Failed",
+        description: "Failed to delete layout drawing.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleGetUploadParameters = async () => {
+    const response = await apiRequest("/api/objects/upload", "POST");
+    return {
+      method: "PUT" as const,
+      url: response.uploadURL,
+    };
+  };
+
+  const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful.length > 0) {
+      const uploadedFile = result.successful[0];
+      const fileUrl = (uploadedFile as any).uploadURL || uploadedFile.response?.uploadURL;
+      const fileName = uploadedFile.name || 'Unknown file';
+      const fileType = fileName.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image';
+      
+      if (fileUrl && fileName) {
+        // Create layout drawing record
+        createDrawingMutation.mutate({
+          projectName,
+          company,
+          location,
+          fileName,
+          fileUrl,
+          fileType,
+        });
+      }
+    }
+  };
+
+  const getFileIcon = (fileType: string) => {
+    return fileType === 'pdf' ? FileText : FileImage;
+  };
+
+
+  return (
+    <Card className="border-purple-200 bg-purple-50">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-purple-900">
+          <Upload className="h-5 w-5" />
+          Layout Drawing (Optional)
+          <Badge variant="secondary" className="text-xs">PDF or JPG</Badge>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <p className="text-sm text-purple-700">
+          Upload a facility layout drawing to mark product placement locations and add comments.
+        </p>
+
+        {/* Upload Button */}
+        <ObjectUploader
+          maxNumberOfFiles={1}
+          maxFileSize={50 * 1024 * 1024} // 50MB
+          onGetUploadParameters={handleGetUploadParameters}
+          onComplete={handleUploadComplete}
+          buttonClassName="w-full bg-purple-600 hover:bg-purple-700 text-white"
+        >
+          <div className="flex items-center gap-2">
+            <Upload className="h-4 w-4" />
+            <span>Upload Layout Drawing</span>
+          </div>
+        </ObjectUploader>
+
+        {/* Existing Drawings */}
+        {drawings.length > 0 && (
+          <div className="space-y-3">
+            <h4 className="font-medium text-purple-900">Uploaded Drawings</h4>
+            <div className="space-y-2">
+              {drawings.map((drawing) => {
+                const FileIcon = getFileIcon(drawing.fileType);
+                return (
+                  <div
+                    key={drawing.id}
+                    className="flex items-center justify-between p-3 bg-white rounded-lg border border-purple-200 hover:bg-purple-25 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex-shrink-0">
+                        <FileIcon className="h-8 w-8 text-purple-600" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-gray-900 truncate">
+                          {drawing.fileName}
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          {drawing.fileType.toUpperCase()} • {drawing.createdAt ? new Date(drawing.createdAt).toLocaleDateString() : 'Unknown date'}
+                        </p>
+                        {drawing.company && (
+                          <p className="text-xs text-blue-600">
+                            {drawing.company} {drawing.location && ` • ${drawing.location}`}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onDrawingSelect?.(drawing)}
+                        className="text-purple-600 border-purple-300 hover:bg-purple-50"
+                        data-testid={`button-edit-drawing-${drawing.id}`}
+                      >
+                        <Edit3 className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => deleteDrawingMutation.mutate(drawing.id)}
+                        disabled={deleteDrawingMutation.isPending}
+                        className="text-red-600 border-red-300 hover:bg-red-50"
+                        data-testid={`button-delete-drawing-${drawing.id}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {isLoading && (
+          <div className="text-center py-4">
+            <div className="animate-pulse text-purple-600">Loading drawings...</div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

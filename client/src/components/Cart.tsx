@@ -13,10 +13,12 @@ import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModa
 import { DiscountModal } from "@/components/DiscountModal";
 import { ServiceCareModal } from "@/components/ServiceCareModal";
 import { CreateOrderModal } from "@/components/CreateOrderModal";
+import { LayoutDrawingUpload } from "@/components/LayoutDrawingUpload";
+import { LayoutMarkupEditor } from "@/components/LayoutMarkupEditor";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
-import type { Product } from "@shared/schema";
+import type { Product, LayoutDrawing } from "@shared/schema";
 
 interface CartItem {
   id: string;
@@ -73,6 +75,8 @@ export function Cart({ className }: CartProps) {
   const [companyError, setCompanyError] = useState<string>('');
   const [locationError, setLocationError] = useState<string>('');
   const [projectDescriptionError, setProjectDescriptionError] = useState<string>('');
+  const [selectedLayoutDrawing, setSelectedLayoutDrawing] = useState<LayoutDrawing | null>(null);
+  const [isMarkupEditorOpen, setIsMarkupEditorOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -265,6 +269,16 @@ export function Cart({ className }: CartProps) {
     return isValid;
   };
 
+  const handleDrawingSelect = (drawing: LayoutDrawing) => {
+    setSelectedLayoutDrawing(drawing);
+    setIsMarkupEditorOpen(true);
+  };
+
+  const handleMarkupEditorClose = () => {
+    setIsMarkupEditorOpen(false);
+    setSelectedLayoutDrawing(null);
+  };
+
   const getTotalEstimate = () => {
     // Calculate base product total
     const productTotal = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
@@ -437,6 +451,16 @@ export function Cart({ className }: CartProps) {
               (e.g., pedestrian segregation, racking protection, loading bay protection, etc.)
             </p>
           </div>
+        )}
+
+        {/* Layout Drawing Upload Section */}
+        {cartItems.length > 0 && (
+          <LayoutDrawingUpload
+            company={company}
+            location={location}
+            projectName={projectDescription}
+            onDrawingSelect={handleDrawingSelect}
+          />
         )}
 
         {cartItems.length === 0 ? (
@@ -891,6 +915,18 @@ export function Cart({ className }: CartProps) {
       userServiceSelection={userServiceSelection}
       userDiscountSelections={userDiscountSelections}
       impactCalculationId={cartItems.find(item => item.impactCalculationId)?.impactCalculationId}
+    />
+
+    {/* Layout Markup Editor Modal */}
+    <LayoutMarkupEditor
+      isOpen={isMarkupEditorOpen}
+      onClose={handleMarkupEditorClose}
+      drawing={selectedLayoutDrawing}
+      cartItems={cartItems.map(item => ({
+        id: item.id,
+        productName: item.productName,
+        quantity: item.quantity,
+      }))}
     />
     </>
   );

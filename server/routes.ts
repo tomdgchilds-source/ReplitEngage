@@ -1307,6 +1307,124 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Layout Drawing routes
+  app.get("/api/layout-drawings", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const drawings = await storage.getLayoutDrawings(userId);
+      res.json(drawings);
+    } catch (error) {
+      console.error("Error fetching layout drawings:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.get("/api/layout-drawings/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const drawing = await storage.getLayoutDrawing(req.params.id);
+      if (!drawing) {
+        return res.status(404).json({ error: "Layout drawing not found" });
+      }
+      res.json(drawing);
+    } catch (error) {
+      console.error("Error fetching layout drawing:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/layout-drawings", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { projectName, company, location, fileName, fileUrl, fileType, thumbnailUrl } = req.body;
+      
+      const drawing = await storage.createLayoutDrawing({
+        userId,
+        projectName,
+        company,
+        location,
+        fileName,
+        fileUrl,
+        fileType,
+        thumbnailUrl,
+      });
+      
+      res.status(201).json(drawing);
+    } catch (error) {
+      console.error("Error creating layout drawing:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/layout-drawings/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      await storage.deleteLayoutDrawing(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting layout drawing:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Layout Markup routes
+  app.get("/api/layout-drawings/:drawingId/markups", isAuthenticated, async (req: any, res) => {
+    try {
+      const markups = await storage.getLayoutMarkups(req.params.drawingId);
+      res.json(markups);
+    } catch (error) {
+      console.error("Error fetching layout markups:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/layout-drawings/:drawingId/markups", isAuthenticated, async (req: any, res) => {
+    try {
+      const { cartItemId, productName, xPosition, yPosition, comment } = req.body;
+      
+      const markup = await storage.createLayoutMarkup({
+        layoutDrawingId: req.params.drawingId,
+        cartItemId,
+        productName,
+        xPosition,
+        yPosition,
+        comment,
+      });
+      
+      res.status(201).json(markup);
+    } catch (error) {
+      console.error("Error creating layout markup:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.put("/api/layout-markups/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { cartItemId, productName, xPosition, yPosition, comment } = req.body;
+      
+      const markup = await storage.updateLayoutMarkup(req.params.id, {
+        cartItemId,
+        productName,
+        xPosition,
+        yPosition,
+        comment,
+      });
+      
+      res.json(markup);
+    } catch (error) {
+      console.error("Error updating layout markup:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/layout-markups/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      await storage.deleteLayoutMarkup(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting layout markup:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

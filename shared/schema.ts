@@ -382,6 +382,34 @@ export const currencyRates = pgTable("currency_rates", {
   uniqueCurrencyPair: unique().on(table.baseCurrency, table.targetCurrency),
 }));
 
+// Layout drawings table
+export const layoutDrawings = pgTable("layout_drawings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  projectName: varchar("project_name"),
+  company: varchar("company"),
+  location: varchar("location"),
+  fileName: varchar("file_name").notNull(),
+  fileUrl: varchar("file_url").notNull(),
+  fileType: varchar("file_type").notNull(), // 'pdf' or 'image'
+  thumbnailUrl: varchar("thumbnail_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Layout markups table - for annotating drawings with product placements
+export const layoutMarkups = pgTable("layout_markups", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  layoutDrawingId: varchar("layout_drawing_id").references(() => layoutDrawings.id).notNull(),
+  cartItemId: varchar("cart_item_id"), // Reference to specific cart item
+  productName: varchar("product_name"), // Store product name for reference
+  xPosition: real("x_position").notNull(), // X coordinate on image (as percentage)
+  yPosition: real("y_position").notNull(), // Y coordinate on image (as percentage)
+  comment: text("comment"), // User comment like "tarmac floor" or "replace steel barrier"
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertServiceCareOptionSchema = createInsertSchema(serviceCareOptions).omit({
   createdAt: true,
   updatedAt: true,
@@ -447,3 +475,5 @@ export type InsertServiceCareOption = z.infer<typeof insertServiceCareOptionSche
 export type ServiceCareOption = typeof serviceCareOptions.$inferSelect;
 export type InsertUserServiceSelection = z.infer<typeof insertUserServiceSelectionSchema>;
 export type UserServiceSelection = typeof userServiceSelections.$inferSelect;
+export type LayoutDrawing = typeof layoutDrawings.$inferSelect;
+export type LayoutMarkup = typeof layoutMarkups.$inferSelect;

@@ -14,6 +14,8 @@ import {
   userDiscountSelections,
   serviceCareOptions,
   userServiceSelections,
+  layoutDrawings,
+  layoutMarkups,
   type User,
   type UpsertUser,
   type InsertUser,
@@ -45,6 +47,8 @@ import {
   type InsertServiceCareOption,
   type UserServiceSelection,
   type InsertUserServiceSelection,
+  type LayoutDrawing,
+  type LayoutMarkup,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, or, sql } from "drizzle-orm";
@@ -142,6 +146,18 @@ export interface IStorage {
   getServiceCareOptions(): Promise<ServiceCareOption[]>;
   getUserServiceSelection(userId: string): Promise<UserServiceSelection | undefined>;
   saveUserServiceSelection(userId: string, serviceOptionId: string): Promise<UserServiceSelection>;
+  
+  // Layout Drawing operations
+  getLayoutDrawings(userId: string): Promise<LayoutDrawing[]>;
+  getLayoutDrawing(id: string): Promise<LayoutDrawing | undefined>;
+  createLayoutDrawing(drawing: { userId: string; projectName?: string; company?: string; location?: string; fileName: string; fileUrl: string; fileType: string; thumbnailUrl?: string }): Promise<LayoutDrawing>;
+  deleteLayoutDrawing(id: string): Promise<void>;
+  
+  // Layout Markup operations
+  getLayoutMarkups(layoutDrawingId: string): Promise<LayoutMarkup[]>;
+  createLayoutMarkup(markup: { layoutDrawingId: string; cartItemId?: string; productName?: string; xPosition: number; yPosition: number; comment?: string }): Promise<LayoutMarkup>;
+  updateLayoutMarkup(id: string, updates: { cartItemId?: string; productName?: string; xPosition?: number; yPosition?: number; comment?: string }): Promise<LayoutMarkup>;
+  deleteLayoutMarkup(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -862,6 +878,97 @@ export class DatabaseStorage implements IStorage {
       .returning();
 
     return newSelection;
+  }
+
+  // Layout Drawing operations
+  async getLayoutDrawings(userId: string): Promise<LayoutDrawing[]> {
+    return await db
+      .select()
+      .from(layoutDrawings)
+      .where(eq(layoutDrawings.userId, userId))
+      .orderBy(desc(layoutDrawings.createdAt));
+  }
+
+  async getLayoutDrawing(id: string): Promise<LayoutDrawing | undefined> {
+    const [drawing] = await db
+      .select()
+      .from(layoutDrawings)
+      .where(eq(layoutDrawings.id, id));
+    return drawing;
+  }
+
+  async createLayoutDrawing(drawing: { 
+    userId: string; 
+    projectName?: string; 
+    company?: string; 
+    location?: string; 
+    fileName: string; 
+    fileUrl: string; 
+    fileType: string; 
+    thumbnailUrl?: string 
+  }): Promise<LayoutDrawing> {
+    const [newDrawing] = await db
+      .insert(layoutDrawings)
+      .values(drawing)
+      .returning();
+    return newDrawing;
+  }
+
+  async deleteLayoutDrawing(id: string): Promise<void> {
+    // First delete all associated markups
+    await db
+      .delete(layoutMarkups)
+      .where(eq(layoutMarkups.layoutDrawingId, id));
+    
+    // Then delete the drawing
+    await db
+      .delete(layoutDrawings)
+      .where(eq(layoutDrawings.id, id));
+  }
+
+  // Layout Markup operations
+  async getLayoutMarkups(layoutDrawingId: string): Promise<LayoutMarkup[]> {
+    return await db
+      .select()
+      .from(layoutMarkups)
+      .where(eq(layoutMarkups.layoutDrawingId, layoutDrawingId))
+      .orderBy(desc(layoutMarkups.createdAt));
+  }
+
+  async createLayoutMarkup(markup: { 
+    layoutDrawingId: string; 
+    cartItemId?: string; 
+    productName?: string; 
+    xPosition: number; 
+    yPosition: number; 
+    comment?: string 
+  }): Promise<LayoutMarkup> {
+    const [newMarkup] = await db
+      .insert(layoutMarkups)
+      .values(markup)
+      .returning();
+    return newMarkup;
+  }
+
+  async updateLayoutMarkup(id: string, updates: { 
+    cartItemId?: string; 
+    productName?: string; 
+    xPosition?: number; 
+    yPosition?: number; 
+    comment?: string 
+  }): Promise<LayoutMarkup> {
+    const [updatedMarkup] = await db
+      .update(layoutMarkups)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(layoutMarkups.id, id))
+      .returning();
+    return updatedMarkup;
+  }
+
+  async deleteLayoutMarkup(id: string): Promise<void> {
+    await db
+      .delete(layoutMarkups)
+      .where(eq(layoutMarkups.id, id));
   }
 }
 
