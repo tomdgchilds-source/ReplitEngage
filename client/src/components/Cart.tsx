@@ -649,12 +649,12 @@ export function Cart({ className }: CartProps) {
                           });
                         }}
                       >
-                        <div className="flex items-center justify-center gap-2">
+                        <div className="flex items-center justify-center gap-2 pr-20">
                           <Gift className="h-5 w-5" />
                           <span>SPECIAL SUMMER OFFER</span>
                           <Star className="h-5 w-5" />
                         </div>
-                        <div className="absolute top-0 right-0 bg-red-600 text-white text-xs px-2 py-1 rounded-bl-lg">
+                        <div className="absolute top-1 right-1 bg-red-600 text-white text-xs px-2 py-1 rounded-lg font-medium">
                           LIMITED TIME
                         </div>
                       </Button>
