@@ -173,12 +173,14 @@ export function GoogleMapSelector({ onLocationSelect, selectedLocation, classNam
   };
 
   const commonLocations = [
-    { name: "Dubai Marina", address: "Dubai Marina, Dubai, UAE", lat: 25.0771, lng: 55.1365 },
-    { name: "Downtown Dubai", address: "Downtown Dubai, UAE", lat: 25.1972, lng: 55.2744 },
-    { name: "Jumeirah", address: "Jumeirah, Dubai, UAE", lat: 25.2285, lng: 55.2700 },
-    { name: "Deira", address: "Deira, Dubai, UAE", lat: 25.2731, lng: 55.3095 },
-    { name: "Business Bay", address: "Business Bay, Dubai, UAE", lat: 25.1887, lng: 55.2650 },
-    { name: "Dubai Mall Area", address: "Dubai Mall, Dubai, UAE", lat: 25.1976, lng: 55.2796 }
+    { name: "Jebel Ali Free Zone (JAFZA)", address: "Jebel Ali Free Zone, Dubai, UAE", lat: 24.9929, lng: 55.0467 },
+    { name: "Dubai Industrial Park", address: "Dubai Industrial Park, Dubai, UAE", lat: 24.8607, lng: 55.1843 },
+    { name: "Al Ain Industrial Area", address: "Al Ain Industrial Area, Al Ain, UAE", lat: 24.1581, lng: 55.7861 },
+    { name: "Sharjah Industrial Area", address: "Sharjah Industrial Area, Sharjah, UAE", lat: 25.3111, lng: 55.4933 },
+    { name: "Abu Dhabi Industrial City", address: "Abu Dhabi Industrial City, Abu Dhabi, UAE", lat: 24.3167, lng: 54.5333 },
+    { name: "King Abdullah Economic City", address: "King Abdullah Economic City, Saudi Arabia", lat: 22.4167, lng: 39.1033 },
+    { name: "Jubail Industrial City", address: "Jubail Industrial City, Saudi Arabia", lat: 27.0174, lng: 49.6253 },
+    { name: "Yanbu Industrial City", address: "Yanbu Industrial City, Saudi Arabia", lat: 24.0889, lng: 38.0617 }
   ];
 
   const handleCommonLocationSelect = (location: { name: string; address: string; lat: number; lng: number }) => {
