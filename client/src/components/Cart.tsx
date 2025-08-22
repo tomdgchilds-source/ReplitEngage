@@ -774,7 +774,7 @@ export function Cart({ className }: CartProps) {
                   </div>
                 </div>
                 <div className="flex flex-col gap-4">
-                  {/* Avail Discounts Button */}
+                  {/* Unlock Savings Button */}
                   <Button 
                     size="lg" 
                     className="bg-yellow-400 hover:bg-yellow-500 text-black font-bold w-full py-4 text-base border-0 shadow-md transition-all duration-200" 
@@ -782,7 +782,10 @@ export function Cart({ className }: CartProps) {
                     onClick={() => setDiscountModalOpen(true)}
                     disabled={cartItems.length === 0}
                   >
-                    Avail discounts
+                    <div className="text-center">
+                      <div className="font-bold">Unlock Savings</div>
+                      <div className="text-xs opacity-90 font-normal mt-1">Select applicable discounts before finalizing your order</div>
+                    </div>
                   </Button>
                   
                   {/* Special Summer Offer */}
@@ -795,29 +798,17 @@ export function Cart({ className }: CartProps) {
                         onClick={() => {
                           setSummerOfferApplied(true);
                           toast({
-                            title: "🎉 Limited Time Offer Applied!",
-                            description: "5-year warranty activated! Valid if order confirmed within 30 days.",
+                            title: "⭐ Complimentary 5-Year Warranty Activated!",
+                            description: "Exclusive upgrade from 2 years when order is confirmed within 30 days.",
                           });
                         }}
                       >
-                        <div className="flex items-center justify-center gap-2">
-                          <Gift className="h-5 w-5 flex-shrink-0" />
-                          <span className="font-bold">LIMITED TIME OFFER</span>
-                          <Star className="h-5 w-5 flex-shrink-0" />
+                        <div className="text-center">
+                          <div className="font-bold">⭐ Complimentary 5-Year Warranty</div>
+                          <div className="text-xs opacity-90 font-normal mt-1">Exclusive upgrade from 2 years when order is confirmed within 30 days</div>
                         </div>
                       </Button>
                       
-                      {/* Warranty upgrade details */}
-                      <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
-                        <div className="flex items-center justify-center gap-2 text-orange-700 font-semibold mb-2">
-                          <Shield className="h-4 w-4" />
-                          <span>Upgrade to 5-Year Warranty (vs 2-year standard)</span>
-                        </div>
-                        <div className="flex items-center justify-center gap-1 text-sm text-gray-600">
-                          <Calendar className="h-4 w-4" />
-                          <span>Valid if order confirmed within 30 days</span>
-                        </div>
-                      </div>
                     </div>
                   )}
 
@@ -838,7 +829,7 @@ export function Cart({ className }: CartProps) {
                     </div>
                   )}
                   
-                  {/* Create Order Form Button */}
+                  {/* Generate Order Form Button */}
                   <Button 
                     size="lg" 
                     className="bg-green-600 hover:bg-green-700 text-white font-bold w-full py-4 text-base border-0 shadow-lg transition-all duration-200"
@@ -857,14 +848,15 @@ export function Cart({ className }: CartProps) {
                     disabled={cartItems.length === 0}
                   >
                     {summerOfferApplied ? (
-                      <div className="flex items-center justify-center gap-2">
-                        <span className="font-bold">Create Order Form</span>
-                        <Badge className="bg-yellow-400 text-black font-semibold px-2 py-1">
-                          5-Year Warranty
-                        </Badge>
+                      <div className="text-center">
+                        <div className="font-bold">Generate Order Form</div>
+                        <div className="text-xs opacity-90 font-normal mt-1">Lock in your estimate, selected discounts, and warranty upgrade</div>
                       </div>
                     ) : (
-                      'Create Order Form'
+                      <div className="text-center">
+                        <div className="font-bold">Generate Order Form</div>
+                        <div className="text-xs opacity-90 font-normal mt-1">Lock in your estimate, selected discounts, and warranty upgrade</div>
+                      </div>
                     )}
                   </Button>
                 </div>
