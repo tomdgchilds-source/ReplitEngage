@@ -104,61 +104,24 @@ export function Layout({ children }: LayoutProps) {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <header className="bg-white text-black shadow-lg fixed top-0 left-0 right-0 z-40">
-        {/* Desktop Navigation - positioned above main header on laptop and larger screens */}
-        <div className="hidden md:flex justify-center bg-gray-100 px-4 py-1 shadow-sm">
-          <nav className="flex space-x-1">
-            {navigation.map((item) => {
-              const isActive = location === item.href;
-              if (item.external) {
-                return (
-                  <a key={item.name} href={item.href} target="_blank" rel="noopener noreferrer">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-black hover:text-yellow-400 whitespace-nowrap text-xs transition-colors duration-100"
-                      data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
-                    >
-                      {item.name}
-                    </Button>
-                  </a>
-                );
-              }
-              return (
-                <Link key={item.name} href={item.href}>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className={`transition-colors duration-100 ${
-                      isActive 
-                        ? "text-yellow-400" 
-                        : "text-black hover:text-yellow-400"
-                    } whitespace-nowrap text-xs`}
-                    data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
-                  >
-                    {item.name}
-                  </Button>
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
 
         <div className="container mx-auto px-4">
           <div className="flex items-center h-16 w-full relative">
-            {/* Logo - Clickable to open menu */}
+            {/* Logo and Menu - Clickable to open menu */}
             <div className="flex items-center flex-shrink-0">
               <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                 <SheetTrigger asChild>
                   <Button 
                     variant="ghost" 
-                    className="p-0 hover:bg-transparent"
+                    className="p-0 hover:bg-transparent flex items-center space-x-2"
                     data-testid="logo-menu-trigger"
                   >
                     <img 
                       src="/asafe-logo.jpeg" 
                       alt="A-SAFE Logo - Click to open menu" 
-                      className="h-10 w-auto cursor-pointer hover:opacity-80 transition-opacity"
+                      className="h-8 sm:h-9 md:h-10 w-auto cursor-pointer hover:opacity-80 transition-opacity"
                     />
+                    <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-600 hidden xs:block" data-testid="brand-title">ENGAGE</h1>
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="bg-white text-black w-64">
@@ -178,45 +141,42 @@ export function Layout({ children }: LayoutProps) {
               </Sheet>
             </div>
 
-            {/* Centered ENGAGE Title - Responsive sizing */}
-            <div className="flex-1 flex justify-center">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-4xl xl:text-5xl font-bold leading-tight text-gray-600 ml-4" data-testid="brand-title">ENGAGE</h1>
+            {/* Mobile ENGAGE Title - Show only on very small screens */}
+            <div className="flex-1 flex justify-center xs:hidden">
+              <h1 className="text-xl font-bold text-gray-600" data-testid="brand-title-mobile">ENGAGE</h1>
             </div>
 
 
             {/* User Menu */}
-            <div className="flex items-center space-x-2 flex-shrink-0 mr-2">
-              {/* Mobile Menu Button - show only on small screens */}
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                className="sm:hidden"
-                onClick={() => setIsSheetOpen(true)}
-                data-testid="mobile-menu-trigger"
-              >
-                <Menu className="h-5 w-5" />
-              </Button>
-
+            <div className="flex items-center space-x-1 sm:space-x-2 flex-shrink-0">
+              {/* Currency Selector - responsive */}
               <div className="z-30">
                 <CurrencySelector />
               </div>
 
-              <div className="hidden sm:flex items-center space-x-2">
+              {/* User Info - responsive display */}
+              <div className="hidden md:flex items-center space-x-2">
                 <User className="h-4 w-4" />
                 <span className="text-sm whitespace-nowrap" data-testid="user-name">
                   {(user as any)?.firstName} {(user as any)?.lastName}
                 </span>
               </div>
 
+              {/* User icon for smaller screens */}
+              <div className="flex md:hidden items-center">
+                <User className="h-4 w-4 text-gray-600" />
+              </div>
+
+              {/* Logout Button - responsive */}
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={handleLogout}
-                className="text-black hover:text-yellow-400 whitespace-nowrap"
+                className="text-black hover:text-yellow-400 p-1 sm:p-2"
                 data-testid="logout-button"
               >
                 <LogOut className="h-4 w-4" />
-                <span className="hidden sm:inline ml-1">Logout</span>
+                <span className="hidden lg:inline ml-1">Logout</span>
               </Button>
             </div>
           </div>
@@ -224,7 +184,7 @@ export function Layout({ children }: LayoutProps) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 pt-16 md:pt-20">
+      <main className="flex-1 pt-16">
         {children}
       </main>
 
