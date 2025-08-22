@@ -81,6 +81,9 @@ export function LayoutDrawingUpload({
     },
   });
 
+  // Store the access path for later use
+  const [currentAccessPath, setCurrentAccessPath] = useState<string | null>(null);
+
   const handleGetUploadParameters = async () => {
     try {
       const response = await fetch("/api/objects/upload", {
@@ -101,6 +104,9 @@ export function LayoutDrawingUpload({
       if (!data.uploadURL) {
         throw new Error('No upload URL received from server');
       }
+
+      // Store the access path for use when upload completes
+      setCurrentAccessPath(data.accessPath);
       
       return {
         method: "PUT" as const,
@@ -123,11 +129,8 @@ export function LayoutDrawingUpload({
       const uploadedFile = result.successful[0];
       console.log('Uploaded file:', uploadedFile);
       
-      // Get the file URL from the upload result - this should be the presigned URL that was used for upload
-      const fileUrl = (uploadedFile as any).uploadURL || 
-                     (uploadedFile.response as any)?.uploadURL ||
-                     uploadedFile.uploadURL ||
-                     (uploadedFile as any).source?.url;
+      // Use the access path that goes through authenticated backend instead of direct URL
+      const fileUrl = currentAccessPath;
       const fileName = uploadedFile.name || 'Unknown file';
       const fileType = fileName.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image';
       
@@ -143,11 +146,14 @@ export function LayoutDrawingUpload({
           fileUrl,
           fileType,
         });
+        
+        // Clear the access path
+        setCurrentAccessPath(null);
       } else {
         console.error('Missing file URL or name:', { fileUrl, fileName });
         toast({
           title: "Upload Error",
-          description: "Failed to get upload URL. Please try again.",
+          description: "Failed to get file access path. Please try again.",
           variant: "destructive",
         });
       }
