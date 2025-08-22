@@ -517,16 +517,16 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <Button
                     onClick={() => setIsAddingMarkup(!isAddingMarkup)}
                     variant={isAddingMarkup ? "default" : "outline"}
-                    className="w-full touch-manipulation h-10 sm:h-auto"
+                    className="w-full touch-manipulation h-10 sm:h-11 font-medium"
                     data-testid="button-toggle-add-markup"
                   >
-                    <MapPin className="h-4 w-4 mr-2" />
+                    <MapPin className="h-4 w-4 mr-2 flex-shrink-0" />
                     {isAddingMarkup ? "Cancel Adding" : "Add Markup"}
                   </Button>
 
                   {isAddingMarkup && (
-                    <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
-                      <p className="text-sm text-green-700 font-medium">
+                    <div className="p-3 sm:p-4 bg-green-50 border border-green-200 rounded-lg">
+                      <p className="text-sm text-green-700 font-medium text-center">
                         <span className="hidden sm:inline">Click on the drawing to place a marker</span>
                         <span className="sm:hidden">Tap on the drawing to place a marker</span>
                       </p>
@@ -536,157 +536,171 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
                 {/* New Markup Form */}
                 {newMarkup && (
-                  <div className="space-y-3 p-3 bg-gray-50 border rounded-lg">
-                    <h4 className="font-medium text-sm sm:text-base">New Product Placement</h4>
+                  <div className="space-y-4 p-4 bg-white border border-gray-200 rounded-lg shadow-sm">
+                    <h4 className="font-semibold text-sm sm:text-base text-gray-900">New Product Placement</h4>
                     
-                    <div className="space-y-2">
-                      <Label htmlFor="product-select" className="text-sm">Product *</Label>
-                      <Select value={selectedCartItem} onValueChange={setSelectedCartItem}>
-                        <SelectTrigger data-testid="select-cart-item" className="h-10 touch-manipulation">
-                          <SelectValue placeholder="Select product from cart" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {cartItems.map((item) => (
-                            <SelectItem key={item.id} value={item.id} className="touch-manipulation">
-                              <span className="text-sm">{item.productName} (Qty: {item.quantity})</span>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+                    <div className="space-y-3">
+                      <div className="space-y-2">
+                        <Label htmlFor="product-select" className="text-sm font-medium text-gray-700">Product *</Label>
+                        <Select value={selectedCartItem} onValueChange={setSelectedCartItem}>
+                          <SelectTrigger data-testid="select-cart-item" className="h-11 touch-manipulation border-gray-300 focus:border-blue-500">
+                            <SelectValue placeholder="Select product from cart" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {cartItems.map((item) => (
+                              <SelectItem key={item.id} value={item.id} className="touch-manipulation">
+                                <span className="text-sm">{item.productName} (Qty: {item.quantity})</span>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="comment" className="text-sm">Comment</Label>
-                      <Textarea
-                        id="comment"
-                        placeholder="e.g., tarmac floor, replace existing steel barrier"
-                        value={comment}
-                        onChange={(e) => setComment(e.target.value)}
-                        rows={2}
-                        data-testid="textarea-comment"
-                        className="touch-manipulation resize-none"
-                      />
-                    </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="comment" className="text-sm font-medium text-gray-700">Comment</Label>
+                        <Textarea
+                          id="comment"
+                          placeholder="e.g., tarmac floor, replace existing steel barrier"
+                          value={comment}
+                          onChange={(e) => setComment(e.target.value)}
+                          rows={3}
+                          data-testid="textarea-comment"
+                          className="touch-manipulation resize-none border-gray-300 focus:border-blue-500"
+                        />
+                      </div>
 
-                    <div className="flex gap-2">
-                      <Button 
-                        onClick={handleSaveNewMarkup} 
-                        disabled={!selectedCartItem} 
-                        className="flex-1 h-10 touch-manipulation"
-                      >
-                        <Save className="h-4 w-4 mr-2" />
-                        Save
-                      </Button>
-                      <Button 
-                        variant="outline" 
-                        onClick={() => setNewMarkup(null)}
-                        className="h-10 w-10 touch-manipulation"
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
+                      <div className="flex gap-3 pt-2">
+                        <Button 
+                          onClick={handleSaveNewMarkup} 
+                          disabled={!selectedCartItem} 
+                          className="flex-1 h-11 touch-manipulation font-medium bg-blue-600 hover:bg-blue-700"
+                        >
+                          <Save className="h-4 w-4 mr-2" />
+                          Save
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          onClick={() => setNewMarkup(null)}
+                          className="h-11 px-4 touch-manipulation border-gray-300"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 )}
 
                 {/* Selected Markup Editor */}
                 {selectedMarkup && (
-                  <div className="space-y-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                  <div className="space-y-4 p-4 bg-blue-50 border border-blue-200 rounded-lg shadow-sm">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-medium text-sm sm:text-base">Edit Placement</h4>
+                      <h4 className="font-semibold text-sm sm:text-base text-gray-900">Edit Placement</h4>
                       <Button
                         variant="ghost"
                         size="sm"
                         onClick={() => deleteMarkupMutation.mutate(selectedMarkup.id)}
-                        className="text-red-600 hover:bg-red-100 h-8 w-8 touch-manipulation"
+                        className="text-red-600 hover:bg-red-100 h-9 w-9 touch-manipulation"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                     
-                    <div className="space-y-2">
-                      <Label className="text-sm">Product</Label>
-                      <Select value={selectedCartItem} onValueChange={setSelectedCartItem}>
-                        <SelectTrigger className="h-10 touch-manipulation">
-                          <SelectValue placeholder="Select product from cart" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {cartItems.map((item) => (
-                            <SelectItem key={item.id} value={item.id} className="touch-manipulation">
-                              <span className="text-sm">{item.productName} (Qty: {item.quantity})</span>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+                    <div className="space-y-3">
+                      <div className="space-y-2">
+                        <Label className="text-sm font-medium text-gray-700">Product</Label>
+                        <Select value={selectedCartItem} onValueChange={setSelectedCartItem}>
+                          <SelectTrigger className="h-11 touch-manipulation border-gray-300 focus:border-blue-500">
+                            <SelectValue placeholder="Select product from cart" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {cartItems.map((item) => (
+                              <SelectItem key={item.id} value={item.id} className="touch-manipulation">
+                                <span className="text-sm">{item.productName} (Qty: {item.quantity})</span>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="edit-comment" className="text-sm">Comment</Label>
-                      <Textarea
-                        id="edit-comment"
-                        placeholder="e.g., tarmac floor, replace existing steel barrier"
-                        value={comment}
-                        onChange={(e) => setComment(e.target.value)}
-                        rows={2}
-                        className="touch-manipulation resize-none"
-                      />
-                    </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="edit-comment" className="text-sm font-medium text-gray-700">Comment</Label>
+                        <Textarea
+                          id="edit-comment"
+                          placeholder="e.g., tarmac floor, replace existing steel barrier"
+                          value={comment}
+                          onChange={(e) => setComment(e.target.value)}
+                          rows={3}
+                          className="touch-manipulation resize-none border-gray-300 focus:border-blue-500"
+                        />
+                      </div>
 
-                    <div className="flex gap-2">
-                      <Button 
-                        onClick={handleUpdateMarkup} 
-                        className="flex-1 h-10 touch-manipulation"
-                      >
-                        <Save className="h-4 w-4 mr-2" />
-                        Update
-                      </Button>
-                      <Button 
-                        variant="outline" 
-                        onClick={() => setSelectedMarkup(null)}
-                        className="h-10 touch-manipulation"
-                      >
-                        Cancel
-                      </Button>
+                      <div className="flex gap-3 pt-2">
+                        <Button 
+                          onClick={handleUpdateMarkup} 
+                          className="flex-1 h-11 touch-manipulation font-medium bg-blue-600 hover:bg-blue-700"
+                        >
+                          <Save className="h-4 w-4 mr-2" />
+                          Update
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          onClick={() => setSelectedMarkup(null)}
+                          className="h-11 px-4 touch-manipulation border-gray-300"
+                        >
+                          Cancel
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 )}
 
                 {/* Existing Placements List */}
                 <div className="space-y-3">
-                  <h4 className="font-medium text-sm sm:text-base">Existing Placements ({markups.length})</h4>
+                  <h4 className="font-semibold text-sm sm:text-base text-gray-900 pb-1 border-b border-gray-200">
+                    Existing Placements ({markups.length})
+                  </h4>
                   
                   {markups.length === 0 ? (
-                    <p className="text-xs sm:text-sm text-gray-500 text-center py-4">
-                      No product placements yet. Click "Add Markup" to get started.
-                    </p>
+                    <div className="text-center py-8">
+                      <div className="w-12 h-12 mx-auto mb-3 bg-gray-100 rounded-full flex items-center justify-center">
+                        <MapPin className="h-6 w-6 text-gray-400" />
+                      </div>
+                      <p className="text-xs sm:text-sm text-gray-500">
+                        No product placements yet.
+                      </p>
+                      <p className="text-xs text-gray-400 mt-1">
+                        Click "Add Markup" to get started.
+                      </p>
+                    </div>
                   ) : (
-                    <div className="space-y-2 max-h-60 overflow-y-auto">
+                    <div className="space-y-2 max-h-64 overflow-y-auto">
                       {markups.map((markup, index) => (
                         <div
                           key={markup.id}
-                          className={`p-3 border rounded-lg cursor-pointer transition-colors touch-manipulation ${
+                          className={`p-3 border rounded-lg cursor-pointer transition-all duration-200 touch-manipulation ${
                             selectedMarkup?.id === markup.id
-                              ? 'border-blue-500 bg-blue-50'
-                              : 'border-gray-200 hover:border-gray-300'
+                              ? 'border-blue-500 bg-blue-50 shadow-sm'
+                              : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
                           }`}
                           onClick={() => handleMarkupClick(markup)}
                         >
-                          <div className="flex items-start justify-between">
+                          <div className="flex items-start justify-between gap-3">
                             <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span className="w-6 h-6 bg-blue-500 text-white rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">
+                              <div className="flex items-center gap-3">
+                                <span className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">
                                   {index + 1}
                                 </span>
-                                <span className="font-medium text-xs sm:text-sm truncate">
+                                <span className="font-medium text-xs sm:text-sm truncate text-gray-900">
                                   {markup.productName || 'No product selected'}
                                 </span>
                               </div>
                               {markup.comment && (
-                                <p className="text-xs text-gray-600 mt-1 ml-8 line-clamp-2">
+                                <p className="text-xs text-gray-600 mt-2 ml-9 line-clamp-2">
                                   {markup.comment}
                                 </p>
                               )}
                             </div>
-                            <Badge variant="secondary" className="text-xs ml-2 flex-shrink-0">
+                            <Badge variant="secondary" className="text-xs flex-shrink-0 bg-gray-100 text-gray-600">
                               {Math.round(markup.xPosition)}%, {Math.round(markup.yPosition)}%
                             </Badge>
                           </div>
