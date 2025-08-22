@@ -85,11 +85,24 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   useEffect(() => {
     if (isOpen && drawing?.id) {
       setMarkups(existingMarkups);
-      // Reset loading states when opening a new drawing
-      setIsImageLoading(true);
-      setIsPdfLoading(true);
     }
   }, [existingMarkups, isOpen, drawing?.id]);
+
+  // Reset loading states only when drawing changes, not on every effect run
+  useEffect(() => {
+    if (isOpen && drawing?.id) {
+      const isImageType = drawing.fileType === 'image' || 
+        drawing.fileName.toLowerCase().match(/\.(jpg|jpeg|png|gif|webp)$/);
+      
+      if (isImageType) {
+        setIsImageLoading(true);
+        setIsPdfLoading(false);
+      } else {
+        setIsPdfLoading(true);
+        setIsImageLoading(false);
+      }
+    }
+  }, [drawing?.id, drawing?.fileType, drawing?.fileName, isOpen]);
 
   const createMarkupMutation = useMutation({
     mutationFn: async (markupData: {
@@ -200,11 +213,18 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   };
 
   const handleImageLoad = () => {
+    console.log('Image loaded successfully');
     setIsImageLoading(false);
   };
 
-  const handleImageError = () => {
+  const handleImageError = (error: any) => {
+    console.error('Image load error:', error);
     setIsImageLoading(false);
+  };
+
+  const handlePdfError = (error: any) => {
+    console.error('PDF load error:', error);
+    setIsPdfLoading(false);
   };
 
   const handleZoomIn = () => {
@@ -532,7 +552,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 <div className="relative w-full h-full overflow-hidden">
                   {/* Loading indicator for images */}
                   {isImageLoading && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-gray-50">
+                    <div className="absolute inset-0 flex items-center justify-center bg-gray-50 z-10">
                       <div className="text-center">
                         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4 mx-auto"></div>
                         <p className="text-gray-600 font-medium">Loading image...</p>
@@ -552,8 +572,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       transform: `scale(${zoomLevel}) translate(${imagePosition.x / zoomLevel}px, ${imagePosition.y / zoomLevel}px)`,
                       width: '100%',
                       height: '100%',
-                      opacity: isImageLoading ? 0 : 1,
-                      transition: 'opacity 0.3s ease-in-out',
+                      opacity: isImageLoading ? 0.1 : 1,
+                      transition: 'opacity 0.2s ease-in-out',
                     }}
                     onLoad={handleImageLoad}
                     onError={handleImageError}
@@ -658,13 +678,14 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     style={{
                       transform: `scale(${pdfScale}) translate(${imagePosition.x / pdfScale}px, ${imagePosition.y / pdfScale}px)`,
                       transformOrigin: 'center center',
-                      opacity: isPdfLoading ? 0 : 1,
-                      transition: 'opacity 0.3s ease-in-out',
+                      opacity: isPdfLoading ? 0.1 : 1,
+                      transition: 'opacity 0.2s ease-in-out',
                     }}
                   >
                     <Document
                       file={drawing.fileUrl}
                       onLoadSuccess={onPdfLoadSuccess}
+                      onLoadError={handlePdfError}
                       loading={null}
                       error={<div className="text-red-500 bg-white p-4 rounded">Failed to load PDF. Please try refreshing the page.</div>}
                     >
