@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator } from "lucide-react";
+import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator, Gift, Calendar, Star } from "lucide-react";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import { DiscountModal } from "@/components/DiscountModal";
 import { ServiceCareModal } from "@/components/ServiceCareModal";
@@ -57,6 +57,7 @@ export function Cart({ className }: CartProps) {
   const [discountModalOpen, setDiscountModalOpen] = useState(false);
   const [serviceCareModalOpen, setServiceCareModalOpen] = useState(false);
   const [createOrderModalOpen, setCreateOrderModalOpen] = useState(false);
+  const [summerOfferApplied, setSummerOfferApplied] = useState(false);
   const [editingQuantity, setEditingQuantity] = useState<{[key: string]: string}>({});
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -632,6 +633,60 @@ export function Cart({ className }: CartProps) {
                       Avail discounts
                     </Button>
                   </div>
+                  
+                  {/* Special Summer Offer */}
+                  {!summerOfferApplied && cartItems.length > 0 && (
+                    <div className="relative">
+                      <Button 
+                        size="lg" 
+                        className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold w-full py-4 text-lg shadow-lg relative overflow-hidden" 
+                        data-testid="button-summer-offer"
+                        onClick={() => {
+                          setSummerOfferApplied(true);
+                          toast({
+                            title: "🎉 Summer Offer Applied!",
+                            description: "5-year warranty activated! Valid if order confirmed within 30 days.",
+                          });
+                        }}
+                      >
+                        <div className="flex items-center justify-center gap-2">
+                          <Gift className="h-5 w-5" />
+                          <span>SPECIAL SUMMER OFFER</span>
+                          <Star className="h-5 w-5" />
+                        </div>
+                        <div className="absolute top-0 right-0 bg-red-600 text-white text-xs px-2 py-1 rounded-bl-lg">
+                          LIMITED TIME
+                        </div>
+                      </Button>
+                      <div className="text-center mt-2">
+                        <p className="text-sm font-medium text-orange-600">
+                          ⚡ Upgrade to 5-Year Warranty (vs 2-year standard)
+                        </p>
+                        <p className="text-xs text-gray-600 flex items-center justify-center gap-1">
+                          <Calendar className="h-3 w-3" />
+                          Valid if order confirmed within 30 days
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {summerOfferApplied && (
+                    <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg p-4">
+                      <div className="flex items-center gap-2 text-green-700 font-medium mb-2">
+                        <Shield className="h-5 w-5" />
+                        Summer Offer Active - 5-Year Warranty
+                      </div>
+                      <p className="text-sm text-gray-600">
+                        Your order now includes extended 5-year warranty coverage. 
+                        <span className="font-medium text-orange-600"> Confirm within 30 days to activate.</span>
+                      </p>
+                      <div className="flex items-center gap-1 mt-2 text-xs text-gray-500">
+                        <Calendar className="h-3 w-3" />
+                        Offer expires: {new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString()}
+                      </div>
+                    </div>
+                  )}
+                  
                   <Button 
                     size="lg" 
                     className="bg-green-600 hover:bg-green-700 text-white font-semibold w-full py-4 text-lg" 
@@ -639,7 +694,7 @@ export function Cart({ className }: CartProps) {
                     onClick={() => setCreateOrderModalOpen(true)}
                     disabled={cartItems.length === 0}
                   >
-                    Create Order Form
+                    {summerOfferApplied ? 'Create Order Form (5-Year Warranty)' : 'Create Order Form'}
                   </Button>
                 </div>
               </div>
