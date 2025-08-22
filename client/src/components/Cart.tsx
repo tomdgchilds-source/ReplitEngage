@@ -686,12 +686,23 @@ export function Cart({ className }: CartProps) {
                   
                   <Button 
                     size="lg" 
-                    className="bg-green-600 hover:bg-green-700 text-white font-semibold w-full py-4 text-lg" 
+                    className={`${
+                      summerOfferApplied 
+                        ? 'bg-green-600 hover:bg-green-700 text-white font-semibold w-full py-3 text-base' 
+                        : 'bg-green-600 hover:bg-green-700 text-white font-semibold w-full py-4 text-lg'
+                    }`}
                     data-testid="button-create-order-form"
                     onClick={() => setCreateOrderModalOpen(true)}
                     disabled={cartItems.length === 0}
                   >
-                    {summerOfferApplied ? 'Create Order Form (5-Year Warranty)' : 'Create Order Form'}
+                    {summerOfferApplied ? (
+                      <div className="text-center">
+                        <div className="font-bold">Create Order Form</div>
+                        <div className="text-sm opacity-90">(5-Year Warranty)</div>
+                      </div>
+                    ) : (
+                      'Create Order Form'
+                    )}
                   </Button>
                 </div>
               </div>
