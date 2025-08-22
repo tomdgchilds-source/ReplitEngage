@@ -69,7 +69,7 @@ export default function CartPage() {
                     data-testid="button-reopen-earlier-report"
                   >
                     <RotateCcw className="h-4 w-4" />
-                    Reopen an earlier Report
+                    Reopen Past Report
                   </Button>
                 </div>
               ) : null}
