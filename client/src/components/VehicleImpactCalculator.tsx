@@ -91,6 +91,8 @@ interface CalculationResult {
 }
 
 interface CalculationInputs {
+  applicationArea: string;
+  customApplicationArea: string;
   operatingZone: string;
   vehicleMass: number | string;
   loadMass: number | string;
@@ -99,10 +101,64 @@ interface CalculationInputs {
   impactAngle: number | string;
 }
 
+// Application area mapping data
+const applicationAreaData = {
+  "WorkStation(s)": {
+    risk: "Employees seated close to vehicle routes remain exposed while distracted. Basic, non-tested barriers are easily damaged and ineffective against real impacts.",
+    benefit: "Impact-rated barriers shield staff, reduce repeat maintenance, and prevent costly downtime from accidents."
+  },
+  "Pedestrian Walkways": {
+    risk: "Painted lines alone offer no protection. Pedestrians are exposed to vehicles, blocked routes, and poor driver visibility.",
+    benefit: "Physical barriers safely segregate pedestrians, maintain evacuation routes, and improve MHE efficiency with fewer obstacles."
+  },
+  "Crossing Points / Entry & Exits": {
+    risk: "Staff crossing high-traffic or blind spots are vulnerable. Painted markings fail to stop vehicles or distracted pedestrians.",
+    benefit: "Guided crossings and barriers provide safe, visible, and controlled movement across vehicle zones."
+  },
+  "Racking": {
+    risk: "Vehicle impacts compromise racking integrity, risking collapse, product loss, and costly replacement.",
+    benefit: "Barriers preserve racking stability, prevent collapse, and protect both staff and stored goods."
+  },
+  "Shutter Doors": {
+    risk: "Vehicle damage disrupts workflows, reduces loading capacity, and compromises environmental control.",
+    benefit: "Robust barriers protect doors, maintain security, efficiency, and climate control, while avoiding repair downtime."
+  },
+  "Cold Store Walls": {
+    risk: "Insulated panels are easily damaged, causing temperature loss, product spoilage, and high repair costs.",
+    benefit: "Barriers prevent panel damage, preserve goods, reduce energy waste, and avoid operational disruption."
+  },
+  "Fire Hose Cabinets": {
+    risk: "Impact damage can render firefighting equipment unusable, delaying emergency response.",
+    benefit: "Barriers ensure cabinets remain accessible and operational, protecting staff, assets, and compliance."
+  },
+  "Columns (Structural / Mezzanine)": {
+    risk: "Impacts from vehicles can damage structural or mezzanine columns, threatening building integrity.",
+    benefit: "Impact-rated barriers absorb collisions, protect structures, and prevent costly facility repairs."
+  },
+  "Overhead Pipework / Cables": {
+    risk: "Overhead utilities are often overlooked. Impacts can disrupt power, processing, or CCTV, causing downtime.",
+    benefit: "Barriers protect critical infrastructure, ensuring uninterrupted power and operations."
+  },
+  "Loading Docks": {
+    risk: "Forklifts risk falling 1–2m from raised docks, endangering operators and damaging equipment.",
+    benefit: "Barriers eliminate fall hazards, safeguard operators, and maintain safe, continuous loading operations."
+  },
+  "Processing Machines": {
+    risk: "Vehicle collisions can cause severe equipment damage, downtime, and injury or fatalities.",
+    benefit: "Barriers protect machinery, prevent production halts, and safeguard employees from life-threatening risks."
+  },
+  "Special Items": {
+    risk: "Impact damage risks short circuits, outages, fires, and prolonged downtime from complex repairs.",
+    benefit: "Barriers maintain power continuity, reduce outage risks, and mitigate fire hazards."
+  }
+};
+
 export function VehicleImpactCalculator() {
   const { formatPrice } = useCurrency();
   const { toast } = useToast();
   const [inputs, setInputs] = useState<CalculationInputs>({
+    applicationArea: "",
+    customApplicationArea: "",
     operatingZone: "",
     vehicleMass: 2000,
     loadMass: 500,
@@ -358,6 +414,79 @@ export function VehicleImpactCalculator() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            <div>
+              <Label htmlFor="applicationArea" className="text-gray-700 font-semibold">
+                Application Area *
+              </Label>
+              <Select
+                value={inputs.applicationArea}
+                onValueChange={(value) => handleInputChange("applicationArea", value)}
+              >
+                <SelectTrigger className="focus:ring-yellow-400 focus:border-yellow-400" data-testid="select-application-area">
+                  <SelectValue placeholder="Select application area..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="WorkStation(s)">WorkStation(s)</SelectItem>
+                  <SelectItem value="Pedestrian Walkways">Pedestrian Walkways</SelectItem>
+                  <SelectItem value="Crossing Points / Entry & Exits">Crossing Points / Entry & Exits</SelectItem>
+                  <SelectItem value="Racking">Racking</SelectItem>
+                  <SelectItem value="Shutter Doors">Shutter Doors</SelectItem>
+                  <SelectItem value="Cold Store Walls">Cold Store Walls</SelectItem>
+                  <SelectItem value="Fire Hose Cabinets">Fire Hose Cabinets</SelectItem>
+                  <SelectItem value="Columns (Structural / Mezzanine)">Columns (Structural / Mezzanine)</SelectItem>
+                  <SelectItem value="Overhead Pipework / Cables">Overhead Pipework / Cables</SelectItem>
+                  <SelectItem value="Loading Docks">Loading Docks</SelectItem>
+                  <SelectItem value="Processing Machines">Processing Machines</SelectItem>
+                  <SelectItem value="Special Items">Special Items</SelectItem>
+                  <SelectItem value="Other">Other</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-sm text-gray-500 mt-1">Select the type of area requiring protection</p>
+            </div>
+
+            {inputs.applicationArea === "Other" && (
+              <div>
+                <Label htmlFor="customApplicationArea" className="text-gray-700 font-semibold">
+                  Custom Application Area *
+                </Label>
+                <Input
+                  id="customApplicationArea"
+                  type="text"
+                  value={inputs.customApplicationArea}
+                  onChange={(e) => handleInputChange("customApplicationArea", e.target.value)}
+                  className="focus:ring-yellow-400 focus:border-yellow-400"
+                  data-testid="input-custom-application-area"
+                  placeholder="Describe your specific application area..."
+                  required
+                />
+                <p className="text-sm text-gray-500 mt-1">Please describe the specific area requiring protection</p>
+              </div>
+            )}
+
+            {/* Risk & Benefit Information Table */}
+            {inputs.applicationArea && inputs.applicationArea !== "Other" && applicationAreaData[inputs.applicationArea as keyof typeof applicationAreaData] && (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h4 className="font-semibold text-blue-900 mb-3 flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4" />
+                  Risk & Benefit Analysis for {inputs.applicationArea}
+                </h4>
+                <div className="grid grid-cols-1 gap-4">
+                  <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                    <h5 className="font-medium text-red-800 mb-2">Risk Without Protection:</h5>
+                    <p className="text-sm text-red-700">
+                      {applicationAreaData[inputs.applicationArea as keyof typeof applicationAreaData]?.risk}
+                    </p>
+                  </div>
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                    <h5 className="font-medium text-green-800 mb-2">Benefit of Barrier Protection:</h5>
+                    <p className="text-sm text-green-700">
+                      {applicationAreaData[inputs.applicationArea as keyof typeof applicationAreaData]?.benefit}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div>
               <Label htmlFor="operatingZone" className="text-gray-700 font-semibold">
                 Operating Zone *
