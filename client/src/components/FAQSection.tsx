@@ -3,7 +3,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { ChevronDown, ChevronUp, Search } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, Info } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useQuery } from "@tanstack/react-query";
 import type { Faq } from "@shared/schema";
 
@@ -49,10 +50,19 @@ export function FAQSection({ selectedCategory, onCategoryChange }: FAQSectionPro
   return (
     <div className="max-w-4xl mx-auto">
       <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold text-black mb-4">Frequently Asked Questions</h2>
-        <p className="text-gray-600 text-lg">
-          Find answers to common questions about A-SAFE products and services
-        </p>
+        <div className="flex items-center justify-center gap-2 mb-4">
+          <h2 className="text-3xl font-bold text-black">Frequently Asked Questions</h2>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger>
+                <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Find answers to common questions about A-SAFE products and services</p>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
       </div>
 
       {/* Search and Filters */}
@@ -158,10 +168,19 @@ export function FAQSection({ selectedCategory, onCategoryChange }: FAQSectionPro
       {/* Contact Support */}
       <Card className="mt-8 bg-yellow-50 border-yellow-200">
         <CardContent className="p-6 text-center">
-          <h3 className="font-bold text-black mb-2">Still have questions?</h3>
-          <p className="text-gray-600 mb-4">
-            Our technical support team is here to help with any specific questions about A-SAFE products.
-          </p>
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <h3 className="font-bold text-black">Still have questions?</h3>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Our technical support team is here to help with any specific questions about A-SAFE products.</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button asChild className="bg-black text-white hover:bg-gray-800">
               <a href="mailto:support@asafe.ae">Email Support</a>

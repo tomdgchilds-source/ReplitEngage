@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Search, FileText } from "lucide-react";
+import { Search, FileText, Info } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { CaseStudyCard } from "@/components/CaseStudyCard";
 import type { CaseStudy } from "@shared/schema";
 
@@ -73,13 +74,21 @@ export default function CaseStudies() {
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-black mb-4" data-testid="case-studies-title">
-            Industry Case Studies
-          </h1>
-          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-            Discover how A-SAFE solutions transform workplace safety across industries. 
-            Learn from real-world implementations and their measurable outcomes.
-          </p>
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <h1 className="text-3xl font-bold text-black" data-testid="case-studies-title">
+              Industry Case Studies
+            </h1>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
+                </TooltipTrigger>
+                <TooltipContent className="max-w-sm">
+                  <p>Discover how A-SAFE solutions transform workplace safety across industries. Learn from real-world implementations and their measurable outcomes.</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
         </div>
 
         {/* Search and Filters */}
@@ -210,11 +219,19 @@ export default function CaseStudies() {
         {/* Call to Action */}
         <Card className="mt-12 bg-yellow-50 border-yellow-200">
           <CardContent className="p-8 text-center">
-            <h3 className="text-xl font-bold text-black mb-4">Ready to Transform Your Workplace Safety?</h3>
-            <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
-              See how A-SAFE solutions can deliver similar results in your facility. 
-              Contact our team for a personalized consultation and site assessment.
-            </p>
+            <div className="flex items-center justify-center gap-2 mb-6">
+              <h3 className="text-xl font-bold text-black">Ready to Transform Your Workplace Safety?</h3>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-sm">
+                    <p>See how A-SAFE solutions can deliver similar results in your facility. Contact our team for a personalized consultation and site assessment.</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button asChild className="bg-black text-white hover:bg-gray-800">
                 <a href="mailto:support@asafe.ae">Request Consultation</a>

@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Search, Download, FileText, Shield, Wrench, ClipboardList } from "lucide-react";
+import { Search, Download, FileText, Shield, Wrench, ClipboardList, Info } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { ResourceCard } from "@/components/ResourceCard";
 import { apiRequest } from "@/lib/queryClient";
 import type { Resource } from "@shared/schema";
@@ -106,13 +107,21 @@ export default function Resources() {
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-black mb-4" data-testid="resources-title">
-            Resource Download Center
-          </h1>
-          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-            Download installation guides, PAS 13 certifications, safety templates, and technical specifications. 
-            All resources are free for A-SAFE customers.
-          </p>
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <h1 className="text-3xl font-bold text-black" data-testid="resources-title">
+              Resource Download Center
+            </h1>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
+                </TooltipTrigger>
+                <TooltipContent className="max-w-sm">
+                  <p>Download installation guides, PAS 13 certifications, safety templates, and technical specifications. All resources are free for A-SAFE customers.</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
         </div>
 
         {/* Search */}
@@ -172,12 +181,21 @@ export default function Resources() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <h3 className="font-semibold text-black mb-2 group-hover:text-yellow-600 transition-colors">
-                      {category.label}
-                    </h3>
-                    <p className="text-sm text-gray-600 leading-relaxed">
-                      {category.description}
-                    </p>
+                    <div className="flex items-center gap-2 mb-2">
+                      <h3 className="font-semibold text-black group-hover:text-yellow-600 transition-colors">
+                        {category.label}
+                      </h3>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
+                          </TooltipTrigger>
+                          <TooltipContent className="max-w-sm">
+                            <p>{category.description}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
                   </CardContent>
                 </Card>
               );
@@ -257,11 +275,19 @@ export default function Resources() {
             <div className="flex items-start gap-4">
               <FileText className="h-6 w-6 text-blue-600 mt-1 flex-shrink-0" />
               <div>
-                <h3 className="font-bold text-black mb-2">Need Additional Resources?</h3>
-                <p className="text-sm text-gray-700 mb-4">
-                  Can't find what you're looking for? Our technical support team can provide custom documentation, 
-                  additional certifications, or specific installation guidance for your project.
-                </p>
+                <div className="flex items-center gap-2 mb-4">
+                  <h3 className="font-bold text-black">Need Additional Resources?</h3>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-md">
+                        <p>Can't find what you're looking for? Our technical support team can provide custom documentation, additional certifications, or specific installation guidance for your project.</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <Button asChild size="sm" className="bg-black text-white hover:bg-gray-800">
                     <a href="mailto:support@asafe.ae">Request Documents</a>
