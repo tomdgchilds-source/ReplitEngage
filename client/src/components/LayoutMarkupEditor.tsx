@@ -272,6 +272,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   };
 
   const handleTouchStart = (event: React.TouchEvent) => {
+    event.preventDefault(); // Prevent default touch behavior
+    
     if (event.touches.length === 1) {
       // Single touch - start dragging
       const touch = event.touches[0];
@@ -285,6 +287,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       });
     } else if (event.touches.length === 2) {
       // Two finger pinch - start zooming
+      event.stopPropagation(); // Prevent other touch handlers
       setIsPinching(true);
       setIsDragging(false);
       const distance = getDistance(event.touches[0], event.touches[1]);
@@ -312,32 +315,49 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         x: touch.clientX - dragStart.x,
         y: touch.clientY - dragStart.y,
       });
-    } else if (event.touches.length === 2 && isPinching) {
+    } else if (event.touches.length === 2 && isPinching && containerRef.current) {
       // Two finger pinch zoom
       const distance = getDistance(event.touches[0], event.touches[1]);
       if (lastPinchDistance > 0) {
         const scale = distance / lastPinchDistance;
         
+        // Calculate pinch center relative to container
+        const containerRect = containerRef.current.getBoundingClientRect();
+        const pinchCenterX = (event.touches[0].clientX + event.touches[1].clientX) / 2 - containerRect.left;
+        const pinchCenterY = (event.touches[0].clientY + event.touches[1].clientY) / 2 - containerRect.top;
+        
         if (isImageFile) {
-          const newZoom = Math.min(Math.max(zoomLevel * scale, 0.5), 3);
-          const zoomFactor = newZoom / zoomLevel;
-          
-          // Zoom from pinch center
-          setImagePosition(prev => ({
-            x: prev.x - (prev.x * (zoomFactor - 1)) / zoomFactor,
-            y: prev.y - (prev.y * (zoomFactor - 1)) / zoomFactor
-          }));
-          setZoomLevel(newZoom);
+          const newZoom = Math.min(Math.max(zoomLevel * scale, 0.25), 4);
+          if (newZoom !== zoomLevel) {
+            const zoomFactor = newZoom / zoomLevel;
+            
+            // Calculate relative pinch center (0-1 range)
+            const relativeX = pinchCenterX / containerRect.width;
+            const relativeY = pinchCenterY / containerRect.height;
+            
+            // Zoom from pinch center
+            setImagePosition(prev => ({
+              x: prev.x + (relativeX * containerRect.width - pinchCenterX) * (zoomFactor - 1),
+              y: prev.y + (relativeY * containerRect.height - pinchCenterY) * (zoomFactor - 1)
+            }));
+            setZoomLevel(newZoom);
+          }
         } else {
-          const newScale = Math.min(Math.max(pdfScale * scale, 0.5), 3);
-          const scaleFactor = newScale / pdfScale;
-          
-          // Zoom from pinch center
-          setImagePosition(prev => ({
-            x: prev.x - (prev.x * (scaleFactor - 1)) / scaleFactor,
-            y: prev.y - (prev.y * (scaleFactor - 1)) / scaleFactor
-          }));
-          setPdfScale(newScale);
+          const newScale = Math.min(Math.max(pdfScale * scale, 0.25), 4);
+          if (newScale !== pdfScale) {
+            const scaleFactor = newScale / pdfScale;
+            
+            // Calculate relative pinch center (0-1 range)
+            const relativeX = pinchCenterX / containerRect.width;
+            const relativeY = pinchCenterY / containerRect.height;
+            
+            // Zoom from pinch center
+            setImagePosition(prev => ({
+              x: prev.x + (relativeX * containerRect.width - pinchCenterX) * (scaleFactor - 1),
+              y: prev.y + (relativeY * containerRect.height - pinchCenterY) * (scaleFactor - 1)
+            }));
+            setPdfScale(newScale);
+          }
         }
       }
       setLastPinchDistance(distance);
@@ -349,16 +369,37 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     setDragStart({ x: 0, y: 0, clientX: 0, clientY: 0 });
   };
 
-  const handleTouchEnd = () => {
-    setIsDragging(false);
-    setIsPinching(false);
-    setLastPinchDistance(0);
-    setDragStart({ x: 0, y: 0, clientX: 0, clientY: 0 });
+  const handleTouchEnd = (event: React.TouchEvent) => {
+    // Only reset states when all touches are gone
+    if (event.touches.length === 0) {
+      setIsDragging(false);
+      setIsPinching(false);
+      setLastPinchDistance(0);
+      setDragStart({ x: 0, y: 0, clientX: 0, clientY: 0 });
+    } else if (event.touches.length === 1 && isPinching) {
+      // Switch from pinch to drag
+      const touch = event.touches[0];
+      setIsPinching(false);
+      setIsDragging(true);
+      setLastPinchDistance(0);
+      setDragStart({
+        x: touch.clientX - imagePosition.x,
+        y: touch.clientY - imagePosition.y,
+        clientX: touch.clientX,
+        clientY: touch.clientY
+      });
+    }
   };
 
   // Single tap/click for pin placement
   const handleSingleClick = (event: React.MouseEvent | React.TouchEvent) => {
     if (!isAddingMarkup) return;
+
+    // Prevent during drag operations or pinch
+    if (isDragging || isPinching) return;
+
+    // Only handle single touch taps
+    if ('touches' in event && event.touches.length > 1) return;
     
     if (isImageFile) {
       handleImageClick(event as any);
@@ -561,6 +602,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 onMouseMove={handleMouseMove}
                 onMouseUp={handleMouseUp}
                 onMouseLeave={handleMouseUp}
+                onTouchStart={handleTouchStart}
                 onTouchMove={handleTouchMove}
                 onTouchEnd={handleTouchEnd}
               >
