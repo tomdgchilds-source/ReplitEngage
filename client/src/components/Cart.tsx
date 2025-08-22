@@ -77,6 +77,10 @@ export function Cart({ className }: CartProps) {
   const [projectDescriptionError, setProjectDescriptionError] = useState<string>('');
   const [selectedLayoutDrawing, setSelectedLayoutDrawing] = useState<LayoutDrawing | null>(null);
   const [isMarkupEditorOpen, setIsMarkupEditorOpen] = useState(false);
+  const [isProjectDataSaved, setIsProjectDataSaved] = useState<boolean>(() => {
+    return localStorage.getItem('projectDataSaved') === 'true';
+  });
+  const [isEditingProject, setIsEditingProject] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -224,6 +228,11 @@ export function Cart({ className }: CartProps) {
     if (value.trim() && companyError) {
       setCompanyError('');
     }
+    // Mark as unsaved when editing
+    if (isProjectDataSaved) {
+      setIsProjectDataSaved(false);
+      localStorage.setItem('projectDataSaved', 'false');
+    }
   };
 
   const handleLocationChange = (value: string) => {
@@ -232,6 +241,11 @@ export function Cart({ className }: CartProps) {
     if (value.trim() && locationError) {
       setLocationError('');
     }
+    // Mark as unsaved when editing
+    if (isProjectDataSaved) {
+      setIsProjectDataSaved(false);
+      localStorage.setItem('projectDataSaved', 'false');
+    }
   };
 
   const handleProjectDescriptionChange = (value: string) => {
@@ -239,6 +253,11 @@ export function Cart({ className }: CartProps) {
     localStorage.setItem('projectDescription', value);
     if (value.trim() && projectDescriptionError) {
       setProjectDescriptionError('');
+    }
+    // Mark as unsaved when editing
+    if (isProjectDataSaved) {
+      setIsProjectDataSaved(false);
+      localStorage.setItem('projectDataSaved', 'false');
     }
   };
 
@@ -277,6 +296,24 @@ export function Cart({ className }: CartProps) {
   const handleMarkupEditorClose = () => {
     setIsMarkupEditorOpen(false);
     setSelectedLayoutDrawing(null);
+  };
+
+  const handleSaveProjectData = () => {
+    if (validateProjectFields()) {
+      setIsProjectDataSaved(true);
+      setIsEditingProject(false);
+      localStorage.setItem('projectDataSaved', 'true');
+      toast({
+        title: "Project Data Saved",
+        description: "Your project information has been saved successfully.",
+      });
+    }
+  };
+
+  const handleEditProjectData = () => {
+    setIsEditingProject(true);
+    setIsProjectDataSaved(false);
+    localStorage.setItem('projectDataSaved', 'false');
   };
 
   const getTotalEstimate = () => {
@@ -385,6 +422,7 @@ export function Cart({ className }: CartProps) {
                   }}
                   className={companyError ? 'border-red-300 focus:border-red-500' : 'border-blue-200 focus:border-blue-500'}
                   data-testid="input-company-name"
+                  disabled={isProjectDataSaved && !isEditingProject}
                 />
                 {companyError && (
                   <div className="flex items-center gap-1 text-red-600 text-sm">
@@ -411,6 +449,7 @@ export function Cart({ className }: CartProps) {
                   }}
                   className={locationError ? 'border-red-300 focus:border-red-500' : 'border-blue-200 focus:border-blue-500'}
                   data-testid="input-project-location"
+                  disabled={isProjectDataSaved && !isEditingProject}
                 />
                 {locationError && (
                   <div className="flex items-center gap-1 text-red-600 text-sm">
@@ -437,6 +476,7 @@ export function Cart({ className }: CartProps) {
                   }}
                   className={projectDescriptionError ? 'border-red-300 focus:border-red-500' : 'border-blue-200 focus:border-blue-500'}
                   data-testid="input-project-description"
+                  disabled={isProjectDataSaved && !isEditingProject}
                 />
                 {projectDescriptionError && (
                   <div className="flex items-center gap-1 text-red-600 text-sm">
@@ -450,6 +490,33 @@ export function Cart({ className }: CartProps) {
               Please provide your company name, project location, and description of the application 
               (e.g., pedestrian segregation, racking protection, loading bay protection, etc.)
             </p>
+            
+            {/* Save/Edit Button */}
+            <div className="flex justify-end pt-3 border-t border-blue-200">
+              {isProjectDataSaved && !isEditingProject ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleEditProjectData}
+                  className="border-blue-300 text-blue-700 hover:bg-blue-100"
+                  data-testid="button-edit-project"
+                >
+                  <Settings className="h-4 w-4 mr-1" />
+                  Edit Project Info
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleSaveProjectData}
+                  size="sm"
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                  data-testid="button-save-project"
+                  disabled={!company.trim() || !location.trim() || !projectDescription.trim()}
+                >
+                  <Building className="h-4 w-4 mr-1" />
+                  Save Project Info
+                </Button>
+              )}
+            </div>
           </div>
         )}
 
