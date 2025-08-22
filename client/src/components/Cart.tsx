@@ -639,7 +639,7 @@ export function Cart({ className }: CartProps) {
                     <div className="relative">
                       <Button 
                         size="lg" 
-                        className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold w-full py-4 text-lg shadow-lg relative overflow-hidden" 
+                        className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold w-full py-4 text-lg shadow-lg relative overflow-hidden min-h-[60px]" 
                         data-testid="button-summer-offer"
                         onClick={() => {
                           setSummerOfferApplied(true);
@@ -649,12 +649,12 @@ export function Cart({ className }: CartProps) {
                           });
                         }}
                       >
-                        <div className="flex items-center justify-center gap-2 pr-20">
-                          <Gift className="h-5 w-5" />
-                          <span>SPECIAL SUMMER OFFER</span>
-                          <Star className="h-5 w-5" />
+                        <div className="flex items-center justify-center gap-2 max-w-[calc(100%-90px)]">
+                          <Gift className="h-5 w-5 flex-shrink-0" />
+                          <span className="truncate">SPECIAL SUMMER OFFER</span>
+                          <Star className="h-5 w-5 flex-shrink-0" />
                         </div>
-                        <div className="absolute top-1 right-1 bg-red-600 text-white text-xs px-2 py-1 rounded-lg font-medium">
+                        <div className="absolute top-2 right-2 bg-red-600 text-white text-xs px-2 py-1 rounded font-medium whitespace-nowrap">
                           LIMITED TIME
                         </div>
                       </Button>
