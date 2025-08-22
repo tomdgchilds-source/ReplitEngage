@@ -13,8 +13,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import type { LayoutDrawing, LayoutMarkup } from "@shared/schema";
 
-// Set up PDF.js worker - using jsDelivr CDN which is more reliable than unpkg
-pdfjs.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.js`;
+// Disable PDF.js worker to avoid import/loading issues in Replit environment
+pdfjs.GlobalWorkerOptions.workerSrc = '';
 
 interface CartItem {
   id: string;
