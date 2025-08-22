@@ -370,7 +370,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const orderData = {
         userId,
         orderNumber,
-        totalAmount,
+        totalAmount: totalAmount.toString(),
         currency: 'AED',
         items: enrichedCartItems,
         isForUser,

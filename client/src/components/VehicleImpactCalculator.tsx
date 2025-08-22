@@ -69,13 +69,13 @@ export function VehicleImpactCalculator() {
   });
 
   // Photo upload handlers
-  const handleGetUploadParameters = async () => {
+  const handleGetUploadParameters = async (): Promise<{ method: "PUT"; url: string; }> => {
     try {
       const response = await apiRequest("POST", "/api/objects/upload", {});
       const data = await response.json();
       console.log("Upload parameters received:", data);
       return {
-        method: "PUT",
+        method: "PUT" as const,
         url: data.uploadURL,
       };
     } catch (error) {
@@ -311,7 +311,8 @@ export function VehicleImpactCalculator() {
                     </div>
                   </ObjectUploader>
                 </div>
-              <p className="text-sm text-gray-500 mt-1">Upload photos to document the operational zone for this calculation (up to 5 photos)</p>
+                <p className="text-sm text-gray-500 mt-1">Upload photos to document the operational zone for this calculation (up to 5 photos)</p>
+              </div>
             </div>
 
             <div>
@@ -421,10 +422,10 @@ export function VehicleImpactCalculator() {
                   <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
                     <p className="font-semibold text-sm text-blue-800">Operating Zone:</p>
                     <p className="text-blue-700" data-testid="result-operating-zone">{inputs.operatingZone}</p>
-                    {operationalZoneImageUrl && (
+                    {operationalZoneImageUrls.length > 0 && (
                       <div className="mt-2 flex items-center gap-2">
                         <Image className="h-4 w-4 text-blue-600" />
-                        <span className="text-sm text-blue-700">Photo attached</span>
+                        <span className="text-sm text-blue-700">{operationalZoneImageUrls.length} photo{operationalZoneImageUrls.length > 1 ? 's' : ''} attached</span>
                       </div>
                     )}
                   </div>
@@ -524,7 +525,7 @@ export function VehicleImpactCalculator() {
                             )}
                             {product.applications && Array.isArray(product.applications) && product.applications.length > 0 && (
                               <span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded">
-                                {String(product.applications[0])}
+                                {product.applications[0] as string}
                               </span>
                             )}
                           </div>
