@@ -275,8 +275,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-[95vw] w-full max-h-[95vh] h-full overflow-hidden p-3 sm:p-6">
-        <DialogHeader className="pb-2">
+      <DialogContent className="max-w-[98vw] w-full max-h-[98vh] h-full flex flex-col p-2 sm:p-4">
+        <DialogHeader className="pb-3 flex-shrink-0">
           <DialogTitle className="flex items-center gap-2 text-sm sm:text-base">
             <MapPin className="h-4 w-4 sm:h-5 sm:w-5" />
             <span className="truncate">Layout Markup Editor - {drawing.fileName}</span>
@@ -286,9 +286,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col h-full space-y-2 sm:space-y-4 overflow-hidden">
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
           {/* Zoom Controls - Always visible at top */}
-          <div className="flex items-center gap-1 sm:gap-2 justify-center flex-wrap bg-white border rounded-lg p-2 shadow-sm">
+          <div className="flex items-center gap-1 sm:gap-2 justify-center flex-wrap bg-white border rounded-lg p-2 shadow-sm flex-shrink-0 mb-3">
             <Button
               variant="outline"
               size="sm"
@@ -352,12 +352,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             )}
           </div>
 
-          {/* Main Content Area - Responsive layout */}
-          <div className="flex-1 flex flex-col lg:flex-row gap-2 sm:gap-4 overflow-hidden min-h-0">
-            {/* Drawing Display - Takes remaining space */}
-            <div className="flex-1 flex flex-col min-h-0">
+          {/* Main Content Area - Responsive layout with more space for drawing */}
+          <div className="flex-1 flex flex-col xl:flex-row gap-3 min-h-0">
+            {/* Drawing Display - Takes more space */}
+            <div className="flex-1 xl:flex-[2] flex flex-col min-h-0">
               <div 
-                className="relative border rounded-lg overflow-hidden bg-gray-50 flex-1 min-h-[300px] sm:min-h-[400px] touch-manipulation"
+                className="relative border rounded-lg overflow-hidden bg-gray-50 flex-1 min-h-[400px] sm:min-h-[500px] xl:min-h-[600px] touch-manipulation"
                 ref={containerRef}
                 onMouseMove={handleMouseMove}
                 onMouseUp={handleMouseUp}
@@ -505,13 +505,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 </div>
               )}
             </div>
-          </div>
 
-            </div>
-
-            {/* Controls Panel - Responsive sidebar */}
-            <div className="w-full lg:w-80 xl:w-96 flex-shrink-0 overflow-y-auto">
-              <div className="space-y-3 sm:space-y-4">
+            {/* Controls Panel - Responsive sidebar with better scrolling */}
+            <div className="w-full xl:w-80 flex-shrink-0 flex flex-col min-h-0">
+              <div className="flex-1 overflow-y-auto space-y-3 sm:space-y-4 pr-2">
                 {/* Add Markup Control */}
                 <div className="space-y-3">
                   <Button
@@ -549,7 +546,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                           <SelectContent>
                             {cartItems.map((item) => (
                               <SelectItem key={item.id} value={item.id} className="touch-manipulation">
-                                <span className="text-sm">{item.productName} (Qty: {item.quantity})</span>
+                                <div className="flex flex-col items-start py-1">
+                                  <span className="text-sm font-medium">{item.productName} (Qty: {item.quantity})</span>
+                                  {(item as any).applicationArea && (
+                                    <span className="text-xs text-gray-500">{(item as any).applicationArea}</span>
+                                  )}
+                                </div>
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -615,7 +617,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                           <SelectContent>
                             {cartItems.map((item) => (
                               <SelectItem key={item.id} value={item.id} className="touch-manipulation">
-                                <span className="text-sm">{item.productName} (Qty: {item.quantity})</span>
+                                <div className="flex flex-col items-start py-1">
+                                  <span className="text-sm font-medium">{item.productName} (Qty: {item.quantity})</span>
+                                  {(item as any).applicationArea && (
+                                    <span className="text-xs text-gray-500">{(item as any).applicationArea}</span>
+                                  )}
+                                </div>
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -673,7 +680,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       </p>
                     </div>
                   ) : (
-                    <div className="space-y-2 max-h-64 overflow-y-auto">
+                    <div className="space-y-2 max-h-72 overflow-y-auto">
                       {markups.map((markup, index) => (
                         <div
                           key={markup.id}
@@ -690,9 +697,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                                 <span className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">
                                   {index + 1}
                                 </span>
-                                <span className="font-medium text-xs sm:text-sm truncate text-gray-900">
-                                  {markup.productName || 'No product selected'}
-                                </span>
+                                <div className="flex-1 min-w-0">
+                                  <span className="font-medium text-xs sm:text-sm truncate text-gray-900 block">
+                                    {markup.productName || 'No product selected'}
+                                  </span>
+                                  {/* Show application area if available from the cart item */}
+                                  {(cartItems.find(item => item.id === markup.cartItemId) as any)?.applicationArea && (
+                                    <span className="text-xs text-gray-500 block truncate">
+                                      {(cartItems.find(item => item.id === markup.cartItemId) as any)?.applicationArea}
+                                    </span>
+                                  )}
+                                </div>
                               </div>
                               {markup.comment && (
                                 <p className="text-xs text-gray-600 mt-2 ml-9 line-clamp-2">
@@ -712,6 +727,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               </div>
             </div>
           </div>
+        </div>
+        </div>
       </DialogContent>
     </Dialog>
   );
