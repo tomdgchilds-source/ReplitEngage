@@ -7,10 +7,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { X, MapPin, Save, Trash2, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
+import { Document, Page, pdfjs } from 'react-pdf';
+import 'react-pdf/dist/esm/Page/AnnotationLayer.css';
+import 'react-pdf/dist/esm/Page/TextLayer.css';
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import type { LayoutDrawing, LayoutMarkup } from "@shared/schema";
+
+// Set up PDF.js worker
+pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.js`;
 
 interface CartItem {
   id: string;
@@ -50,6 +56,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [imagePosition, setImagePosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [pdfNumPages, setPdfNumPages] = useState<number>(1);
+  const [pdfPageNumber, setPdfPageNumber] = useState<number>(1);
+  const [pdfScale, setPdfScale] = useState<number>(1);
+  const pdfContainerRef = useRef<HTMLDivElement>(null);
 
   const { data: existingMarkups = [] } = useQuery<LayoutMarkup[]>({
     queryKey: ["/api/layout-drawings", drawing?.id, "markups"],
@@ -144,17 +154,46 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     setNewMarkup({ x, y });
   };
 
+  const handlePdfClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!isAddingMarkup || !pdfContainerRef.current || isDragging) return;
+
+    const rect = pdfContainerRef.current.getBoundingClientRect();
+    
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
+
+    setNewMarkup({ x, y });
+  };
+
+  const onPdfLoadSuccess = ({ numPages }: { numPages: number }) => {
+    setPdfNumPages(numPages);
+    setPdfPageNumber(1);
+  };
+
   const handleZoomIn = () => {
-    setZoomLevel(prev => Math.min(prev * 1.2, 3));
+    if (isImageFile) {
+      setZoomLevel(prev => Math.min(prev * 1.2, 3));
+    } else {
+      setPdfScale(prev => Math.min(prev * 1.2, 3));
+    }
   };
 
   const handleZoomOut = () => {
-    setZoomLevel(prev => Math.max(prev / 1.2, 0.5));
+    if (isImageFile) {
+      setZoomLevel(prev => Math.max(prev / 1.2, 0.5));
+    } else {
+      setPdfScale(prev => Math.max(prev / 1.2, 0.5));
+    }
   };
 
   const handleResetZoom = () => {
-    setZoomLevel(1);
-    setImagePosition({ x: 0, y: 0 });
+    if (isImageFile) {
+      setZoomLevel(1);
+      setImagePosition({ x: 0, y: 0 });
+    } else {
+      setPdfScale(1);
+      setImagePosition({ x: 0, y: 0 });
+    }
   };
 
   const handleMouseDown = (event: React.MouseEvent) => {
@@ -253,36 +292,60 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           {/* Image Display Section */}
           <div className="space-y-2">
             {/* Zoom Controls */}
-            {isImageFile && (
-              <div className="flex items-center gap-2 justify-center">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleZoomOut}
-                  disabled={zoomLevel <= 0.5}
-                >
-                  <ZoomOut className="h-4 w-4" />
-                </Button>
-                <span className="text-sm font-medium min-w-[60px] text-center">
-                  {Math.round(zoomLevel * 100)}%
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleZoomIn}
-                  disabled={zoomLevel >= 3}
-                >
-                  <ZoomIn className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleResetZoom}
-                >
-                  <RotateCcw className="h-4 w-4" />
-                </Button>
-              </div>
-            )}
+            <div className="flex items-center gap-2 justify-center">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleZoomOut}
+                disabled={(isImageFile ? zoomLevel : pdfScale) <= 0.5}
+              >
+                <ZoomOut className="h-4 w-4" />
+              </Button>
+              <span className="text-sm font-medium min-w-[60px] text-center">
+                {Math.round((isImageFile ? zoomLevel : pdfScale) * 100)}%
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleZoomIn}
+                disabled={(isImageFile ? zoomLevel : pdfScale) >= 3}
+              >
+                <ZoomIn className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleResetZoom}
+              >
+                <RotateCcw className="h-4 w-4" />
+              </Button>
+              
+              {/* PDF Page Navigation */}
+              {!isImageFile && pdfNumPages > 1 && (
+                <>
+                  <div className="border-l border-gray-300 h-6 mx-2"></div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPdfPageNumber(prev => Math.max(prev - 1, 1))}
+                    disabled={pdfPageNumber <= 1}
+                  >
+                    ←
+                  </Button>
+                  <span className="text-sm font-medium min-w-[80px] text-center">
+                    Page {pdfPageNumber} of {pdfNumPages}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPdfPageNumber(prev => Math.min(prev + 1, pdfNumPages))}
+                    disabled={pdfPageNumber >= pdfNumPages}
+                  >
+                    →
+                  </Button>
+                </>
+              )}
+            </div>
 
             {/* Drawing Display */}
             <div 
@@ -357,18 +420,80 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   )}
                 </div>
               ) : (
-                <div className="flex items-center justify-center h-full">
-                  <div className="text-center">
-                    <p className="text-gray-500 mb-4">PDF files cannot be marked up in this editor.</p>
-                    <a
-                      href={drawing.fileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-blue-600 hover:underline"
+                <div 
+                  className="relative w-full h-full overflow-hidden flex items-center justify-center bg-white"
+                  ref={pdfContainerRef}
+                  onClick={handlePdfClick}
+                  onMouseDown={handleMouseDown}
+                  style={{
+                    cursor: isAddingMarkup ? 'crosshair' : isDragging ? 'grabbing' : 'grab'
+                  }}
+                >
+                  <div
+                    style={{
+                      transform: `scale(${pdfScale}) translate(${imagePosition.x / pdfScale}px, ${imagePosition.y / pdfScale}px)`,
+                      transformOrigin: 'center center',
+                    }}
+                  >
+                    <Document
+                      file={drawing.fileUrl}
+                      onLoadSuccess={onPdfLoadSuccess}
+                      loading={<div className="text-gray-500">Loading PDF...</div>}
+                      error={<div className="text-red-500">Failed to load PDF</div>}
                     >
-                      View PDF in new tab
-                    </a>
+                      <Page
+                        pageNumber={pdfPageNumber}
+                        scale={1}
+                        loading={<div className="text-gray-500">Loading page...</div>}
+                        renderTextLayer={false}
+                        renderAnnotationLayer={false}
+                      />
+                    </Document>
                   </div>
+
+                  {/* PDF Markups */}
+                  {markups.map((markup) => (
+                    <div
+                      key={markup.id}
+                      className="absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer z-10"
+                      style={{
+                        left: `${markup.xPosition}%`,
+                        top: `${markup.yPosition}%`,
+                        transform: `translate(-50%, -50%) scale(${1 / pdfScale})`,
+                      }}
+                      onClick={() => handleMarkupClick(markup)}
+                      data-testid={`markup-${markup.id}`}
+                    >
+                      <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold ${
+                        selectedMarkup?.id === markup.id
+                          ? 'bg-red-500 border-red-700 text-white'
+                          : 'bg-blue-500 border-blue-700 text-white'
+                      }`}>
+                        <MapPin className="h-5 w-5" />
+                      </div>
+                      {markup.productName && (
+                        <div className="absolute top-10 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded whitespace-nowrap max-w-40 truncate">
+                          {markup.productName}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+
+                  {/* New PDF Markup */}
+                  {newMarkup && (
+                    <div
+                      className="absolute transform -translate-x-1/2 -translate-y-1/2 z-10"
+                      style={{
+                        left: `${newMarkup.x}%`,
+                        top: `${newMarkup.y}%`,
+                        transform: `translate(-50%, -50%) scale(${1 / pdfScale})`,
+                      }}
+                    >
+                      <div className="w-8 h-8 bg-green-500 border-2 border-green-700 rounded-full flex items-center justify-center animate-pulse">
+                        <MapPin className="h-5 w-5 text-white" />
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -383,7 +508,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   onClick={() => setIsAddingMarkup(!isAddingMarkup)}
                   variant={isAddingMarkup ? "default" : "outline"}
                   className="flex-1"
-                  disabled={!isImageFile}
                   data-testid="button-toggle-add-markup"
                 >
                   {isAddingMarkup ? "Cancel Adding" : "Add Markup"}
