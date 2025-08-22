@@ -3,11 +3,43 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Download, File, FileText, Image, Archive, ExternalLink } from "lucide-react";
 import type { Resource } from "@shared/schema";
+import { useQuery } from "@tanstack/react-query";
+
+interface Product {
+  name: string;
+  imageUrl?: string;
+}
 
 interface ResourceCardProps {
   resource: Resource;
   onDownload?: (resource: Resource) => void;
 }
+
+// Function to map resource names to product names for image lookup
+const getProductNameFromResource = (resourceTitle: string): string => {
+  // Clean the resource title to match product naming
+  let productName = resourceTitle
+    .replace(/Benefits Sheet|Installation Instructions|Installation Video|Specification Sheet/g, '')
+    .replace(/GuardRail|Guardrail/g, 'Barrier')
+    .replace(/Guard/g, 'Barrier')
+    .replace(/Cold Storage/g, '')
+    .replace(/Parking Lot/g, '')
+    .replace(/Ground Level|Ground/g, '')
+    .replace(/Heavy Duty/g, '')
+    .replace(/Plus/g, '+')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // Handle specific mappings
+  if (productName.includes('iFlex Pedestrian')) return 'iFlex Pedestrian 3 Rail';
+  if (productName.includes('eFlex Pedestrian')) return 'eFlex Pedestrian 3 Rail';
+  if (productName.includes('RackGuard')) return 'RackGuard Rack Leg Protector';
+  if (productName.includes('RackEnd')) return 'iFlex Single Rackend Barrier';
+  if (productName.includes('FlexiShield Column')) return 'FlexiShield Column Guard';
+  if (productName.includes('FlexiShield Corner')) return 'flexishield corner guard - FlexiShield Corner Guard -Yellow';
+  
+  return productName;
+};
 
 export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
   const handleViewDocument = async () => {
@@ -50,6 +82,23 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
+  // Fetch products to get image URLs
+  const { data: products = [] } = useQuery<Product[]>({
+    queryKey: ['/api/products'],
+    queryFn: async () => {
+      const res = await fetch('/api/products', { credentials: 'include' });
+      if (!res.ok) return [];
+      return res.json();
+    },
+  });
+
+  // Find matching product image
+  const productName = getProductNameFromResource(resource.title);
+  const matchingProduct = products.find(p => 
+    p.name.toLowerCase().includes(productName.toLowerCase()) ||
+    productName.toLowerCase().includes(p.name.toLowerCase())
+  );
+  
   const FileIcon = getFileIcon(resource.fileType || '');
 
   return (
@@ -66,8 +115,23 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
         </div>
         
         <div className="flex items-start gap-3">
-          <div className="p-3 bg-gray-100 rounded-lg shrink-0">
-            <FileIcon className="h-6 w-6 text-gray-600" />
+          <div className="flex flex-col items-center gap-2 shrink-0">
+            {matchingProduct?.imageUrl ? (
+              <div className="relative">
+                <img 
+                  src={matchingProduct.imageUrl} 
+                  alt={productName}
+                  className="w-16 h-12 object-contain rounded-lg border border-gray-200 bg-white"
+                />
+                <div className="absolute -bottom-1 -right-1 p-1 bg-gray-100 rounded-full">
+                  <FileIcon className="h-3 w-3 text-gray-600" />
+                </div>
+              </div>
+            ) : (
+              <div className="p-3 bg-gray-100 rounded-lg">
+                <FileIcon className="h-6 w-6 text-gray-600" />
+              </div>
+            )}
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="font-bold text-black text-lg leading-tight mb-1" data-testid={`resource-title-${resource.id}`}>
