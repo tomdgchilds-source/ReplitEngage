@@ -13,8 +13,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import type { LayoutDrawing, LayoutMarkup } from "@shared/schema";
 
-// Disable PDF.js worker to avoid import/loading issues in Replit environment
-pdfjs.GlobalWorkerOptions.workerSrc = '';
+// Set PDF.js worker to use local static file served from public directory
+pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
 
 interface CartItem {
   id: string;
