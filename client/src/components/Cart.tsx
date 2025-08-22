@@ -644,18 +644,15 @@ export function Cart({ className }: CartProps) {
                         onClick={() => {
                           setSummerOfferApplied(true);
                           toast({
-                            title: "🎉 Summer Offer Applied!",
+                            title: "🎉 Limited Time Offer Applied!",
                             description: "5-year warranty activated! Valid if order confirmed within 30 days.",
                           });
                         }}
                       >
-                        <div className="flex items-center justify-center gap-2 max-w-[calc(100%-90px)]">
+                        <div className="flex items-center justify-center gap-2">
                           <Gift className="h-5 w-5 flex-shrink-0" />
-                          <span className="truncate">SPECIAL SUMMER OFFER</span>
+                          <span className="truncate">LIMITED TIME OFFER</span>
                           <Star className="h-5 w-5 flex-shrink-0" />
-                        </div>
-                        <div className="absolute top-2 right-2 bg-red-600 text-white text-xs px-2 py-1 rounded font-medium whitespace-nowrap">
-                          LIMITED TIME
                         </div>
                       </Button>
                       <div className="text-center mt-2">
@@ -674,7 +671,7 @@ export function Cart({ className }: CartProps) {
                     <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg p-4">
                       <div className="flex items-center gap-2 text-green-700 font-medium mb-2">
                         <Shield className="h-5 w-5" />
-                        Summer Offer Active - 5-Year Warranty
+                        Limited Time Offer Active - 5-Year Warranty
                       </div>
                       <p className="text-sm text-gray-600">
                         Your order now includes extended 5-year warranty coverage. 
