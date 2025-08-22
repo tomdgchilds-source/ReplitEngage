@@ -510,7 +510,7 @@ export function VehicleImpactCalculator() {
                           <AuthenticatedImage 
                             src={imageUrl} 
                             alt={`Application Area ${index + 1}`} 
-                            className="w-full h-20 object-cover rounded-lg border border-gray-300 shadow-sm hover:shadow-md transition-shadow"
+                            className="w-full h-20 object-contain rounded-lg border border-gray-300 shadow-sm hover:shadow-md transition-shadow bg-gray-50"
                           />
                           <Button
                             type="button"
