@@ -333,13 +333,13 @@ export function VehicleImpactCalculator() {
               <div className="mt-2">
                 {operationalZoneImageUrls.length > 0 ? (
                   <div className="space-y-3">
-                    <div className="flex flex-wrap gap-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
                       {operationalZoneImageUrls.map((imageUrl, index) => (
-                        <div key={index} className="relative inline-block">
+                        <div key={index} className="relative">
                           <AuthenticatedImage 
                             src={imageUrl} 
                             alt={`Operational Zone ${index + 1}`} 
-                            className="w-24 h-20 object-cover rounded-lg border border-gray-300 shadow-sm"
+                            className="w-full h-20 object-cover rounded-lg border border-gray-300 shadow-sm hover:shadow-md transition-shadow"
                           />
                           <Button
                             type="button"
