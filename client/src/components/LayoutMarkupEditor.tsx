@@ -53,8 +53,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   });
 
   useEffect(() => {
-    setMarkups(existingMarkups);
-  }, [existingMarkups]);
+    if (isOpen && drawing?.id) {
+      setMarkups(existingMarkups);
+    }
+  }, [existingMarkups, isOpen, drawing?.id]);
 
   const createMarkupMutation = useMutation({
     mutationFn: async (markupData: {
