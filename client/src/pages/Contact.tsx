@@ -251,7 +251,7 @@ export default function Contact() {
               </CardHeader>
               <CardContent>
                 <p className="text-gray-600 mb-4">
-                  A-SAFE Middle East provides comprehensive safety solutions throughout the GCC region:
+                  A-SAFE provides comprehensive safety solutions around the world:
                 </p>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div className="flex items-center gap-2">

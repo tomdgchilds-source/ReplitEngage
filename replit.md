@@ -1,7 +1,7 @@
 # A-SAFE ENGAGE Customer Portal
 
 ## Overview
-A-SAFE ENGAGE is a B2B customer portal for A-SAFE's GCC region, providing authenticated users access to product catalogs, an impact calculation tool, case studies, technical resources, and order management. The platform aims to be a comprehensive digital hub for safety barrier solutions, enhancing customer experience and streamlining operations. It supports A-SAFE's business vision by offering a robust online presence for their safety barrier solutions, with significant market potential in the B2B sector.
+A-SAFE ENGAGE is a B2B customer portal for A-SAFE's global operations, providing authenticated users access to product catalogs, an impact calculation tool, case studies, technical resources, and order management. The platform aims to be a comprehensive digital hub for safety barrier solutions, enhancing customer experience and streamlining operations. It supports A-SAFE's business vision by offering a robust online presence for their safety barrier solutions, with significant market potential in the B2B sector.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

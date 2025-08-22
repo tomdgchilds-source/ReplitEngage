@@ -234,7 +234,7 @@ export function Layout({ children }: LayoutProps) {
             <div>
               <h3 className="font-bold mb-4 text-yellow-400">A-SAFE ENGAGE</h3>
               <p className="text-sm text-gray-300">
-                Pioneering workplace safety across the GCC region with industry-leading polymer safety solutions.
+                Pioneering workplace safety around the world with industry-leading polymer safety solutions.
               </p>
             </div>
             <div>

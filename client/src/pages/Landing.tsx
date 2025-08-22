@@ -45,7 +45,7 @@ export default function Landing() {
             Welcome to <span className="text-yellow-400">A-SAFE ENGAGE</span>
           </h1>
           <p className="text-xl md:text-2xl mb-8 max-w-3xl mx-auto">
-            Your comprehensive safety solution portal for the GCC region. Access products, calculate impact ratings, manage orders, and download resources.
+            Your comprehensive safety solution portal around the world. Access products, calculate impact ratings, manage orders, and download resources.
           </p>
           <div className="flex flex-col md:flex-row gap-4 justify-center">
             <Button 
@@ -146,7 +146,7 @@ export default function Landing() {
                 </div>
                 <h3 className="font-bold text-xl mb-2">Expert Support</h3>
                 <p className="text-gray-600">
-                  Get support from our Dubai-based team with comprehensive installation services throughout the GCC region.
+                  Get support from our global team with comprehensive installation services around the world.
                 </p>
               </CardContent>
             </Card>
