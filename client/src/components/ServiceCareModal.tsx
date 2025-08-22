@@ -161,8 +161,11 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                   selectedService === option.id 
                     ? getServiceColor(option.id)
                     : 'border-gray-200 hover:border-gray-300'
-                }`}
-                onClick={() => setSelectedService(option.id)}
+                } ${saveSelectionMutation.isPending && selectedService === option.id ? 'opacity-70' : ''}`}
+                onClick={() => {
+                  setSelectedService(option.id);
+                  saveSelectionMutation.mutate(option.id);
+                }}
               >
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
@@ -254,23 +257,15 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
             ))}
           </RadioGroup>
 
-          {/* Action Buttons */}
-          <div className="flex gap-3 pt-4 border-t">
+          {/* Close Button */}
+          <div className="flex justify-center pt-4 border-t">
             <Button
               variant="outline"
               onClick={onClose}
-              className="flex-1"
-              data-testid="button-cancel-service"
+              className="px-8"
+              data-testid="button-close-service"
             >
-              Cancel
-            </Button>
-            <Button
-              onClick={() => saveSelectionMutation.mutate(selectedService)}
-              disabled={saveSelectionMutation.isPending || !selectedService}
-              className="flex-1 bg-yellow-400 text-black hover:bg-yellow-500"
-              data-testid="button-save-service"
-            >
-              {saveSelectionMutation.isPending ? "Saving..." : "Select Service Package"}
+              Close
             </Button>
           </div>
         </div>
