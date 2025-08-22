@@ -773,25 +773,24 @@ export function Cart({ className }: CartProps) {
                     {cartItems.length} item{cartItems.length !== 1 ? 's' : ''} in cart
                   </div>
                 </div>
-                <div className="flex flex-col gap-3">
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <Button 
-                      size="lg" 
-                      className="bg-yellow-400 hover:bg-yellow-500 text-black font-semibold min-w-[160px]" 
-                      data-testid="button-avail-discounts"
-                      onClick={() => setDiscountModalOpen(true)}
-                      disabled={cartItems.length === 0}
-                    >
-                      Avail discounts
-                    </Button>
-                  </div>
+                <div className="flex flex-col gap-4">
+                  {/* Avail Discounts Button */}
+                  <Button 
+                    size="lg" 
+                    className="bg-yellow-400 hover:bg-yellow-500 text-black font-bold w-full py-4 text-base border-0 shadow-md transition-all duration-200" 
+                    data-testid="button-avail-discounts"
+                    onClick={() => setDiscountModalOpen(true)}
+                    disabled={cartItems.length === 0}
+                  >
+                    Avail discounts
+                  </Button>
                   
                   {/* Special Summer Offer */}
                   {!summerOfferApplied && cartItems.length > 0 && (
-                    <div className="relative">
+                    <div className="space-y-3">
                       <Button 
                         size="lg" 
-                        className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold w-full py-4 text-lg shadow-lg relative overflow-hidden min-h-[60px]" 
+                        className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold w-full py-4 text-base shadow-lg border-0 transition-all duration-200" 
                         data-testid="button-summer-offer"
                         onClick={() => {
                           setSummerOfferApplied(true);
@@ -803,18 +802,21 @@ export function Cart({ className }: CartProps) {
                       >
                         <div className="flex items-center justify-center gap-2">
                           <Gift className="h-5 w-5 flex-shrink-0" />
-                          <span className="truncate">LIMITED TIME OFFER</span>
+                          <span className="font-bold">LIMITED TIME OFFER</span>
                           <Star className="h-5 w-5 flex-shrink-0" />
                         </div>
                       </Button>
-                      <div className="text-center mt-2">
-                        <p className="text-sm font-medium text-orange-600">
-                          ⚡ Upgrade to 5-Year Warranty (vs 2-year standard)
-                        </p>
-                        <p className="text-xs text-gray-600 flex items-center justify-center gap-1">
-                          <Calendar className="h-3 w-3" />
-                          Valid if order confirmed within 30 days
-                        </p>
+                      
+                      {/* Warranty upgrade details */}
+                      <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
+                        <div className="flex items-center justify-center gap-2 text-orange-700 font-semibold mb-2">
+                          <Shield className="h-4 w-4" />
+                          <span>Upgrade to 5-Year Warranty (vs 2-year standard)</span>
+                        </div>
+                        <div className="flex items-center justify-center gap-1 text-sm text-gray-600">
+                          <Calendar className="h-4 w-4" />
+                          <span>Valid if order confirmed within 30 days</span>
+                        </div>
                       </div>
                     </div>
                   )}
@@ -836,13 +838,10 @@ export function Cart({ className }: CartProps) {
                     </div>
                   )}
                   
+                  {/* Create Order Form Button */}
                   <Button 
                     size="lg" 
-                    className={`${
-                      summerOfferApplied 
-                        ? 'bg-green-600 hover:bg-green-700 text-white font-semibold w-full py-3 text-base' 
-                        : 'bg-green-600 hover:bg-green-700 text-white font-semibold w-full py-4 text-lg'
-                    }`}
+                    className="bg-green-600 hover:bg-green-700 text-white font-bold w-full py-4 text-base border-0 shadow-lg transition-all duration-200"
                     data-testid="button-create-order-form"
                     onClick={() => {
                       if (!validateProjectFields()) {
@@ -858,9 +857,11 @@ export function Cart({ className }: CartProps) {
                     disabled={cartItems.length === 0}
                   >
                     {summerOfferApplied ? (
-                      <div className="text-center">
-                        <div className="font-bold">Create Order Form</div>
-                        <div className="text-sm opacity-90">(5-Year Warranty)</div>
+                      <div className="flex items-center justify-center gap-2">
+                        <span className="font-bold">Create Order Form</span>
+                        <Badge className="bg-yellow-400 text-black font-semibold px-2 py-1">
+                          5-Year Warranty
+                        </Badge>
                       </div>
                     ) : (
                       'Create Order Form'
