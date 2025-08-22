@@ -263,13 +263,33 @@ export function Layout({ children }: LayoutProps) {
                   </Button>
                 </li>
                 <li>
-                  <Button variant="ghost" className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal">
-                    Technical Support
+                  <Button 
+                    asChild
+                    variant="ghost" 
+                    className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal"
+                  >
+                    <a 
+                      href="https://wa.me/97148842422?text=Hello%20A-SAFE%20team%2C%0A%0AI%20need%20technical%20support%20regarding%20A-SAFE%20products.%20Could%20you%20please%20assist%20me%20with%20the%20following%3A%0A%0A-%20Product%20installation%20guidance%0A-%20Technical%20specifications%0A-%20Troubleshooting%20assistance%0A%0AThank%20you%20for%20your%20support."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Technical Support
+                    </a>
                   </Button>
                 </li>
                 <li>
-                  <Button variant="ghost" className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal">
-                    Training
+                  <Button 
+                    asChild
+                    variant="ghost" 
+                    className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal"
+                  >
+                    <a 
+                      href="https://wa.me/97148842422?text=Hello%20A-SAFE%20team%2C%0A%0AI%20am%20interested%20in%20training%20opportunities%20for%20A-SAFE%20products.%20Please%20provide%20information%20about%3A%0A%0A-%20Product%20installation%20training%0A-%20Safety%20training%20programs%0A-%20Certification%20courses%0A-%20On-site%20training%20options%0A%0AThank%20you%20for%20your%20assistance."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Training
+                    </a>
                   </Button>
                 </li>
               </ul>
