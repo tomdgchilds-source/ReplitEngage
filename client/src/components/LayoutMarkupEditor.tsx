@@ -65,7 +65,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [zoomLevel, setZoomLevel] = useState(1);
   const [imagePosition, setImagePosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0, clientX: 0, clientY: 0 });
+  const [dragStartTime, setDragStartTime] = useState<number>(0);
+  const [isUnlocking, setIsUnlocking] = useState(false);
+  const [unlockingMarkupId, setUnlockingMarkupId] = useState<string | null>(null);
+  const [hoveredMarkupId, setHoveredMarkupId] = useState<string | null>(null);
   const [pdfNumPages, setPdfNumPages] = useState<number>(1);
   const [pdfPageNumber, setPdfPageNumber] = useState<number>(1);
   const [pdfScale, setPdfScale] = useState<number>(1);
@@ -111,10 +115,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       const unmarkedCount = cartItems.length - markedProducts.length;
       
       toast({
-        title: "Pin Added Successfully!",
+        title: "Pin Placed & Locked!",
         description: unmarkedCount > 0 
-          ? `Product marked with colored pin. ${unmarkedCount} more product${unmarkedCount > 1 ? 's' : ''} to mark - click anywhere on the drawing to place another pin.`
-          : "All products have been marked! Click 'Save All' to finish.",
+          ? `Product locked in position with colored pin. ${unmarkedCount} more product${unmarkedCount > 1 ? 's' : ''} to mark - click anywhere on the drawing to place another pin.`
+          : "All products have been locked in position! Click 'Save All' to finish.",
       });
     },
     onError: () => {
@@ -161,7 +165,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   });
 
   const handleImageClick = (event: React.MouseEvent<HTMLImageElement>) => {
-    if (!isAddingMarkup || !imageRef.current || !containerRef.current || isDragging) return;
+    // Only handle clicks if we're in marking mode and it's a true single click
+    if (!isAddingMarkup || !imageRef.current || !containerRef.current) return;
 
     const rect = imageRef.current.getBoundingClientRect();
     
@@ -172,7 +177,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   };
 
   const handlePdfClick = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (!isAddingMarkup || !pdfContainerRef.current || isDragging) return;
+    // Only handle clicks if we're in marking mode and it's a true single click
+    if (!isAddingMarkup || !pdfContainerRef.current) return;
 
     const rect = pdfContainerRef.current.getBoundingClientRect();
     
@@ -214,24 +220,51 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   };
 
   const handleMouseDown = (event: React.MouseEvent) => {
-    if (isAddingMarkup) return;
-    setIsDragging(true);
+    // Always allow drag to start for navigation
+    setDragStartTime(Date.now());
     setDragStart({
       x: event.clientX - imagePosition.x,
-      y: event.clientY - imagePosition.y
+      y: event.clientY - imagePosition.y,
+      clientX: event.clientX,
+      clientY: event.clientY
     });
   };
 
   const handleMouseMove = (event: React.MouseEvent) => {
-    if (!isDragging) return;
-    setImagePosition({
-      x: event.clientX - dragStart.x,
-      y: event.clientY - dragStart.y
-    });
+    if (!dragStartTime) return;
+    
+    const deltaX = Math.abs(event.clientX - dragStart.clientX);
+    const deltaY = Math.abs(event.clientY - dragStart.clientY);
+    const timeDelta = Date.now() - dragStartTime;
+    
+    // Start dragging if mouse moved more than 5px or held for more than 150ms
+    if (deltaX > 5 || deltaY > 5 || timeDelta > 150) {
+      if (!isDragging) {
+        setIsDragging(true);
+      }
+      
+      setImagePosition({
+        x: event.clientX - dragStart.x,
+        y: event.clientY - dragStart.y
+      });
+    }
   };
 
-  const handleMouseUp = () => {
+  const handleMouseUp = (event: React.MouseEvent) => {
+    const wasQuickClick = !isDragging && (Date.now() - dragStartTime) < 200;
+    
     setIsDragging(false);
+    setDragStartTime(0);
+    
+    // Handle single click for markup placement if in marking mode
+    if (wasQuickClick && isAddingMarkup) {
+      // Determine if clicking on image or PDF
+      if (isImageFile && imageRef.current) {
+        handleImageClick(event as any);
+      } else if (!isImageFile && pdfContainerRef.current) {
+        handlePdfClick(event as any);
+      }
+    }
   };
 
   const handleSaveNewMarkup = () => {
@@ -271,11 +304,41 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     });
   };
 
-  const handleMarkupClick = (markup: LayoutMarkup) => {
-    setSelectedMarkup(markup);
-    setSelectedCartItem(markup.cartItemId || "");
-    setComment(markup.comment || "");
-    setNewMarkup(null);
+  const handleMarkupClick = (markup: LayoutMarkup, event?: React.MouseEvent) => {
+    event?.stopPropagation();
+    
+    if (isUnlocking && unlockingMarkupId === markup.id) {
+      // User clicked to unlock and move this markup
+      setSelectedMarkup(markup);
+      setSelectedCartItem(markup.cartItemId || "");
+      setComment(markup.comment || "");
+      setNewMarkup({ x: markup.xPosition, y: markup.yPosition });
+      setIsUnlocking(false);
+      setUnlockingMarkupId(null);
+      setHoveredMarkupId(null);
+      
+      // Delete the current markup so it can be repositioned
+      deleteMarkupMutation.mutate(markup.id);
+    } else {
+      // Regular click - show details
+      setSelectedMarkup(markup);
+      setSelectedCartItem(markup.cartItemId || "");
+      setComment(markup.comment || "");
+      setNewMarkup(null);
+    }
+  };
+
+  const handleMarkupHover = (markupId: string | null) => {
+    if (!isDragging) {
+      setHoveredMarkupId(markupId);
+    }
+  };
+
+  const handleUnlockClick = (markupId: string, event: React.MouseEvent) => {
+    event.stopPropagation();
+    setIsUnlocking(true);
+    setUnlockingMarkupId(markupId);
+    setIsAddingMarkup(true); // Enter marking mode for repositioning
   };
 
   const handleClose = () => {
@@ -433,13 +496,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       width: '100%',
                       height: '100%',
                     }}
-                    onClick={handleImageClick}
                     onMouseDown={handleMouseDown}
                     data-testid="markup-image"
                     draggable={false}
                   />
                   
-                  {/* Existing Markups - Color Coordinated */}
+                  {/* Existing Markups - Color Coordinated with Hover to Move */}
                   {markups.map((markup) => (
                     <div
                       key={markup.id}
@@ -449,7 +511,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                         top: `${markup.yPosition}%`,
                         transform: `translate(-50%, -50%) scale(${1 / zoomLevel})`,
                       }}
-                      onClick={() => handleMarkupClick(markup)}
+                      onClick={(e) => handleMarkupClick(markup, e)}
+                      onMouseEnter={() => handleMarkupHover(markup.id)}
+                      onMouseLeave={() => handleMarkupHover(null)}
                       data-testid={`markup-${markup.id}`}
                     >
                       <div 
@@ -464,9 +528,30 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       >
                         <MapPin className="h-4 w-4" />
                       </div>
+                      
+                      {/* Show product name on hover */}
                       {markup.productName && (
                         <div className="absolute top-10 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded whitespace-nowrap max-w-40 truncate">
                           {markup.productName}
+                        </div>
+                      )}
+                      
+                      {/* Show "Move?" option on hover */}
+                      {hoveredMarkupId === markup.id && !isUnlocking && (
+                        <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-blue-600 text-white text-xs px-2 py-1 rounded shadow-lg whitespace-nowrap">
+                          <button
+                            onClick={(e) => handleUnlockClick(markup.id, e)}
+                            className="hover:underline"
+                          >
+                            Move?
+                          </button>
+                        </div>
+                      )}
+                      
+                      {/* Show repositioning instruction when unlocking */}
+                      {isUnlocking && unlockingMarkupId === markup.id && (
+                        <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-orange-600 text-white text-xs px-2 py-1 rounded shadow-lg whitespace-nowrap animate-pulse">
+                          Click to unlock & move
                         </div>
                       )}
                     </div>
@@ -492,10 +577,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 <div 
                   className="relative w-full h-full overflow-hidden flex items-center justify-center bg-white"
                   ref={pdfContainerRef}
-                  onClick={handlePdfClick}
                   onMouseDown={handleMouseDown}
                   style={{
-                    cursor: isAddingMarkup ? 'crosshair' : isDragging ? 'grabbing' : 'grab'
+                    cursor: isDragging ? 'grabbing' : (isAddingMarkup ? 'crosshair' : 'grab')
                   }}
                 >
                   <div
@@ -520,7 +604,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     </Document>
                   </div>
 
-                  {/* PDF Markups - Color Coordinated */}
+                  {/* PDF Markups - Color Coordinated with Hover to Move */}
                   {markups.map((markup) => (
                     <div
                       key={markup.id}
@@ -530,7 +614,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                         top: `${markup.yPosition}%`,
                         transform: `translate(-50%, -50%) scale(${1 / pdfScale})`,
                       }}
-                      onClick={() => handleMarkupClick(markup)}
+                      onClick={(e) => handleMarkupClick(markup, e)}
+                      onMouseEnter={() => handleMarkupHover(markup.id)}
+                      onMouseLeave={() => handleMarkupHover(null)}
                       data-testid={`markup-${markup.id}`}
                     >
                       <div 
@@ -545,9 +631,30 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       >
                         <MapPin className="h-4 w-4" />
                       </div>
+                      
+                      {/* Show product name on hover */}
                       {markup.productName && (
                         <div className="absolute top-10 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded whitespace-nowrap max-w-40 truncate">
                           {markup.productName}
+                        </div>
+                      )}
+                      
+                      {/* Show "Move?" option on hover */}
+                      {hoveredMarkupId === markup.id && !isUnlocking && (
+                        <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-blue-600 text-white text-xs px-2 py-1 rounded shadow-lg whitespace-nowrap">
+                          <button
+                            onClick={(e) => handleUnlockClick(markup.id, e)}
+                            className="hover:underline"
+                          >
+                            Move?
+                          </button>
+                        </div>
+                      )}
+                      
+                      {/* Show repositioning instruction when unlocking */}
+                      {isUnlocking && unlockingMarkupId === markup.id && (
+                        <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-orange-600 text-white text-xs px-2 py-1 rounded shadow-lg whitespace-nowrap animate-pulse">
+                          Click to unlock & move
                         </div>
                       )}
                     </div>
@@ -591,14 +698,19 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     <div className="p-3 sm:p-4 bg-green-50 border border-green-200 rounded-lg">
                       <div className="text-sm text-green-700 font-medium text-center space-y-1">
                         <p>
-                          <span className="hidden sm:inline">Click on the drawing to place a marker</span>
-                          <span className="sm:hidden">Tap on the drawing to place a marker</span>
+                          <span className="hidden sm:inline">Single click to place pins • Click-hold-drag to navigate</span>
+                          <span className="sm:hidden">Tap to place pins • Hold-drag to move drawing</span>
                         </p>
                         {/* Show progress of marking products */}
                         {cartItems.length > 0 && (
                           <p className="text-xs text-green-600">
-                            Products marked: {markups.length} of {cartItems.length}
-                            {markups.length < cartItems.length && " - Keep adding pins for each product"}
+                            Products locked: {markups.length} of {cartItems.length}
+                            {markups.length < cartItems.length && " - Keep placing pins for each product"}
+                          </p>
+                        )}
+                        {isUnlocking && (
+                          <p className="text-xs text-orange-600 animate-pulse">
+                            Click the orange pin to unlock and reposition it
                           </p>
                         )}
                       </div>
