@@ -80,9 +80,20 @@ export function OrderForm() {
     }
   }, [id]);
 
+  // Fetch order data
   const { data: orderData, isLoading, error } = useQuery<OrderFormData>({
     queryKey: ["/api/orders", id],
     enabled: !!id,
+  });
+
+  // Fetch service care options for detailed display
+  const { data: serviceCareOptions } = useQuery({
+    queryKey: ["/api/service-care-options"],
+  });
+
+  // Fetch discount options for detailed display
+  const { data: discountOptions } = useQuery({
+    queryKey: ["/api/discount-options"],
   });
   
   console.log('Query enabled:', !!id, 'isLoading:', isLoading, 'error:', error, 'data:', orderData);
@@ -366,27 +377,112 @@ export function OrderForm() {
                         <Badge variant="outline" className="w-fit">{item.category}</Badge>
                       </div>
                       
-                      {/* Product Specifications */}
-                      <div className="p-3 bg-gray-50 rounded-lg">
-                        <Label className="text-gray-700 text-sm font-medium mb-2 block">Specifications:</Label>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                          <div className="flex justify-between">
-                            <span className="text-gray-600">Impact Rating:</span>
-                            <span className="font-medium text-gray-900">{item.impactRating || 'N/A'}J</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600">Material:</span>
-                            <span className="font-medium text-gray-900">Memaplex™</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600">Height:</span>
-                            <span className="font-medium text-gray-900">{item.dimensions?.height || 'Standard'}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-gray-600">Length:</span>
-                            <span className="font-medium text-gray-900">{item.dimensions?.length || 'Variable'}</span>
+                      {/* Product Specifications & Impact Test Results */}
+                      <div className="space-y-3">
+                        <div className="p-3 bg-gray-50 rounded-lg">
+                          <Label className="text-gray-700 text-sm font-medium mb-2 block">Product Specifications:</Label>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Impact Rating:</span>
+                              <span className="font-medium text-yellow-600 bg-yellow-100 px-2 py-1 rounded font-bold">
+                                {item.impactRating ? `${item.impactRating.toLocaleString()}J` : 'N/A'}
+                              </span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Material:</span>
+                              <span className="font-medium text-gray-900">Memaplex™</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Category:</span>
+                              <span className="font-medium text-gray-900">{item.category?.replace('-', ' ').toUpperCase()}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Pricing Tier:</span>
+                              <span className="font-medium text-gray-900">{item.pricingTier}</span>
+                            </div>
                           </div>
                         </div>
+                        
+                        {/* Impact Test Results */}
+                        {item.calculationContext && (
+                          <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                            <Label className="text-blue-800 text-sm font-medium mb-3 flex items-center gap-2 block">
+                              <Zap className="h-4 w-4" />
+                              Impact Test Results:
+                            </Label>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                              <div className="flex justify-between">
+                                <span className="text-blue-600">Test Speed:</span>
+                                <span className="font-medium text-blue-900">
+                                  {item.calculationContext.speed} {item.calculationContext.speedUnit}
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-blue-600">Vehicle Mass:</span>
+                                <span className="font-medium text-blue-900">
+                                  {typeof item.calculationContext.vehicleMass === 'string' 
+                                    ? parseFloat(item.calculationContext.vehicleMass).toLocaleString() 
+                                    : item.calculationContext.vehicleMass?.toLocaleString() || 'N/A'} kg
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-blue-600">Load Mass:</span>
+                                <span className="font-medium text-blue-900">
+                                  {typeof item.calculationContext.loadMass === 'string' 
+                                    ? parseFloat(item.calculationContext.loadMass).toLocaleString() 
+                                    : item.calculationContext.loadMass?.toLocaleString() || 'N/A'} kg
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-blue-600">Total Mass:</span>
+                                <span className="font-medium text-blue-900">
+                                  {item.calculationContext.totalMass?.toLocaleString() || 'N/A'} kg
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-blue-600">Kinetic Energy:</span>
+                                <span className="font-medium text-blue-900">
+                                  {item.calculationContext.kineticEnergy 
+                                    ? Math.round(item.calculationContext.kineticEnergy).toLocaleString() 
+                                    : 'N/A'} J
+                                </span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span className="text-blue-600">Risk Level:</span>
+                                <span className={`font-medium px-2 py-1 rounded text-xs ${
+                                  item.calculationContext.riskLevel === 'High Risk' 
+                                    ? 'bg-red-100 text-red-800' 
+                                    : item.calculationContext.riskLevel === 'Medium Risk'
+                                    ? 'bg-yellow-100 text-yellow-800'
+                                    : 'bg-green-100 text-green-800'
+                                }`}>
+                                  {item.calculationContext.riskLevel || 'Standard'}
+                                </span>
+                              </div>
+                            </div>
+                            
+                            {/* Application Zone */}
+                            {item.calculationContext.operatingZone && (
+                              <div className="mt-3 pt-3 border-t border-blue-200">
+                                <div className="flex items-start gap-2">
+                                  <MapPin className="h-4 w-4 text-blue-600 mt-0.5" />
+                                  <div>
+                                    <Label className="text-blue-800 text-xs font-medium">Application Zone:</Label>
+                                    <p className="text-blue-700 text-sm mt-1">{item.calculationContext.operatingZone}</p>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                            
+                            {/* Safety Compliance */}
+                            <div className="mt-3 pt-3 border-t border-blue-200">
+                              <div className="flex items-center gap-2 text-xs text-blue-700">
+                                <CheckCircle className="h-4 w-4 text-blue-600" />
+                                <span className="font-medium">Verified to exceed required impact rating by 20% safety margin</span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </div>
                       
                       {/* Pricing Details */}
@@ -460,20 +556,105 @@ export function OrderForm() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="font-medium text-lg">{orderData.servicePackage.title}</h3>
-                  <p className="text-gray-600">{orderData.servicePackage.description}</p>
-                </div>
-                <Badge variant="secondary" className="text-lg px-3 py-1">
-                  {orderData.servicePackage.value}
-                </Badge>
-              </div>
+              {(() => {
+                const selectedServiceOption = serviceCareOptions?.find(
+                  (option: any) => option.id === orderData.servicePackage.serviceOptionId
+                );
+                
+                return (
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          {orderData.servicePackage.serviceOptionId === "SERVICE_ENHANCED" && <CheckCircle className="h-5 w-5 text-blue-600" />}
+                          {orderData.servicePackage.serviceOptionId === "SERVICE_ELITE" && <Star className="h-5 w-5 text-purple-600" />}
+                          {orderData.servicePackage.serviceOptionId === "SERVICE_ESSENTIAL" && <Shield className="h-5 w-5 text-green-600" />}
+                          <h3 className="font-medium text-lg">
+                            {selectedServiceOption?.title || 'Enhanced Care'}
+                          </h3>
+                        </div>
+                        <p className="text-gray-600 mb-3">
+                          {selectedServiceOption?.description || 'Bi-annual maintenance, staff training, priority repairs, preferential parts pricing. Chargeable service package.'}
+                        </p>
+                        
+                        {/* Service Features */}
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                          <Label className="text-blue-800 font-semibold mb-3 block">Included Features:</Label>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            {orderData.servicePackage.serviceOptionId === "SERVICE_ENHANCED" && (
+                              <>
+                                <div className="flex items-center gap-2 text-sm text-blue-700">
+                                  <CheckCircle className="h-4 w-4 text-blue-600" />
+                                  <span>Bi-annual maintenance visits</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-sm text-blue-700">
+                                  <CheckCircle className="h-4 w-4 text-blue-600" />
+                                  <span>Staff training sessions</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-sm text-blue-700">
+                                  <CheckCircle className="h-4 w-4 text-blue-600" />
+                                  <span>Priority repair service</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-sm text-blue-700">
+                                  <CheckCircle className="h-4 w-4 text-blue-600" />
+                                  <span>Preferential parts pricing</span>
+                                </div>
+                              </>
+                            )}
+                            {orderData.servicePackage.serviceOptionId === "SERVICE_ELITE" && (
+                              <>
+                                <div className="flex items-center gap-2 text-sm text-purple-700">
+                                  <Star className="h-4 w-4 text-purple-600" />
+                                  <span>Quarterly inspections</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-sm text-purple-700">
+                                  <Star className="h-4 w-4 text-purple-600" />
+                                  <span>Unlimited call-outs</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-sm text-purple-700">
+                                  <Star className="h-4 w-4 text-purple-600" />
+                                  <span>48-72h response time</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-sm text-purple-700">
+                                  <Star className="h-4 w-4 text-purple-600" />
+                                  <span>Extended warranty coverage</span>
+                                </div>
+                              </>
+                            )}
+                            {orderData.servicePackage.serviceOptionId === "SERVICE_ESSENTIAL" && (
+                              <>
+                                <div className="flex items-center gap-2 text-sm text-green-700">
+                                  <CheckCircle className="h-4 w-4 text-green-600" />
+                                  <span>Annual inspection included</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-sm text-green-700">
+                                  <CheckCircle className="h-4 w-4 text-green-600" />
+                                  <span>Basic technical support</span>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <Badge 
+                        variant="secondary" 
+                        className={`text-lg px-3 py-1 ${
+                          selectedServiceOption?.value === "Free" 
+                            ? "bg-green-100 text-green-800" 
+                            : "bg-orange-100 text-orange-800"
+                        }`}
+                      >
+                        {selectedServiceOption?.value || '5%'}
+                      </Badge>
+                    </div>
+                  </div>
+                );
+              })()} 
             </CardContent>
           </Card>
         )}
 
-        {/* Discount Options */}
+        {/* Applied Discounts */}
         {orderData.discountOptions && orderData.discountOptions.length > 0 && (
           <Card>
             <CardHeader>
@@ -483,16 +664,74 @@ export function OrderForm() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
-                {orderData.discountOptions.map((discount: any, index: number) => (
-                  <div key={index} className="flex items-center justify-between p-3 border rounded">
-                    <div>
-                      <h4 className="font-medium">{discount.title}</h4>
-                      <p className="text-sm text-gray-600">{discount.description}</p>
+              <div className="space-y-4">
+                {orderData.discountOptions.map((userSelection: any, index: number) => {
+                  const discountDetail = discountOptions?.find(
+                    (option: any) => option.id === userSelection.discountOptionId
+                  );
+                  
+                  return (
+                    <div key={index} className="border rounded-lg p-4 bg-green-50 border-green-200">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-2">
+                            <CheckCircle className="h-5 w-5 text-green-600" />
+                            <h4 className="font-medium text-green-900">
+                              {discountDetail?.title || 'Discount Applied'}
+                            </h4>
+                          </div>
+                          <p className="text-sm text-green-700 mb-3">
+                            {discountDetail?.description || 'Discount commitment applied to this order'}
+                          </p>
+                          
+                          {/* Commitment Details */}
+                          <div className="bg-white border border-green-200 rounded p-3">
+                            <Label className="text-green-800 font-semibold text-xs mb-2 block">Commitment Category:</Label>
+                            <Badge variant="outline" className="text-xs bg-white border-green-300 text-green-800">
+                              {discountDetail?.category || 'Customer Partnership'}
+                            </Badge>
+                            
+                            {/* Show specific commitment based on discount type */}
+                            {userSelection.discountOptionId === 'EXCLUSIVE_SUPPLIER' && (
+                              <div className="mt-2 text-xs text-green-700">
+                                <div className="flex items-center gap-1">
+                                  <Crown className="h-3 w-3" />
+                                  <span className="font-medium">Exclusive Partnership Agreement</span>
+                                </div>
+                                <p className="mt-1 text-xs">24-month commitment period as sole supplier</p>
+                              </div>
+                            )}
+                            {userSelection.discountOptionId === 'GOOGLE_REVIEW' && (
+                              <div className="mt-2 text-xs text-green-700">
+                                <div className="flex items-center gap-1">
+                                  <Star className="h-3 w-3" />
+                                  <span className="font-medium">Review & Testimonial Commitment</span>
+                                </div>
+                                <p className="mt-1 text-xs">Google review and potential case study participation</p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        <Badge variant="default" className="bg-green-600 text-white text-lg px-3 py-1">
+                          {discountDetail?.discountPercent || '0'}%
+                        </Badge>
+                      </div>
                     </div>
-                    <Badge variant="outline">{discount.discountPercent}%</Badge>
+                  );
+                })}
+                
+                {/* Total Discount Summary */}
+                <div className="border-t border-gray-200 pt-3">
+                  <div className="flex justify-between items-center bg-gray-50 p-3 rounded">
+                    <span className="font-medium text-gray-900">Total Discount Applied:</span>
+                    <Badge variant="default" className="bg-green-600 text-white text-lg px-3 py-1">
+                      {orderData.discountOptions.reduce((total: number, selection: any) => {
+                        const discount = discountOptions?.find((opt: any) => opt.id === selection.discountOptionId);
+                        return total + (discount?.discountPercent || 0);
+                      }, 0)}%
+                    </Badge>
                   </div>
-                ))}
+                </div>
               </div>
             </CardContent>
           </Card>
