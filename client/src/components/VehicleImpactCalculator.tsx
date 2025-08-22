@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calculator, AlertTriangle, ExternalLink, ShoppingCart, Camera, Image } from "lucide-react";
+import { Calculator, AlertTriangle, ExternalLink, ShoppingCart, Camera, Image, XCircle } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Link } from "wouter";
@@ -14,6 +14,73 @@ import { useCurrency } from "@/contexts/CurrencyContext";
 import { useToast } from "@/hooks/use-toast";
 import type { Product } from "@shared/schema";
 import type { UploadResult } from "@uppy/core";
+
+// Component to handle authenticated image loading
+function AuthenticatedImage({ src, alt, className }: { src: string; alt: string; className: string }) {
+  const [imageSrc, setImageSrc] = useState<string>('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    const loadImage = async () => {
+      try {
+        setIsLoading(true);
+        setHasError(false);
+        
+        const response = await fetch(src, {
+          credentials: 'include'
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Failed to load image: ${response.status}`);
+        }
+        
+        const blob = await response.blob();
+        const imageUrl = URL.createObjectURL(blob);
+        setImageSrc(imageUrl);
+      } catch (error) {
+        console.error('Error loading authenticated image:', error);
+        setHasError(true);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (src) {
+      loadImage();
+    }
+
+    return () => {
+      if (imageSrc) {
+        URL.revokeObjectURL(imageSrc);
+      }
+    };
+  }, [src]);
+
+  if (isLoading) {
+    return (
+      <div className={`${className} bg-gray-200 animate-pulse flex items-center justify-center`}>
+        <Image className="h-6 w-6 text-gray-400" />
+      </div>
+    );
+  }
+
+  if (hasError) {
+    return (
+      <div className={`${className} bg-gray-100 border-2 border-dashed border-gray-300 flex items-center justify-center`}>
+        <XCircle className="h-6 w-6 text-gray-400" />
+      </div>
+    );
+  }
+
+  return (
+    <img 
+      src={imageSrc} 
+      alt={alt} 
+      className={className}
+    />
+  );
+}
 
 interface CalculationResult {
   totalMass: number;
@@ -267,14 +334,10 @@ export function VehicleImpactCalculator() {
                     <div className="flex flex-wrap gap-2">
                       {operationalZoneImageUrls.map((imageUrl, index) => (
                         <div key={index} className="relative inline-block">
-                          <img 
+                          <AuthenticatedImage 
                             src={imageUrl} 
                             alt={`Operational Zone ${index + 1}`} 
                             className="w-24 h-20 object-cover rounded-lg border border-gray-300 shadow-sm"
-                            onError={(e) => {
-                              console.error("Error loading image:", imageUrl);
-                              (e.target as HTMLImageElement).style.display = 'none';
-                            }}
                           />
                           <Button
                             type="button"
