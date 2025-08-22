@@ -15,7 +15,8 @@ import {
   Menu,
   Eye,
   Shield,
-  ShoppingCart
+  ShoppingCart,
+  Info
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { WhatsAppButton } from "./WhatsAppButton";
@@ -38,6 +39,7 @@ export function Layout({ children }: LayoutProps) {
     { name: "Products", href: "/products", icon: Package },
     { name: "Case Studies", href: "/case-studies", icon: FileText },
     { name: "Resources", href: "/resources", icon: Download },
+    { name: "About", href: "/about", icon: Info },
     { name: "PAS 13 Videos", href: "https://youtube.com/playlist?list=PL0sD7WA0DgAPFKBTUeHfMIIWYI0z6KEXn&si=RII3MzaXu-0or1f9", icon: Eye, external: true },
     { name: "Discovery Videos", href: "https://youtube.com/playlist?list=PL0sD7WA0DgAMH7v-4ujH3m9CABJvNYRCS&si=AYb8PIxWxd3TcvIL", icon: Eye, external: true },
     { name: "Virtual Application Space", href: "https://www.asafe.com/ar-ae/virtual-a-safe/product-application-space/?utm_term=Vitual&utm_campaign=UK%20Marketing&utm_content=367233215&utm_medium=social&utm_source=linkedin&hss_channel=lcp-2416321", icon: Eye, external: true },
