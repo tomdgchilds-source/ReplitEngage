@@ -509,9 +509,9 @@ export function Cart({ className }: CartProps) {
                       {userServiceSelection?.serviceOptionId 
                         ? (() => {
                             const selectedOption = serviceOptions.find(opt => opt.id === userServiceSelection.serviceOptionId);
-                            return selectedOption ? `${selectedOption.title} - ${selectedOption.value}` : "Essential Care - Free";
+                            return selectedOption ? `${selectedOption.title} - ${selectedOption.value}` : "Essential Care - Included";
                           })()
-                        : "Essential Care - Free"}
+                        : "Essential Care - Included"}
                     </p>
                   </div>
                 </div>

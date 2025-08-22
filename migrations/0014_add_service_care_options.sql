@@ -22,6 +22,6 @@ CREATE TABLE IF NOT EXISTS user_service_selections (
 
 -- Insert service care options from the CSV data
 INSERT INTO service_care_options (id, title, description, chargeable, value) VALUES
-('SERVICE_ESSENTIAL', 'Essential Care', 'Annual inspection, compliance check, service report, and access to technical support. Included free of charge.', false, 'Free'),
+('SERVICE_ESSENTIAL', 'Essential Care', 'Annual inspection, compliance check, service report, and access to technical support. Included free of charge.', false, 'Included'),
 ('SERVICE_ENHANCED', 'Enhanced Care', 'Bi-annual maintenance, staff training, priority repairs, preferential parts pricing. Chargeable service package.', true, '5%'),
 ('SERVICE_ELITE', 'Elite Care', 'Quarterly inspections, unlimited call-outs, extended warranty, showcase recognition, 48–72h response. Chargeable service package.', true, '10%');
