@@ -95,9 +95,31 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
 
   // Handle mouse/touch events for dragging
   const handleMouseDown = (event: React.MouseEvent) => {
+    event.preventDefault();
     setIsDragging(true);
     updatePosition(event.currentTarget as HTMLElement, event.clientX);
   };
+
+  // Handle touch events for mobile
+  const handleTouchStart = (event: React.TouchEvent) => {
+    event.preventDefault();
+    setIsDragging(true);
+    const touch = event.touches[0];
+    updatePosition(event.currentTarget as HTMLElement, touch.clientX);
+  };
+
+  const handleTouchMove = useCallback((event: TouchEvent) => {
+    if (!isDragging) return;
+    event.preventDefault();
+    const container = document.getElementById('discount-scale');
+    if (container && event.touches[0]) {
+      updatePosition(container, event.touches[0].clientX);
+    }
+  }, [isDragging]);
+
+  const handleTouchEnd = useCallback(() => {
+    setIsDragging(false);
+  }, []);
 
   const handleMouseMove = useCallback((event: MouseEvent) => {
     if (!isDragging) return;
@@ -118,17 +140,21 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
     setDragPosition(position);
   };
 
-  // Attach global mouse events
+  // Attach global mouse and touch events
   useEffect(() => {
     if (isDragging) {
-      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mousemove', handleMouseMove, { passive: false });
       document.addEventListener('mouseup', handleMouseUp);
+      document.addEventListener('touchmove', handleTouchMove, { passive: false });
+      document.addEventListener('touchend', handleTouchEnd);
       return () => {
         document.removeEventListener('mousemove', handleMouseMove);
         document.removeEventListener('mouseup', handleMouseUp);
+        document.removeEventListener('touchmove', handleTouchMove);
+        document.removeEventListener('touchend', handleTouchEnd);
       };
     }
-  }, [isDragging, handleMouseMove, handleMouseUp]);
+  }, [isDragging, handleMouseMove, handleMouseUp, handleTouchMove, handleTouchEnd]);
 
   const activePosition = isDragging ? dragPosition : currentPosition;
   const activeContractValue = isDragging ? draggedContractValue : currentCartTotalAED;
@@ -141,7 +167,7 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-green-600" />
-            <CardTitle className="text-lg">Spend More, Save More</CardTitle>
+            <CardTitle className="text-lg">Savings Slider</CardTitle>
           </div>
           <Button
             variant="outline"
@@ -155,7 +181,7 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
           </Button>
         </div>
         <p className="text-sm text-gray-600">
-          Your discount increases with your total contract value. Drag the marker to see potential savings!
+          See how much you can save! Drag the slider to explore savings at different contract values.
         </p>
       </CardHeader>
 
@@ -185,8 +211,9 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
           
           <div 
             id="discount-scale"
-            className="relative h-8 bg-gradient-to-r from-gray-200 via-yellow-300 to-green-500 rounded-full cursor-pointer"
+            className="relative h-8 bg-gradient-to-r from-gray-200 via-yellow-300 to-green-500 rounded-full cursor-pointer select-none"
             onMouseDown={handleMouseDown}
+            onTouchStart={handleTouchStart}
             data-testid="discount-scale"
           >
             {/* Current position indicator (fixed) */}
@@ -201,11 +228,19 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
 
             {/* Interactive marker */}
             <div 
-              className={`absolute top-0 h-8 w-4 bg-white border-2 border-gray-800 rounded-full transform -translate-x-1/2 shadow-lg z-20 ${
+              className={`absolute top-0 h-8 w-4 bg-white border-2 border-gray-800 rounded-full transform -translate-x-1/2 shadow-lg z-20 select-none ${
                 isDragging ? 'cursor-grabbing scale-110' : 'cursor-grab hover:scale-105'
               } transition-transform`}
               style={{ left: `${activePosition * 100}%` }}
               data-testid="discount-marker"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
             >
               <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded whitespace-nowrap">
                 {activeDiscountPercent.toFixed(1)}%
@@ -214,8 +249,8 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
           </div>
 
           <div className="flex justify-between text-xs text-gray-500">
-            <span>Drag marker to explore savings</span>
-            <span>{isDragging ? "Release to lock position" : "Click and drag"}</span>
+            <span>Drag slider to explore savings</span>
+            <span>{isDragging ? "Release to set position" : "Click and drag marker"}</span>
           </div>
         </div>
 
