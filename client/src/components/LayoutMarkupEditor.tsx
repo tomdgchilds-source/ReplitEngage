@@ -6,7 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { X, MapPin, Save, Trash2 } from "lucide-react";
+import { X, MapPin, Save, Trash2, Info } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Document, Page, pdfjs } from 'react-pdf';
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -582,13 +583,24 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="max-w-[98vw] w-full max-h-[98vh] h-full flex flex-col p-2 sm:p-4 overflow-hidden" onPointerDownOutside={(e) => e.preventDefault()}>
         <DialogHeader className="pb-3 flex-shrink-0">
-          <DialogTitle className="flex items-center gap-2 text-sm sm:text-base">
-            <MapPin className="h-4 w-4 sm:h-5 sm:w-5" />
-            <span className="truncate">Layout Markup Editor - {drawing.fileName}</span>
-          </DialogTitle>
-          <DialogDescription className="text-xs sm:text-sm">
-            Touch and drag to navigate the drawing. Use pinch gestures to zoom in and out. Tap on the drawing to mark product placement locations, then select products from your cart and add comments.
-          </DialogDescription>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <MapPin className="h-4 w-4 sm:h-5 sm:w-5" />
+              <DialogTitle className="text-sm sm:text-base truncate">
+                Layout Markup Editor - {drawing.fileName}
+              </DialogTitle>
+            </div>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer flex-shrink-0" />
+                </TooltipTrigger>
+                <TooltipContent className="max-w-xs">
+                  <p>Touch and drag to navigate the drawing. Use pinch gestures to zoom in and out. Tap on the drawing to mark product placement locations, then select products from your cart and add comments.</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
         </DialogHeader>
 
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
