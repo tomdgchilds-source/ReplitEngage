@@ -772,7 +772,12 @@ export function Cart({ className }: CartProps) {
               
               <TooltipProvider>
                 <div className="grid grid-cols-3 gap-3">
-                  {serviceOptions.map((option) => {
+                  {serviceOptions
+                    .sort((a, b) => {
+                      const order = { 'SERVICE_ESSENTIAL': 1, 'SERVICE_ENHANCED': 2, 'SERVICE_ELITE': 3 };
+                      return (order[a.id] || 999) - (order[b.id] || 999);
+                    })
+                    .map((option) => {
                     const isSelected = userServiceSelection?.serviceOptionId === option.id || 
                                      (!userServiceSelection?.serviceOptionId && option.id === "SERVICE_ESSENTIAL");
                     
