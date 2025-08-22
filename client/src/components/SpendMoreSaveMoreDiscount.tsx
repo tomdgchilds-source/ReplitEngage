@@ -38,12 +38,12 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
   const currentCartTotalAED = getCurrentCartTotal();
   
   // Calculate discount percentage based on cart value with curved progression
-  // Curve rises quicker early, more gradual later: 25% at 1M AED, 35% at 3M AED
+  // Curved progression achieves exactly 25% discount at 1M AED spend
   const calculateDiscountPercent = (contractValue: number) => {
     if (contractValue <= 0) return 0;
     
     // Using power curve: discount = c * contractValue^k
-    // Where k = 0.306 and c = 0.628 to achieve 25% at 1M and 35% at 3M
+    // Where k = 0.306 and c = 0.628 to achieve exactly 25% at 1M AED
     const k = 0.306;
     const c = 0.628;
     const discountPercent = c * Math.pow(contractValue, k);
