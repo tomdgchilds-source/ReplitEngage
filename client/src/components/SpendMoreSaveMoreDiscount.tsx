@@ -96,16 +96,24 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
   // Handle mouse/touch events for dragging
   const handleMouseDown = (event: React.MouseEvent) => {
     event.preventDefault();
+    event.stopPropagation();
     setIsDragging(true);
-    updatePosition(event.currentTarget as HTMLElement, event.clientX);
+    const container = document.getElementById('discount-scale');
+    if (container) {
+      updatePosition(container, event.clientX);
+    }
   };
 
   // Handle touch events for mobile
   const handleTouchStart = (event: React.TouchEvent) => {
     event.preventDefault();
+    event.stopPropagation();
     setIsDragging(true);
     const touch = event.touches[0];
-    updatePosition(event.currentTarget as HTMLElement, touch.clientX);
+    const container = document.getElementById('discount-scale');
+    if (container) {
+      updatePosition(container, touch.clientX);
+    }
   };
 
   const handleTouchMove = useCallback((event: TouchEvent) => {
@@ -164,21 +172,9 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
   return (
     <Card className="w-full">
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-green-600" />
-            <CardTitle className="text-lg">Savings Slider</CardTitle>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setShowPercentage(!showPercentage)}
-            className="gap-2"
-            data-testid="button-toggle-display"
-          >
-            {showPercentage ? <Percent className="h-4 w-4" /> : <DollarSign className="h-4 w-4" />}
-            {showPercentage ? "%" : currency}
-          </Button>
+        <div className="flex items-center gap-2">
+          <TrendingUp className="h-5 w-5 text-green-600" />
+          <CardTitle className="text-lg">Savings Slider</CardTitle>
         </div>
         <p className="text-sm text-gray-600">
           See how much you can save! Drag the slider to explore savings at different contract values.
@@ -212,8 +208,6 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
           <div 
             id="discount-scale"
             className="relative h-8 bg-gradient-to-r from-gray-200 via-yellow-300 to-green-500 rounded-full cursor-pointer select-none"
-            onMouseDown={handleMouseDown}
-            onTouchStart={handleTouchStart}
             data-testid="discount-scale"
           >
             {/* Current position indicator (fixed) */}
@@ -233,14 +227,8 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
               } transition-transform`}
               style={{ left: `${activePosition * 100}%` }}
               data-testid="discount-marker"
-              onMouseDown={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              }}
-              onTouchStart={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              }}
+              onMouseDown={handleMouseDown}
+              onTouchStart={handleTouchStart}
             >
               <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded whitespace-nowrap">
                 {activeDiscountPercent.toFixed(1)}%
@@ -252,6 +240,20 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
             <span>Drag slider to explore savings</span>
             <span>{isDragging ? "Release to set position" : "Click and drag marker"}</span>
           </div>
+        </div>
+
+        {/* Toggle Button - Positioned above values */}
+        <div className="flex justify-center">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowPercentage(!showPercentage)}
+            className="gap-2"
+            data-testid="button-toggle-display"
+          >
+            {showPercentage ? <Percent className="h-4 w-4" /> : <DollarSign className="h-4 w-4" />}
+            {showPercentage ? "Show Currency" : "Show Percentage"}
+          </Button>
         </div>
 
         {/* Potential Savings Display */}
@@ -289,14 +291,18 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
           </div>
         </div>
 
-        {/* Call to Action */}
-        {isDragging && draggedContractValue > currentCartTotalAED && (
-          <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+        {/* Spend More Save More Message */}
+        {(isDragging || dragPosition > 0) && activeContractValue > currentCartTotalAED && (
+          <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <h3 className="font-semibold text-yellow-800 mb-2">💡 Spend More, Save More!</h3>
             <p className="text-sm text-yellow-800">
-              <strong>Add {formatCurrency(draggedContractValue - currentCartTotalAED)} more</strong> to unlock{" "}
-              <strong>{draggedDiscountPercent.toFixed(1)}% discount</strong> and save an additional{" "}
+              <strong>Add {formatCurrency(activeContractValue - currentCartTotalAED)} more</strong> to your cart to unlock{" "}
+              <strong>{activeDiscountPercent.toFixed(1)}% discount</strong> and save an additional{" "}
               <strong>{formatCurrency(activeSavings - calculateSavings(currentCartTotalAED, currentDiscountPercent))}</strong>!
             </p>
+            <div className="mt-2 text-xs text-yellow-700">
+              Total potential savings: <strong>{formatCurrency(activeSavings)}</strong>
+            </div>
           </div>
         )}
       </CardContent>
