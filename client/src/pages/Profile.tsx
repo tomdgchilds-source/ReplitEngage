@@ -429,51 +429,51 @@ export default function Profile() {
                 <div className="space-y-3">
                   {userOrders.map((order: any) => (
                     <div key={order.id} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <FileText className="h-4 w-4 text-blue-600" />
-                            <h4 className="font-medium text-gray-900">Order #{order.orderNumber}</h4>
-                            <span className={`px-2 py-1 text-xs rounded-full ${
+                      <div className="flex flex-col lg:flex-row lg:items-center gap-4">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2 mb-2">
+                            <FileText className="h-4 w-4 text-blue-600 flex-shrink-0" />
+                            <h4 className="font-medium text-gray-900 truncate">Order #{order.orderNumber}</h4>
+                            <span className={`px-2 py-1 text-xs rounded-full flex-shrink-0 ${
                               order.status === 'completed' ? 'bg-green-100 text-green-800' :
                               order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
                               'bg-gray-100 text-gray-800'
                             }`}>
-                              {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                              {order.status.charAt(0).toUpperCase() + order.status.slice(1).replace('_', ' ')}
                             </span>
                           </div>
-                          <div className="flex items-center gap-4 text-sm text-gray-600">
-                            <div className="flex items-center gap-1">
+                          <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
+                            <div className="flex items-center gap-1 flex-shrink-0">
                               <Calendar className="h-3 w-3" />
-                              {new Date(order.createdAt).toLocaleDateString('en-US', {
+                              <span>{new Date(order.createdAt).toLocaleDateString('en-US', {
                                 year: 'numeric',
                                 month: 'short',
                                 day: 'numeric',
                                 hour: '2-digit',
                                 minute: '2-digit'
-                              })}
+                              })}</span>
                             </div>
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1 flex-shrink-0">
                               <span>Total: {order.currency} {parseFloat(order.totalAmount).toLocaleString()}</span>
                             </div>
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1 flex-shrink-0">
                               <span>{order.items?.length || 0} items</span>
                             </div>
                           </div>
                           {order.isForUser ? (
                             <p className="text-xs text-blue-600 mt-1">Personal Order</p>
                           ) : (
-                            <p className="text-xs text-gray-600 mt-1">
+                            <p className="text-xs text-gray-600 mt-1 truncate">
                               Customer: {order.customerName || 'External Customer'}
                             </p>
                           )}
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-col sm:flex-row gap-2 flex-shrink-0">
                           <Button
                             variant="outline"
                             size="sm"
                             onClick={() => window.open(`/order-form/${order.id}`, '_blank')}
-                            className="text-xs"
+                            className="text-xs w-full sm:w-auto min-w-[80px]"
                           >
                             <Eye className="h-3 w-3 mr-1" />
                             View
@@ -488,7 +488,7 @@ export default function Profile() {
                                 description: "Order form link copied to clipboard",
                               });
                             }}
-                            className="text-xs"
+                            className="text-xs w-full sm:w-auto min-w-[80px]"
                           >
                             <ExternalLink className="h-3 w-3 mr-1" />
                             Share
