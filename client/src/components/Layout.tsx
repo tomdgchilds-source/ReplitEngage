@@ -278,9 +278,11 @@ export function Layout({ children }: LayoutProps) {
               <h4 className="font-semibold mb-4">Legal</h4>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <Button variant="ghost" className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal">
-                    Privacy Policy
-                  </Button>
+                  <Link href="/privacy-policy">
+                    <Button variant="ghost" className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal">
+                      Privacy Policy
+                    </Button>
+                  </Link>
                 </li>
                 <li>
                   <Button variant="ghost" className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal">
