@@ -65,8 +65,10 @@ export function OrderForm() {
   const { toast } = useToast();
   const [technicalSignature, setTechnicalSignature] = useState("");
   const [commercialSignature, setCommercialSignature] = useState("");
-  const [technicalSignerName, setTechnicalSignerName] = useState("");
-  const [commercialSignerName, setCommercialSignerName] = useState("");
+  const [technicalSignerJobTitle, setTechnicalSignerJobTitle] = useState("");
+  const [technicalSignerMobile, setTechnicalSignerMobile] = useState("");
+  const [commercialSignerJobTitle, setCommercialSignerJobTitle] = useState("");
+  const [commercialSignerMobile, setCommercialSignerMobile] = useState("");
   const [shareableUrl, setShareableUrl] = useState("");
   const technicalCanvasRef = useRef<HTMLCanvasElement>(null);
   const commercialCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -106,12 +108,13 @@ export function OrderForm() {
 
   const handleSignature = (type: 'technical' | 'commercial') => {
     const signature = type === 'technical' ? technicalSignature : commercialSignature;
-    const signerName = type === 'technical' ? technicalSignerName : commercialSignerName;
+    const signerJobTitle = type === 'technical' ? technicalSignerJobTitle : commercialSignerJobTitle;
+    const signerMobile = type === 'technical' ? technicalSignerMobile : commercialSignerMobile;
 
-    if (!signature.trim() || !signerName.trim()) {
+    if (!signature.trim() || !signerJobTitle.trim() || !signerMobile.trim()) {
       toast({
         title: "Missing Information",
-        description: "Please enter both your name and signature",
+        description: "Please enter your signature, job position, and mobile number",
         variant: "destructive",
       });
       return;
@@ -120,16 +123,19 @@ export function OrderForm() {
     signOrderMutation.mutate({
       signatureType: type,
       signature: signature.trim(),
-      signerName: signerName.trim(),
+      signerJobTitle: signerJobTitle.trim(),
+      signerMobile: signerMobile.trim(),
       signedAt: new Date().toISOString(),
     });
 
     if (type === 'technical') {
       setTechnicalSignature("");
-      setTechnicalSignerName("");
+      setTechnicalSignerJobTitle("");
+      setTechnicalSignerMobile("");
     } else {
       setCommercialSignature("");
-      setCommercialSignerName("");
+      setCommercialSignerJobTitle("");
+      setCommercialSignerMobile("");
     }
   };
 
@@ -510,19 +516,30 @@ export function OrderForm() {
                       rows={2}
                     />
                   </div>
-                  <div>
-                    <Label htmlFor="technical-signer-name">Signer Name</Label>
-                    <Input
-                      id="technical-signer-name"
-                      value={technicalSignerName}
-                      onChange={(e) => setTechnicalSignerName(e.target.value)}
-                      placeholder="Enter your full name"
-                      className="mb-2"
-                    />
+                  <div className="grid grid-cols-1 gap-3">
+                    <div>
+                      <Label htmlFor="technical-job-title">Job Position</Label>
+                      <Input
+                        id="technical-job-title"
+                        value={technicalSignerJobTitle}
+                        onChange={(e) => setTechnicalSignerJobTitle(e.target.value)}
+                        placeholder="Enter your job position"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="technical-mobile">Mobile Number</Label>
+                      <Input
+                        id="technical-mobile"
+                        value={technicalSignerMobile}
+                        onChange={(e) => setTechnicalSignerMobile(e.target.value)}
+                        placeholder="Enter your mobile number"
+                        type="tel"
+                      />
+                    </div>
                   </div>
                   <Button 
                     onClick={() => handleSignature('technical')}
-                    disabled={!technicalSignature.trim() || !technicalSignerName.trim() || signOrderMutation.isPending}
+                    disabled={!technicalSignature.trim() || !technicalSignerJobTitle.trim() || !technicalSignerMobile.trim() || signOrderMutation.isPending}
                     className="w-full"
                   >
                     Sign Technical Approval
@@ -570,19 +587,30 @@ export function OrderForm() {
                       rows={2}
                     />
                   </div>
-                  <div>
-                    <Label htmlFor="commercial-signer-name">Signer Name</Label>
-                    <Input
-                      id="commercial-signer-name"
-                      value={commercialSignerName}
-                      onChange={(e) => setCommercialSignerName(e.target.value)}
-                      placeholder="Enter your full name"
-                      className="mb-2"
-                    />
+                  <div className="grid grid-cols-1 gap-3">
+                    <div>
+                      <Label htmlFor="commercial-job-title">Job Position</Label>
+                      <Input
+                        id="commercial-job-title"
+                        value={commercialSignerJobTitle}
+                        onChange={(e) => setCommercialSignerJobTitle(e.target.value)}
+                        placeholder="Enter your job position"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="commercial-mobile">Mobile Number</Label>
+                      <Input
+                        id="commercial-mobile"
+                        value={commercialSignerMobile}
+                        onChange={(e) => setCommercialSignerMobile(e.target.value)}
+                        placeholder="Enter your mobile number"
+                        type="tel"
+                      />
+                    </div>
                   </div>
                   <Button 
                     onClick={() => handleSignature('commercial')}
-                    disabled={!commercialSignature.trim() || !commercialSignerName.trim() || signOrderMutation.isPending}
+                    disabled={!commercialSignature.trim() || !commercialSignerJobTitle.trim() || !commercialSignerMobile.trim() || signOrderMutation.isPending}
                     className="w-full"
                   >
                     Sign Commercial Approval
