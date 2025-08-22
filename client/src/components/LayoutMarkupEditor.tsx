@@ -66,7 +66,14 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       yPosition: number;
       comment?: string;
     }) => {
-      return apiRequest(`/api/layout-drawings/${drawing?.id}/markups`, "POST", markupData);
+      const response = await fetch(`/api/layout-drawings/${drawing?.id}/markups`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(markupData),
+      });
+      if (!response.ok) throw new Error('Failed to create markup');
+      return response.json() as Promise<LayoutMarkup>;
     },
     onSuccess: (newMarkupData: LayoutMarkup) => {
       queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings", drawing?.id, "markups"] });
@@ -90,7 +97,14 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
   const updateMarkupMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: string; updates: Partial<LayoutMarkup> }) => {
-      return apiRequest(`/api/layout-markups/${id}`, "PUT", updates) as Promise<LayoutMarkup>;
+      const response = await fetch(`/api/layout-markups/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(updates),
+      });
+      if (!response.ok) throw new Error('Failed to update markup');
+      return response.json() as Promise<LayoutMarkup>;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings", drawing?.id, "markups"] });

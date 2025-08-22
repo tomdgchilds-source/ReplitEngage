@@ -82,11 +82,39 @@ export function LayoutDrawingUpload({
   });
 
   const handleGetUploadParameters = async () => {
-    const response = await apiRequest("/api/objects/upload", "POST");
-    return {
-      method: "PUT" as const,
-      url: response.uploadURL,
-    };
+    try {
+      const response = await fetch("/api/objects/upload", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Upload endpoint failed: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      console.log('Upload parameters:', data);
+      
+      if (!data.uploadURL) {
+        throw new Error('No upload URL received from server');
+      }
+      
+      return {
+        method: "PUT" as const,
+        url: data.uploadURL,
+      };
+    } catch (error) {
+      console.error('Error getting upload parameters:', error);
+      toast({
+        title: "Upload Error",
+        description: "Failed to get upload URL. Please try again.",
+        variant: "destructive",
+      });
+      throw error;
+    }
   };
 
   const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
@@ -95,10 +123,11 @@ export function LayoutDrawingUpload({
       const uploadedFile = result.successful[0];
       console.log('Uploaded file:', uploadedFile);
       
-      // Get the file URL from the upload result
+      // Get the file URL from the upload result - this should be the presigned URL that was used for upload
       const fileUrl = (uploadedFile as any).uploadURL || 
                      (uploadedFile.response as any)?.uploadURL ||
-                     uploadedFile.uploadURL;
+                     uploadedFile.uploadURL ||
+                     (uploadedFile as any).source?.url;
       const fileName = uploadedFile.name || 'Unknown file';
       const fileType = fileName.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image';
       
