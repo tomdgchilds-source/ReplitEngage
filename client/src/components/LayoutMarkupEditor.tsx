@@ -195,17 +195,49 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
   const handleZoomIn = () => {
     if (isImageFile) {
-      setZoomLevel(prev => Math.min(prev * 1.2, 3));
+      const newZoom = Math.min(zoomLevel * 1.2, 3);
+      const zoomFactor = newZoom / zoomLevel;
+      
+      // Zoom from current visible center
+      setImagePosition(prev => ({
+        x: prev.x - (prev.x * (zoomFactor - 1)) / zoomFactor,
+        y: prev.y - (prev.y * (zoomFactor - 1)) / zoomFactor
+      }));
+      setZoomLevel(newZoom);
     } else {
-      setPdfScale(prev => Math.min(prev * 1.2, 3));
+      const newScale = Math.min(pdfScale * 1.2, 3);
+      const scaleFactor = newScale / pdfScale;
+      
+      // Zoom from current visible center  
+      setImagePosition(prev => ({
+        x: prev.x - (prev.x * (scaleFactor - 1)) / scaleFactor,
+        y: prev.y - (prev.y * (scaleFactor - 1)) / scaleFactor
+      }));
+      setPdfScale(newScale);
     }
   };
 
   const handleZoomOut = () => {
     if (isImageFile) {
-      setZoomLevel(prev => Math.max(prev / 1.2, 0.5));
+      const newZoom = Math.max(zoomLevel / 1.2, 0.5);
+      const zoomFactor = newZoom / zoomLevel;
+      
+      // Zoom from current visible center
+      setImagePosition(prev => ({
+        x: prev.x - (prev.x * (zoomFactor - 1)) / zoomFactor,
+        y: prev.y - (prev.y * (zoomFactor - 1)) / zoomFactor
+      }));
+      setZoomLevel(newZoom);
     } else {
-      setPdfScale(prev => Math.max(prev / 1.2, 0.5));
+      const newScale = Math.max(pdfScale / 1.2, 0.5);
+      const scaleFactor = newScale / pdfScale;
+      
+      // Zoom from current visible center
+      setImagePosition(prev => ({
+        x: prev.x - (prev.x * (scaleFactor - 1)) / scaleFactor,
+        y: prev.y - (prev.y * (scaleFactor - 1)) / scaleFactor
+      }));
+      setPdfScale(newScale);
     }
   };
 
