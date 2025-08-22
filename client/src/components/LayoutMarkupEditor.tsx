@@ -321,7 +321,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       if (lastPinchDistance > 0) {
         const scale = distance / lastPinchDistance;
         
-        // Calculate pinch center relative to container
+        // Calculate pinch center in screen coordinates
         const containerRect = containerRef.current.getBoundingClientRect();
         const pinchCenterX = (event.touches[0].clientX + event.touches[1].clientX) / 2 - containerRect.left;
         const pinchCenterY = (event.touches[0].clientY + event.touches[1].clientY) / 2 - containerRect.top;
@@ -331,15 +331,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           if (newZoom !== zoomLevel) {
             const zoomFactor = newZoom / zoomLevel;
             
-            // Calculate relative pinch center (0-1 range)
-            const relativeX = pinchCenterX / containerRect.width;
-            const relativeY = pinchCenterY / containerRect.height;
+            // Calculate the point in the image that's currently under the pinch center
+            // Account for current transform: (screen_point - position) / current_scale
+            const imagePointX = (pinchCenterX - imagePosition.x) / zoomLevel;
+            const imagePointY = (pinchCenterY - imagePosition.y) / zoomLevel;
             
-            // Zoom from pinch center
-            setImagePosition(prev => ({
-              x: prev.x + (relativeX * containerRect.width - pinchCenterX) * (zoomFactor - 1),
-              y: prev.y + (relativeY * containerRect.height - pinchCenterY) * (zoomFactor - 1)
-            }));
+            // Calculate new position to keep the same image point under pinch center
+            // new_position = screen_point - (image_point * new_scale)
+            setImagePosition({
+              x: pinchCenterX - (imagePointX * newZoom),
+              y: pinchCenterY - (imagePointY * newZoom)
+            });
             setZoomLevel(newZoom);
           }
         } else {
@@ -347,15 +349,15 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           if (newScale !== pdfScale) {
             const scaleFactor = newScale / pdfScale;
             
-            // Calculate relative pinch center (0-1 range)
-            const relativeX = pinchCenterX / containerRect.width;
-            const relativeY = pinchCenterY / containerRect.height;
+            // Calculate the point in the PDF that's currently under the pinch center
+            const pdfPointX = (pinchCenterX - imagePosition.x) / pdfScale;
+            const pdfPointY = (pinchCenterY - imagePosition.y) / pdfScale;
             
-            // Zoom from pinch center
-            setImagePosition(prev => ({
-              x: prev.x + (relativeX * containerRect.width - pinchCenterX) * (scaleFactor - 1),
-              y: prev.y + (relativeY * containerRect.height - pinchCenterY) * (scaleFactor - 1)
-            }));
+            // Calculate new position to keep the same PDF point under pinch center
+            setImagePosition({
+              x: pinchCenterX - (pdfPointX * newScale),
+              y: pinchCenterY - (pdfPointY * newScale)
+            });
             setPdfScale(newScale);
           }
         }
