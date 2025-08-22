@@ -75,6 +75,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [pdfScale, setPdfScale] = useState<number>(1);
   const [isImageLoading, setIsImageLoading] = useState<boolean>(true);
   const [isPdfLoading, setIsPdfLoading] = useState<boolean>(true);
+  const [confirmedMarkups, setConfirmedMarkups] = useState<Set<string>>(new Set());
   const pdfContainerRef = useRef<HTMLDivElement>(null);
 
   const { data: existingMarkups = [] } = useQuery<LayoutMarkup[]>({
@@ -400,6 +401,16 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
   };
 
+  const handleConfirmClick = (markupId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setConfirmedMarkups(prev => new Set(Array.from(prev).concat([markupId])));
+    setHoveredMarkupId(null);
+    toast({
+      title: "Pin Confirmed!",
+      description: "Pin is now locked to the layout and will move with navigation.",
+    });
+  };
+
   const handleUnlockClick = (markupId: string, event: React.MouseEvent) => {
     event.stopPropagation();
     setIsUnlocking(true);
@@ -590,7 +601,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       style={{
                         left: `${markup.xPosition}%`,
                         top: `${markup.yPosition}%`,
-                        transform: `translate(-50%, -50%) scale(${1 / zoomLevel})`,
+                        transform: `translate(-50%, -50%)`,
                       }}
                       onClick={(e) => handleMarkupClick(markup, e)}
                       onMouseEnter={() => handleMarkupHover(markup.id)}
@@ -601,7 +612,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                         className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold text-white ${
                           selectedMarkup?.id === markup.id
                             ? 'border-white shadow-lg ring-2 ring-yellow-400'
-                            : 'border-white shadow-md'
+                            : confirmedMarkups.has(markup.id) 
+                              ? 'border-white shadow-lg ring-2 ring-green-400' 
+                              : 'border-white shadow-md'
                         }`}
                         style={{
                           backgroundColor: markup.cartItemId ? getProductColor(markup.cartItemId) : '#6B7280'
@@ -617,14 +630,24 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                         </div>
                       )}
                       
-                      {/* Show "Move?" option on hover */}
+                      {/* Show "Confirm" and "Move" options on hover */}
                       {hoveredMarkupId === markup.id && !isUnlocking && (
-                        <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-blue-600 text-white text-xs px-2 py-1 rounded shadow-lg whitespace-nowrap">
+                        <div className="absolute -top-14 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs rounded shadow-lg whitespace-nowrap flex">
+                          {!confirmedMarkups.has(markup.id) && (
+                            <button
+                              onClick={(e) => handleConfirmClick(markup.id, e)}
+                              className="px-3 py-2 hover:bg-green-600 bg-green-500 rounded-l transition-colors"
+                            >
+                              Confirm
+                            </button>
+                          )}
                           <button
                             onClick={(e) => handleUnlockClick(markup.id, e)}
-                            className="hover:underline"
+                            className={`px-3 py-2 hover:bg-blue-600 bg-blue-500 transition-colors ${
+                              confirmedMarkups.has(markup.id) ? 'rounded' : 'rounded-r'
+                            }`}
                           >
-                            Move?
+                            Move
                           </button>
                         </div>
                       )}
@@ -645,7 +668,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       style={{
                         left: `${newMarkup.x}%`,
                         top: `${newMarkup.y}%`,
-                        transform: `translate(-50%, -50%) scale(${1 / zoomLevel})`,
+                        transform: `translate(-50%, -50%)`,
                       }}
                     >
                       <div className="w-8 h-8 bg-green-500 border-2 border-green-700 rounded-full flex items-center justify-center animate-pulse">
@@ -707,7 +730,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       style={{
                         left: `${markup.xPosition}%`,
                         top: `${markup.yPosition}%`,
-                        transform: `translate(-50%, -50%) scale(${1 / pdfScale})`,
+                        transform: `translate(-50%, -50%)`,
                       }}
                       onClick={(e) => handleMarkupClick(markup, e)}
                       onMouseEnter={() => handleMarkupHover(markup.id)}
@@ -718,7 +741,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                         className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold text-white ${
                           selectedMarkup?.id === markup.id
                             ? 'border-white shadow-lg ring-2 ring-yellow-400'
-                            : 'border-white shadow-md'
+                            : confirmedMarkups.has(markup.id) 
+                              ? 'border-white shadow-lg ring-2 ring-green-400' 
+                              : 'border-white shadow-md'
                         }`}
                         style={{
                           backgroundColor: markup.cartItemId ? getProductColor(markup.cartItemId) : '#6B7280'
@@ -734,14 +759,24 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                         </div>
                       )}
                       
-                      {/* Show "Move?" option on hover */}
+                      {/* Show "Confirm" and "Move" options on hover */}
                       {hoveredMarkupId === markup.id && !isUnlocking && (
-                        <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-blue-600 text-white text-xs px-2 py-1 rounded shadow-lg whitespace-nowrap">
+                        <div className="absolute -top-14 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs rounded shadow-lg whitespace-nowrap flex">
+                          {!confirmedMarkups.has(markup.id) && (
+                            <button
+                              onClick={(e) => handleConfirmClick(markup.id, e)}
+                              className="px-3 py-2 hover:bg-green-600 bg-green-500 rounded-l transition-colors"
+                            >
+                              Confirm
+                            </button>
+                          )}
                           <button
                             onClick={(e) => handleUnlockClick(markup.id, e)}
-                            className="hover:underline"
+                            className={`px-3 py-2 hover:bg-blue-600 bg-blue-500 transition-colors ${
+                              confirmedMarkups.has(markup.id) ? 'rounded' : 'rounded-r'
+                            }`}
                           >
-                            Move?
+                            Move
                           </button>
                         </div>
                       )}
@@ -762,7 +797,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       style={{
                         left: `${newMarkup.x}%`,
                         top: `${newMarkup.y}%`,
-                        transform: `translate(-50%, -50%) scale(${1 / pdfScale})`,
+                        transform: `translate(-50%, -50%)`,
                       }}
                     >
                       <div className="w-8 h-8 bg-green-500 border-2 border-green-700 rounded-full flex items-center justify-center animate-pulse">
