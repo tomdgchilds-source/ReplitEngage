@@ -246,18 +246,32 @@ export function VehicleImpactCalculator() {
               </Label>
               <div className="mt-2">
                 {operationalZoneImageUrl ? (
-                  <div className="flex items-center gap-3 p-3 bg-green-50 border border-green-200 rounded-lg">
-                    <Image className="h-5 w-5 text-green-600" />
-                    <span className="text-sm text-green-800 font-medium">Photo attached</span>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => setOperationalZoneImageUrl(null)}
-                      className="ml-auto h-6 w-6 p-0"
-                    >
-                      ×
-                    </Button>
+                  <div className="space-y-3">
+                    <div className="relative inline-block">
+                      <img 
+                        src={operationalZoneImageUrl} 
+                        alt="Operational Zone" 
+                        className="w-32 h-24 object-cover rounded-lg border border-gray-300 shadow-sm"
+                        onError={(e) => {
+                          console.error("Error loading image:", operationalZoneImageUrl);
+                          (e.target as HTMLImageElement).style.display = 'none';
+                        }}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setOperationalZoneImageUrl(null)}
+                        className="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-sm"
+                        title="Remove photo"
+                      >
+                        ×
+                      </Button>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-green-800">
+                      <Image className="h-4 w-4 text-green-600" />
+                      <span className="font-medium">Operational zone photo attached</span>
+                    </div>
                   </div>
                 ) : (
                   <ObjectUploader
