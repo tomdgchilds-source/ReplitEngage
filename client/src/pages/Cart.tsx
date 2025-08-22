@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Layout } from "@/components/Layout";
 import { Cart } from "@/components/Cart";
 import { Button } from "@/components/ui/button";
-import { Calculator, RotateCcw } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Calculator, RotateCcw, FileText, Calendar } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -10,17 +12,16 @@ import { Link } from "wouter";
 export default function CartPage() {
   const { toast } = useToast();
   const { user } = useAuth();
+  const [isReportSelectionOpen, setIsReportSelectionOpen] = useState(false);
 
-  // Fetch user's calculations to get the latest one
+  // Fetch user's calculations to get all of them
   const { data: calculations = [] } = useQuery<any[]>({
     queryKey: ["/api/calculations"],
     enabled: !!user,
   });
 
-  const latestCalculation = calculations.length > 0 ? calculations[0] : null;
-
-  const handleReopenLastReport = () => {
-    if (!latestCalculation) {
+  const handleShowReportSelection = () => {
+    if (calculations.length === 0) {
       toast({
         title: "No Impact Reports Found", 
         description: "You haven't created any impact calculations yet. Please create one first.",
@@ -28,9 +29,13 @@ export default function CartPage() {
       });
       return;
     }
-    
-    // Navigate to calculator with the latest calculation ID as a query parameter
-    window.location.href = `/calculator?calculationId=${latestCalculation.id}`;
+    setIsReportSelectionOpen(true);
+  };
+
+  const handleSelectReport = (calculationId: string) => {
+    setIsReportSelectionOpen(false);
+    // Navigate to calculator with the selected calculation ID as a query parameter
+    window.location.href = `/calculator?calculationId=${calculationId}`;
   };
 
   return (
@@ -58,13 +63,13 @@ export default function CartPage() {
                   </Link>
                   
                   <Button 
-                    onClick={handleReopenLastReport}
-                    disabled={!latestCalculation}
+                    onClick={handleShowReportSelection}
+                    disabled={calculations.length === 0}
                     className="flex items-center gap-2 bg-yellow-400 text-black hover:bg-yellow-500 w-full sm:w-auto"
-                    data-testid="button-reopen-last-report"
+                    data-testid="button-reopen-earlier-report"
                   >
                     <RotateCcw className="h-4 w-4" />
-                    Reopen Last Impact Report
+                    Reopen an earlier Report
                   </Button>
                 </div>
               ) : null}
@@ -74,6 +79,77 @@ export default function CartPage() {
           <Cart />
         </div>
       </div>
+
+      {/* Report Selection Modal */}
+      <Dialog open={isReportSelectionOpen} onOpenChange={setIsReportSelectionOpen}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5" />
+              Select an Impact Report
+            </DialogTitle>
+            <DialogDescription>
+              Choose from your previous impact calculations to reopen and modify.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-3 mt-4">
+            {calculations.map((calc: any) => (
+              <div
+                key={calc.id}
+                className="border rounded-lg p-4 hover:bg-gray-50 transition-colors cursor-pointer"
+                onClick={() => handleSelectReport(calc.id)}
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <h4 className="font-semibold text-black">
+                        {Math.round(calc.kineticEnergy).toLocaleString()} J Kinetic Energy
+                      </h4>
+                      <span className={`px-2 py-1 text-xs rounded-full ${
+                        calc.riskLevel === 'high' ? 'bg-red-100 text-red-800' :
+                        calc.riskLevel === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                        'bg-green-100 text-green-800'
+                      }`}>
+                        {calc.riskLevel?.toUpperCase()} RISK
+                      </span>
+                    </div>
+                    {calc.operatingZone && (
+                      <p className="text-sm text-blue-700 font-medium mb-1">
+                        📍 {calc.operatingZone}
+                      </p>
+                    )}
+                    <p className="text-sm text-gray-600 mb-1">
+                      {Math.round(parseFloat(calc.vehicleMass) + parseFloat(calc.loadMass)).toLocaleString()}kg total mass @ {calc.speed} {calc.speedUnit} ({calc.impactAngle}°)
+                    </p>
+                    <div className="flex items-center gap-1 text-xs text-gray-500">
+                      <Calendar className="h-3 w-3" />
+                      {new Date(calc.createdAt).toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })}
+                    </div>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="ml-4"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleSelectReport(calc.id);
+                    }}
+                  >
+                    Select
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </Layout>
   );
 }
