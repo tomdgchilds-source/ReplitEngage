@@ -310,7 +310,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-[98vw] w-full max-h-[98vh] h-full flex flex-col p-2 sm:p-4" onPointerDownOutside={(e) => e.preventDefault()}>
+      <DialogContent className="max-w-[98vw] w-full max-h-[98vh] h-full flex flex-col p-2 sm:p-4 overflow-hidden" onPointerDownOutside={(e) => e.preventDefault()}>
         <DialogHeader className="pb-3 flex-shrink-0">
           <DialogTitle className="flex items-center gap-2 text-sm sm:text-base">
             <MapPin className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -566,8 +566,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             </div>
 
             {/* Controls Panel - Responsive sidebar with better scrolling */}
-            <div className="w-full xl:w-80 flex-shrink-0 flex flex-col min-h-0">
-              <div className="flex-1 overflow-y-auto space-y-3 sm:space-y-4 pr-2">
+            <div className="w-full xl:w-80 flex-shrink-0 flex flex-col min-h-0 max-h-full">
+              <div className="flex-1 overflow-y-auto space-y-3 sm:space-y-4 pr-2 pb-4" style={{ maxHeight: 'calc(100vh - 200px)' }}>
                 {/* Add Markup Control */}
                 <div className="space-y-3">
                   <Button
@@ -593,14 +593,37 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 {/* New Markup Form */}
                 {newMarkup && (
                   <div className="space-y-4 p-4 bg-white border border-gray-200 rounded-lg shadow-sm">
-                    <h4 className="font-semibold text-sm sm:text-base text-gray-900">New Product Placement</h4>
+                    <div className="flex items-center gap-3">
+                      <h4 className="font-semibold text-sm sm:text-base text-gray-900">New Product Placement</h4>
+                      {selectedCartItem && (
+                        <div className="flex items-center gap-2 text-xs text-gray-600">
+                          <span>Pin color:</span>
+                          <div 
+                            className="w-4 h-4 rounded-full border border-gray-300"
+                            style={{ backgroundColor: getProductColor(selectedCartItem) }}
+                          ></div>
+                        </div>
+                      )}
+                    </div>
                     
                     <div className="space-y-3">
                       <div className="space-y-2">
                         <Label htmlFor="product-select" className="text-sm font-medium text-gray-700">Product *</Label>
                         <Select value={selectedCartItem} onValueChange={setSelectedCartItem}>
                           <SelectTrigger data-testid="select-cart-item" className="h-11 touch-manipulation border-gray-300 focus:border-blue-500">
-                            <SelectValue placeholder="Select product from cart" />
+                            <SelectValue placeholder="Select product from cart">
+                              {selectedCartItem && (
+                                <div className="flex items-center gap-3">
+                                  <div 
+                                    className="w-4 h-4 rounded-full border border-gray-300 flex-shrink-0"
+                                    style={{ backgroundColor: getProductColor(selectedCartItem) }}
+                                  ></div>
+                                  <span className="text-sm">
+                                    {cartItems.find(item => item.id === selectedCartItem)?.productName}
+                                  </span>
+                                </div>
+                              )}
+                            </SelectValue>
                           </SelectTrigger>
                           <SelectContent>
                             {cartItems.map((item) => (
@@ -661,7 +684,18 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 {selectedMarkup && (
                   <div className="space-y-4 p-4 bg-blue-50 border border-blue-200 rounded-lg shadow-sm">
                     <div className="flex items-center justify-between">
-                      <h4 className="font-semibold text-sm sm:text-base text-gray-900">Edit Placement</h4>
+                      <div className="flex items-center gap-3">
+                        <h4 className="font-semibold text-sm sm:text-base text-gray-900">Edit Placement</h4>
+                        {selectedCartItem && (
+                          <div className="flex items-center gap-2 text-xs text-gray-600">
+                            <span>Pin color:</span>
+                            <div 
+                              className="w-4 h-4 rounded-full border border-gray-300"
+                              style={{ backgroundColor: getProductColor(selectedCartItem) }}
+                            ></div>
+                          </div>
+                        )}
+                      </div>
                       <Button
                         variant="ghost"
                         size="sm"
@@ -677,7 +711,19 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                         <Label className="text-sm font-medium text-gray-700">Product</Label>
                         <Select value={selectedCartItem} onValueChange={setSelectedCartItem}>
                           <SelectTrigger className="h-11 touch-manipulation border-gray-300 focus:border-blue-500">
-                            <SelectValue placeholder="Select product from cart" />
+                            <SelectValue placeholder="Select product from cart">
+                              {selectedCartItem && (
+                                <div className="flex items-center gap-3">
+                                  <div 
+                                    className="w-4 h-4 rounded-full border border-gray-300 flex-shrink-0"
+                                    style={{ backgroundColor: getProductColor(selectedCartItem) }}
+                                  ></div>
+                                  <span className="text-sm">
+                                    {cartItems.find(item => item.id === selectedCartItem)?.productName}
+                                  </span>
+                                </div>
+                              )}
+                            </SelectValue>
                           </SelectTrigger>
                           <SelectContent>
                             {cartItems.map((item) => (
@@ -751,7 +797,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       </p>
                     </div>
                   ) : (
-                    <div className="space-y-2 max-h-72 overflow-y-auto">
+                    <div className="space-y-2 max-h-60 overflow-y-auto">
                       {markups.map((markup, index) => (
                         <div
                           key={markup.id}
