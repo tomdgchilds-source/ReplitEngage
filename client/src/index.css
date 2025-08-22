@@ -125,6 +125,14 @@
   background-color: var(--asafe-grey);
 }
 
+/* Ensure button text is always black for consistency */
+@layer components {
+  .btn-text-black,
+  button:not(.text-white):not(.text-gray-300):not(.text-yellow-400) {
+    color: black !important;
+  }
+}
+
 .bg-asafe-bg {
   background-color: var(--asafe-bg);
 }

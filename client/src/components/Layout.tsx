@@ -105,7 +105,7 @@ export function Layout({ children }: LayoutProps) {
       {/* Header */}
       <header className="bg-white text-black shadow-lg fixed top-0 left-0 right-0 z-40">
 
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto px-3 sm:px-4">
           <div className="flex items-center justify-between h-16 w-full">
             {/* Logo and Menu - Left Section */}
             <div className="flex items-center flex-shrink-0">
@@ -113,13 +113,13 @@ export function Layout({ children }: LayoutProps) {
                 <SheetTrigger asChild>
                   <Button 
                     variant="ghost" 
-                    className="p-0 hover:bg-transparent flex items-center space-x-3"
+                    className="p-0 hover:bg-transparent flex items-center space-x-3 sm:space-x-4"
                     data-testid="logo-menu-trigger"
                   >
                     <img 
                       src="/asafe-logo.jpeg" 
                       alt="A-SAFE Logo - Click to open menu" 
-                      className="h-8 sm:h-9 md:h-10 w-auto cursor-pointer hover:opacity-80 transition-opacity"
+                      className="h-7 sm:h-9 md:h-10 w-auto cursor-pointer hover:opacity-80 transition-opacity"
                     />
                     <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-600 hidden sm:block" data-testid="brand-title">ENGAGE</h1>
                   </Button>
@@ -141,20 +141,20 @@ export function Layout({ children }: LayoutProps) {
               </Sheet>
             </div>
 
-            {/* Mobile ENGAGE Title - Show only on small screens */}
-            <div className="flex justify-center sm:hidden">
-              <h1 className="text-xl font-bold text-gray-600" data-testid="brand-title-mobile">ENGAGE</h1>
+            {/* Mobile ENGAGE Title - Show only on small screens with proper centering */}
+            <div className="flex justify-center sm:hidden flex-1 mx-4">
+              <h1 className="text-lg font-bold text-gray-600" data-testid="brand-title-mobile">ENGAGE</h1>
             </div>
 
             {/* Right Section - User Menu */}
-            <div className="flex items-center space-x-3 sm:space-x-4 flex-shrink-0">
+            <div className="flex items-center space-x-2 sm:space-x-4 flex-shrink-0">
               {/* Currency Selector */}
               <div className="z-30">
                 <CurrencySelector />
               </div>
 
               {/* User Info - responsive display */}
-              <div className="hidden md:flex items-center space-x-2 px-2">
+              <div className="hidden md:flex items-center space-x-2 px-1 sm:px-2">
                 <User className="h-4 w-4" />
                 <span className="text-sm whitespace-nowrap font-medium" data-testid="user-name">
                   {(user as any)?.firstName} {(user as any)?.lastName}
@@ -162,7 +162,7 @@ export function Layout({ children }: LayoutProps) {
               </div>
 
               {/* User icon for smaller screens */}
-              <div className="flex md:hidden items-center px-2">
+              <div className="flex md:hidden items-center px-1">
                 <User className="h-4 w-4 text-gray-600" />
               </div>
 
@@ -171,10 +171,10 @@ export function Layout({ children }: LayoutProps) {
                 variant="ghost"
                 size="sm"
                 onClick={handleLogout}
-                className="text-black hover:text-yellow-400 px-2 py-2 flex items-center space-x-2"
+                className="text-black hover:text-yellow-400 px-1 sm:px-2 py-2 flex items-center space-x-1 sm:space-x-2"
                 data-testid="logout-button"
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-3 w-3 sm:h-4 sm:w-4" />
                 <span className="hidden lg:inline">Logout</span>
               </Button>
             </div>
