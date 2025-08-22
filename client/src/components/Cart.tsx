@@ -775,39 +775,39 @@ export function Cart({ className }: CartProps) {
                 </div>
                 <div className="flex flex-col gap-4">
                   {/* Unlock Savings Button */}
-                  <Button 
-                    size="lg" 
-                    className="bg-yellow-400 hover:bg-yellow-500 text-black font-bold w-full py-4 text-base border-0 shadow-md transition-all duration-200" 
-                    data-testid="button-avail-discounts"
-                    onClick={() => setDiscountModalOpen(true)}
-                    disabled={cartItems.length === 0}
-                  >
-                    <div className="text-center">
-                      <div className="font-bold">Unlock Savings</div>
-                      <div className="text-xs opacity-90 font-normal mt-1">Select applicable discounts before finalizing your order</div>
-                    </div>
-                  </Button>
+                  <div className="space-y-2">
+                    <Button 
+                      size="lg" 
+                      className="bg-yellow-400 hover:bg-yellow-500 text-black font-bold w-full py-4 text-base border-0 shadow-md transition-all duration-200" 
+                      data-testid="button-avail-discounts"
+                      onClick={() => setDiscountModalOpen(true)}
+                      disabled={cartItems.length === 0}
+                    >
+                      Unlock Savings
+                    </Button>
+                    <p className="text-sm text-gray-600 text-center">Select applicable discounts before finalizing your order</p>
+                  </div>
                   
                   {/* Special Summer Offer */}
                   {!summerOfferApplied && cartItems.length > 0 && (
                     <div className="space-y-3">
-                      <Button 
-                        size="lg" 
-                        className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-bold w-full py-4 text-base shadow-lg border-0 transition-all duration-200" 
-                        data-testid="button-summer-offer"
-                        onClick={() => {
-                          setSummerOfferApplied(true);
-                          toast({
-                            title: "⭐ Complimentary 5-Year Warranty Activated!",
-                            description: "Exclusive upgrade from 2 years when order is confirmed within 30 days.",
-                          });
-                        }}
-                      >
-                        <div className="text-center">
-                          <div className="font-bold">⭐ Complimentary 5-Year Warranty</div>
-                          <div className="text-xs opacity-90 font-normal mt-1">Exclusive upgrade from 2 years when order is confirmed within 30 days</div>
-                        </div>
-                      </Button>
+                      <div className="space-y-2">
+                        <Button 
+                          size="lg" 
+                          className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-black font-bold w-full py-4 text-base shadow-lg border-0 transition-all duration-200" 
+                          data-testid="button-summer-offer"
+                          onClick={() => {
+                            setSummerOfferApplied(true);
+                            toast({
+                              title: "⭐ Complimentary 5-Year Warranty Activated!",
+                              description: "Exclusive upgrade from 2 years when order is confirmed within 30 days.",
+                            });
+                          }}
+                        >
+                          ⭐ Complimentary 5-Year Warranty
+                        </Button>
+                        <p className="text-sm text-gray-600 text-center">Exclusive upgrade from 2 years when order is confirmed within 30 days</p>
+                      </div>
                       
                     </div>
                   )}
@@ -830,35 +830,28 @@ export function Cart({ className }: CartProps) {
                   )}
                   
                   {/* Generate Order Form Button */}
-                  <Button 
-                    size="lg" 
-                    className="bg-green-600 hover:bg-green-700 text-white font-bold w-full py-4 text-base border-0 shadow-lg transition-all duration-200"
-                    data-testid="button-create-order-form"
-                    onClick={() => {
-                      if (!validateProjectFields()) {
-                        toast({
-                          title: "Project Information Required",
-                          description: "Please fill in all project fields (Company, Location, and Project Description) before creating an order form.",
-                          variant: "destructive",
-                        });
-                        return;
-                      }
-                      setCreateOrderModalOpen(true);
-                    }}
-                    disabled={cartItems.length === 0}
-                  >
-                    {summerOfferApplied ? (
-                      <div className="text-center">
-                        <div className="font-bold">Generate Order Form</div>
-                        <div className="text-xs opacity-90 font-normal mt-1">Lock in your estimate, selected discounts, and warranty upgrade</div>
-                      </div>
-                    ) : (
-                      <div className="text-center">
-                        <div className="font-bold">Generate Order Form</div>
-                        <div className="text-xs opacity-90 font-normal mt-1">Lock in your estimate, selected discounts, and warranty upgrade</div>
-                      </div>
-                    )}
-                  </Button>
+                  <div className="space-y-2">
+                    <Button 
+                      size="lg" 
+                      className="bg-green-600 hover:bg-green-700 text-black font-bold w-full py-4 text-base border-0 shadow-lg transition-all duration-200"
+                      data-testid="button-create-order-form"
+                      onClick={() => {
+                        if (!validateProjectFields()) {
+                          toast({
+                            title: "Project Information Required",
+                            description: "Please fill in all project fields (Company, Location, and Project Description) before creating an order form.",
+                            variant: "destructive",
+                          });
+                          return;
+                        }
+                        setCreateOrderModalOpen(true);
+                      }}
+                      disabled={cartItems.length === 0}
+                    >
+                      Generate Order Form
+                    </Button>
+                    <p className="text-sm text-gray-600 text-center">Lock in your estimate, selected discounts, and warranty upgrade</p>
+                  </div>
                 </div>
               </div>
             </div>
