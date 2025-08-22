@@ -90,11 +90,19 @@ export function LayoutDrawingUpload({
   };
 
   const handleUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    console.log('Upload result:', result);
     if (result.successful && result.successful.length > 0) {
       const uploadedFile = result.successful[0];
-      const fileUrl = (uploadedFile as any).uploadURL || uploadedFile.response?.uploadURL;
+      console.log('Uploaded file:', uploadedFile);
+      
+      // Get the file URL from the upload result
+      const fileUrl = (uploadedFile as any).uploadURL || 
+                     (uploadedFile.response as any)?.uploadURL ||
+                     uploadedFile.uploadURL;
       const fileName = uploadedFile.name || 'Unknown file';
       const fileType = fileName.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image';
+      
+      console.log('File URL:', fileUrl, 'File name:', fileName);
       
       if (fileUrl && fileName) {
         // Create layout drawing record
@@ -105,6 +113,13 @@ export function LayoutDrawingUpload({
           fileName,
           fileUrl,
           fileType,
+        });
+      } else {
+        console.error('Missing file URL or name:', { fileUrl, fileName });
+        toast({
+          title: "Upload Error",
+          description: "Failed to get upload URL. Please try again.",
+          variant: "destructive",
         });
       }
     }

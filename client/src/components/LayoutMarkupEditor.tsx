@@ -68,7 +68,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }) => {
       return apiRequest(`/api/layout-drawings/${drawing?.id}/markups`, "POST", markupData);
     },
-    onSuccess: (newMarkupData) => {
+    onSuccess: (newMarkupData: LayoutMarkup) => {
       queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings", drawing?.id, "markups"] });
       setMarkups([...markups, newMarkupData]);
       setNewMarkup(null);
@@ -90,7 +90,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
   const updateMarkupMutation = useMutation({
     mutationFn: async ({ id, updates }: { id: string; updates: Partial<LayoutMarkup> }) => {
-      return apiRequest(`/api/layout-markups/${id}`, "PUT", updates);
+      return apiRequest(`/api/layout-markups/${id}`, "PUT", updates) as Promise<LayoutMarkup>;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings", drawing?.id, "markups"] });
