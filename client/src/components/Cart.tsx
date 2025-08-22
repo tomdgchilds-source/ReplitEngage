@@ -61,10 +61,18 @@ export function Cart({ className }: CartProps) {
   const [createOrderModalOpen, setCreateOrderModalOpen] = useState(false);
   const [summerOfferApplied, setSummerOfferApplied] = useState(false);
   const [editingQuantity, setEditingQuantity] = useState<{[key: string]: string}>({});
-  const [projectName, setProjectName] = useState<string>(() => {
-    return localStorage.getItem('projectName') || '';
+  const [company, setCompany] = useState<string>(() => {
+    return localStorage.getItem('projectCompany') || '';
   });
-  const [projectNameError, setProjectNameError] = useState<string>('');
+  const [location, setLocation] = useState<string>(() => {
+    return localStorage.getItem('projectLocation') || '';
+  });
+  const [projectDescription, setProjectDescription] = useState<string>(() => {
+    return localStorage.getItem('projectDescription') || '';
+  });
+  const [companyError, setCompanyError] = useState<string>('');
+  const [locationError, setLocationError] = useState<string>('');
+  const [projectDescriptionError, setProjectDescriptionError] = useState<string>('');
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -206,27 +214,55 @@ export function Cart({ className }: CartProps) {
     }
   };
 
-  const handleProjectNameChange = (value: string) => {
-    setProjectName(value);
-    localStorage.setItem('projectName', value);
-    
-    // Clear error if user starts typing
-    if (value.trim() && projectNameError) {
-      setProjectNameError('');
+  const handleCompanyChange = (value: string) => {
+    setCompany(value);
+    localStorage.setItem('projectCompany', value);
+    if (value.trim() && companyError) {
+      setCompanyError('');
     }
   };
 
-  const validateProjectName = () => {
-    if (!projectName.trim()) {
-      setProjectNameError('Project Name is required');
-      return false;
+  const handleLocationChange = (value: string) => {
+    setLocation(value);
+    localStorage.setItem('projectLocation', value);
+    if (value.trim() && locationError) {
+      setLocationError('');
     }
-    if (projectName.trim().length < 10) {
-      setProjectNameError('Please provide more details (minimum 10 characters)');
-      return false;
+  };
+
+  const handleProjectDescriptionChange = (value: string) => {
+    setProjectDescription(value);
+    localStorage.setItem('projectDescription', value);
+    if (value.trim() && projectDescriptionError) {
+      setProjectDescriptionError('');
     }
-    setProjectNameError('');
-    return true;
+  };
+
+  const validateProjectFields = () => {
+    let isValid = true;
+    
+    if (!company.trim()) {
+      setCompanyError('Company name is required');
+      isValid = false;
+    } else {
+      setCompanyError('');
+    }
+    
+    if (!location.trim()) {
+      setLocationError('Location is required');
+      isValid = false;
+    } else {
+      setLocationError('');
+    }
+    
+    if (!projectDescription.trim()) {
+      setProjectDescriptionError('Project description is required');
+      isValid = false;
+    } else {
+      setProjectDescriptionError('');
+    }
+    
+    return isValid;
   };
 
   const getTotalEstimate = () => {
@@ -317,31 +353,89 @@ export function Cart({ className }: CartProps) {
               <Badge variant="destructive" className="text-xs">Required</Badge>
             </div>
             
-            <div className="space-y-2">
-              <Label htmlFor="project-name" className="text-sm font-medium text-blue-800">
-                Project Name *
-              </Label>
-              <Textarea
-                id="project-name"
-                placeholder="Please include: Company name, site location, and application type (e.g., ACME Corp - Dubai Warehouse - Pedestrian Segregation & Racking Protection)"
-                value={projectName}
-                onChange={(e) => handleProjectNameChange(e.target.value)}
-                onBlur={validateProjectName}
-                className={`min-h-[80px] resize-none ${projectNameError ? 'border-red-300 focus:border-red-500' : 'border-blue-200 focus:border-blue-500'}`}
-                data-testid="textarea-project-name"
-                rows={3}
-              />
-              {projectNameError && (
-                <div className="flex items-center gap-1 text-red-600 text-sm">
-                  <AlertCircle className="h-4 w-4" />
-                  <span>{projectNameError}</span>
-                </div>
-              )}
-              <p className="text-xs text-blue-600">
-                Help us identify your project by including company name, site location, and application type 
-                (e.g., pedestrian segregation, racking protection, loading bay protection, etc.)
-              </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Company Field */}
+              <div className="space-y-2">
+                <Label htmlFor="company-name" className="text-sm font-medium text-blue-800">
+                  Company *
+                </Label>
+                <Input
+                  id="company-name"
+                  placeholder="e.g., ACME Corp"
+                  value={company}
+                  onChange={(e) => handleCompanyChange(e.target.value)}
+                  onBlur={() => {
+                    if (!company.trim()) {
+                      setCompanyError('Company name is required');
+                    }
+                  }}
+                  className={companyError ? 'border-red-300 focus:border-red-500' : 'border-blue-200 focus:border-blue-500'}
+                  data-testid="input-company-name"
+                />
+                {companyError && (
+                  <div className="flex items-center gap-1 text-red-600 text-sm">
+                    <AlertCircle className="h-4 w-4" />
+                    <span>{companyError}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Location Field */}
+              <div className="space-y-2">
+                <Label htmlFor="project-location" className="text-sm font-medium text-blue-800">
+                  Location *
+                </Label>
+                <Input
+                  id="project-location"
+                  placeholder="e.g., Dubai Warehouse"
+                  value={location}
+                  onChange={(e) => handleLocationChange(e.target.value)}
+                  onBlur={() => {
+                    if (!location.trim()) {
+                      setLocationError('Location is required');
+                    }
+                  }}
+                  className={locationError ? 'border-red-300 focus:border-red-500' : 'border-blue-200 focus:border-blue-500'}
+                  data-testid="input-project-location"
+                />
+                {locationError && (
+                  <div className="flex items-center gap-1 text-red-600 text-sm">
+                    <AlertCircle className="h-4 w-4" />
+                    <span>{locationError}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Project Description Field */}
+              <div className="space-y-2">
+                <Label htmlFor="project-description" className="text-sm font-medium text-blue-800">
+                  Project Description *
+                </Label>
+                <Input
+                  id="project-description"
+                  placeholder="e.g., Pedestrian Segregation"
+                  value={projectDescription}
+                  onChange={(e) => handleProjectDescriptionChange(e.target.value)}
+                  onBlur={() => {
+                    if (!projectDescription.trim()) {
+                      setProjectDescriptionError('Project description is required');
+                    }
+                  }}
+                  className={projectDescriptionError ? 'border-red-300 focus:border-red-500' : 'border-blue-200 focus:border-blue-500'}
+                  data-testid="input-project-description"
+                />
+                {projectDescriptionError && (
+                  <div className="flex items-center gap-1 text-red-600 text-sm">
+                    <AlertCircle className="h-4 w-4" />
+                    <span>{projectDescriptionError}</span>
+                  </div>
+                )}
+              </div>
             </div>
+            <p className="text-xs text-blue-600 mt-2">
+              Please provide your company name, project location, and description of the application 
+              (e.g., pedestrian segregation, racking protection, loading bay protection, etc.)
+            </p>
           </div>
         )}
 
@@ -751,10 +845,10 @@ export function Cart({ className }: CartProps) {
                     }`}
                     data-testid="button-create-order-form"
                     onClick={() => {
-                      if (!validateProjectName()) {
+                      if (!validateProjectFields()) {
                         toast({
-                          title: "Project Name Required",
-                          description: "Please provide a project name including company, location, and application type before creating an order form.",
+                          title: "Project Information Required",
+                          description: "Please fill in all project fields (Company, Location, and Project Description) before creating an order form.",
                           variant: "destructive",
                         });
                         return;
