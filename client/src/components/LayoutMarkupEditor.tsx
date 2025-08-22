@@ -295,14 +295,48 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
   };
 
+  // Function to constrain image position to prevent it from going completely off screen
+  const constrainPosition = (newX: number, newY: number, currentScale: number) => {
+    if (!containerRef.current) return { x: newX, y: newY };
+
+    const containerRect = containerRef.current.getBoundingClientRect();
+    const containerWidth = containerRect.width;
+    const containerHeight = containerRect.height;
+
+    // Calculate scaled content dimensions (assuming content fills container initially)
+    const scaledWidth = containerWidth * currentScale;
+    const scaledHeight = containerHeight * currentScale;
+
+    // Define minimum visible area (20% of content should remain visible)
+    const minVisible = 0.2;
+    const minVisibleWidth = scaledWidth * minVisible;
+    const minVisibleHeight = scaledHeight * minVisible;
+
+    // Calculate boundaries
+    const maxX = containerWidth - minVisibleWidth;
+    const minX = -(scaledWidth - minVisibleWidth);
+    const maxY = containerHeight - minVisibleHeight;
+    const minY = -(scaledHeight - minVisibleHeight);
+
+    return {
+      x: Math.max(minX, Math.min(maxX, newX)),
+      y: Math.max(minY, Math.min(maxY, newY))
+    };
+  };
+
   const handleMouseMove = (event: React.MouseEvent) => {
     if (!isDragging) return;
     
-    // Update position during drag
-    setImagePosition({
+    // Calculate new position
+    const newPosition = {
       x: event.clientX - dragStart.x,
       y: event.clientY - dragStart.y,
-    });
+    };
+
+    // Apply boundary constraints
+    const currentScale = isImageFile ? zoomLevel : pdfScale;
+    const constrainedPosition = constrainPosition(newPosition.x, newPosition.y, currentScale);
+    setImagePosition(constrainedPosition);
   };
 
   const handleTouchMove = (event: React.TouchEvent) => {
@@ -311,10 +345,15 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     if (event.touches.length === 1 && isDragging && !isPinching) {
       // Single touch drag
       const touch = event.touches[0];
-      setImagePosition({
+      const newPosition = {
         x: touch.clientX - dragStart.x,
         y: touch.clientY - dragStart.y,
-      });
+      };
+
+      // Apply boundary constraints
+      const currentScale = isImageFile ? zoomLevel : pdfScale;
+      const constrainedPosition = constrainPosition(newPosition.x, newPosition.y, currentScale);
+      setImagePosition(constrainedPosition);
     } else if (event.touches.length === 2 && isPinching && containerRef.current) {
       // Two finger pinch zoom
       const distance = getDistance(event.touches[0], event.touches[1]);
@@ -341,10 +380,14 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             // Calculate new position to keep the same unscaled point at pinch center
             // screen_point = unscaled_point * new_scale + new_position
             // new_position = screen_point - unscaled_point * new_scale
-            setImagePosition({
+            const newPosition = {
               x: pinchCenterX - (unscaledX * newZoom),
               y: pinchCenterY - (unscaledY * newZoom)
-            });
+            };
+
+            // Apply boundary constraints
+            const constrainedPosition = constrainPosition(newPosition.x, newPosition.y, newZoom);
+            setImagePosition(constrainedPosition);
             setZoomLevel(newZoom);
           }
         } else {
@@ -354,10 +397,14 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             const unscaledX = (pinchCenterX - imagePosition.x) / pdfScale;
             const unscaledY = (pinchCenterY - imagePosition.y) / pdfScale;
             
-            setImagePosition({
+            const newPosition = {
               x: pinchCenterX - (unscaledX * newScale),
               y: pinchCenterY - (unscaledY * newScale)
-            });
+            };
+
+            // Apply boundary constraints
+            const constrainedPosition = constrainPosition(newPosition.x, newPosition.y, newScale);
+            setImagePosition(constrainedPosition);
             setPdfScale(newScale);
           }
         }
