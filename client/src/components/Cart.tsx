@@ -7,7 +7,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator, Gift, Calendar, Star, Building, AlertCircle, CheckCircle2, Check, X } from "lucide-react";
+import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator, Gift, Calendar, Star, Building, AlertCircle, CheckCircle2, Check, X, Search, Headphones, GraduationCap, ShieldCheck, Clock, DollarSign, Info } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
@@ -774,7 +774,7 @@ export function Cart({ className }: CartProps) {
                 <div className="grid grid-cols-3 gap-3">
                   {serviceOptions
                     .sort((a, b) => {
-                      const order = { 'SERVICE_ESSENTIAL': 1, 'SERVICE_ENHANCED': 2, 'SERVICE_ELITE': 3 };
+                      const order: Record<string, number> = { 'SERVICE_ESSENTIAL': 1, 'SERVICE_ENHANCED': 2, 'SERVICE_ELITE': 3 };
                       return (order[a.id] || 999) - (order[b.id] || 999);
                     })
                     .map((option) => {
@@ -913,121 +913,191 @@ export function Cart({ className }: CartProps) {
               </TooltipProvider>
 
               {/* Feature Comparison Table */}
-              <div className="mt-4 overflow-x-auto">
+              <div className="mt-4">
                 <div className="text-xs font-medium text-gray-700 mb-2 text-center">
                   Service Package Comparison
                 </div>
-                <table className="w-full text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b">
-                      <th className="text-left py-1.5 px-2 font-medium text-gray-700 text-xs w-1/4">Features</th>
-                      <th className="text-center py-1.5 px-2 font-medium text-green-700 text-xs w-1/4">
-                        <div className="flex items-center justify-center gap-1">
-                          <Shield className="h-3 w-3" />
-                          Essential
-                        </div>
-                      </th>
-                      <th className="text-center py-1.5 px-2 font-medium text-blue-700 text-xs w-1/4">
-                        <div className="flex items-center justify-center gap-1">
-                          <CheckCircle2 className="h-3 w-3" />
-                          Enhanced
-                        </div>
-                      </th>
-                      <th className="text-center py-1.5 px-2 font-medium text-purple-700 text-xs w-1/4">
-                        <div className="flex items-center justify-center gap-1">
-                          <Star className="h-3 w-3" />
-                          Elite
-                        </div>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    <tr className="hover:bg-gray-25">
-                      <td className="py-1.5 px-2 text-gray-700 text-xs w-1/4">Annual Inspection</td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <Check className="h-3 w-3 text-green-600 mx-auto" />
-                      </td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <Check className="h-3 w-3 text-green-600 mx-auto" />
-                      </td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <Check className="h-3 w-3 text-green-600 mx-auto" />
-                      </td>
-                    </tr>
-                    <tr className="hover:bg-gray-25">
-                      <td className="py-1.5 px-2 text-gray-700 text-xs w-1/4">Technical Support</td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <span className="text-xs text-gray-500">Basic</span>
-                      </td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <span className="text-xs text-blue-600 font-medium">Priority</span>
-                      </td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <span className="text-xs text-purple-600 font-medium">Dedicated</span>
-                      </td>
-                    </tr>
-                    <tr className="hover:bg-gray-25">
-                      <td className="py-1.5 px-2 text-gray-700 text-xs w-1/4">Maintenance</td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <X className="h-3 w-3 text-gray-400 mx-auto" />
-                      </td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <span className="text-xs text-blue-600 font-medium">Bi-annual</span>
-                      </td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <span className="text-xs text-purple-600 font-medium">Quarterly</span>
-                      </td>
-                    </tr>
-                    <tr className="hover:bg-gray-25">
-                      <td className="py-1.5 px-2 text-gray-700 text-xs w-1/4">Training</td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <X className="h-3 w-3 text-gray-400 mx-auto" />
-                      </td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <Check className="h-3 w-3 text-green-600 mx-auto" />
-                      </td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <Check className="h-3 w-3 text-green-600 mx-auto" />
-                      </td>
-                    </tr>
-                    <tr className="hover:bg-gray-25">
-                      <td className="py-1.5 px-2 text-gray-700 text-xs w-1/4">Warranty</td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <X className="h-3 w-3 text-gray-400 mx-auto" />
-                      </td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <span className="text-xs text-blue-600 font-medium">+1yr</span>
-                      </td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <span className="text-xs text-purple-600 font-medium">+2yrs</span>
-                      </td>
-                    </tr>
-                    <tr className="hover:bg-gray-25">
-                      <td className="py-1.5 px-2 text-gray-700 text-xs w-1/4">Response Time</td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <span className="text-xs text-gray-500">Standard</span>
-                      </td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <span className="text-xs text-blue-600 font-medium">Priority</span>
-                      </td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <span className="text-xs text-purple-600 font-medium">48-72h</span>
-                      </td>
-                    </tr>
-                    <tr className="bg-gray-50">
-                      <td className="py-1.5 px-2 text-gray-800 text-xs font-medium w-1/4">Annual Cost</td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <Badge className="bg-green-100 text-green-800 text-xs px-1.5 py-0.5">Free</Badge>
-                      </td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <Badge className="bg-orange-100 text-orange-800 text-xs px-1.5 py-0.5">5%</Badge>
-                      </td>
-                      <td className="text-center py-1.5 px-2 w-1/4">
-                        <Badge className="bg-orange-100 text-orange-800 text-xs px-1.5 py-0.5">10%</Badge>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                <div className="overflow-hidden border rounded-md">
+                  <table className="w-full text-xs border-collapse">
+                    <thead>
+                      <tr className="border-b bg-gray-50">
+                        <th className="text-center py-2 px-1 font-medium text-gray-700 w-1/4">
+                          <Info className="h-3 w-3 mx-auto" />
+                        </th>
+                        <th className="text-center py-2 px-1 font-medium text-green-700 w-1/4">
+                          <Shield className="h-4 w-4 mx-auto" />
+                        </th>
+                        <th className="text-center py-2 px-1 font-medium text-blue-700 w-1/4">
+                          <CheckCircle2 className="h-4 w-4 mx-auto" />
+                        </th>
+                        <th className="text-center py-2 px-1 font-medium text-purple-700 w-1/4">
+                          <Star className="h-4 w-4 mx-auto" />
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <tr className="hover:bg-gray-25">
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <Search className="h-4 w-4 text-gray-600 mx-auto" />
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <Check className="h-4 w-4 text-green-600 mx-auto" />
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <Check className="h-4 w-4 text-green-600 mx-auto" />
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <Check className="h-4 w-4 text-green-600 mx-auto" />
+                            </td>
+                          </tr>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Annual Inspection</p>
+                        </TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <tr className="hover:bg-gray-25">
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <Headphones className="h-4 w-4 text-gray-600 mx-auto" />
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <div className="w-2 h-2 bg-gray-400 rounded-full mx-auto"></div>
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <div className="w-2 h-2 bg-blue-500 rounded-full mx-auto"></div>
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <div className="w-2 h-2 bg-purple-500 rounded-full mx-auto"></div>
+                            </td>
+                          </tr>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Technical Support</p>
+                        </TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <tr className="hover:bg-gray-25">
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <Wrench className="h-4 w-4 text-gray-600 mx-auto" />
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <X className="h-4 w-4 text-gray-400 mx-auto" />
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <div className="flex justify-center">
+                                <div className="flex gap-0.5">
+                                  <div className="w-1 h-1 bg-blue-500 rounded-full"></div>
+                                  <div className="w-1 h-1 bg-blue-500 rounded-full"></div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <div className="flex justify-center">
+                                <div className="flex gap-0.5">
+                                  <div className="w-1 h-1 bg-purple-500 rounded-full"></div>
+                                  <div className="w-1 h-1 bg-purple-500 rounded-full"></div>
+                                  <div className="w-1 h-1 bg-purple-500 rounded-full"></div>
+                                  <div className="w-1 h-1 bg-purple-500 rounded-full"></div>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Maintenance (Bi-annual vs Quarterly)</p>
+                        </TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <tr className="hover:bg-gray-25">
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <GraduationCap className="h-4 w-4 text-gray-600 mx-auto" />
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <X className="h-4 w-4 text-gray-400 mx-auto" />
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <Check className="h-4 w-4 text-green-600 mx-auto" />
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <Check className="h-4 w-4 text-green-600 mx-auto" />
+                            </td>
+                          </tr>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Training Sessions</p>
+                        </TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <tr className="hover:bg-gray-25">
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <ShieldCheck className="h-4 w-4 text-gray-600 mx-auto" />
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <X className="h-4 w-4 text-gray-400 mx-auto" />
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <div className="text-xs text-blue-600 font-bold">+1</div>
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <div className="text-xs text-purple-600 font-bold">+2</div>
+                            </td>
+                          </tr>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Extended Warranty (+1yr vs +2yrs)</p>
+                        </TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <tr className="hover:bg-gray-25">
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <Clock className="h-4 w-4 text-gray-600 mx-auto" />
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <div className="w-2 h-2 bg-gray-400 rounded-full mx-auto"></div>
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <div className="w-2 h-2 bg-blue-500 rounded-full mx-auto"></div>
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <div className="text-xs text-purple-600 font-bold">48h</div>
+                            </td>
+                          </tr>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Response Time (Standard vs Priority vs 48-72h)</p>
+                        </TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <tr className="bg-gray-50 border-t-2">
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <DollarSign className="h-4 w-4 text-gray-800 mx-auto" />
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <Badge className="bg-green-100 text-green-800 text-xs px-1.5 py-0.5">Free</Badge>
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <Badge className="bg-orange-100 text-orange-800 text-xs px-1.5 py-0.5">5%</Badge>
+                            </td>
+                            <td className="text-center py-2 px-1 w-1/4">
+                              <Badge className="bg-orange-100 text-orange-800 text-xs px-1.5 py-0.5">10%</Badge>
+                            </td>
+                          </tr>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>Annual Cost</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </tbody>
+                  </table>
+                </div>
                 
                 {/* Value Progression Indicator */}
                 <div className="mt-2 flex items-center justify-center gap-3 text-xs text-gray-500">
