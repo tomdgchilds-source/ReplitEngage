@@ -4,7 +4,9 @@ import Uppy from "@uppy/core";
 import { DashboardModal } from "@uppy/react";
 import "@uppy/core/dist/style.min.css";
 import "@uppy/dashboard/dist/style.min.css";
+import "@uppy/webcam/dist/style.min.css";
 import AwsS3 from "@uppy/aws-s3";
+import Webcam from "@uppy/webcam";
 import type { UploadResult } from "@uppy/core";
 import { Button } from "@/components/ui/button";
 
@@ -68,6 +70,16 @@ export function ObjectUploader({
       },
       autoProceed: false,
     })
+      .use(Webcam, {
+        showVideoSourceDropdown: true,
+        showRecordingLength: false,
+        mirror: false,
+        videoConstraints: {
+          facingMode: 'environment', // Use back camera by default on mobile
+          width: { min: 640, ideal: 1280, max: 1920 },
+          height: { min: 480, ideal: 720, max: 1080 }
+        }
+      })
       .use(AwsS3, {
         shouldUseMultipart: false,
         getUploadParameters: onGetUploadParameters,
@@ -89,6 +101,16 @@ export function ObjectUploader({
         open={showModal}
         onRequestClose={() => setShowModal(false)}
         proudlyDisplayPoweredByUppy={false}
+        showLinkToFileUploadResult={false}
+        showProgressDetails={true}
+        hideUploadButton={false}
+        hideRetryButton={false}
+        hidePauseResumeButton={false}
+        hideCancelButton={false}
+        showRemoveButtonAfterComplete={false}
+        showSelectedFiles={true}
+        waitForThumbnailsBeforeUpload={false}
+        plugins={['Webcam']}
       />
     </div>
   );
