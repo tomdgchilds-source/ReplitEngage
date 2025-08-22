@@ -34,7 +34,7 @@ import {
 } from "lucide-react";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface OrderFormData {
   id: string;
@@ -103,6 +103,8 @@ export function OrderForm() {
       return apiRequest(`/api/orders/${id}/sign`, "POST", signatureData);
     },
     onSuccess: () => {
+      // Invalidate and refetch the order data to show updated signature
+      queryClient.invalidateQueries({ queryKey: ["/api/orders", id] });
       toast({
         title: "Signature Added",
         description: "Your signature has been recorded successfully",
@@ -778,13 +780,35 @@ export function OrderForm() {
               </div>
               
               {orderData.technicalSignature?.signed ? (
-                <div className="bg-green-50 border border-green-200 rounded p-3">
-                  <p className="text-green-800 font-medium">
-                    Signed by: {orderData.technicalSignature.signature}
-                  </p>
-                  <p className="text-sm text-green-600">
-                    Date: {new Date(orderData.technicalSignature.signedAt).toLocaleString()}
-                  </p>
+                <div className="bg-green-50 border border-green-200 rounded p-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-green-600" />
+                      <span className="text-green-800 font-medium">Technical Approval Completed</span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <Label className="text-green-700 font-medium">Signed by:</Label>
+                        <p className="text-green-900 font-medium">{orderData.technicalSignature.signature}</p>
+                      </div>
+                      {orderData.technicalSignature.signerJobTitle && (
+                        <div>
+                          <Label className="text-green-700 font-medium">Job Position:</Label>
+                          <p className="text-green-900">{orderData.technicalSignature.signerJobTitle}</p>
+                        </div>
+                      )}
+                      {orderData.technicalSignature.signerMobile && (
+                        <div>
+                          <Label className="text-green-700 font-medium">Mobile Number:</Label>
+                          <p className="text-green-900">{orderData.technicalSignature.signerMobile}</p>
+                        </div>
+                      )}
+                      <div>
+                        <Label className="text-green-700 font-medium">Date & Time:</Label>
+                        <p className="text-green-900">{new Date(orderData.technicalSignature.signedAt).toLocaleString()}</p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -849,13 +873,35 @@ export function OrderForm() {
               </div>
               
               {orderData.commercialSignature?.signed ? (
-                <div className="bg-green-50 border border-green-200 rounded p-3">
-                  <p className="text-green-800 font-medium">
-                    Signed by: {orderData.commercialSignature.signature}
-                  </p>
-                  <p className="text-sm text-green-600">
-                    Date: {new Date(orderData.commercialSignature.signedAt).toLocaleString()}
-                  </p>
+                <div className="bg-green-50 border border-green-200 rounded p-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle className="h-4 w-4 text-green-600" />
+                      <span className="text-green-800 font-medium">Commercial Approval Completed</span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <Label className="text-green-700 font-medium">Signed by:</Label>
+                        <p className="text-green-900 font-medium">{orderData.commercialSignature.signature}</p>
+                      </div>
+                      {orderData.commercialSignature.signerJobTitle && (
+                        <div>
+                          <Label className="text-green-700 font-medium">Job Position:</Label>
+                          <p className="text-green-900">{orderData.commercialSignature.signerJobTitle}</p>
+                        </div>
+                      )}
+                      {orderData.commercialSignature.signerMobile && (
+                        <div>
+                          <Label className="text-green-700 font-medium">Mobile Number:</Label>
+                          <p className="text-green-900">{orderData.commercialSignature.signerMobile}</p>
+                        </div>
+                      )}
+                      <div>
+                        <Label className="text-green-700 font-medium">Date & Time:</Label>
+                        <p className="text-green-900">{new Date(orderData.commercialSignature.signedAt).toLocaleString()}</p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <div className="space-y-3">
