@@ -46,7 +46,7 @@ export function VehicleImpactCalculator() {
 
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [savedCalculationId, setSavedCalculationId] = useState<string | null>(null);
-  const [operationalZoneImageUrl, setOperationalZoneImageUrl] = useState<string | null>(null);
+  const [operationalZoneImageUrls, setOperationalZoneImageUrls] = useState<string[]>([]);
 
   // Fetch product recommendations when calculation is complete
   const { data: recommendations, isLoading: loadingRecommendations } = useQuery({
@@ -86,27 +86,34 @@ export function VehicleImpactCalculator() {
 
   const handlePhotoUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
     if (result.successful && result.successful.length > 0) {
-      const uploadedFile = result.successful[0];
-      const imageURL = uploadedFile.uploadURL;
+      const newImageUrls: string[] = [];
       
-      try {
-        // Set ACL policy for the uploaded image
-        const response = await apiRequest("PUT", "/api/operational-zone-images", {
-          imageURL: imageURL,
-        });
-        const data = await response.json();
+      // Process all uploaded files
+      for (const uploadedFile of result.successful) {
+        const imageURL = uploadedFile.uploadURL;
         
-        setOperationalZoneImageUrl(data.objectPath);
+        try {
+          // Set ACL policy for the uploaded image
+          const response = await apiRequest("PUT", "/api/operational-zone-images", {
+            imageURL: imageURL,
+          });
+          const data = await response.json();
+          newImageUrls.push(data.objectPath);
+        } catch (error) {
+          console.error("Error setting image ACL:", error);
+          toast({
+            title: "Upload Error",
+            description: "Failed to process one or more uploaded images",
+            variant: "destructive",
+          });
+        }
+      }
+      
+      if (newImageUrls.length > 0) {
+        setOperationalZoneImageUrls(prev => [...prev, ...newImageUrls]);
         toast({
-          title: "Photo Uploaded",
-          description: "Operational zone photo has been attached to this calculation",
-        });
-      } catch (error) {
-        console.error("Error setting image ACL:", error);
-        toast({
-          title: "Upload Error",
-          description: "Failed to process uploaded image",
-          variant: "destructive",
+          title: "Photos Uploaded",
+          description: `${newImageUrls.length} operational zone photo(s) have been attached to this calculation`,
         });
       }
     }
@@ -163,7 +170,7 @@ export function VehicleImpactCalculator() {
     // Save calculation for logged-in users
     saveCalculation.mutate({
       operatingZone: operatingZone,
-      operationalZoneImageUrl: operationalZoneImageUrl,
+      operationalZoneImageUrl: operationalZoneImageUrls.join(','), // Store multiple URLs as comma-separated string
       vehicleMass: vehicleMassNum.toString(),
       loadMass: loadMassNum.toString(),
       speed: speedNum.toString(),
@@ -245,37 +252,49 @@ export function VehicleImpactCalculator() {
                 Operational Zone Photo (Optional)
               </Label>
               <div className="mt-2">
-                {operationalZoneImageUrl ? (
+                {operationalZoneImageUrls.length > 0 ? (
                   <div className="space-y-3">
-                    <div className="relative inline-block">
-                      <img 
-                        src={operationalZoneImageUrl} 
-                        alt="Operational Zone" 
-                        className="w-32 h-24 object-cover rounded-lg border border-gray-300 shadow-sm"
-                        onError={(e) => {
-                          console.error("Error loading image:", operationalZoneImageUrl);
-                          (e.target as HTMLImageElement).style.display = 'none';
-                        }}
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setOperationalZoneImageUrl(null)}
-                        className="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-sm"
-                        title="Remove photo"
-                      >
-                        ×
-                      </Button>
+                    <div className="flex flex-wrap gap-2">
+                      {operationalZoneImageUrls.map((imageUrl, index) => (
+                        <div key={index} className="relative inline-block">
+                          <img 
+                            src={imageUrl} 
+                            alt={`Operational Zone ${index + 1}`} 
+                            className="w-24 h-20 object-cover rounded-lg border border-gray-300 shadow-sm"
+                            onError={(e) => {
+                              console.error("Error loading image:", imageUrl);
+                              (e.target as HTMLImageElement).style.display = 'none';
+                            }}
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              setOperationalZoneImageUrls(prev => 
+                                prev.filter((_, i) => i !== index)
+                              );
+                            }}
+                            className="absolute -top-1 -right-1 h-5 w-5 p-0 rounded-full bg-red-500 hover:bg-red-600 text-white shadow-sm text-xs"
+                            title="Remove photo"
+                          >
+                            ×
+                          </Button>
+                        </div>
+                      ))}
                     </div>
                     <div className="flex items-center gap-2 text-sm text-green-800">
                       <Image className="h-4 w-4 text-green-600" />
-                      <span className="font-medium">Operational zone photo attached</span>
+                      <span className="font-medium">
+                        {operationalZoneImageUrls.length} operational zone photo{operationalZoneImageUrls.length > 1 ? 's' : ''} attached
+                      </span>
                     </div>
                   </div>
-                ) : (
+                ) : null}
+                
+                <div className={operationalZoneImageUrls.length > 0 ? "mt-3" : ""}>
                   <ObjectUploader
-                    maxNumberOfFiles={1}
+                    maxNumberOfFiles={5}
                     maxFileSize={10485760}
                     onGetUploadParameters={handleGetUploadParameters}
                     onComplete={handlePhotoUploadComplete}
@@ -283,12 +302,16 @@ export function VehicleImpactCalculator() {
                   >
                     <div className="flex items-center gap-2 text-gray-600">
                       <Camera className="h-4 w-4" />
-                      <span>Add Photo of Operational Zone</span>
+                      <span>
+                        {operationalZoneImageUrls.length > 0 
+                          ? "Add More Photos" 
+                          : "Add Photos of Operational Zone"
+                        }
+                      </span>
                     </div>
                   </ObjectUploader>
-                )}
-              </div>
-              <p className="text-sm text-gray-500 mt-1">Upload a photo to document the operational zone for this calculation</p>
+                </div>
+              <p className="text-sm text-gray-500 mt-1">Upload photos to document the operational zone for this calculation (up to 5 photos)</p>
             </div>
 
             <div>
