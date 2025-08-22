@@ -20,13 +20,19 @@ import { isUnauthorizedError } from "../lib/authUtils";
 import { Cart } from "@/components/Cart";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import { QuoteListModal } from "@/components/QuoteListModal";
+import { OrderListModal } from "@/components/OrderListModal";
 import type { Order, QuoteRequest } from "@shared/schema";
 
 export default function Dashboard() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const { toast } = useToast();
+  // Simple currency formatter
+  const formatCurrencyValue = (amount: number, currency: string = 'AED') => {
+    return `${amount.toLocaleString()} ${currency}`;
+  };
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [quoteListModalOpen, setQuoteListModalOpen] = useState(false);
+  const [orderListModalOpen, setOrderListModalOpen] = useState(false);
   const [, setLocation] = useLocation();
 
   // Redirect to login if not authenticated
@@ -101,10 +107,13 @@ export default function Dashboard() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'delivered':
+      case 'fulfilled':
         return 'bg-green-500 text-white';
-      case 'shipped':
+      case 'installation_in_progress':
         return 'bg-blue-500 text-white';
+      case 'shipped':
+        return 'bg-blue-400 text-white';
+      case 'submitted_for_review':
       case 'processing':
         return 'bg-yellow-400 text-black';
       case 'pending':
@@ -191,43 +200,48 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* 3. Recent Order Form Requests */}
-        {Array.isArray(quoteRequests) && quoteRequests.length > 0 && (
+        {/* 3. Submitted Order Form Requests */}
+        {Array.isArray(orders) && orders.length > 0 && (
           <Card className="mb-6">
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <FileText className="h-5 w-5" />
-                  Recent Order Form Requests
+                  Submitted Order Form Requests
                 </div>
                 <Button 
                   variant="outline" 
                   size="sm"
-                  onClick={() => setQuoteListModalOpen(true)}
-                  data-testid="button-view-all-quotes"
+                  onClick={() => setOrderListModalOpen(true)}
+                  data-testid="button-view-all-orders"
                 >
-                  View All ({(quoteStats as any)?.total || 0})
+                  View All ({Array.isArray(orders) ? orders.length : 0})
                 </Button>
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="max-h-64 overflow-y-auto space-y-3">
-                {(Array.isArray(quoteRequests) ? quoteRequests : []).slice(0, 3).map((quote: any) => (
-                  <div key={quote.id} className="flex items-center justify-between p-3 border rounded-lg">
+                {(Array.isArray(orders) ? orders : []).slice(0, 3).map((order: any) => (
+                  <div key={order.id} className="flex items-center justify-between p-3 border rounded-lg">
                     <div className="flex-1">
                       <p className="font-semibold text-black">
-                        {quote.productName}
+                        Order #{order.orderNumber}
                       </p>
                       <p className="text-sm text-gray-600">
-                        Quantity: {quote.quantity} • Method: {quote.requestMethod}
+                        Total Value: {formatCurrencyValue(parseFloat(order.totalAmount), order.currency)}
                       </p>
                       <p className="text-xs text-gray-500">
-                        {quote.createdAt ? new Date(quote.createdAt).toLocaleDateString() : 'N/A'}
+                        Submitted: {order.orderDate ? new Date(order.orderDate).toLocaleString() : 'N/A'}
                       </p>
                     </div>
-                    <Badge variant="secondary">
-                      {quote.requestMethod === 'whatsapp' ? 'WhatsApp' : 'Email'}
-                    </Badge>
+                    <div className="flex flex-col items-end gap-1">
+                      <Badge className={getStatusColor(order.status)}>
+                        {order.status.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
+                      </Badge>
+                      <Button variant="outline" size="sm" asChild>
+                        <Link href={`/orders/${order.id}`}>View</Link>
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -300,6 +314,12 @@ export default function Dashboard() {
       <QuoteListModal
         isOpen={quoteListModalOpen}
         onClose={() => setQuoteListModalOpen(false)}
+      />
+
+      {/* Order List Modal */}
+      <OrderListModal
+        isOpen={orderListModalOpen}
+        onClose={() => setOrderListModalOpen(false)}
       />
     </div>
   );
