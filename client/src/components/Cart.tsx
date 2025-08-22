@@ -3,10 +3,11 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator, Gift, Calendar, Star, Building, AlertCircle } from "lucide-react";
+import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator, Gift, Calendar, Star, Building, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
@@ -750,34 +751,161 @@ export function Cart({ className }: CartProps) {
 
             <Separator />
 
-            {/* Service Care Package Selection */}
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
+            {/* Service Care Package Selection - Horizontal Layout */}
+            <div className="bg-white border rounded-lg p-4">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-semibold text-gray-800 flex items-center gap-2">
                   <Shield className="h-5 w-5 text-blue-600" />
-                  <div>
-                    <h3 className="font-semibold text-blue-900">Service Care Package</h3>
-                    <p className="text-sm text-blue-700">
-                      {userServiceSelection?.serviceOptionId 
-                        ? (() => {
-                            const selectedOption = serviceOptions.find(opt => opt.id === userServiceSelection.serviceOptionId);
-                            return selectedOption ? `${selectedOption.title} - ${selectedOption.value}` : "Essential Care - Included";
-                          })()
-                        : "Essential Care - Included"}
-                    </p>
-                  </div>
-                </div>
+                  Service Care Package
+                </h3>
                 <Button 
-                  variant="outline" 
+                  variant="ghost" 
                   size="sm"
                   onClick={() => setServiceCareModalOpen(true)}
-                  className="border-blue-300 text-blue-700 hover:bg-blue-100"
-                  data-testid="button-change-service"
+                  className="text-blue-600 hover:bg-blue-50"
+                  data-testid="button-view-service-details"
                 >
                   <Settings className="h-4 w-4 mr-1" />
-                  Change
+                  View Details
                 </Button>
               </div>
+              
+              <TooltipProvider>
+                <div className="grid grid-cols-3 gap-3">
+                  {serviceOptions.map((option) => {
+                    const isSelected = userServiceSelection?.serviceOptionId === option.id || 
+                                     (!userServiceSelection?.serviceOptionId && option.id === "SERVICE_ESSENTIAL");
+                    
+                    const getServiceIcon = (serviceId: string) => {
+                      switch (serviceId) {
+                        case "SERVICE_ESSENTIAL":
+                          return <Shield className="h-5 w-5" />;
+                        case "SERVICE_ENHANCED":
+                          return <CheckCircle2 className="h-5 w-5" />;
+                        case "SERVICE_ELITE":
+                          return <Star className="h-5 w-5" />;
+                        default:
+                          return <Settings className="h-5 w-5" />;
+                      }
+                    };
+
+                    const getServiceColor = (serviceId: string) => {
+                      switch (serviceId) {
+                        case "SERVICE_ESSENTIAL":
+                          return isSelected ? "border-green-500 bg-green-50" : "border-green-300 hover:border-green-400";
+                        case "SERVICE_ENHANCED":
+                          return isSelected ? "border-blue-500 bg-blue-50" : "border-blue-300 hover:border-blue-400";
+                        case "SERVICE_ELITE":
+                          return isSelected ? "border-purple-500 bg-purple-50" : "border-purple-300 hover:border-purple-400";
+                        default:
+                          return "border-gray-300 hover:border-gray-400";
+                      }
+                    };
+
+                    const getIconColor = (serviceId: string) => {
+                      switch (serviceId) {
+                        case "SERVICE_ESSENTIAL":
+                          return isSelected ? "text-green-700" : "text-green-600";
+                        case "SERVICE_ENHANCED":
+                          return isSelected ? "text-blue-700" : "text-blue-600";
+                        case "SERVICE_ELITE":
+                          return isSelected ? "text-purple-700" : "text-purple-600";
+                        default:
+                          return "text-gray-600";
+                      }
+                    };
+
+                    const getDetailedDescription = (serviceId: string) => {
+                      switch (serviceId) {
+                        case "SERVICE_ESSENTIAL":
+                          return "• Annual inspection included\n• Basic technical support\n• Compliance reporting\n• No additional cost";
+                        case "SERVICE_ENHANCED":
+                          return "• Bi-annual maintenance visits\n• Staff training sessions\n• Priority repair service\n• 1 year extended warranty\n• Preferential parts pricing";
+                        case "SERVICE_ELITE":
+                          return "• Quarterly inspections\n• Unlimited call-outs\n• 48-72h response time\n• 2 year extended warranty\n• Showcase recognition\n• Dedicated account manager";
+                        default:
+                          return "";
+                      }
+                    };
+
+                    return (
+                      <Tooltip key={option.id}>
+                        <TooltipTrigger asChild>
+                          <Card 
+                            className={`cursor-pointer transition-all duration-200 border-2 ${getServiceColor(option.id)} ${
+                              isSelected ? 'shadow-md ring-2 ring-offset-2 ring-opacity-50' + 
+                                (option.id === 'SERVICE_ESSENTIAL' ? ' ring-green-200' : 
+                                 option.id === 'SERVICE_ENHANCED' ? ' ring-blue-200' : ' ring-purple-200')
+                                : 'hover:shadow-sm'
+                            }`}
+                            onClick={async () => {
+                              if (option.id !== userServiceSelection?.serviceOptionId) {
+                                try {
+                                  await apiRequest("/api/user-service-selection", "POST", {
+                                    serviceOptionId: option.id
+                                  });
+                                  queryClient.invalidateQueries({ queryKey: ["/api/user-service-selection"] });
+                                  toast({
+                                    title: "Success",
+                                    description: `Switched to ${option.title}`,
+                                  });
+                                } catch (error: any) {
+                                  toast({
+                                    title: "Error",
+                                    description: error.message || "Failed to update service selection",
+                                    variant: "destructive",
+                                  });
+                                }
+                              }
+                            }}
+                            data-testid={`service-card-${option.id}`}
+                          >
+                            <CardContent className="p-3 text-center">
+                              <div className={`${getIconColor(option.id)} mb-2 flex justify-center`}>
+                                {getServiceIcon(option.id)}
+                              </div>
+                              <div className="space-y-1">
+                                <p className={`text-sm font-medium ${
+                                  isSelected ? 'text-gray-900' : 'text-gray-700'
+                                }`}>
+                                  {option.title.replace(' Care', '')}
+                                </p>
+                                <Badge 
+                                  variant={option.chargeable ? "secondary" : "default"}
+                                  className={`text-xs ${
+                                    option.value === "Included" || option.value === "Free"
+                                      ? "bg-green-100 text-green-800" 
+                                      : "bg-orange-100 text-orange-800"
+                                  }`}
+                                >
+                                  {option.value}
+                                </Badge>
+                                {isSelected && (
+                                  <div className={`flex justify-center mt-1`}>
+                                    <div className={`w-2 h-2 rounded-full ${
+                                      option.id === 'SERVICE_ESSENTIAL' ? 'bg-green-500' :
+                                      option.id === 'SERVICE_ENHANCED' ? 'bg-blue-500' : 'bg-purple-500'
+                                    }`} />
+                                  </div>
+                                )}
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </TooltipTrigger>
+                        <TooltipContent 
+                          side="bottom" 
+                          className="max-w-xs p-3 text-sm whitespace-pre-line"
+                        >
+                          <div className="space-y-2">
+                            <p className="font-semibold">{option.title}</p>
+                            <p>{getDetailedDescription(option.id)}</p>
+                          </div>
+                        </TooltipContent>
+                      </Tooltip>
+                    );
+                  })}
+                </div>
+              </TooltipProvider>
             </div>
 
             {/* Cost Breakdown */}
