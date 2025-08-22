@@ -1,6 +1,7 @@
 import { VehicleImpactCalculator } from "@/components/VehicleImpactCalculator";
 import { Card, CardContent } from "@/components/ui/card";
-import { Calculator as CalculatorIcon, Shield, Zap } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Calculator as CalculatorIcon, Shield, Zap, Info } from "lucide-react";
 
 export default function Calculator() {
   return (
@@ -11,13 +12,21 @@ export default function Calculator() {
           <div className="w-20 h-20 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-6">
             <CalculatorIcon className="h-10 w-10 text-black" />
           </div>
-          <h1 className="text-4xl font-bold text-black mb-4" data-testid="calculator-title">
-            Vehicle Impact Calculator
-          </h1>
-          <p className="text-gray-600 text-lg max-w-3xl mx-auto">
-            Calculate the kinetic energy of vehicle impacts using the PAS 13 methodology. 
-            Get instant product recommendations based on your specific requirements.
-          </p>
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <h1 className="text-4xl font-bold text-black" data-testid="calculator-title">
+              Vehicle Impact Calculator
+            </h1>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
+                </TooltipTrigger>
+                <TooltipContent className="max-w-sm">
+                  <p>Calculate the kinetic energy of vehicle impacts using the PAS 13 methodology. Get instant product recommendations based on your specific requirements.</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
         </div>
 
         {/* Calculator Component */}
@@ -59,7 +68,19 @@ export default function Calculator() {
         {/* How to Use Guide */}
         <Card className="mt-12">
           <CardContent className="p-8">
-            <h2 className="text-2xl font-bold text-black mb-6 text-center">How to Use the Calculator</h2>
+            <div className="flex items-center justify-center gap-2 mb-6">
+              <h2 className="text-2xl font-bold text-black text-center">How to Use the Calculator</h2>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger>
+                    <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
+                  </TooltipTrigger>
+                  <TooltipContent className="max-w-sm">
+                    <p>Follow these 4 simple steps to calculate kinetic energy and get safety barrier recommendations.</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <div className="text-center">
                 <div className="w-12 h-12 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-3">

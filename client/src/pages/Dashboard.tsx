@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
@@ -13,7 +14,8 @@ import {
   TrendingUp,
   Clock,
   Package,
-  FileText
+  FileText,
+  Info
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { isUnauthorizedError } from "../lib/authUtils";
@@ -140,12 +142,21 @@ export default function Dashboard() {
       <div className="container mx-auto px-4">
         {/* Welcome Section */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-black mb-2" data-testid="welcome-title">
-            Welcome back, {(user as any)?.firstName || 'User'}!
-          </h1>
-          <p className="text-gray-600">
-            Here's an overview of your A-SAFE account and recent activity.
-          </p>
+          <div className="flex items-center gap-2 mb-2">
+            <h1 className="text-3xl font-bold text-black" data-testid="welcome-title">
+              Welcome back, {(user as any)?.firstName || 'User'}!
+            </h1>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Here's an overview of your A-SAFE account and recent activity.</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
         </div>
 
         {/* 1. Shopping Cart - At the top */}

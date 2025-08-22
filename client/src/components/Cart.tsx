@@ -915,20 +915,20 @@ export function Cart({ className }: CartProps) {
                 <table className="w-full text-xs border-collapse">
                   <thead>
                     <tr className="border-b">
-                      <th className="text-left py-1.5 px-2 font-medium text-gray-700 text-xs">Features</th>
-                      <th className="text-center py-1.5 px-2 font-medium text-green-700 text-xs">
+                      <th className="text-left py-1.5 px-2 font-medium text-gray-700 text-xs w-1/4">Features</th>
+                      <th className="text-center py-1.5 px-2 font-medium text-green-700 text-xs w-1/4">
                         <div className="flex items-center justify-center gap-1">
                           <Shield className="h-3 w-3" />
                           Essential
                         </div>
                       </th>
-                      <th className="text-center py-1.5 px-2 font-medium text-blue-700 text-xs">
+                      <th className="text-center py-1.5 px-2 font-medium text-blue-700 text-xs w-1/4">
                         <div className="flex items-center justify-center gap-1">
                           <CheckCircle2 className="h-3 w-3" />
                           Enhanced
                         </div>
                       </th>
-                      <th className="text-center py-1.5 px-2 font-medium text-purple-700 text-xs">
+                      <th className="text-center py-1.5 px-2 font-medium text-purple-700 text-xs w-1/4">
                         <div className="flex items-center justify-center gap-1">
                           <Star className="h-3 w-3" />
                           Elite
@@ -938,86 +938,86 @@ export function Cart({ className }: CartProps) {
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     <tr className="hover:bg-gray-25">
-                      <td className="py-1.5 px-2 text-gray-700 text-xs">Annual Inspection</td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="py-1.5 px-2 text-gray-700 text-xs w-1/4">Annual Inspection</td>
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <Check className="h-3 w-3 text-green-600 mx-auto" />
                       </td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <Check className="h-3 w-3 text-green-600 mx-auto" />
                       </td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <Check className="h-3 w-3 text-green-600 mx-auto" />
                       </td>
                     </tr>
                     <tr className="hover:bg-gray-25">
-                      <td className="py-1.5 px-2 text-gray-700 text-xs">Technical Support</td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="py-1.5 px-2 text-gray-700 text-xs w-1/4">Technical Support</td>
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <span className="text-xs text-gray-500">Basic</span>
                       </td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <span className="text-xs text-blue-600 font-medium">Priority</span>
                       </td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <span className="text-xs text-purple-600 font-medium">Dedicated</span>
                       </td>
                     </tr>
                     <tr className="hover:bg-gray-25">
-                      <td className="py-1.5 px-2 text-gray-700 text-xs">Maintenance</td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="py-1.5 px-2 text-gray-700 text-xs w-1/4">Maintenance</td>
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <X className="h-3 w-3 text-gray-400 mx-auto" />
                       </td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <span className="text-xs text-blue-600 font-medium">Bi-annual</span>
                       </td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <span className="text-xs text-purple-600 font-medium">Quarterly</span>
                       </td>
                     </tr>
                     <tr className="hover:bg-gray-25">
-                      <td className="py-1.5 px-2 text-gray-700 text-xs">Training</td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="py-1.5 px-2 text-gray-700 text-xs w-1/4">Training</td>
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <X className="h-3 w-3 text-gray-400 mx-auto" />
                       </td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <Check className="h-3 w-3 text-green-600 mx-auto" />
                       </td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <Check className="h-3 w-3 text-green-600 mx-auto" />
                       </td>
                     </tr>
                     <tr className="hover:bg-gray-25">
-                      <td className="py-1.5 px-2 text-gray-700 text-xs">Warranty</td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="py-1.5 px-2 text-gray-700 text-xs w-1/4">Warranty</td>
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <X className="h-3 w-3 text-gray-400 mx-auto" />
                       </td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <span className="text-xs text-blue-600 font-medium">+1yr</span>
                       </td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <span className="text-xs text-purple-600 font-medium">+2yrs</span>
                       </td>
                     </tr>
                     <tr className="hover:bg-gray-25">
-                      <td className="py-1.5 px-2 text-gray-700 text-xs">Response Time</td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="py-1.5 px-2 text-gray-700 text-xs w-1/4">Response Time</td>
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <span className="text-xs text-gray-500">Standard</span>
                       </td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <span className="text-xs text-blue-600 font-medium">Priority</span>
                       </td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <span className="text-xs text-purple-600 font-medium">48-72h</span>
                       </td>
                     </tr>
                     <tr className="bg-gray-50">
-                      <td className="py-1.5 px-2 text-gray-800 text-xs font-medium">Annual Cost</td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="py-1.5 px-2 text-gray-800 text-xs font-medium w-1/4">Annual Cost</td>
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <Badge className="bg-green-100 text-green-800 text-xs px-1.5 py-0.5">Free</Badge>
                       </td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <Badge className="bg-orange-100 text-orange-800 text-xs px-1.5 py-0.5">5%</Badge>
                       </td>
-                      <td className="text-center py-1.5 px-2">
+                      <td className="text-center py-1.5 px-2 w-1/4">
                         <Badge className="bg-orange-100 text-orange-800 text-xs px-1.5 py-0.5">10%</Badge>
                       </td>
                     </tr>
