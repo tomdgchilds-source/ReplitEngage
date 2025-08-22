@@ -175,7 +175,8 @@ export function VehicleImpactCalculator() {
           const response = await apiRequest("/api/operational-zone-images", "PUT", {
             imageURL: imageURL,
           });
-          newImageUrls.push(response.objectPath);
+          const data = await response.json();
+          newImageUrls.push(data.objectPath);
         } catch (error) {
           console.error("Error setting image ACL:", error);
           toast({
@@ -255,7 +256,8 @@ export function VehicleImpactCalculator() {
       impactAngle: impactAngleNum.toString(),
       kineticEnergy: kineticEnergy.toString(),
     }, {
-      onSuccess: (data) => {
+      onSuccess: async (response) => {
+        const data = await response.json();
         setSavedCalculationId(data.id);
       }
     });
