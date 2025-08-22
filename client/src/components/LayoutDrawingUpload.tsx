@@ -198,45 +198,45 @@ export function LayoutDrawingUpload({
                 return (
                   <div
                     key={drawing.id}
-                    className="flex items-center justify-between p-3 bg-white rounded-lg border border-purple-200 hover:bg-purple-25 transition-colors"
+                    className="flex items-center p-3 bg-white rounded-lg border border-purple-200 hover:bg-purple-25 transition-colors"
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 flex-1 min-w-0 overflow-hidden">
                       <div className="flex-shrink-0">
-                        <FileIcon className="h-8 w-8 text-purple-600" />
+                        <FileIcon className="h-6 w-6 text-purple-600" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-gray-900 truncate">
+                      <div className="flex-1 min-w-0 overflow-hidden">
+                        <p className="text-xs font-medium text-gray-900 truncate max-w-full">
                           {drawing.fileName}
                         </p>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-gray-500 truncate">
                           {drawing.fileType.toUpperCase()} • {drawing.createdAt ? new Date(drawing.createdAt).toLocaleDateString() : 'Unknown date'}
                         </p>
                         {drawing.company && (
-                          <p className="text-xs text-blue-600 truncate">
+                          <p className="text-xs text-blue-600 truncate max-w-full">
                             {drawing.company} {drawing.location && ` • ${drawing.location}`}
                           </p>
                         )}
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1 flex-shrink-0 ml-2">
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => onDrawingSelect?.(drawing)}
-                        className="text-purple-600 border-purple-300 hover:bg-purple-50"
+                        className="text-purple-600 border-purple-300 hover:bg-purple-50 p-1"
                         data-testid={`button-edit-drawing-${drawing.id}`}
                       >
-                        <Edit3 className="h-4 w-4" />
+                        <Edit3 className="h-3 w-3" />
                       </Button>
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => deleteDrawingMutation.mutate(drawing.id)}
                         disabled={deleteDrawingMutation.isPending}
-                        className="text-red-600 border-red-300 hover:bg-red-50"
+                        className="text-red-600 border-red-300 hover:bg-red-50 p-1"
                         data-testid={`button-delete-drawing-${drawing.id}`}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3 w-3" />
                       </Button>
                     </div>
                   </div>
