@@ -228,6 +228,10 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                           <CheckCircle2 className="h-3 w-3 text-blue-600" />
                           <span>Priority repair service</span>
                         </div>
+                        <div className="flex items-center gap-1">
+                          <CheckCircle2 className="h-3 w-3 text-blue-600" />
+                          <span>1 year extended warranty</span>
+                        </div>
                       </div>
                     )}
                     
@@ -247,7 +251,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                         </div>
                         <div className="flex items-center gap-1">
                           <Star className="h-3 w-3 text-purple-600" />
-                          <span>Extended warranty coverage</span>
+                          <span>2 year extended warranty</span>
                         </div>
                       </div>
                     )}
