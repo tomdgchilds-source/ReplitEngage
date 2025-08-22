@@ -361,7 +361,7 @@ export function Cart({ className }: CartProps) {
                 </Label>
                 <Input
                   id="company-name"
-                  placeholder="e.g., ACME Corp"
+                  placeholder="e.g., Dnata Logistics"
                   value={company}
                   onChange={(e) => handleCompanyChange(e.target.value)}
                   onBlur={() => {
@@ -387,7 +387,7 @@ export function Cart({ className }: CartProps) {
                 </Label>
                 <Input
                   id="project-location"
-                  placeholder="e.g., Dubai Warehouse"
+                  placeholder="e.g., Dubai South FZ"
                   value={location}
                   onChange={(e) => handleLocationChange(e.target.value)}
                   onBlur={() => {
