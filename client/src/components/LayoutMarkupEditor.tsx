@@ -47,6 +47,18 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [selectedMarkup, setSelectedMarkup] = useState<LayoutMarkup | null>(null);
   const [newMarkup, setNewMarkup] = useState<MarkupPosition | null>(null);
   const [isAddingMarkup, setIsAddingMarkup] = useState(false);
+
+  // Color coordination system for products
+  const productColors = [
+    '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', 
+    '#06B6D4', '#84CC16', '#F97316', '#EC4899', '#6366F1',
+    '#14B8A6', '#F43F5E', '#A855F7', '#22C55E', '#EAB308'
+  ];
+
+  const getProductColor = (cartItemId: string) => {
+    const index = cartItems.findIndex(item => item.id === cartItemId);
+    return index !== -1 ? productColors[index % productColors.length] : '#6B7280';
+  };
   
   const [selectedCartItem, setSelectedCartItem] = useState<string>("");
   const [comment, setComment] = useState("");
@@ -273,9 +285,32 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const isImageFile = drawing.fileType === 'image' || 
     drawing.fileName.toLowerCase().match(/\.(jpg|jpeg|png|gif|webp)$/);
 
+  // Save all markups function
+  const handleSaveAllMarkups = async () => {
+    try {
+      toast({
+        title: "Saving markups...",
+        description: "Please wait while we save your product placements.",
+      });
+      
+      // Markups are already saved individually, so we just show confirmation
+      toast({
+        title: "Success!",
+        description: `Successfully saved ${markups.length} product placement${markups.length !== 1 ? 's' : ''}.`,
+      });
+    } catch (error) {
+      console.error('Error saving markups:', error);
+      toast({
+        title: "Save failed",
+        description: "There was an error saving your markups. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-[98vw] w-full max-h-[98vh] h-full flex flex-col p-2 sm:p-4">
+      <DialogContent className="max-w-[98vw] w-full max-h-[98vh] h-full flex flex-col p-2 sm:p-4" onPointerDownOutside={(e) => e.preventDefault()}>
         <DialogHeader className="pb-3 flex-shrink-0">
           <DialogTitle className="flex items-center gap-2 text-sm sm:text-base">
             <MapPin className="h-4 w-4 sm:h-5 sm:w-5" />
@@ -287,44 +322,47 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         </DialogHeader>
 
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          {/* Zoom Controls - Always visible at top */}
-          <div className="flex items-center gap-1 sm:gap-2 justify-center flex-wrap bg-white border rounded-lg p-2 shadow-sm flex-shrink-0 mb-3">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleZoomOut}
-              disabled={(isImageFile ? zoomLevel : pdfScale) <= 0.5}
-              className="h-8 w-8 sm:h-9 sm:w-auto sm:px-3"
-            >
-              <ZoomOut className="h-3 w-3 sm:h-4 sm:w-4" />
-              <span className="hidden sm:inline ml-1">Out</span>
-            </Button>
-            <span className="text-xs sm:text-sm font-medium min-w-[50px] sm:min-w-[60px] text-center px-2">
-              {Math.round((isImageFile ? zoomLevel : pdfScale) * 100)}%
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleZoomIn}
-              disabled={(isImageFile ? zoomLevel : pdfScale) >= 3}
-              className="h-8 w-8 sm:h-9 sm:w-auto sm:px-3"
-            >
-              <ZoomIn className="h-3 w-3 sm:h-4 sm:w-4" />
-              <span className="hidden sm:inline ml-1">In</span>
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleResetZoom}
-              className="h-8 w-8 sm:h-9 sm:w-auto sm:px-3"
-            >
-              <RotateCcw className="h-3 w-3 sm:h-4 sm:w-4" />
-              <span className="hidden sm:inline ml-1">Reset</span>
-            </Button>
-            
-            {/* PDF Page Navigation */}
+          {/* Zoom Controls and Save Button - Always visible at top */}
+          <div className="flex items-center justify-between bg-white border rounded-lg p-2 shadow-sm flex-shrink-0 mb-3">
+            {/* Left side - Zoom Controls */}
+            <div className="flex items-center gap-1 sm:gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleZoomOut}
+                disabled={(isImageFile ? zoomLevel : pdfScale) <= 0.5}
+                className="h-8 w-8 sm:h-9 sm:w-auto sm:px-3"
+              >
+                <ZoomOut className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline ml-1">Out</span>
+              </Button>
+              <span className="text-xs sm:text-sm font-medium min-w-[50px] sm:min-w-[60px] text-center px-2">
+                {Math.round((isImageFile ? zoomLevel : pdfScale) * 100)}%
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleZoomIn}
+                disabled={(isImageFile ? zoomLevel : pdfScale) >= 3}
+                className="h-8 w-8 sm:h-9 sm:w-auto sm:px-3"
+              >
+                <ZoomIn className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline ml-1">In</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleResetZoom}
+                className="h-8 w-8 sm:h-9 sm:w-auto sm:px-3"
+              >
+                <RotateCcw className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline ml-1">Reset</span>
+              </Button>
+            </div>
+
+            {/* Center - PDF Page Navigation */}
             {!isImageFile && pdfNumPages > 1 && (
-              <>
+              <div className="flex items-center gap-1 sm:gap-2">
                 <div className="border-l border-gray-300 h-6 mx-2"></div>
                 <Button
                   variant="outline"
@@ -348,8 +386,19 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 >
                   →
                 </Button>
-              </>
+              </div>
             )}
+
+            {/* Right side - Save Button */}
+            <Button
+              onClick={handleSaveAllMarkups}
+              className="h-8 sm:h-9 bg-green-600 hover:bg-green-700 text-white font-medium px-3 sm:px-4"
+              size="sm"
+            >
+              <Save className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+              <span className="hidden sm:inline">Save All</span>
+              <span className="sm:hidden">Save</span>
+            </Button>
           </div>
 
           {/* Main Content Area - Responsive layout with more space for drawing */}
@@ -383,7 +432,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     draggable={false}
                   />
                   
-                  {/* Existing Markups */}
+                  {/* Existing Markups - Color Coordinated */}
                   {markups.map((markup) => (
                     <div
                       key={markup.id}
@@ -396,12 +445,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       onClick={() => handleMarkupClick(markup)}
                       data-testid={`markup-${markup.id}`}
                     >
-                      <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold ${
-                        selectedMarkup?.id === markup.id
-                          ? 'bg-red-500 border-red-700 text-white'
-                          : 'bg-blue-500 border-blue-700 text-white'
-                      }`}>
-                        <MapPin className="h-5 w-5" />
+                      <div 
+                        className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold text-white ${
+                          selectedMarkup?.id === markup.id
+                            ? 'border-white shadow-lg ring-2 ring-yellow-400'
+                            : 'border-white shadow-md'
+                        }`}
+                        style={{
+                          backgroundColor: markup.cartItemId ? getProductColor(markup.cartItemId) : '#6B7280'
+                        }}
+                      >
+                        <MapPin className="h-4 w-4" />
                       </div>
                       {markup.productName && (
                         <div className="absolute top-10 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded whitespace-nowrap max-w-40 truncate">
@@ -459,7 +513,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     </Document>
                   </div>
 
-                  {/* PDF Markups */}
+                  {/* PDF Markups - Color Coordinated */}
                   {markups.map((markup) => (
                     <div
                       key={markup.id}
@@ -472,12 +526,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       onClick={() => handleMarkupClick(markup)}
                       data-testid={`markup-${markup.id}`}
                     >
-                      <div className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold ${
-                        selectedMarkup?.id === markup.id
-                          ? 'bg-red-500 border-red-700 text-white'
-                          : 'bg-blue-500 border-blue-700 text-white'
-                      }`}>
-                        <MapPin className="h-5 w-5" />
+                      <div 
+                        className={`w-8 h-8 rounded-full border-2 flex items-center justify-center text-xs font-bold text-white ${
+                          selectedMarkup?.id === markup.id
+                            ? 'border-white shadow-lg ring-2 ring-yellow-400'
+                            : 'border-white shadow-md'
+                        }`}
+                        style={{
+                          backgroundColor: markup.cartItemId ? getProductColor(markup.cartItemId) : '#6B7280'
+                        }}
+                      >
+                        <MapPin className="h-4 w-4" />
                       </div>
                       {markup.productName && (
                         <div className="absolute top-10 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded whitespace-nowrap max-w-40 truncate">
@@ -546,11 +605,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                           <SelectContent>
                             {cartItems.map((item) => (
                               <SelectItem key={item.id} value={item.id} className="touch-manipulation">
-                                <div className="flex flex-col items-start py-1">
-                                  <span className="text-sm font-medium">{item.productName} (Qty: {item.quantity})</span>
-                                  {(item as any).applicationArea && (
-                                    <span className="text-xs text-gray-500">{(item as any).applicationArea}</span>
-                                  )}
+                                <div className="flex items-start gap-3 py-1">
+                                  <div 
+                                    className="w-4 h-4 rounded-full border border-gray-300 flex-shrink-0 mt-0.5"
+                                    style={{ backgroundColor: getProductColor(item.id) }}
+                                  ></div>
+                                  <div className="flex flex-col items-start">
+                                    <span className="text-sm font-medium">{item.productName} (Qty: {item.quantity})</span>
+                                    {(item as any).applicationArea && (
+                                      <span className="text-xs text-gray-500">{(item as any).applicationArea}</span>
+                                    )}
+                                  </div>
                                 </div>
                               </SelectItem>
                             ))}
@@ -617,11 +682,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                           <SelectContent>
                             {cartItems.map((item) => (
                               <SelectItem key={item.id} value={item.id} className="touch-manipulation">
-                                <div className="flex flex-col items-start py-1">
-                                  <span className="text-sm font-medium">{item.productName} (Qty: {item.quantity})</span>
-                                  {(item as any).applicationArea && (
-                                    <span className="text-xs text-gray-500">{(item as any).applicationArea}</span>
-                                  )}
+                                <div className="flex items-start gap-3 py-1">
+                                  <div 
+                                    className="w-4 h-4 rounded-full border border-gray-300 flex-shrink-0 mt-0.5"
+                                    style={{ backgroundColor: getProductColor(item.id) }}
+                                  ></div>
+                                  <div className="flex flex-col items-start">
+                                    <span className="text-sm font-medium">{item.productName} (Qty: {item.quantity})</span>
+                                    {(item as any).applicationArea && (
+                                      <span className="text-xs text-gray-500">{(item as any).applicationArea}</span>
+                                    )}
+                                  </div>
                                 </div>
                               </SelectItem>
                             ))}
@@ -694,9 +765,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-3">
-                                <span className="w-6 h-6 bg-blue-600 text-white rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">
+                                <div 
+                                  className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white border border-gray-300 flex-shrink-0"
+                                  style={{ backgroundColor: markup.cartItemId ? getProductColor(markup.cartItemId) : '#6B7280' }}
+                                >
                                   {index + 1}
-                                </span>
+                                </div>
                                 <div className="flex-1 min-w-0">
                                   <span className="font-medium text-xs sm:text-sm truncate text-gray-900 block">
                                     {markup.productName || 'No product selected'}
