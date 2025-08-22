@@ -409,12 +409,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         signedAt
       };
 
+      // Update the signature
       if (signatureType === 'technical') {
         await storage.updateOrder(orderId, { technicalSignature: signatureData });
       } else if (signatureType === 'commercial') {
         await storage.updateOrder(orderId, { commercialSignature: signatureData });
       } else {
         return res.status(400).json({ message: "Invalid signature type" });
+      }
+
+      // Check if both signatures are now completed and auto-advance to next stage
+      const updatedOrder = await storage.getOrder(orderId);
+      if (updatedOrder) {
+        const techSig = updatedOrder.technicalSignature as any;
+        const commSig = updatedOrder.commercialSignature as any;
+        
+        // If both signatures are completed and status is still pending, advance to submitted_for_review
+        if (techSig?.signed && commSig?.signed && updatedOrder.status === 'pending') {
+          await storage.updateOrder(orderId, { 
+            status: 'submitted_for_review'
+          });
+        }
       }
 
       res.json({ success: true });
