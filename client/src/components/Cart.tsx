@@ -6,7 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator, Gift, Calendar, Star } from "lucide-react";
+import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator, Gift, Calendar, Star, Building, AlertCircle } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import { DiscountModal } from "@/components/DiscountModal";
 import { ServiceCareModal } from "@/components/ServiceCareModal";
@@ -59,6 +61,10 @@ export function Cart({ className }: CartProps) {
   const [createOrderModalOpen, setCreateOrderModalOpen] = useState(false);
   const [summerOfferApplied, setSummerOfferApplied] = useState(false);
   const [editingQuantity, setEditingQuantity] = useState<{[key: string]: string}>({});
+  const [projectName, setProjectName] = useState<string>(() => {
+    return localStorage.getItem('projectName') || '';
+  });
+  const [projectNameError, setProjectNameError] = useState<string>('');
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -200,6 +206,29 @@ export function Cart({ className }: CartProps) {
     }
   };
 
+  const handleProjectNameChange = (value: string) => {
+    setProjectName(value);
+    localStorage.setItem('projectName', value);
+    
+    // Clear error if user starts typing
+    if (value.trim() && projectNameError) {
+      setProjectNameError('');
+    }
+  };
+
+  const validateProjectName = () => {
+    if (!projectName.trim()) {
+      setProjectNameError('Project Name is required');
+      return false;
+    }
+    if (projectName.trim().length < 10) {
+      setProjectNameError('Please provide more details (minimum 10 characters)');
+      return false;
+    }
+    setProjectNameError('');
+    return true;
+  };
+
   const getTotalEstimate = () => {
     // Calculate base product total
     const productTotal = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
@@ -279,6 +308,43 @@ export function Cart({ className }: CartProps) {
         )}
       </CardHeader>
       <CardContent className="space-y-4">
+        {/* Project Name Field - Always visible when there are items */}
+        {cartItems.length > 0 && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-3">
+            <div className="flex items-center gap-2 mb-3">
+              <Building className="h-5 w-5 text-blue-600" />
+              <h3 className="font-semibold text-blue-900">Project Identification</h3>
+              <Badge variant="destructive" className="text-xs">Required</Badge>
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="project-name" className="text-sm font-medium text-blue-800">
+                Project Name *
+              </Label>
+              <Textarea
+                id="project-name"
+                placeholder="Please include: Company name, site location, and application type (e.g., ACME Corp - Dubai Warehouse - Pedestrian Segregation & Racking Protection)"
+                value={projectName}
+                onChange={(e) => handleProjectNameChange(e.target.value)}
+                onBlur={validateProjectName}
+                className={`min-h-[80px] resize-none ${projectNameError ? 'border-red-300 focus:border-red-500' : 'border-blue-200 focus:border-blue-500'}`}
+                data-testid="textarea-project-name"
+                rows={3}
+              />
+              {projectNameError && (
+                <div className="flex items-center gap-1 text-red-600 text-sm">
+                  <AlertCircle className="h-4 w-4" />
+                  <span>{projectNameError}</span>
+                </div>
+              )}
+              <p className="text-xs text-blue-600">
+                Help us identify your project by including company name, site location, and application type 
+                (e.g., pedestrian segregation, racking protection, loading bay protection, etc.)
+              </p>
+            </div>
+          </div>
+        )}
+
         {cartItems.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground" data-testid="text-empty-cart">
             Your cart is empty
@@ -684,7 +750,17 @@ export function Cart({ className }: CartProps) {
                         : 'bg-green-600 hover:bg-green-700 text-white font-semibold w-full py-4 text-lg'
                     }`}
                     data-testid="button-create-order-form"
-                    onClick={() => setCreateOrderModalOpen(true)}
+                    onClick={() => {
+                      if (!validateProjectName()) {
+                        toast({
+                          title: "Project Name Required",
+                          description: "Please provide a project name including company, location, and application type before creating an order form.",
+                          variant: "destructive",
+                        });
+                        return;
+                      }
+                      setCreateOrderModalOpen(true);
+                    }}
                     disabled={cartItems.length === 0}
                   >
                     {summerOfferApplied ? (
