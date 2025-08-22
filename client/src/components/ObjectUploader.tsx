@@ -74,11 +74,14 @@ export function ObjectUploader({
         showVideoSourceDropdown: true,
         showRecordingLength: false,
         mirror: false,
+        modes: ['picture'],
         videoConstraints: {
-          facingMode: 'environment', // Use back camera by default on mobile
-          width: { min: 640, ideal: 1280, max: 1920 },
-          height: { min: 480, ideal: 720, max: 1080 }
-        }
+          facingMode: { ideal: 'environment' }, // Prefer back camera but fallback to front
+          width: { min: 320, ideal: 1280, max: 1920 },
+          height: { min: 240, ideal: 720, max: 1080 }
+        },
+        preferredImageMimeType: 'image/jpeg',
+        countdown: false
       })
       .use(AwsS3, {
         shouldUseMultipart: false,
