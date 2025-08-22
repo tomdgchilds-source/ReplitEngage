@@ -22,6 +22,7 @@ import Cart from "@/pages/Cart";
 import CalculationsHistory from "@/pages/CalculationsHistory";
 import { OrderForm } from "@/pages/OrderForm";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
+import TermsOfService from "@/pages/TermsOfService";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -36,6 +37,7 @@ function Router() {
           <Route path="/calculator" component={Calculator} />
           <Route path="/products" component={Products} />
           <Route path="/privacy-policy" component={PrivacyPolicy} />
+          <Route path="/terms-of-service" component={TermsOfService} />
         </>
       ) : (
         <>
@@ -52,6 +54,7 @@ function Router() {
           <Route path="/profile" component={Profile} />
           <Route path="/admin" component={Admin} />
           <Route path="/privacy-policy" component={PrivacyPolicy} />
+          <Route path="/terms-of-service" component={TermsOfService} />
         </>
       )}
       <Route component={NotFound} />

@@ -285,9 +285,11 @@ export function Layout({ children }: LayoutProps) {
                   </Link>
                 </li>
                 <li>
-                  <Button variant="ghost" className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal">
-                    Terms of Service
-                  </Button>
+                  <Link href="/terms-of-service">
+                    <Button variant="ghost" className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal">
+                      Terms of Service
+                    </Button>
+                  </Link>
                 </li>
               </ul>
             </div>
