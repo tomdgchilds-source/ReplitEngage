@@ -35,6 +35,7 @@ interface AddToCartModalProps {
   children?: React.ReactNode;
   impactCalculationId?: string | null;
   calculationContext?: {
+    operatingZone: string;
     vehicleMass: number | string;
     loadMass: number | string;
     speed: number | string;

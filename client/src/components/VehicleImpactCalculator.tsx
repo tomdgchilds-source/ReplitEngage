@@ -4,13 +4,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calculator, AlertTriangle, ExternalLink, ShoppingCart } from "lucide-react";
+import { Calculator, AlertTriangle, ExternalLink, ShoppingCart, Camera, Image } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Link } from "wouter";
 import { AddToCartModal } from "@/components/AddToCartModal";
+import { ObjectUploader } from "@/components/ObjectUploader";
 import { useCurrency } from "@/contexts/CurrencyContext";
+import { useToast } from "@/hooks/use-toast";
 import type { Product } from "@shared/schema";
+import type { UploadResult } from "@uppy/core";
 
 interface CalculationResult {
   totalMass: number;
@@ -31,6 +34,7 @@ interface CalculationInputs {
 
 export function VehicleImpactCalculator() {
   const { formatPrice } = useCurrency();
+  const { toast } = useToast();
   const [inputs, setInputs] = useState<CalculationInputs>({
     operatingZone: "",
     vehicleMass: 2000,
@@ -42,6 +46,7 @@ export function VehicleImpactCalculator() {
 
   const [result, setResult] = useState<CalculationResult | null>(null);
   const [savedCalculationId, setSavedCalculationId] = useState<string | null>(null);
+  const [operationalZoneImageUrl, setOperationalZoneImageUrl] = useState<string | null>(null);
 
   // Fetch product recommendations when calculation is complete
   const { data: recommendations, isLoading: loadingRecommendations } = useQuery({
@@ -62,6 +67,44 @@ export function VehicleImpactCalculator() {
       return response.json();
     },
   });
+
+  // Photo upload handlers
+  const handleGetUploadParameters = async () => {
+    const response = await apiRequest("POST", "/api/objects/upload", {});
+    const data = await response.json();
+    return {
+      method: "PUT" as const,
+      url: data.uploadURL,
+    };
+  };
+
+  const handlePhotoUploadComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful.length > 0) {
+      const uploadedFile = result.successful[0];
+      const imageURL = uploadedFile.uploadURL;
+      
+      try {
+        // Set ACL policy for the uploaded image
+        const response = await apiRequest("PUT", "/api/operational-zone-images", {
+          imageURL: imageURL,
+        });
+        const data = await response.json();
+        
+        setOperationalZoneImageUrl(data.objectPath);
+        toast({
+          title: "Photo Uploaded",
+          description: "Operational zone photo has been attached to this calculation",
+        });
+      } catch (error) {
+        console.error("Error setting image ACL:", error);
+        toast({
+          title: "Upload Error",
+          description: "Failed to process uploaded image",
+          variant: "destructive",
+        });
+      }
+    }
+  };
 
   const calculateImpact = () => {
     const { operatingZone, vehicleMass, loadMass, speed, speedUnit, impactAngle } = inputs;
@@ -114,6 +157,7 @@ export function VehicleImpactCalculator() {
     // Save calculation for logged-in users
     saveCalculation.mutate({
       operatingZone: operatingZone,
+      operationalZoneImageUrl: operationalZoneImageUrl,
       vehicleMass: vehicleMassNum.toString(),
       loadMass: loadMassNum.toString(),
       speed: speedNum.toString(),
@@ -193,6 +237,44 @@ export function VehicleImpactCalculator() {
                 required
               />
               <p className="text-sm text-gray-500 mt-1">Specify the exact location/zone where protection is needed</p>
+            </div>
+
+            {/* Operational Zone Photo Upload */}
+            <div>
+              <Label className="text-gray-700 font-semibold">
+                Operational Zone Photo (Optional)
+              </Label>
+              <div className="mt-2">
+                {operationalZoneImageUrl ? (
+                  <div className="flex items-center gap-3 p-3 bg-green-50 border border-green-200 rounded-lg">
+                    <Image className="h-5 w-5 text-green-600" />
+                    <span className="text-sm text-green-800 font-medium">Photo attached</span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setOperationalZoneImageUrl(null)}
+                      className="ml-auto h-6 w-6 p-0"
+                    >
+                      ×
+                    </Button>
+                  </div>
+                ) : (
+                  <ObjectUploader
+                    maxNumberOfFiles={1}
+                    maxFileSize={10485760}
+                    onGetUploadParameters={handleGetUploadParameters}
+                    onComplete={handlePhotoUploadComplete}
+                    buttonClassName="w-full border-dashed border-2 border-gray-300 hover:border-yellow-400 bg-gray-50 hover:bg-yellow-50"
+                  >
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <Camera className="h-4 w-4" />
+                      <span>Add Photo of Operational Zone</span>
+                    </div>
+                  </ObjectUploader>
+                )}
+              </div>
+              <p className="text-sm text-gray-500 mt-1">Upload a photo to document the operational zone for this calculation</p>
             </div>
 
             <div>
@@ -302,6 +384,12 @@ export function VehicleImpactCalculator() {
                   <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
                     <p className="font-semibold text-sm text-blue-800">Operating Zone:</p>
                     <p className="text-blue-700" data-testid="result-operating-zone">{inputs.operatingZone}</p>
+                    {operationalZoneImageUrl && (
+                      <div className="mt-2 flex items-center gap-2">
+                        <Image className="h-4 w-4 text-blue-600" />
+                        <span className="text-sm text-blue-700">Photo attached</span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -399,7 +487,7 @@ export function VehicleImpactCalculator() {
                             )}
                             {product.applications && Array.isArray(product.applications) && product.applications.length > 0 && (
                               <span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded">
-                                {product.applications[0] as string}
+                                {String(product.applications[0])}
                               </span>
                             )}
                           </div>
