@@ -18,6 +18,7 @@ import {
 import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "../lib/authUtils";
+import AdminOrdersTable from "@/components/AdminOrdersTable";
 
 export default function Admin() {
   const { user, isLoading, isAuthenticated } = useAuth();
@@ -94,9 +95,10 @@ export default function Admin() {
       </div>
 
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid grid-cols-6 w-full">
+        <TabsList className="grid grid-cols-7 w-full">
           <TabsTrigger value="overview" data-testid="tab-overview">Overview</TabsTrigger>
           <TabsTrigger value="users" data-testid="tab-users">Users</TabsTrigger>
+          <TabsTrigger value="orders" data-testid="tab-orders">Orders</TabsTrigger>
           <TabsTrigger value="products" data-testid="tab-products">Products</TabsTrigger>
           <TabsTrigger value="calculations" data-testid="tab-calculations">Calculations</TabsTrigger>
           <TabsTrigger value="content" data-testid="tab-content">Content</TabsTrigger>
@@ -250,6 +252,21 @@ export default function Admin() {
                   ))}
                 </div>
               )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="orders" className="space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Package className="h-5 w-5" />
+                Order Management
+              </CardTitle>
+              <CardDescription>View and manage customer orders with signature status</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <AdminOrdersTable />
             </CardContent>
           </Card>
         </TabsContent>

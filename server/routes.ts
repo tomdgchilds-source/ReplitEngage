@@ -398,12 +398,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Sign order route
   app.post('/api/orders/:id/sign', async (req: any, res) => {
     try {
-      const { signatureType, signature, signedAt } = req.body;
+      const { signatureType, signature, signerJobTitle, signerMobile, signedAt } = req.body;
       const orderId = req.params.id;
 
       const signatureData = {
         signed: true,
         signature,
+        signerJobTitle,
+        signerMobile,
         signedAt
       };
 
@@ -419,6 +421,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error signing order:", error);
       res.status(500).json({ message: "Failed to sign order" });
+    }
+  });
+
+  // Submit order for admin review when both signatures completed
+  app.post('/api/orders/:id/submit-for-review', async (req: any, res) => {
+    try {
+      const orderId = req.params.id;
+      const order = await storage.getOrder(orderId);
+      
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+
+      // Check if both signatures are completed
+      const techSig = order.technicalSignature as any;
+      const commSig = order.commercialSignature as any;
+      
+      if (techSig?.signed && commSig?.signed) {
+        // Update order status to indicate it's ready for admin review
+        await storage.updateOrder(orderId, { 
+          status: 'submitted_for_review'
+        });
+        
+        res.json({ success: true, message: "Order submitted for admin review" });
+      } else {
+        res.status(400).json({ message: "Both signatures required before submission" });
+      }
+    } catch (error) {
+      console.error("Error submitting order for review:", error);
+      res.status(500).json({ message: "Failed to submit order for review" });
     }
   });
 
@@ -972,6 +1004,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating quote request status:", error);
       res.status(500).json({ message: "Failed to update quote request status" });
+    }
+  });
+
+  // Admin order management routes
+  app.get('/api/admin/orders', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { status } = req.query;
+      let orders;
+      
+      if (status && status !== 'all') {
+        orders = await storage.getOrdersByStatus(status as string);
+      } else {
+        orders = await storage.getAllOrders();
+      }
+      
+      res.json(orders);
+    } catch (error) {
+      console.error("Error fetching admin orders:", error);
+      res.status(500).json({ message: "Failed to fetch orders" });
+    }
+  });
+
+  app.put('/api/admin/orders/:id/status', isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUser(req.user.claims.sub);
+      if (user?.role !== 'admin') {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { status } = req.body;
+      const updatedOrder = await storage.updateOrder(req.params.id, { status });
+      res.json(updatedOrder);
+    } catch (error) {
+      console.error("Error updating order status:", error);
+      res.status(500).json({ message: "Failed to update order status" });
     }
   });
 

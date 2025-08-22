@@ -50,7 +50,7 @@ export const orders = pgTable("orders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id).notNull(),
   orderNumber: varchar("order_number").notNull().unique(),
-  status: varchar("status").notNull().default("pending"), // pending, processing, shipped, delivered, cancelled
+  status: varchar("status").notNull().default("pending"), // pending, submitted_for_review, processing, shipped, delivered, cancelled
   totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
   currency: varchar("currency").notNull().default("AED"),
   orderDate: timestamp("order_date").defaultNow(),

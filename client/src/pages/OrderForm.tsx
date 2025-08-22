@@ -102,13 +102,33 @@ export function OrderForm() {
     mutationFn: async (signatureData: any) => {
       return apiRequest(`/api/orders/${id}/sign`, "POST", signatureData);
     },
-    onSuccess: () => {
+    onSuccess: async (data, variables) => {
       // Invalidate and refetch the order data to show updated signature
       queryClient.invalidateQueries({ queryKey: ["/api/orders", id] });
-      toast({
-        title: "Signature Added",
-        description: "Your signature has been recorded successfully",
+      
+      // Check if both signatures are now completed after this signature
+      const updatedOrder = await queryClient.fetchQuery({
+        queryKey: ["/api/orders", id],
+        staleTime: 0 // Force fresh fetch
       });
+      
+      // If both signatures are completed, automatically submit order for admin review
+      if (updatedOrder?.technicalSignature?.signed && updatedOrder?.commercialSignature?.signed) {
+        try {
+          await apiRequest(`/api/orders/${id}/submit-for-review`, "POST", {});
+          toast({
+            title: "Order Submitted for Review",
+            description: "Both signatures completed! Order has been submitted to administrators for processing.",
+          });
+        } catch (error) {
+          console.error("Failed to submit order for review:", error);
+        }
+      } else {
+        toast({
+          title: "Signature Added",
+          description: "Your signature has been recorded successfully",
+        });
+      }
     },
     onError: (error: any) => {
       toast({
