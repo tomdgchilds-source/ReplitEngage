@@ -33,6 +33,7 @@ function Router() {
         <>
           <Route path="/" component={Landing} />
           <Route path="/calculator" component={Calculator} />
+          <Route path="/products" component={Products} />
         </>
       ) : (
         <>
