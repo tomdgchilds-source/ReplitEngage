@@ -685,6 +685,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/calculations/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const calculation = await storage.getCalculation(id);
+      
+      if (!calculation) {
+        return res.status(404).json({ message: "Calculation not found" });
+      }
+      
+      // Verify that the calculation belongs to the authenticated user
+      if (calculation.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      res.json(calculation);
+    } catch (error) {
+      console.error("Error fetching calculation:", error);
+      res.status(500).json({ message: "Failed to fetch calculation" });
+    }
+  });
+
   // Admin routes (protected)
   app.post('/api/admin/products', isAuthenticated, async (req: any, res) => {
     try {

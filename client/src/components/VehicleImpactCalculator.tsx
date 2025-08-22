@@ -115,6 +115,56 @@ export function VehicleImpactCalculator() {
   const [savedCalculationId, setSavedCalculationId] = useState<string | null>(null);
   const [operationalZoneImageUrls, setOperationalZoneImageUrls] = useState<string[]>([]);
 
+  // Check for calculationId in URL query parameters and pre-fill data
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const calculationId = urlParams.get('calculationId');
+    
+    if (calculationId) {
+      // Fetch the calculation data and pre-fill the form
+      fetch(`/api/calculations/${calculationId}`, {
+        credentials: 'include'
+      })
+      .then(response => {
+        if (response.ok) {
+          return response.json();
+        }
+        throw new Error('Failed to fetch calculation');
+      })
+      .then(calculation => {
+        setInputs({
+          operatingZone: calculation.operatingZone || "",
+          vehicleMass: parseFloat(calculation.vehicleMass) || 2000,
+          loadMass: parseFloat(calculation.loadMass) || 500,
+          speed: parseFloat(calculation.speed) || 5,
+          speedUnit: calculation.speedUnit || "kmh",
+          impactAngle: parseFloat(calculation.impactAngle) || 90,
+        });
+        
+        // Set operational zone images if available
+        if (calculation.operationalZoneImageUrl) {
+          const imageUrls = calculation.operationalZoneImageUrl.split(',').filter(Boolean);
+          setOperationalZoneImageUrls(imageUrls);
+        }
+        
+        setSavedCalculationId(calculationId);
+        
+        toast({
+          title: "Impact Report Loaded",
+          description: "Previous calculation data has been loaded. You can now add more products to this operating zone.",
+        });
+      })
+      .catch(error => {
+        console.error('Error loading calculation:', error);
+        toast({
+          title: "Error Loading Report", 
+          description: "Could not load the previous impact calculation. Please try again.",
+          variant: "destructive",
+        });
+      });
+    }
+  }, [toast]);
+
   // Fetch product recommendations when calculation is complete
   const { data: recommendations, isLoading: loadingRecommendations } = useQuery({
     queryKey: ["/api/products/recommendations", result?.kineticEnergy],
