@@ -105,9 +105,16 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       setNewMarkup(null);
       setSelectedCartItem("");
       setComment("");
+      
+      // Check how many products still need to be marked
+      const markedProducts = [...markups, newMarkupData].map(m => m.cartItemId).filter(Boolean);
+      const unmarkedCount = cartItems.length - markedProducts.length;
+      
       toast({
-        title: "Markup Added",
-        description: "Product placement marker has been added to the drawing.",
+        title: "Pin Added Successfully!",
+        description: unmarkedCount > 0 
+          ? `Product marked with colored pin. ${unmarkedCount} more product${unmarkedCount > 1 ? 's' : ''} to mark - click anywhere on the drawing to place another pin.`
+          : "All products have been marked! Click 'Save All' to finish.",
       });
     },
     onError: () => {
@@ -577,15 +584,24 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     data-testid="button-toggle-add-markup"
                   >
                     <MapPin className="h-4 w-4 mr-2 flex-shrink-0" />
-                    {isAddingMarkup ? "Cancel Adding" : "Add Markup"}
+                    {isAddingMarkup ? "Finish Marking" : "Start Marking Products"}
                   </Button>
 
                   {isAddingMarkup && (
                     <div className="p-3 sm:p-4 bg-green-50 border border-green-200 rounded-lg">
-                      <p className="text-sm text-green-700 font-medium text-center">
-                        <span className="hidden sm:inline">Click on the drawing to place a marker</span>
-                        <span className="sm:hidden">Tap on the drawing to place a marker</span>
-                      </p>
+                      <div className="text-sm text-green-700 font-medium text-center space-y-1">
+                        <p>
+                          <span className="hidden sm:inline">Click on the drawing to place a marker</span>
+                          <span className="sm:hidden">Tap on the drawing to place a marker</span>
+                        </p>
+                        {/* Show progress of marking products */}
+                        {cartItems.length > 0 && (
+                          <p className="text-xs text-green-600">
+                            Products marked: {markups.length} of {cartItems.length}
+                            {markups.length < cartItems.length && " - Keep adding pins for each product"}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -626,7 +642,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                             </SelectValue>
                           </SelectTrigger>
                           <SelectContent>
-                            {cartItems.map((item) => (
+                            {cartItems
+                              .filter(item => !markups.some(m => m.cartItemId === item.id)) // Only show unmarked products
+                              .map((item) => (
                               <SelectItem key={item.id} value={item.id} className="touch-manipulation">
                                 <div className="flex items-start gap-3 py-1">
                                   <div 
@@ -642,6 +660,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                                 </div>
                               </SelectItem>
                             ))}
+                            {cartItems.filter(item => !markups.some(m => m.cartItemId === item.id)).length === 0 && (
+                              <div className="p-3 text-center text-gray-500 text-sm">
+                                All products have been marked!
+                              </div>
+                            )}
                           </SelectContent>
                         </Select>
                       </div>
