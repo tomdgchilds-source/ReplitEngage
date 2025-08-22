@@ -97,6 +97,8 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
   const handleMouseDown = (event: React.MouseEvent) => {
     event.preventDefault();
     event.stopPropagation();
+    // Initialize drag position to current position before starting drag
+    setDragPosition(currentPosition);
     setIsDragging(true);
     const container = document.getElementById('discount-scale');
     if (container) {
@@ -108,6 +110,8 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
   const handleTouchStart = (event: React.TouchEvent) => {
     event.preventDefault();
     event.stopPropagation();
+    // Initialize drag position to current position before starting drag
+    setDragPosition(currentPosition);
     setIsDragging(true);
     const touch = event.touches[0];
     const container = document.getElementById('discount-scale');
