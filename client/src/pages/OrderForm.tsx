@@ -853,13 +853,13 @@ export function OrderForm() {
                                 <p className="mt-1 text-xs">24-month commitment period as sole supplier</p>
                               </div>
                             )}
-                            {userSelection.discountOptionId === 'GOOGLE_REVIEW' && (
+                            {(userSelection.discountOptionId === 'VIDEO_TESTIMONIAL' || userSelection.discountOptionId === 'CASE_STUDY') && (
                               <div className="mt-2 text-xs text-green-700">
                                 <div className="flex items-center gap-1">
                                   <Star className="h-3 w-3" />
                                   <span className="font-medium">Review & Testimonial Commitment</span>
                                 </div>
-                                <p className="mt-1 text-xs">Google review and potential case study participation</p>
+                                <p className="mt-1 text-xs">Client testimonial and potential case study participation</p>
                               </div>
                             )}
                           </div>
