@@ -13,7 +13,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Shield, CheckCircle2, Star, Settings } from "lucide-react";
+import { Shield, CheckCircle2, Star, Settings, Check, X, Clock, Headphones, GraduationCap, Wrench, DollarSign } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface ServiceCareOption {
@@ -92,33 +92,106 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
   const getServiceIcon = (serviceId: string) => {
     switch (serviceId) {
       case "SERVICE_ESSENTIAL":
-        return <Shield className="h-5 w-5" />;
+        return <Shield className="h-6 w-6" />;
       case "SERVICE_ENHANCED":
-        return <CheckCircle2 className="h-5 w-5" />;
+        return <CheckCircle2 className="h-6 w-6" />;
       case "SERVICE_ELITE":
-        return <Star className="h-5 w-5" />;
+        return <Star className="h-6 w-6" />;
       default:
-        return <Settings className="h-5 w-5" />;
+        return <Settings className="h-6 w-6" />;
     }
   };
 
-  const getServiceColor = (serviceId: string) => {
+  const getServiceColors = (serviceId: string) => {
     switch (serviceId) {
       case "SERVICE_ESSENTIAL":
-        return "border-green-300 bg-green-50";
+        return {
+          border: "border-gray-300",
+          bg: "bg-gradient-to-br from-gray-50 to-gray-100",
+          text: "text-gray-700",
+          iconBg: "bg-gray-200",
+          iconText: "text-gray-600",
+          theme: "Silver"
+        };
       case "SERVICE_ENHANCED":
-        return "border-blue-300 bg-blue-50";
+        return {
+          border: "border-yellow-300",
+          bg: "bg-gradient-to-br from-yellow-50 to-amber-100",
+          text: "text-amber-700",
+          iconBg: "bg-yellow-200",
+          iconText: "text-yellow-700",
+          theme: "Gold"
+        };
       case "SERVICE_ELITE":
-        return "border-purple-300 bg-purple-50";
+        return {
+          border: "border-purple-300",
+          bg: "bg-gradient-to-br from-purple-50 to-violet-100",
+          text: "text-purple-700",
+          iconBg: "bg-purple-200",
+          iconText: "text-purple-700",
+          theme: "Platinum"
+        };
       default:
-        return "border-gray-300 bg-gray-50";
+        return {
+          border: "border-gray-300",
+          bg: "bg-gray-50",
+          text: "text-gray-700",
+          iconBg: "bg-gray-200",
+          iconText: "text-gray-600",
+          theme: "Basic"
+        };
     }
   };
+
+  const comparisonFeatures = [
+    {
+      icon: <Check className="h-4 w-4" />,
+      name: "Basic Inspection",
+      essential: true,
+      enhanced: true,
+      elite: true
+    },
+    {
+      icon: <Headphones className="h-4 w-4" />,
+      name: "Technical Support",
+      essential: "Standard",
+      enhanced: "Priority",
+      elite: "24/7 Premium"
+    },
+    {
+      icon: <GraduationCap className="h-4 w-4" />,
+      name: "Staff Training",
+      essential: false,
+      enhanced: "Basic",
+      elite: "Advanced"
+    },
+    {
+      icon: <Wrench className="h-4 w-4" />,
+      name: "Maintenance Visits",
+      essential: false,
+      enhanced: "2 per year",
+      elite: "4 per year"
+    },
+    {
+      icon: <Shield className="h-4 w-4" />,
+      name: "Extended Warranty",
+      essential: false,
+      enhanced: "+1 Year",
+      elite: "+2 Years"
+    },
+    {
+      icon: <Clock className="h-4 w-4" />,
+      name: "Response Time",
+      essential: "Standard",
+      enhanced: "Fast",
+      elite: "48h"
+    }
+  ];
 
   if (optionsLoading || selectionLoading) {
     return (
       <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Shield className="h-5 w-5" />
@@ -135,138 +208,225 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
     );
   }
 
+  const essentialOption = serviceOptions.find(opt => opt.id === "SERVICE_ESSENTIAL");
+  const enhancedOption = serviceOptions.find(opt => opt.id === "SERVICE_ENHANCED");
+  const eliteOption = serviceOptions.find(opt => opt.id === "SERVICE_ELITE");
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Shield className="h-5 w-5" />
+          <DialogTitle className="flex items-center gap-2 text-xl">
+            <Shield className="h-6 w-6" />
             Service Care Package
           </DialogTitle>
-          <DialogDescription>
-            Select a service care package for ongoing support and maintenance of your A-SAFE barriers
+          <DialogDescription className="text-base">
+            Choose your preferred service care package for ongoing support and maintenance
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6">
-          <RadioGroup
-            value={selectedService}
-            onValueChange={setSelectedService}
-            className="space-y-4"
-          >
-            {serviceOptions.map((option) => (
-              <Card 
-                key={option.id} 
-                className={`cursor-pointer transition-colors border-2 ${
-                  selectedService === option.id 
-                    ? getServiceColor(option.id)
-                    : 'border-gray-200 hover:border-gray-300'
-                } ${saveSelectionMutation.isPending && selectedService === option.id ? 'opacity-70' : ''}`}
-                onClick={() => {
-                  setSelectedService(option.id);
-                  saveSelectionMutation.mutate(option.id);
-                }}
-              >
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <RadioGroupItem 
-                        value={option.id} 
-                        id={option.id}
-                        data-testid={`radio-service-${option.id}`}
-                      />
-                      <Label htmlFor={option.id} className="cursor-pointer flex-1">
-                        <div className="flex items-center gap-2">
-                          {getServiceIcon(option.id)}
-                          <CardTitle className="text-lg">{option.title}</CardTitle>
-                        </div>
-                      </Label>
+        <div className="space-y-8">
+          {/* Service Package Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[essentialOption, enhancedOption, eliteOption].map((option) => {
+              if (!option) return null;
+              const colors = getServiceColors(option.id);
+              const isSelected = selectedService === option.id;
+              
+              return (
+                <Card 
+                  key={option.id}
+                  className={`cursor-pointer transition-all duration-200 border-2 ${colors.border} ${colors.bg} ${
+                    isSelected ? 'ring-2 ring-blue-500 ring-offset-2 scale-105' : 'hover:scale-102'
+                  }`}
+                  onClick={() => {
+                    setSelectedService(option.id);
+                    saveSelectionMutation.mutate(option.id);
+                  }}
+                >
+                  <CardHeader className="text-center pb-3">
+                    <div className={`w-16 h-16 mx-auto rounded-full ${colors.iconBg} flex items-center justify-center mb-3`}>
+                      <div className={colors.iconText}>
+                        {getServiceIcon(option.id)}
+                      </div>
                     </div>
-                    <Badge 
-                      variant={option.chargeable ? "secondary" : "default"}
-                      className={`${
-                        option.value === "Free" 
-                          ? "bg-green-100 text-green-800" 
-                          : "bg-orange-100 text-orange-800"
-                      }`}
-                    >
-                      {option.value}
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-gray-600 leading-relaxed">
-                    {option.description}
-                  </p>
+                    <CardTitle className={`text-lg font-bold ${colors.text}`}>
+                      {option.title}
+                    </CardTitle>
+                    <div className="flex items-center justify-center gap-2">
+                      <Badge 
+                        variant="secondary"
+                        className={`text-sm font-semibold px-3 py-1 ${
+                          option.value === "Included" 
+                            ? "bg-green-100 text-green-800 border-green-300" 
+                            : "bg-orange-100 text-orange-800 border-orange-300"
+                        }`}
+                      >
+                        {option.value}
+                      </Badge>
+                      <div className={`w-3 h-3 rounded-full ${isSelected ? 'bg-blue-500' : 'bg-gray-300'}`} />
+                    </div>
+                  </CardHeader>
+                </Card>
+              );
+            })}
+          </div>
+
+          {/* Comparison Table */}
+          <div className="bg-white rounded-lg border shadow-sm overflow-hidden">
+            <div className="bg-gray-50 px-6 py-4 border-b">
+              <h3 className="text-lg font-semibold text-gray-900 text-center">
+                Service Package Comparison
+              </h3>
+            </div>
+            
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-gray-50 border-b">
+                    <th className="px-6 py-4 text-left">
+                      <div className="flex items-center gap-2">
+                        <Settings className="h-4 w-4 text-gray-500" />
+                        <span className="text-sm font-medium text-gray-700">Features</span>
+                      </div>
+                    </th>
+                    <th className="px-6 py-4 text-center">
+                      <div className="flex flex-col items-center gap-2">
+                        <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                          <Shield className="h-4 w-4 text-gray-600" />
+                        </div>
+                        <span className="text-sm font-medium text-gray-700">Essential</span>
+                        <span className="text-xs text-green-600 font-semibold">Silver</span>
+                      </div>
+                    </th>
+                    <th className="px-6 py-4 text-center">
+                      <div className="flex flex-col items-center gap-2">
+                        <div className="w-8 h-8 bg-yellow-200 rounded-full flex items-center justify-center">
+                          <CheckCircle2 className="h-4 w-4 text-yellow-700" />
+                        </div>
+                        <span className="text-sm font-medium text-amber-700">Enhanced</span>
+                        <span className="text-xs text-yellow-600 font-semibold">Gold</span>
+                      </div>
+                    </th>
+                    <th className="px-6 py-4 text-center">
+                      <div className="flex flex-col items-center gap-2">
+                        <div className="w-8 h-8 bg-purple-200 rounded-full flex items-center justify-center">
+                          <Star className="h-4 w-4 text-purple-700" />
+                        </div>
+                        <span className="text-sm font-medium text-purple-700">Elite</span>
+                        <span className="text-xs text-purple-600 font-semibold">Platinum</span>
+                      </div>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparisonFeatures.map((feature, index) => (
+                    <tr key={index} className="border-b hover:bg-gray-50">
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="text-gray-500">
+                            {feature.icon}
+                          </div>
+                          <span className="text-sm font-medium text-gray-900">
+                            {feature.name}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <div className="flex justify-center">
+                          {feature.essential === true ? (
+                            <Check className="h-5 w-5 text-green-600" />
+                          ) : feature.essential === false ? (
+                            <X className="h-5 w-5 text-gray-400" />
+                          ) : (
+                            <span className="text-sm text-gray-600 font-medium">
+                              {feature.essential}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <div className="flex justify-center">
+                          {feature.enhanced === true ? (
+                            <Check className="h-5 w-5 text-green-600" />
+                          ) : feature.enhanced === false ? (
+                            <X className="h-5 w-5 text-gray-400" />
+                          ) : (
+                            <span className="text-sm text-amber-700 font-medium">
+                              {feature.enhanced}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <div className="flex justify-center">
+                          {feature.elite === true ? (
+                            <Check className="h-5 w-5 text-green-600" />
+                          ) : feature.elite === false ? (
+                            <X className="h-5 w-5 text-gray-400" />
+                          ) : (
+                            <span className="text-sm text-purple-700 font-medium">
+                              {feature.elite}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
                   
-                  {/* Highlight key features based on service level */}
-                  <div className="mt-3 space-y-1">
-                    {option.id === "SERVICE_ESSENTIAL" && (
-                      <div className="text-xs text-gray-500 space-y-1">
-                        <div className="flex items-center gap-1">
-                          <CheckCircle2 className="h-3 w-3 text-green-600" />
-                          <span>Annual inspection included</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <CheckCircle2 className="h-3 w-3 text-green-600" />
-                          <span>Basic technical support</span>
-                        </div>
+                  {/* Pricing Row */}
+                  <tr className="bg-gray-50 border-b-2 border-gray-200">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <DollarSign className="h-4 w-4 text-gray-500" />
+                        <span className="text-sm font-semibold text-gray-900">Cost</span>
                       </div>
-                    )}
-                    
-                    {option.id === "SERVICE_ENHANCED" && (
-                      <div className="text-xs text-gray-500 space-y-1">
-                        <div className="flex items-center gap-1">
-                          <CheckCircle2 className="h-3 w-3 text-blue-600" />
-                          <span>Bi-annual maintenance visits</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <CheckCircle2 className="h-3 w-3 text-blue-600" />
-                          <span>Staff training sessions</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <CheckCircle2 className="h-3 w-3 text-blue-600" />
-                          <span>Priority repair service</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <CheckCircle2 className="h-3 w-3 text-blue-600" />
-                          <span>1 year extended warranty</span>
-                        </div>
-                      </div>
-                    )}
-                    
-                    {option.id === "SERVICE_ELITE" && (
-                      <div className="text-xs text-gray-500 space-y-1">
-                        <div className="flex items-center gap-1">
-                          <Star className="h-3 w-3 text-purple-600" />
-                          <span>Quarterly inspections</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Star className="h-3 w-3 text-purple-600" />
-                          <span>Unlimited call-outs</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Star className="h-3 w-3 text-purple-600" />
-                          <span>48-72h response time</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Star className="h-3 w-3 text-purple-600" />
-                          <span>2 year extended warranty</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </RadioGroup>
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <Badge className="bg-green-100 text-green-800 border-green-300 font-bold">
+                        Free
+                      </Badge>
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <Badge className="bg-yellow-100 text-yellow-800 border-yellow-300 font-bold">
+                        5%
+                      </Badge>
+                    </td>
+                    <td className="px-6 py-4 text-center">
+                      <Badge className="bg-purple-100 text-purple-800 border-purple-300 font-bold">
+                        10%
+                      </Badge>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            
+            {/* Footer with rating indicators */}
+            <div className="bg-gray-50 px-6 py-4 border-t">
+              <div className="flex justify-center gap-8 text-sm">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                  <span className="text-gray-600">Good</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                  <span className="text-gray-600">Better</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
+                  <span className="text-gray-600">Best</span>
+                </div>
+              </div>
+            </div>
+          </div>
 
           {/* Close Button */}
           <div className="flex justify-center pt-4 border-t">
             <Button
               variant="outline"
               onClick={onClose}
-              className="px-8"
+              className="px-8 py-2"
               data-testid="button-close-service"
             >
               Close
