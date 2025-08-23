@@ -6,7 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { X, Pen, Save, Trash2, Check, Plus, ShoppingCart, Move } from "lucide-react";
+import { X, Pen, Save, Trash2, Check, Plus, ShoppingCart, Move, Info } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Document, Page, pdfjs } from 'react-pdf';
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -389,18 +390,41 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         className="max-w-[100vw] w-full max-h-[100vh] h-full flex flex-col p-0 overflow-hidden rounded-none sm:rounded-lg sm:max-w-[95vw] sm:max-h-[95vh] sm:p-1" 
         onPointerDownOutside={(e) => e.preventDefault()}
       >
-        {/* Header - Compact */}
+        {/* Header - Clean and Minimal */}
         <DialogHeader className="p-3 pb-2 flex-shrink-0 border-b bg-white">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 flex-1 min-w-0">
               <Pen className="h-4 w-4" />
               <DialogTitle className="text-sm truncate">
                 {drawing.fileName}
               </DialogTitle>
             </div>
-            <Button variant="ghost" size="sm" onClick={handleClose} className="h-8 w-8 p-0">
-              <X className="h-4 w-4" />
-            </Button>
+            <div className="flex items-center gap-2">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                      <Info className="h-4 w-4" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="max-w-xs p-3">
+                    <div className="space-y-2 text-sm">
+                      <p className="font-semibold">Drawing Tool Guide:</p>
+                      <div className="space-y-1">
+                        <p>✏️ <strong>Tap pen button</strong> to start drawing mode</p>
+                        <p>🖊️ <strong>Draw naturally</strong> like pen on paper</p>
+                        <p>🔗 <strong>Link drawings</strong> to products in cart</p>
+                        <p>👋 <strong>Pan & zoom</strong> to navigate layout</p>
+                        <p>📱 <strong>Touch optimized</strong> for mobile devices</p>
+                      </div>
+                    </div>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              <Button variant="ghost" size="sm" onClick={handleClose} className="h-8 w-8 p-0">
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </DialogHeader>
 
@@ -642,12 +666,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             )}
           </div>
 
-          {/* Simple Instructions */}
-          <div className="bg-white border-t p-3 text-center">
-            <p className="text-sm text-gray-600">
-              {isInDrawMode ? "✏️ Draw naturally on the layout to mark barrier placement" : "👋 Tap the pen to start drawing • Pan to navigate"}
-            </p>
-          </div>
         </div>
 
         {/* Product Selector Modal - Simplified */}
