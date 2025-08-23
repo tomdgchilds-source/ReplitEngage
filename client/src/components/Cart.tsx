@@ -7,11 +7,12 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator, Gift, Calendar, Star, Building, AlertCircle, CheckCircle2, Check, X, Search, Headphones, GraduationCap, ShieldCheck, Clock, DollarSign, Info } from "lucide-react";
+import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator, Gift, Calendar, Star, Building, AlertCircle, CheckCircle2, Check, X, Search, Headphones, GraduationCap, ShieldCheck, Clock, DollarSign, Info, FileText, ExternalLink } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import { DiscountModal } from "@/components/DiscountModal";
+import { DiscountTermsModal } from "@/components/DiscountTermsModal";
 import { SpendMoreSaveMoreDiscount } from "@/components/SpendMoreSaveMoreDiscount";
 import { ServiceCareModal } from "@/components/ServiceCareModal";
 import { CreateOrderModal } from "@/components/CreateOrderModal";
@@ -63,6 +64,8 @@ export function Cart({ className }: CartProps) {
   const [discountModalOpen, setDiscountModalOpen] = useState(false);
   const [serviceCareModalOpen, setServiceCareModalOpen] = useState(false);
   const [createOrderModalOpen, setCreateOrderModalOpen] = useState(false);
+  const [termsModalOpen, setTermsModalOpen] = useState(false);
+  const [selectedDiscountType, setSelectedDiscountType] = useState<string>("");
   const [summerOfferApplied, setSummerOfferApplied] = useState(false);
   const [editingQuantity, setEditingQuantity] = useState<{[key: string]: string}>({});
   const [company, setCompany] = useState<string>(() => {
@@ -1180,9 +1183,27 @@ export function Cart({ className }: CartProps) {
                         <span className="font-medium">{formatPrice(subtotal)}</span>
                       </div>
                       {discountAmount > 0 && (
-                        <div className="flex justify-between text-green-600">
-                          <span>Discount ({appliedDiscountPercent.toFixed(1)}%):</span>
-                          <span className="font-medium">-{formatPrice(discountAmount)}</span>
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-green-600">
+                            <span>Discount ({appliedDiscountPercent.toFixed(1)}%):</span>
+                            <span className="font-medium">-{formatPrice(discountAmount)}</span>
+                          </div>
+                          {userDiscountSelections.length > 0 && (
+                            <div className="flex justify-end">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  setSelectedDiscountType(userDiscountSelections[0]?.discountOptionId || "");
+                                  setTermsModalOpen(true);
+                                }}
+                                className="text-xs text-blue-600 hover:text-blue-800 p-0 h-auto font-normal"
+                              >
+                                <FileText className="h-3 w-3 mr-1" />
+                                View Terms
+                              </Button>
+                            </div>
+                          )}
                         </div>
                       )}
                     </>
@@ -1337,6 +1358,13 @@ export function Cart({ className }: CartProps) {
         productName: item.productName,
         quantity: item.quantity,
       }))}
+    />
+    
+    {/* Discount Terms Modal */}
+    <DiscountTermsModal
+      isOpen={termsModalOpen}
+      onClose={() => setTermsModalOpen(false)}
+      discountType={selectedDiscountType}
     />
     </>
   );

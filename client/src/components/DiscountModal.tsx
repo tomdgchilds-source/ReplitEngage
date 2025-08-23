@@ -13,8 +13,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Percent, Tag, AlertCircle } from "lucide-react";
+import { Percent, Tag, AlertCircle, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { DiscountTermsModal } from "@/components/DiscountTermsModal";
 
 interface DiscountOption {
   id: string;
@@ -41,6 +42,8 @@ interface DiscountModalProps {
 
 export function DiscountModal({ isOpen, onClose, user, cartItems }: DiscountModalProps) {
   const [selectedDiscounts, setSelectedDiscounts] = useState<string[]>([]);
+  const [termsModalOpen, setTermsModalOpen] = useState(false);
+  const [selectedDiscountType, setSelectedDiscountType] = useState<string>("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -242,7 +245,22 @@ export function DiscountModal({ isOpen, onClose, user, cartItems }: DiscountModa
                                 {option.discountPercent}%
                               </Badge>
                             </div>
-                            <p className="text-sm text-gray-600">{option.description}</p>
+                            <p className="text-sm text-gray-600 mb-3">{option.description}</p>
+                            <div className="flex items-center justify-between">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedDiscountType(option.id);
+                                  setTermsModalOpen(true);
+                                }}
+                                className="flex items-center gap-1 text-xs"
+                              >
+                                <FileText className="h-3 w-3" />
+                                View Terms
+                              </Button>
+                            </div>
                             {wouldExceedLimit && (
                               <div className="flex items-center gap-1 mt-2 text-xs text-amber-600">
                                 <AlertCircle className="h-3 w-3" />
@@ -288,6 +306,13 @@ export function DiscountModal({ isOpen, onClose, user, cartItems }: DiscountModa
           </div>
         </div>
       </DialogContent>
+      
+      {/* Terms Modal */}
+      <DiscountTermsModal
+        isOpen={termsModalOpen}
+        onClose={() => setTermsModalOpen(false)}
+        discountType={selectedDiscountType}
+      />
     </Dialog>
   );
 }
