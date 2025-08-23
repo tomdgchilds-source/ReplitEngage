@@ -1381,7 +1381,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/layout-drawings/:drawingId/markups", isAuthenticated, async (req: any, res) => {
     try {
-      const { cartItemId, productName, xPosition, yPosition, comment } = req.body;
+      const { cartItemId, productName, xPosition, yPosition, endX, endY, pathData, comment } = req.body;
       
       const markup = await storage.createLayoutMarkup({
         layoutDrawingId: req.params.drawingId,
@@ -1389,6 +1389,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         productName,
         xPosition,
         yPosition,
+        endX,
+        endY,
+        pathData,
         comment,
       });
       
@@ -1401,13 +1404,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put("/api/layout-markups/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const { cartItemId, productName, xPosition, yPosition, comment } = req.body;
+      const { cartItemId, productName, xPosition, yPosition, endX, endY, pathData, comment } = req.body;
       
       const markup = await storage.updateLayoutMarkup(req.params.id, {
         cartItemId,
         productName,
         xPosition,
         yPosition,
+        endX,
+        endY,
+        pathData,
         comment,
       });
       

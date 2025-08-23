@@ -405,6 +405,9 @@ export const layoutMarkups = pgTable("layout_markups", {
   productName: varchar("product_name"), // Store product name for reference
   xPosition: real("x_position").notNull(), // X coordinate on image (as percentage)
   yPosition: real("y_position").notNull(), // Y coordinate on image (as percentage)
+  endX: real("end_x"), // End X coordinate for lines (backward compatibility)
+  endY: real("end_y"), // End Y coordinate for lines (backward compatibility)
+  pathData: text("path_data"), // JSON string of drawing path points for freehand drawing
   comment: text("comment"), // User comment like "tarmac floor" or "replace steel barrier"
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

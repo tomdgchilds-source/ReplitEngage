@@ -30,20 +30,18 @@ interface LayoutMarkupEditorProps {
   cartItems: CartItem[];
 }
 
-interface LineCoordinate {
+interface DrawingPoint {
   x: number;
   y: number;
 }
 
-interface MarkupLine {
+interface MarkupPath {
   id?: string;
-  startX: number;
-  startY: number;
-  endX: number;
-  endY: number;
+  points: DrawingPoint[];
   cartItemId?: string;
   productName?: string;
   comment?: string;
+  color?: string;
 }
 
 export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: LayoutMarkupEditorProps) {
@@ -51,15 +49,14 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const queryClient = useQueryClient();
   const imageRef = useRef<HTMLImageElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   
   const [markups, setMarkups] = useState<LayoutMarkup[]>([]);
   const [selectedMarkup, setSelectedMarkup] = useState<LayoutMarkup | null>(null);
-  const [currentLine, setCurrentLine] = useState<MarkupLine | null>(null);
+  const [currentPath, setCurrentPath] = useState<MarkupPath | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [isInDrawMode, setIsInDrawMode] = useState(false);
   const [showProductSelector, setShowProductSelector] = useState(false);
-  const [pendingLine, setPendingLine] = useState<MarkupLine | null>(null);
+  const [pendingPath, setPendingPath] = useState<MarkupPath | null>(null);
   const [showAddProductModal, setShowAddProductModal] = useState(false);
 
   // Color coordination system for products
@@ -131,6 +128,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       yPosition: number;
       endX?: number;
       endY?: number;
+      pathData?: string;
       comment?: string;
     }) => {
       const response = await fetch(`/api/layout-drawings/${drawing?.id}/markups`, {
@@ -145,21 +143,21 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     onSuccess: (newMarkupData: LayoutMarkup) => {
       queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings", drawing?.id, "markups"] });
       setMarkups([...markups, newMarkupData]);
-      setCurrentLine(null);
-      setPendingLine(null);
+      setCurrentPath(null);
+      setPendingPath(null);
       setSelectedCartItem("");
       setComment("");
       setShowProductSelector(false);
       
       toast({
-        title: "Line Marking Saved!",
-        description: "Barrier placement line has been marked and saved.",
+        title: "Drawing Saved!",
+        description: "Barrier placement marking has been saved to the layout.",
       });
     },
     onError: () => {
       toast({
         title: "Error",
-        description: "Failed to save line marking. Please try again.",
+        description: "Failed to save drawing. Please try again.",
         variant: "destructive",
       });
     },
@@ -172,8 +170,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings", drawing?.id, "markups"] });
       toast({
-        title: "Line Deleted",
-        description: "Barrier placement line has been removed.",
+        title: "Drawing Deleted",
+        description: "Barrier placement marking has been removed.",
       });
     },
   });
@@ -189,8 +187,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       setNewProductQuantity("1");
       setShowAddProductModal(false);
       
-      // Auto-select the new product for the current line
-      if (pendingLine) {
+      // Auto-select the new product for the current path
+      if (pendingPath) {
         setSelectedCartItem(newProduct.id);
       }
       
@@ -208,9 +206,19 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     },
   });
 
+  // Convert coordinates relative to the image/PDF container
+  const getRelativeCoordinates = (clientX: number, clientY: number) => {
+    const rect = (imageRef.current || pdfContainerRef.current)?.getBoundingClientRect();
+    if (!rect) return { x: 0, y: 0 };
+
+    const x = ((clientX - rect.left) / rect.width) * 100;
+    const y = ((clientY - rect.top) / rect.height) * 100;
+    return { x, y };
+  };
+
   // Long press detection for starting draw mode
   const handleTouchStart = (event: React.TouchEvent) => {
-    if (event.touches.length === 1 && !isInDrawMode) {
+    if (event.touches.length === 1 && !isInDrawMode && !isDrawing) {
       const touch = event.touches[0];
       setTouchStartPos({ x: touch.clientX, y: touch.clientY });
       
@@ -219,7 +227,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         setTouchStartPos(null);
         toast({
           title: "Draw Mode Activated",
-          description: "Draw lines to mark barrier placements. Tap outside to finish.",
+          description: "Draw freely to mark barrier placements. Tap outside to finish.",
         });
       }, 800); // 800ms long press
       
@@ -230,10 +238,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       setIsDragging(false);
       const distance = getDistance(event.touches[0], event.touches[1]);
       setLastPinchDistance(distance);
+    } else if (event.touches.length === 1 && isInDrawMode) {
+      // Start drawing if in draw mode
+      const touch = event.touches[0];
+      const coords = getRelativeCoordinates(touch.clientX, touch.clientY);
+      startDrawing(coords);
     }
   };
 
   const handleTouchMove = (event: React.TouchEvent) => {
+    event.preventDefault(); // Prevent scrolling while drawing
+
     if (longPressTimer && touchStartPos && event.touches.length === 1) {
       const touch = event.touches[0];
       const deltaX = Math.abs(touch.clientX - touchStartPos.x);
@@ -247,8 +262,13 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       }
     }
 
-    // Handle pan/zoom gestures
-    if (event.touches.length === 1 && isDragging && !isPinching && !isDrawing) {
+    if (isDrawing && event.touches.length === 1) {
+      // Continue drawing
+      const touch = event.touches[0];
+      const coords = getRelativeCoordinates(touch.clientX, touch.clientY);
+      continueDrawing(coords);
+    } else if (event.touches.length === 1 && isDragging && !isPinching && !isDrawing) {
+      // Handle pan gestures
       const touch = event.touches[0];
       const newPosition = {
         x: touch.clientX - dragStart.x,
@@ -309,7 +329,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       setTouchStartPos(null);
     }
 
-    if (event.touches.length === 0) {
+    if (isDrawing && event.touches.length === 0) {
+      // Finish drawing
+      finishDrawing();
+    } else if (event.touches.length === 0) {
       setIsDragging(false);
       setIsPinching(false);
       setLastPinchDistance(0);
@@ -328,65 +351,117 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
   };
 
-  // Drawing line functionality
-  const startDrawing = (event: React.MouseEvent | React.TouchEvent) => {
-    if (!isInDrawMode) return;
-
-    const rect = (imageRef.current || pdfContainerRef.current)?.getBoundingClientRect();
-    if (!rect) return;
-
-    let clientX, clientY;
-    if ('touches' in event) {
-      const touch = event.touches[0] || event.changedTouches[0];
-      clientX = touch.clientX;
-      clientY = touch.clientY;
-    } else {
-      clientX = event.clientX;
-      clientY = event.clientY;
+  // Mouse drawing functionality
+  const handleMouseDown = (event: React.MouseEvent) => {
+    if (isInDrawMode) {
+      const coords = getRelativeCoordinates(event.clientX, event.clientY);
+      startDrawing(coords);
+    } else if (!isPinching) {
+      setIsDragging(true);
+      setDragStart({
+        x: event.clientX - imagePosition.x,
+        y: event.clientY - imagePosition.y,
+        clientX: event.clientX,
+        clientY: event.clientY
+      });
     }
+  };
 
-    const x = ((clientX - rect.left) / rect.width) * 100;
-    const y = ((clientY - rect.top) / rect.height) * 100;
+  const handleMouseMove = (event: React.MouseEvent) => {
+    if (isDrawing) {
+      const coords = getRelativeCoordinates(event.clientX, event.clientY);
+      continueDrawing(coords);
+    } else if (isDragging && !isDrawing) {
+      const newPosition = {
+        x: event.clientX - dragStart.x,
+        y: event.clientY - dragStart.y,
+      };
+      const currentScale = isImageFile ? zoomLevel : pdfScale;
+      const constrainedPosition = constrainPosition(newPosition.x, newPosition.y, currentScale);
+      setImagePosition(constrainedPosition);
+    }
+  };
 
+  const handleMouseUp = () => {
+    if (isDrawing) {
+      finishDrawing();
+    } else {
+      setIsDragging(false);
+      setDragStart({ x: 0, y: 0, clientX: 0, clientY: 0 });
+    }
+  };
+
+  // Drawing path functionality
+  const startDrawing = (coords: DrawingPoint) => {
     setIsDrawing(true);
-    setCurrentLine({
-      startX: x,
-      startY: y,
-      endX: x,
-      endY: y,
+    setCurrentPath({
+      points: [coords],
+      color: '#3B82F6' // Default drawing color
     });
   };
 
-  const continueDrawing = (event: React.MouseEvent | React.TouchEvent) => {
-    if (!isDrawing || !currentLine) return;
+  const continueDrawing = (coords: DrawingPoint) => {
+    if (!currentPath || !isDrawing) return;
 
-    const rect = (imageRef.current || pdfContainerRef.current)?.getBoundingClientRect();
-    if (!rect) return;
-
-    let clientX, clientY;
-    if ('touches' in event) {
-      const touch = event.touches[0] || event.changedTouches[0];
-      clientX = touch.clientX;
-      clientY = touch.clientY;
-    } else {
-      clientX = event.clientX;
-      clientY = event.clientY;
+    // Add point to current path if it's far enough from the last point (smooth drawing)
+    const lastPoint = currentPath.points[currentPath.points.length - 1];
+    const distance = Math.sqrt(
+      Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
+    );
+    
+    if (distance > 0.5) { // Minimum distance threshold for smoother lines
+      setCurrentPath(prev => prev ? {
+        ...prev,
+        points: [...prev.points, coords]
+      } : null);
     }
-
-    const x = ((clientX - rect.left) / rect.width) * 100;
-    const y = ((clientY - rect.top) / rect.height) * 100;
-
-    setCurrentLine(prev => prev ? { ...prev, endX: x, endY: y } : null);
   };
 
-  const finishDrawing = (event: React.MouseEvent | React.TouchEvent) => {
-    if (!isDrawing || !currentLine) return;
+  const finishDrawing = () => {
+    if (!currentPath || currentPath.points.length < 2) {
+      setIsDrawing(false);
+      setCurrentPath(null);
+      return;
+    }
 
     setIsDrawing(false);
     setIsInDrawMode(false);
-    setPendingLine(currentLine);
+    setPendingPath(currentPath);
     setShowProductSelector(true);
-    setCurrentLine(null);
+    setCurrentPath(null);
+  };
+
+  // Generate SVG path string from points
+  const generatePathString = (points: DrawingPoint[]) => {
+    if (points.length < 2) return '';
+    
+    let pathString = `M ${points[0].x} ${points[0].y}`;
+    
+    for (let i = 1; i < points.length; i++) {
+      pathString += ` L ${points[i].x} ${points[i].y}`;
+    }
+    
+    return pathString;
+  };
+
+  // Parse stored path data back to points (for existing markups)
+  const parsePathData = (markup: LayoutMarkup): DrawingPoint[] => {
+    try {
+      if (markup.pathData) {
+        return JSON.parse(markup.pathData);
+      } else {
+        // Fallback for old line markups
+        return [
+          { x: markup.xPosition, y: markup.yPosition },
+          { x: markup.endX || markup.xPosition, y: markup.endY || markup.yPosition }
+        ];
+      }
+    } catch {
+      return [
+        { x: markup.xPosition, y: markup.yPosition },
+        { x: markup.endX || markup.xPosition, y: markup.endY || markup.yPosition }
+      ];
+    }
   };
 
   const getDistance = (touch1: React.Touch, touch2: React.Touch) => {
@@ -440,8 +515,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     setIsPdfLoading(false);
   };
 
-  const handleSaveLineMarkup = () => {
-    if (!pendingLine || !selectedCartItem) {
+  const handleSavePathMarkup = () => {
+    if (!pendingPath || !selectedCartItem || pendingPath.points.length < 2) {
       toast({
         title: "Missing Information",
         description: "Please select a product from your cart.",
@@ -453,13 +528,15 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     const cartItem = cartItems.find(item => item.id === selectedCartItem);
     if (!cartItem) return;
 
+    // Use first point as primary position, store full path as JSON
+    const firstPoint = pendingPath.points[0];
+    
     createMarkupMutation.mutate({
       cartItemId: selectedCartItem,
       productName: cartItem.productName,
-      xPosition: pendingLine.startX,
-      yPosition: pendingLine.startY,
-      endX: pendingLine.endX,
-      endY: pendingLine.endY,
+      xPosition: firstPoint.x,
+      yPosition: firstPoint.y,
+      pathData: JSON.stringify(pendingPath.points),
       comment: comment.trim() || undefined,
     });
   };
@@ -481,8 +558,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   };
 
   const handleClose = () => {
-    setCurrentLine(null);
-    setPendingLine(null);
+    setCurrentPath(null);
+    setPendingPath(null);
     setSelectedMarkup(null);
     setSelectedCartItem("");
     setComment("");
@@ -521,7 +598,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer flex-shrink-0" />
                 </TooltipTrigger>
                 <TooltipContent className="max-w-xs">
-                  <p>Long press to activate draw mode, then draw lines to mark barrier placements. Select products from your cart or add new ones.</p>
+                  <p>Long press to activate drawing mode, then draw freely like pen and paper to mark barrier placements. Link each drawing to products.</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -532,7 +609,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           {/* Touch Controls */}
           <div className="flex items-center justify-between bg-white border rounded-lg p-2 shadow-sm flex-shrink-0 mb-3">
             <div className="flex items-center gap-2 text-sm text-gray-600">
-              <span className="hidden sm:inline">✋ Long press to start drawing • Draw lines for barriers • Pinch to zoom</span>
+              <span className="hidden sm:inline">✋ Long press to start • Draw freely like pen & paper • Pinch to zoom</span>
               <span className="sm:hidden">✋ Long press • Draw • Pinch</span>
             </div>
 
@@ -567,6 +644,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               <Badge variant={isInDrawMode ? "default" : "outline"} className="text-xs">
                 {isInDrawMode ? "Drawing Mode" : "Navigation Mode"}
               </Badge>
+              {isDrawing && (
+                <Badge variant="secondary" className="text-xs animate-pulse">
+                  Drawing...
+                </Badge>
+              )}
             </div>
           </div>
 
@@ -575,20 +657,21 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             <div className="flex-1 relative bg-gray-100 rounded-lg overflow-hidden touch-manipulation min-h-0 border-2 border-dashed border-gray-300">
               <div 
                 ref={containerRef}
-                className="w-full h-full relative overflow-hidden cursor-move"
+                className="w-full h-full relative overflow-hidden cursor-crosshair"
                 onTouchStart={handleTouchStart}
                 onTouchMove={handleTouchMove}
                 onTouchEnd={handleTouchEnd}
-                onMouseDown={isInDrawMode ? startDrawing : undefined}
-                onMouseMove={isInDrawMode ? continueDrawing : undefined}
-                onMouseUp={isInDrawMode ? finishDrawing : undefined}
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseUp={handleMouseUp}
+                style={{ cursor: isInDrawMode ? 'crosshair' : isDragging ? 'grabbing' : 'grab' }}
               >
                 {isImageFile ? (
                   <img
                     ref={imageRef}
                     src={drawing.fileUrl}
                     alt={drawing.fileName}
-                    className="max-w-none select-none"
+                    className="max-w-none select-none pointer-events-none"
                     style={{
                       transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${zoomLevel})`,
                       transformOrigin: '0 0',
@@ -620,102 +703,89 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   </div>
                 )}
 
-                {/* Render existing markup lines */}
-                {markups.map((markup, index) => {
-                  const color = markup.cartItemId ? getProductColor(markup.cartItemId) : '#6B7280';
-                  return (
-                    <div
-                      key={markup.id}
-                      className="absolute pointer-events-none"
-                      style={{
-                        left: `${Math.min(markup.xPosition, markup.endX || markup.xPosition)}%`,
-                        top: `${Math.min(markup.yPosition, markup.endY || markup.yPosition)}%`,
-                        width: `${Math.abs((markup.endX || markup.xPosition) - markup.xPosition)}%`,
-                        height: `${Math.abs((markup.endY || markup.yPosition) - markup.yPosition)}%`,
-                      }}
-                    >
-                      <svg
-                        className="w-full h-full"
-                        style={{ minWidth: '20px', minHeight: '20px' }}
-                      >
-                        <line
-                          x1={markup.xPosition < (markup.endX || markup.xPosition) ? '0%' : '100%'}
-                          y1={markup.yPosition < (markup.endY || markup.yPosition) ? '0%' : '100%'}
-                          x2={markup.xPosition < (markup.endX || markup.xPosition) ? '100%' : '0%'}
-                          y2={markup.yPosition < (markup.endY || markup.yPosition) ? '100%' : '0%'}
+                {/* SVG overlay for drawings */}
+                <svg
+                  className="absolute inset-0 w-full h-full pointer-events-none"
+                  style={{ 
+                    transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${isImageFile ? zoomLevel : pdfScale})`,
+                    transformOrigin: '0 0'
+                  }}
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                >
+                  {/* Render existing markup paths */}
+                  {markups.map((markup, index) => {
+                    const points = parsePathData(markup);
+                    const color = markup.cartItemId ? getProductColor(markup.cartItemId) : '#6B7280';
+                    const pathString = generatePathString(points);
+                    
+                    return (
+                      <g key={markup.id}>
+                        <path
+                          d={pathString}
                           stroke={color}
-                          strokeWidth="4"
+                          strokeWidth="0.8"
                           strokeLinecap="round"
+                          strokeLinejoin="round"
+                          fill="none"
+                          style={{ filter: 'drop-shadow(0 0 2px rgba(0,0,0,0.3))' }}
                         />
-                        {/* Label at middle of line */}
-                        <text
-                          x="50%"
-                          y="50%"
-                          textAnchor="middle"
-                          dominantBaseline="middle"
-                          fill="white"
-                          fontSize="12"
-                          fontWeight="bold"
-                          style={{ textShadow: '1px 1px 2px rgba(0,0,0,0.5)' }}
-                        >
-                          {index + 1}
-                        </text>
-                      </svg>
-                    </div>
-                  );
-                })}
+                        {/* Label near the start of the path */}
+                        {points.length > 0 && (
+                          <g>
+                            <circle
+                              cx={points[0].x}
+                              cy={points[0].y}
+                              r="1.5"
+                              fill={color}
+                              stroke="white"
+                              strokeWidth="0.3"
+                            />
+                            <text
+                              x={points[0].x}
+                              y={points[0].y}
+                              textAnchor="middle"
+                              dominantBaseline="central"
+                              fill="white"
+                              fontSize="1"
+                              fontWeight="bold"
+                            >
+                              {index + 1}
+                            </text>
+                          </g>
+                        )}
+                      </g>
+                    );
+                  })}
 
-                {/* Render current drawing line */}
-                {currentLine && (
-                  <div
-                    className="absolute pointer-events-none"
-                    style={{
-                      left: `${Math.min(currentLine.startX, currentLine.endX)}%`,
-                      top: `${Math.min(currentLine.startY, currentLine.endY)}%`,
-                      width: `${Math.abs(currentLine.endX - currentLine.startX)}%`,
-                      height: `${Math.abs(currentLine.endY - currentLine.startY)}%`,
-                    }}
-                  >
-                    <svg className="w-full h-full" style={{ minWidth: '20px', minHeight: '20px' }}>
-                      <line
-                        x1={currentLine.startX < currentLine.endX ? '0%' : '100%'}
-                        y1={currentLine.startY < currentLine.endY ? '0%' : '100%'}
-                        x2={currentLine.startX < currentLine.endX ? '100%' : '0%'}
-                        y2={currentLine.startY < currentLine.endY ? '100%' : '0%'}
-                        stroke="#3B82F6"
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                        strokeDasharray="5,5"
-                      />
-                    </svg>
-                  </div>
-                )}
+                  {/* Render current drawing path */}
+                  {currentPath && currentPath.points.length > 1 && (
+                    <path
+                      d={generatePathString(currentPath.points)}
+                      stroke={currentPath.color}
+                      strokeWidth="0.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      fill="none"
+                      strokeDasharray="2,1"
+                      style={{ filter: 'drop-shadow(0 0 2px rgba(0,0,0,0.3))' }}
+                    />
+                  )}
 
-                {/* Render pending line */}
-                {pendingLine && (
-                  <div
-                    className="absolute pointer-events-none"
-                    style={{
-                      left: `${Math.min(pendingLine.startX, pendingLine.endX)}%`,
-                      top: `${Math.min(pendingLine.startY, pendingLine.endY)}%`,
-                      width: `${Math.abs(pendingLine.endX - pendingLine.startX)}%`,
-                      height: `${Math.abs(pendingLine.endY - pendingLine.startY)}%`,
-                    }}
-                  >
-                    <svg className="w-full h-full" style={{ minWidth: '20px', minHeight: '20px' }}>
-                      <line
-                        x1={pendingLine.startX < pendingLine.endX ? '0%' : '100%'}
-                        y1={pendingLine.startY < pendingLine.endY ? '0%' : '100%'}
-                        x2={pendingLine.startX < pendingLine.endX ? '100%' : '0%'}
-                        y2={pendingLine.startY < pendingLine.endY ? '100%' : '0%'}
-                        stroke="#F59E0B"
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                        strokeDasharray="8,4"
-                      />
-                    </svg>
-                  </div>
-                )}
+                  {/* Render pending path */}
+                  {pendingPath && pendingPath.points.length > 1 && (
+                    <path
+                      d={generatePathString(pendingPath.points)}
+                      stroke="#F59E0B"
+                      strokeWidth="0.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      fill="none"
+                      strokeDasharray="3,2"
+                      style={{ filter: 'drop-shadow(0 0 2px rgba(0,0,0,0.3))' }}
+                    />
+                  )}
+                </svg>
 
                 {/* Loading states */}
                 {isImageLoading && (
@@ -744,16 +814,16 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 {/* Drawing Instructions */}
                 <div className="p-3 sm:p-4 bg-blue-50 border border-blue-200 rounded-lg">
                   <div className="text-sm text-blue-700 font-medium text-center space-y-1">
-                    <p>✋ Long press on drawing to start</p>
-                    <p>📏 Draw lines to mark barrier placement</p>
-                    <p>🔗 Link each line to a product</p>
+                    <p>✋ Long press to start drawing</p>
+                    <p>✏️ Draw freely like pen and paper</p>
+                    <p>🔗 Link drawings to products</p>
                   </div>
                 </div>
 
-                {/* Existing Line Markings */}
+                {/* Existing Drawings */}
                 <div className="space-y-3">
                   <h4 className="font-semibold text-sm sm:text-base text-gray-900 pb-1 border-b border-gray-200">
-                    Barrier Lines ({markups.length})
+                    Barrier Markings ({markups.length})
                   </h4>
                   
                   {markups.length === 0 ? (
@@ -762,7 +832,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                         <Pen className="h-6 w-6 text-gray-400" />
                       </div>
                       <p className="text-xs sm:text-sm text-gray-500">
-                        No barrier lines yet.
+                        No barrier markings yet.
                       </p>
                       <p className="text-xs text-gray-400 mt-1">
                         Long press to start drawing.
@@ -827,9 +897,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         <Dialog open={showProductSelector} onOpenChange={setShowProductSelector}>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle>Link Barrier Line</DialogTitle>
+              <DialogTitle>Link Drawing to Product</DialogTitle>
               <DialogDescription>
-                Select which product this barrier line represents
+                Select which product this drawing represents
               </DialogDescription>
             </DialogHeader>
             
@@ -879,7 +949,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   variant="outline"
                   onClick={() => {
                     setShowProductSelector(false);
-                    setPendingLine(null);
+                    setPendingPath(null);
                     setSelectedCartItem("");
                     setComment("");
                   }}
@@ -888,12 +958,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   Cancel
                 </Button>
                 <Button
-                  onClick={handleSaveLineMarkup}
+                  onClick={handleSavePathMarkup}
                   disabled={!selectedCartItem}
                   className="flex-1"
                 >
                   <Save className="h-4 w-4 mr-2" />
-                  Save Line
+                  Save Drawing
                 </Button>
               </div>
             </div>
@@ -906,7 +976,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             <DialogHeader>
               <DialogTitle>Add New Product</DialogTitle>
               <DialogDescription>
-                Create a new product to link with this barrier line
+                Create a new product to link with this drawing
               </DialogDescription>
             </DialogHeader>
             

@@ -155,8 +155,8 @@ export interface IStorage {
   
   // Layout Markup operations
   getLayoutMarkups(layoutDrawingId: string): Promise<LayoutMarkup[]>;
-  createLayoutMarkup(markup: { layoutDrawingId: string; cartItemId?: string; productName?: string; xPosition: number; yPosition: number; comment?: string }): Promise<LayoutMarkup>;
-  updateLayoutMarkup(id: string, updates: { cartItemId?: string; productName?: string; xPosition?: number; yPosition?: number; comment?: string }): Promise<LayoutMarkup>;
+  createLayoutMarkup(markup: { layoutDrawingId: string; cartItemId?: string; productName?: string; xPosition: number; yPosition: number; endX?: number; endY?: number; pathData?: string; comment?: string }): Promise<LayoutMarkup>;
+  updateLayoutMarkup(id: string, updates: { cartItemId?: string; productName?: string; xPosition?: number; yPosition?: number; endX?: number; endY?: number; pathData?: string; comment?: string }): Promise<LayoutMarkup>;
   deleteLayoutMarkup(id: string): Promise<void>;
 }
 
@@ -941,6 +941,9 @@ export class DatabaseStorage implements IStorage {
     productName?: string; 
     xPosition: number; 
     yPosition: number; 
+    endX?: number; 
+    endY?: number; 
+    pathData?: string; 
     comment?: string 
   }): Promise<LayoutMarkup> {
     const [newMarkup] = await db
@@ -955,6 +958,9 @@ export class DatabaseStorage implements IStorage {
     productName?: string; 
     xPosition?: number; 
     yPosition?: number; 
+    endX?: number; 
+    endY?: number; 
+    pathData?: string; 
     comment?: string 
   }): Promise<LayoutMarkup> {
     const [updatedMarkup] = await db
