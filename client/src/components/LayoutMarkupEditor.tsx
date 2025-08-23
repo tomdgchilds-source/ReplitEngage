@@ -1,13 +1,12 @@
 import { useState, useRef, useEffect } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { X, Pen, Save, Trash2, Info, Plus, ShoppingCart } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { X, Pen, Save, Trash2, Check, Plus, ShoppingCart, Move } from "lucide-react";
 import { Document, Page, pdfjs } from 'react-pdf';
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -49,9 +48,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const queryClient = useQueryClient();
   const imageRef = useRef<HTMLImageElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const pdfContainerRef = useRef<HTMLDivElement>(null);
   
   const [markups, setMarkups] = useState<LayoutMarkup[]>([]);
-  const [selectedMarkup, setSelectedMarkup] = useState<LayoutMarkup | null>(null);
   const [currentPath, setCurrentPath] = useState<MarkupPath | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [isInDrawMode, setIsInDrawMode] = useState(false);
@@ -59,7 +58,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [pendingPath, setPendingPath] = useState<MarkupPath | null>(null);
   const [showAddProductModal, setShowAddProductModal] = useState(false);
 
-  // Color coordination system for products
+  // Simple color system for products
   const productColors = [
     '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', 
     '#06B6D4', '#84CC16', '#F97316', '#EC4899', '#6366F1',
@@ -77,17 +76,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [imagePosition, setImagePosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0, clientX: 0, clientY: 0 });
-  const [hoveredMarkupId, setHoveredMarkupId] = useState<string | null>(null);
   const [pdfNumPages, setPdfNumPages] = useState<number>(1);
   const [pdfPageNumber, setPdfPageNumber] = useState<number>(1);
   const [pdfScale, setPdfScale] = useState<number>(1);
   const [isImageLoading, setIsImageLoading] = useState<boolean>(true);
   const [isPdfLoading, setIsPdfLoading] = useState<boolean>(true);
-  const [lastPinchDistance, setLastPinchDistance] = useState<number>(0);
-  const [isPinching, setIsPinching] = useState<boolean>(false);
-  const [longPressTimer, setLongPressTimer] = useState<NodeJS.Timeout | null>(null);
-  const [touchStartPos, setTouchStartPos] = useState<{ x: number; y: number } | null>(null);
-  const pdfContainerRef = useRef<HTMLDivElement>(null);
 
   // New product form states
   const [newProductName, setNewProductName] = useState("");
@@ -104,7 +97,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
   }, [existingMarkups, isOpen, drawing?.id]);
 
-  // Reset loading states only when drawing changes, not on every effect run
+  // Reset loading states when drawing changes
   useEffect(() => {
     if (isOpen && drawing?.id) {
       const isImageType = drawing.fileType === 'image' || 
@@ -148,10 +141,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       setSelectedCartItem("");
       setComment("");
       setShowProductSelector(false);
+      setIsInDrawMode(false);
       
       toast({
         title: "Drawing Saved!",
-        description: "Barrier placement marking has been saved to the layout.",
+        description: "Barrier placement marking has been saved.",
       });
     },
     onError: () => {
@@ -176,7 +170,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     },
   });
 
-  // Function to add new product to cart
+  // Add new product to cart
   const addProductToCartMutation = useMutation({
     mutationFn: async (productData: { productName: string; quantity: number }) => {
       return apiRequest("/api/cart", "POST", productData);
@@ -187,14 +181,13 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       setNewProductQuantity("1");
       setShowAddProductModal(false);
       
-      // Auto-select the new product for the current path
       if (pendingPath) {
         setSelectedCartItem(newProduct.id);
       }
       
       toast({
         title: "Product Added",
-        description: "New product has been added to your cart and can now be linked to barriers.",
+        description: "New product added to cart.",
       });
     },
     onError: () => {
@@ -216,147 +209,20 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     return { x, y };
   };
 
-  // Long press detection for starting draw mode
-  const handleTouchStart = (event: React.TouchEvent) => {
-    if (event.touches.length === 1 && !isInDrawMode && !isDrawing) {
-      const touch = event.touches[0];
-      setTouchStartPos({ x: touch.clientX, y: touch.clientY });
-      
-      const timer = setTimeout(() => {
-        setIsInDrawMode(true);
-        setTouchStartPos(null);
-        toast({
-          title: "Draw Mode Activated",
-          description: "Draw freely to mark barrier placements. Tap outside to finish.",
-        });
-      }, 800); // 800ms long press
-      
-      setLongPressTimer(timer);
-    } else if (event.touches.length === 2) {
-      // Pinch gesture handling
-      setIsPinching(true);
-      setIsDragging(false);
-      const distance = getDistance(event.touches[0], event.touches[1]);
-      setLastPinchDistance(distance);
-    } else if (event.touches.length === 1 && isInDrawMode) {
-      // Start drawing if in draw mode
-      const touch = event.touches[0];
-      const coords = getRelativeCoordinates(touch.clientX, touch.clientY);
-      startDrawing(coords);
-    }
-  };
-
-  const handleTouchMove = (event: React.TouchEvent) => {
-    event.preventDefault(); // Prevent scrolling while drawing
-
-    if (longPressTimer && touchStartPos && event.touches.length === 1) {
-      const touch = event.touches[0];
-      const deltaX = Math.abs(touch.clientX - touchStartPos.x);
-      const deltaY = Math.abs(touch.clientY - touchStartPos.y);
-      
-      // Cancel long press if touch moved too much
-      if (deltaX > 10 || deltaY > 10) {
-        clearTimeout(longPressTimer);
-        setLongPressTimer(null);
-        setTouchStartPos(null);
-      }
-    }
-
-    if (isDrawing && event.touches.length === 1) {
-      // Continue drawing
-      const touch = event.touches[0];
-      const coords = getRelativeCoordinates(touch.clientX, touch.clientY);
-      continueDrawing(coords);
-    } else if (event.touches.length === 1 && isDragging && !isPinching && !isDrawing) {
-      // Handle pan gestures
-      const touch = event.touches[0];
-      const newPosition = {
-        x: touch.clientX - dragStart.x,
-        y: touch.clientY - dragStart.y,
-      };
-      const currentScale = isImageFile ? zoomLevel : pdfScale;
-      const constrainedPosition = constrainPosition(newPosition.x, newPosition.y, currentScale);
-      setImagePosition(constrainedPosition);
-    } else if (event.touches.length === 2 && isPinching && containerRef.current) {
-      // Pinch zoom
-      const distance = getDistance(event.touches[0], event.touches[1]);
-      if (lastPinchDistance > 0) {
-        const scale = distance / lastPinchDistance;
-        const containerRect = containerRef.current.getBoundingClientRect();
-        const pinchCenterX = (event.touches[0].clientX + event.touches[1].clientX) / 2 - containerRect.left;
-        const pinchCenterY = (event.touches[0].clientY + event.touches[1].clientY) / 2 - containerRect.top;
-        
-        if (isImageFile) {
-          const newZoom = Math.min(Math.max(zoomLevel * scale, 0.25), 4);
-          if (newZoom !== zoomLevel) {
-            const unscaledX = (pinchCenterX - imagePosition.x) / zoomLevel;
-            const unscaledY = (pinchCenterY - imagePosition.y) / zoomLevel;
-            
-            const newPosition = {
-              x: pinchCenterX - (unscaledX * newZoom),
-              y: pinchCenterY - (unscaledY * newZoom)
-            };
-
-            const constrainedPosition = constrainPosition(newPosition.x, newPosition.y, newZoom);
-            setImagePosition(constrainedPosition);
-            setZoomLevel(newZoom);
-          }
-        } else {
-          const newScale = Math.min(Math.max(pdfScale * scale, 0.25), 4);
-          if (newScale !== pdfScale) {
-            const unscaledX = (pinchCenterX - imagePosition.x) / pdfScale;
-            const unscaledY = (pinchCenterY - imagePosition.y) / pdfScale;
-            
-            const newPosition = {
-              x: pinchCenterX - (unscaledX * newScale),
-              y: pinchCenterY - (unscaledY * newScale)
-            };
-
-            const constrainedPosition = constrainPosition(newPosition.x, newPosition.y, newScale);
-            setImagePosition(constrainedPosition);
-            setPdfScale(newScale);
-          }
-        }
-      }
-      setLastPinchDistance(distance);
-    }
-  };
-
-  const handleTouchEnd = (event: React.TouchEvent) => {
-    if (longPressTimer) {
-      clearTimeout(longPressTimer);
-      setLongPressTimer(null);
-      setTouchStartPos(null);
-    }
-
-    if (isDrawing && event.touches.length === 0) {
-      // Finish drawing
-      finishDrawing();
-    } else if (event.touches.length === 0) {
-      setIsDragging(false);
-      setIsPinching(false);
-      setLastPinchDistance(0);
-      setDragStart({ x: 0, y: 0, clientX: 0, clientY: 0 });
-    } else if (event.touches.length === 1 && isPinching) {
-      const touch = event.touches[0];
-      setIsPinching(false);
-      setIsDragging(true);
-      setLastPinchDistance(0);
-      setDragStart({
-        x: touch.clientX - imagePosition.x,
-        y: touch.clientY - imagePosition.y,
-        clientX: touch.clientX,
-        clientY: touch.clientY
-      });
-    }
-  };
-
-  // Mouse drawing functionality
-  const handleMouseDown = (event: React.MouseEvent) => {
+  // Simplified drawing - no complex gesture detection
+  const handlePointerDown = (event: React.PointerEvent) => {
+    event.preventDefault();
+    
     if (isInDrawMode) {
+      // Start drawing
       const coords = getRelativeCoordinates(event.clientX, event.clientY);
-      startDrawing(coords);
-    } else if (!isPinching) {
+      setIsDrawing(true);
+      setCurrentPath({
+        points: [coords],
+        color: '#3B82F6'
+      });
+    } else if (!isDragging) {
+      // Start panning
       setIsDragging(true);
       setDragStart({
         x: event.clientX - imagePosition.x,
@@ -367,68 +233,44 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
   };
 
-  const handleMouseMove = (event: React.MouseEvent) => {
-    if (isDrawing) {
+  const handlePointerMove = (event: React.PointerEvent) => {
+    if (isDrawing && currentPath) {
+      // Continue drawing
       const coords = getRelativeCoordinates(event.clientX, event.clientY);
-      continueDrawing(coords);
+      const lastPoint = currentPath.points[currentPath.points.length - 1];
+      const distance = Math.sqrt(
+        Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
+      );
+      
+      if (distance > 0.5) {
+        setCurrentPath(prev => prev ? {
+          ...prev,
+          points: [...prev.points, coords]
+        } : null);
+      }
     } else if (isDragging && !isDrawing) {
+      // Pan the image
       const newPosition = {
         x: event.clientX - dragStart.x,
         y: event.clientY - dragStart.y,
       };
-      const currentScale = isImageFile ? zoomLevel : pdfScale;
-      const constrainedPosition = constrainPosition(newPosition.x, newPosition.y, currentScale);
-      setImagePosition(constrainedPosition);
+      setImagePosition(newPosition);
     }
   };
 
-  const handleMouseUp = () => {
+  const handlePointerUp = () => {
     if (isDrawing) {
-      finishDrawing();
+      // Finish drawing
+      if (currentPath && currentPath.points.length >= 2) {
+        setPendingPath(currentPath);
+        setShowProductSelector(true);
+      }
+      setIsDrawing(false);
+      setCurrentPath(null);
     } else {
       setIsDragging(false);
       setDragStart({ x: 0, y: 0, clientX: 0, clientY: 0 });
     }
-  };
-
-  // Drawing path functionality
-  const startDrawing = (coords: DrawingPoint) => {
-    setIsDrawing(true);
-    setCurrentPath({
-      points: [coords],
-      color: '#3B82F6' // Default drawing color
-    });
-  };
-
-  const continueDrawing = (coords: DrawingPoint) => {
-    if (!currentPath || !isDrawing) return;
-
-    // Add point to current path if it's far enough from the last point (smooth drawing)
-    const lastPoint = currentPath.points[currentPath.points.length - 1];
-    const distance = Math.sqrt(
-      Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
-    );
-    
-    if (distance > 0.5) { // Minimum distance threshold for smoother lines
-      setCurrentPath(prev => prev ? {
-        ...prev,
-        points: [...prev.points, coords]
-      } : null);
-    }
-  };
-
-  const finishDrawing = () => {
-    if (!currentPath || currentPath.points.length < 2) {
-      setIsDrawing(false);
-      setCurrentPath(null);
-      return;
-    }
-
-    setIsDrawing(false);
-    setIsInDrawMode(false);
-    setPendingPath(currentPath);
-    setShowProductSelector(true);
-    setCurrentPath(null);
   };
 
   // Generate SVG path string from points
@@ -444,13 +286,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     return pathString;
   };
 
-  // Parse stored path data back to points (for existing markups)
+  // Parse stored path data back to points
   const parsePathData = (markup: LayoutMarkup): DrawingPoint[] => {
     try {
       if (markup.pathData) {
         return JSON.parse(markup.pathData);
       } else {
-        // Fallback for old line markups
         return [
           { x: markup.xPosition, y: markup.yPosition },
           { x: markup.endX || markup.xPosition, y: markup.endY || markup.yPosition }
@@ -462,37 +303,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         { x: markup.endX || markup.xPosition, y: markup.endY || markup.yPosition }
       ];
     }
-  };
-
-  const getDistance = (touch1: React.Touch, touch2: React.Touch) => {
-    const dx = touch1.clientX - touch2.clientX;
-    const dy = touch1.clientY - touch2.clientY;
-    return Math.sqrt(dx * dx + dy * dy);
-  };
-
-  const constrainPosition = (newX: number, newY: number, currentScale: number) => {
-    if (!containerRef.current) return { x: newX, y: newY };
-
-    const containerRect = containerRef.current.getBoundingClientRect();
-    const containerWidth = containerRect.width;
-    const containerHeight = containerRect.height;
-
-    const scaledWidth = containerWidth * currentScale;
-    const scaledHeight = containerHeight * currentScale;
-
-    const minVisible = 0.2;
-    const minVisibleWidth = scaledWidth * minVisible;
-    const minVisibleHeight = scaledHeight * minVisible;
-
-    const maxX = containerWidth - minVisibleWidth;
-    const minX = -(scaledWidth - minVisibleWidth);
-    const maxY = containerHeight - minVisibleHeight;
-    const minY = -(scaledHeight - minVisibleHeight);
-
-    return {
-      x: Math.max(minX, Math.min(maxX, newX)),
-      y: Math.max(minY, Math.min(maxY, newY))
-    };
   };
 
   const onPdfLoadSuccess = ({ numPages }: { numPages: number }) => {
@@ -528,7 +338,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     const cartItem = cartItems.find(item => item.id === selectedCartItem);
     if (!cartItem) return;
 
-    // Use first point as primary position, store full path as JSON
     const firstPoint = pendingPath.points[0];
     
     createMarkupMutation.mutate({
@@ -560,7 +369,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const handleClose = () => {
     setCurrentPath(null);
     setPendingPath(null);
-    setSelectedMarkup(null);
     setSelectedCartItem("");
     setComment("");
     setIsInDrawMode(false);
@@ -570,12 +378,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     onClose();
   };
 
-  const handleMarkupClick = (markup: LayoutMarkup) => {
-    setSelectedMarkup(markup);
-    setSelectedCartItem(markup.cartItemId || "");
-    setComment(markup.comment || "");
-  };
-
   if (!drawing) return null;
 
   const isImageFile = drawing.fileType === 'image' || 
@@ -583,49 +385,215 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="max-w-[98vw] w-full max-h-[98vh] h-full flex flex-col p-2 sm:p-4 overflow-hidden" onPointerDownOutside={(e) => e.preventDefault()}>
-        <DialogHeader className="pb-3 flex-shrink-0">
-          <div className="flex items-center gap-2">
+      <DialogContent 
+        className="max-w-[100vw] w-full max-h-[100vh] h-full flex flex-col p-0 overflow-hidden rounded-none sm:rounded-lg sm:max-w-[95vw] sm:max-h-[95vh] sm:p-1" 
+        onPointerDownOutside={(e) => e.preventDefault()}
+      >
+        {/* Header - Compact */}
+        <DialogHeader className="p-3 pb-2 flex-shrink-0 border-b bg-white">
+          <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 flex-1 min-w-0">
-              <Pen className="h-4 w-4 sm:h-5 sm:w-5" />
-              <DialogTitle className="text-sm sm:text-base truncate">
-                Barrier Layout Designer - {drawing.fileName}
+              <Pen className="h-4 w-4" />
+              <DialogTitle className="text-sm truncate">
+                {drawing.fileName}
               </DialogTitle>
             </div>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer flex-shrink-0" />
-                </TooltipTrigger>
-                <TooltipContent className="max-w-xs">
-                  <p>Long press to activate drawing mode, then draw freely like pen and paper to mark barrier placements. Link each drawing to products.</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <Button variant="ghost" size="sm" onClick={handleClose} className="h-8 w-8 p-0">
+              <X className="h-4 w-4" />
+            </Button>
           </div>
         </DialogHeader>
 
-        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          {/* Touch Controls */}
-          <div className="flex items-center justify-between bg-white border rounded-lg p-2 shadow-sm flex-shrink-0 mb-3">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <span className="hidden sm:inline">✋ Long press to start • Draw freely like pen & paper • Pinch to zoom</span>
-              <span className="sm:hidden">✋ Long press • Draw • Pinch</span>
+        {/* Main Content - Full Screen Drawing Area */}
+        <div className="flex-1 flex flex-col min-h-0">
+          {/* Large Drawing Canvas */}
+          <div className="flex-1 relative bg-gray-50 overflow-hidden">
+            <div 
+              ref={containerRef}
+              className="w-full h-full relative overflow-hidden select-none"
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              style={{ 
+                cursor: isInDrawMode ? 'crosshair' : isDragging ? 'grabbing' : 'grab',
+                touchAction: 'none'
+              }}
+            >
+              {/* Image/PDF Display */}
+              {isImageFile ? (
+                <img
+                  ref={imageRef}
+                  src={drawing.fileUrl}
+                  alt={drawing.fileName}
+                  className="max-w-none pointer-events-none"
+                  style={{
+                    transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${zoomLevel})`,
+                    transformOrigin: '0 0',
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'contain',
+                  }}
+                  onLoad={handleImageLoad}
+                  onError={handleImageError}
+                  draggable={false}
+                />
+              ) : (
+                <div
+                  ref={pdfContainerRef}
+                  className="w-full h-full relative pointer-events-none"
+                  style={{
+                    transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${pdfScale})`,
+                    transformOrigin: '0 0',
+                  }}
+                >
+                  <Document file={drawing.fileUrl} onLoadSuccess={onPdfLoadSuccess} onLoadError={handlePdfError}>
+                    <Page
+                      pageNumber={pdfPageNumber}
+                      renderTextLayer={false}
+                      renderAnnotationLayer={false}
+                      width={containerRef.current?.offsetWidth || 800}
+                    />
+                  </Document>
+                </div>
+              )}
+
+              {/* SVG Drawing Overlay */}
+              <svg
+                className="absolute inset-0 w-full h-full pointer-events-none"
+                style={{ 
+                  transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${isImageFile ? zoomLevel : pdfScale})`,
+                  transformOrigin: '0 0'
+                }}
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+              >
+                {/* Existing markup paths */}
+                {markups.map((markup, index) => {
+                  const points = parsePathData(markup);
+                  const color = markup.cartItemId ? getProductColor(markup.cartItemId) : '#6B7280';
+                  const pathString = generatePathString(points);
+                  
+                  return (
+                    <g key={markup.id}>
+                      <path
+                        d={pathString}
+                        stroke={color}
+                        strokeWidth="1"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        fill="none"
+                        style={{ filter: 'drop-shadow(0 0 3px rgba(0,0,0,0.3))' }}
+                      />
+                      {points.length > 0 && (
+                        <g>
+                          <circle
+                            cx={points[0].x}
+                            cy={points[0].y}
+                            r="2"
+                            fill={color}
+                            stroke="white"
+                            strokeWidth="0.5"
+                          />
+                          <text
+                            x={points[0].x}
+                            y={points[0].y}
+                            textAnchor="middle"
+                            dominantBaseline="central"
+                            fill="white"
+                            fontSize="1.2"
+                            fontWeight="bold"
+                          >
+                            {index + 1}
+                          </text>
+                        </g>
+                      )}
+                    </g>
+                  );
+                })}
+
+                {/* Current drawing path */}
+                {currentPath && currentPath.points.length > 1 && (
+                  <path
+                    d={generatePathString(currentPath.points)}
+                    stroke={currentPath.color}
+                    strokeWidth="1"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="none"
+                    strokeDasharray="3,2"
+                    style={{ filter: 'drop-shadow(0 0 3px rgba(0,0,0,0.3))' }}
+                  />
+                )}
+
+                {/* Pending path */}
+                {pendingPath && pendingPath.points.length > 1 && (
+                  <path
+                    d={generatePathString(pendingPath.points)}
+                    stroke="#F59E0B"
+                    strokeWidth="1.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill="none"
+                    strokeDasharray="4,3"
+                    style={{ filter: 'drop-shadow(0 0 3px rgba(0,0,0,0.4))' }}
+                  />
+                )}
+              </svg>
+
+              {/* Loading states */}
+              {(isImageLoading || isPdfLoading) && (
+                <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
+                  <div className="text-center">
+                    <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+                    <p className="text-sm text-gray-600">Loading...</p>
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* PDF Page Navigation */}
+            {/* Floating Action Buttons */}
+            <div className="absolute top-4 left-4 flex flex-col gap-2">
+              <Button
+                onClick={() => setIsInDrawMode(!isInDrawMode)}
+                className={`h-12 w-12 rounded-full shadow-lg ${
+                  isInDrawMode ? 'bg-blue-600 hover:bg-blue-700' : 'bg-white hover:bg-gray-100 text-gray-700'
+                }`}
+                data-testid="toggle-draw-mode"
+              >
+                <Pen className="h-5 w-5" />
+              </Button>
+              
+              {!isInDrawMode && (
+                <Button
+                  variant="outline"
+                  className="h-12 w-12 rounded-full shadow-lg bg-white"
+                  data-testid="move-mode"
+                >
+                  <Move className="h-5 w-5" />
+                </Button>
+              )}
+            </div>
+
+            {/* Mode indicator */}
+            <div className="absolute top-4 right-4">
+              <Badge variant={isInDrawMode ? "default" : "outline"} className="shadow-lg">
+                {isInDrawMode ? "✏️ Draw Mode" : "👋 Pan Mode"}
+              </Badge>
+            </div>
+
+            {/* PDF Controls */}
             {!isImageFile && (
-              <div className="flex items-center gap-2">
+              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex items-center gap-2 bg-white rounded-full shadow-lg px-3 py-2">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setPdfPageNumber(Math.max(1, pdfPageNumber - 1))}
                   disabled={pdfPageNumber <= 1}
-                  className="h-8 w-8 p-0"
+                  className="h-8 w-8 p-0 rounded-full"
                 >
                   ←
                 </Button>
-                <span className="text-xs sm:text-sm font-medium min-w-[60px] sm:min-w-[80px] text-center px-1 sm:px-2">
+                <span className="text-sm font-medium px-3">
                   {pdfPageNumber} / {pdfNumPages}
                 </span>
                 <Button
@@ -633,274 +601,60 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   size="sm"
                   onClick={() => setPdfPageNumber(Math.min(pdfNumPages, pdfPageNumber + 1))}
                   disabled={pdfPageNumber >= pdfNumPages}
-                  className="h-8 w-8 p-0"
+                  className="h-8 w-8 p-0 rounded-full"
                 >
                   →
                 </Button>
               </div>
             )}
 
-            <div className="flex items-center gap-2">
-              <Badge variant={isInDrawMode ? "default" : "outline"} className="text-xs">
-                {isInDrawMode ? "Drawing Mode" : "Navigation Mode"}
-              </Badge>
-              {isDrawing && (
-                <Badge variant="secondary" className="text-xs animate-pulse">
-                  Drawing...
-                </Badge>
-              )}
-            </div>
+            {/* Markups List - Sliding Panel */}
+            {markups.length > 0 && (
+              <div className="absolute bottom-4 right-4 bg-white rounded-lg shadow-lg p-3 max-w-60 max-h-40 overflow-y-auto">
+                <h4 className="text-sm font-semibold mb-2">Drawings ({markups.length})</h4>
+                <div className="space-y-1">
+                  {markups.map((markup, index) => (
+                    <div
+                      key={markup.id}
+                      className="flex items-center justify-between p-2 text-xs bg-gray-50 rounded"
+                    >
+                      <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <div 
+                          className="w-4 h-4 rounded-full flex items-center justify-center text-white text-xs font-bold"
+                          style={{ backgroundColor: markup.cartItemId ? getProductColor(markup.cartItemId) : '#6B7280' }}
+                        >
+                          {index + 1}
+                        </div>
+                        <span className="truncate">{markup.productName || 'No product'}</span>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => deleteMarkupMutation.mutate(markup.id)}
+                        className="h-6 w-6 p-0 text-red-500 hover:text-red-700"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
-          <div className="flex-1 flex flex-col xl:flex-row gap-3 min-h-0">
-            {/* Drawing Area */}
-            <div className="flex-1 relative bg-gray-100 rounded-lg overflow-hidden touch-manipulation min-h-0 border-2 border-dashed border-gray-300">
-              <div 
-                ref={containerRef}
-                className="w-full h-full relative overflow-hidden cursor-crosshair"
-                onTouchStart={handleTouchStart}
-                onTouchMove={handleTouchMove}
-                onTouchEnd={handleTouchEnd}
-                onMouseDown={handleMouseDown}
-                onMouseMove={handleMouseMove}
-                onMouseUp={handleMouseUp}
-                style={{ cursor: isInDrawMode ? 'crosshair' : isDragging ? 'grabbing' : 'grab' }}
-              >
-                {isImageFile ? (
-                  <img
-                    ref={imageRef}
-                    src={drawing.fileUrl}
-                    alt={drawing.fileName}
-                    className="max-w-none select-none pointer-events-none"
-                    style={{
-                      transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${zoomLevel})`,
-                      transformOrigin: '0 0',
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'contain',
-                    }}
-                    onLoad={handleImageLoad}
-                    onError={handleImageError}
-                    draggable={false}
-                  />
-                ) : (
-                  <div
-                    ref={pdfContainerRef}
-                    className="w-full h-full relative"
-                    style={{
-                      transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${pdfScale})`,
-                      transformOrigin: '0 0',
-                    }}
-                  >
-                    <Document file={drawing.fileUrl} onLoadSuccess={onPdfLoadSuccess} onLoadError={handlePdfError}>
-                      <Page
-                        pageNumber={pdfPageNumber}
-                        renderTextLayer={false}
-                        renderAnnotationLayer={false}
-                        width={containerRef.current?.offsetWidth || 800}
-                      />
-                    </Document>
-                  </div>
-                )}
-
-                {/* SVG overlay for drawings */}
-                <svg
-                  className="absolute inset-0 w-full h-full pointer-events-none"
-                  style={{ 
-                    transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${isImageFile ? zoomLevel : pdfScale})`,
-                    transformOrigin: '0 0'
-                  }}
-                  viewBox="0 0 100 100"
-                  preserveAspectRatio="none"
-                >
-                  {/* Render existing markup paths */}
-                  {markups.map((markup, index) => {
-                    const points = parsePathData(markup);
-                    const color = markup.cartItemId ? getProductColor(markup.cartItemId) : '#6B7280';
-                    const pathString = generatePathString(points);
-                    
-                    return (
-                      <g key={markup.id}>
-                        <path
-                          d={pathString}
-                          stroke={color}
-                          strokeWidth="0.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          fill="none"
-                          style={{ filter: 'drop-shadow(0 0 2px rgba(0,0,0,0.3))' }}
-                        />
-                        {/* Label near the start of the path */}
-                        {points.length > 0 && (
-                          <g>
-                            <circle
-                              cx={points[0].x}
-                              cy={points[0].y}
-                              r="1.5"
-                              fill={color}
-                              stroke="white"
-                              strokeWidth="0.3"
-                            />
-                            <text
-                              x={points[0].x}
-                              y={points[0].y}
-                              textAnchor="middle"
-                              dominantBaseline="central"
-                              fill="white"
-                              fontSize="1"
-                              fontWeight="bold"
-                            >
-                              {index + 1}
-                            </text>
-                          </g>
-                        )}
-                      </g>
-                    );
-                  })}
-
-                  {/* Render current drawing path */}
-                  {currentPath && currentPath.points.length > 1 && (
-                    <path
-                      d={generatePathString(currentPath.points)}
-                      stroke={currentPath.color}
-                      strokeWidth="0.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      fill="none"
-                      strokeDasharray="2,1"
-                      style={{ filter: 'drop-shadow(0 0 2px rgba(0,0,0,0.3))' }}
-                    />
-                  )}
-
-                  {/* Render pending path */}
-                  {pendingPath && pendingPath.points.length > 1 && (
-                    <path
-                      d={generatePathString(pendingPath.points)}
-                      stroke="#F59E0B"
-                      strokeWidth="0.8"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      fill="none"
-                      strokeDasharray="3,2"
-                      style={{ filter: 'drop-shadow(0 0 2px rgba(0,0,0,0.3))' }}
-                    />
-                  )}
-                </svg>
-
-                {/* Loading states */}
-                {isImageLoading && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
-                    <div className="text-center">
-                      <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-                      <p className="text-sm text-gray-600">Loading image...</p>
-                    </div>
-                  </div>
-                )}
-
-                {isPdfLoading && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
-                    <div className="text-center">
-                      <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-                      <p className="text-sm text-gray-600">Loading PDF...</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Controls Panel */}
-            <div className="w-full xl:w-80 flex-shrink-0 flex flex-col min-h-0 max-h-full">
-              <div className="flex-1 overflow-y-auto space-y-3 sm:space-y-4 pr-2 pb-4" style={{ maxHeight: 'calc(100vh - 200px)' }}>
-                {/* Drawing Instructions */}
-                <div className="p-3 sm:p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                  <div className="text-sm text-blue-700 font-medium text-center space-y-1">
-                    <p>✋ Long press to start drawing</p>
-                    <p>✏️ Draw freely like pen and paper</p>
-                    <p>🔗 Link drawings to products</p>
-                  </div>
-                </div>
-
-                {/* Existing Drawings */}
-                <div className="space-y-3">
-                  <h4 className="font-semibold text-sm sm:text-base text-gray-900 pb-1 border-b border-gray-200">
-                    Barrier Markings ({markups.length})
-                  </h4>
-                  
-                  {markups.length === 0 ? (
-                    <div className="text-center py-8">
-                      <div className="w-12 h-12 mx-auto mb-3 bg-gray-100 rounded-full flex items-center justify-center">
-                        <Pen className="h-6 w-6 text-gray-400" />
-                      </div>
-                      <p className="text-xs sm:text-sm text-gray-500">
-                        No barrier markings yet.
-                      </p>
-                      <p className="text-xs text-gray-400 mt-1">
-                        Long press to start drawing.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-2 max-h-60 overflow-y-auto">
-                      {markups.map((markup, index) => (
-                        <div
-                          key={markup.id}
-                          className={`p-3 border rounded-lg cursor-pointer transition-all duration-200 touch-manipulation ${
-                            selectedMarkup?.id === markup.id
-                              ? 'border-blue-500 bg-blue-50 shadow-sm'
-                              : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-                          }`}
-                          onClick={() => handleMarkupClick(markup)}
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-3">
-                                <div 
-                                  className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white border border-gray-300 flex-shrink-0"
-                                  style={{ backgroundColor: markup.cartItemId ? getProductColor(markup.cartItemId) : '#6B7280' }}
-                                >
-                                  {index + 1}
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                  <span className="font-medium text-xs sm:text-sm truncate text-gray-900 block">
-                                    {markup.productName || 'No product selected'}
-                                  </span>
-                                  {markup.comment && (
-                                    <p className="text-xs text-gray-500 mt-1 truncate">
-                                      {markup.comment}
-                                    </p>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                deleteMarkupMutation.mutate(markup.id);
-                              }}
-                              className="text-red-600 hover:text-red-700 hover:bg-red-50 h-6 w-6 p-0"
-                            >
-                              <Trash2 className="h-3 w-3" />
-                            </Button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+          {/* Simple Instructions */}
+          <div className="bg-white border-t p-3 text-center">
+            <p className="text-sm text-gray-600">
+              {isInDrawMode ? "✏️ Draw naturally on the layout to mark barrier placement" : "👋 Tap the pen to start drawing • Pan to navigate"}
+            </p>
           </div>
         </div>
 
-        {/* Product Selector Modal */}
+        {/* Product Selector Modal - Simplified */}
         <Dialog open={showProductSelector} onOpenChange={setShowProductSelector}>
-          <DialogContent className="max-w-md">
+          <DialogContent className="max-w-sm">
             <DialogHeader>
               <DialogTitle>Link Drawing to Product</DialogTitle>
-              <DialogDescription>
-                Select which product this drawing represents
-              </DialogDescription>
             </DialogHeader>
             
             <div className="space-y-4">
@@ -908,7 +662,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 <Label htmlFor="product-select">Select Product</Label>
                 <Select value={selectedCartItem} onValueChange={setSelectedCartItem}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Choose a product from your cart" />
+                    <SelectValue placeholder="Choose product..." />
                   </SelectTrigger>
                   <SelectContent>
                     {cartItems.map((item) => (
@@ -921,11 +675,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               </div>
 
               <div className="text-center">
-                <p className="text-sm text-gray-500 mb-2">Or</p>
                 <Button
                   variant="outline"
                   onClick={() => setShowAddProductModal(true)}
                   className="w-full"
+                  size="sm"
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   Add New Product
@@ -933,12 +687,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               </div>
 
               <div>
-                <Label htmlFor="comment">Comment (Optional)</Label>
+                <Label htmlFor="comment">Notes (Optional)</Label>
                 <Textarea
                   id="comment"
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  placeholder="Add any notes about this barrier placement..."
+                  placeholder="Add notes..."
                   className="resize-none"
                   rows={2}
                 />
@@ -954,6 +708,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     setComment("");
                   }}
                   className="flex-1"
+                  size="sm"
                 >
                   Cancel
                 </Button>
@@ -961,9 +716,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   onClick={handleSavePathMarkup}
                   disabled={!selectedCartItem}
                   className="flex-1"
+                  size="sm"
                 >
-                  <Save className="h-4 w-4 mr-2" />
-                  Save Drawing
+                  <Check className="h-4 w-4 mr-2" />
+                  Save
                 </Button>
               </div>
             </div>
@@ -972,12 +728,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
         {/* Add New Product Modal */}
         <Dialog open={showAddProductModal} onOpenChange={setShowAddProductModal}>
-          <DialogContent className="max-w-md">
+          <DialogContent className="max-w-sm">
             <DialogHeader>
               <DialogTitle>Add New Product</DialogTitle>
-              <DialogDescription>
-                Create a new product to link with this drawing
-              </DialogDescription>
             </DialogHeader>
             
             <div className="space-y-4">
@@ -1011,6 +764,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     setNewProductQuantity("1");
                   }}
                   className="flex-1"
+                  size="sm"
                 >
                   Cancel
                 </Button>
@@ -1018,9 +772,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   onClick={handleAddNewProduct}
                   disabled={!newProductName.trim()}
                   className="flex-1"
+                  size="sm"
                 >
                   <ShoppingCart className="h-4 w-4 mr-2" />
-                  Add to Cart
+                  Add
                 </Button>
               </div>
             </div>
