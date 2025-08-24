@@ -235,7 +235,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
   if (optionsLoading || selectionLoading) {
     return (
       <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="max-w-4xl w-[95vw] max-h-[90vh] overflow-y-auto mx-2">
+        <DialogContent className="w-[100vw] max-w-[100vw] max-h-[90vh] overflow-y-auto p-2 sm:p-4">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Shield className="h-5 w-5" />
@@ -259,7 +259,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
   return (
     <>
       <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="max-w-4xl w-[95vw] max-h-[90vh] overflow-y-auto mx-2">
+        <DialogContent className="w-[100vw] max-w-[100vw] max-h-[90vh] overflow-y-auto p-2 sm:p-4">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-xl">
               <Shield className="h-6 w-6" />
@@ -272,7 +272,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
 
           <div className="space-y-8">
             {/* Service Package Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="flex flex-col gap-4">
               {[essentialOption, enhancedOption, eliteOption].map((option) => {
                 if (!option) return null;
                 const colors = getServiceColors(option.id);
@@ -349,7 +349,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
               </div>
               
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[500px]">
+                <table className="w-full">
                   <thead>
                     <tr className="bg-gray-50 border-b">
                       <th className="px-2 sm:px-6 py-2 sm:py-4 text-left">
@@ -364,7 +364,6 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                             <Shield className="h-3 w-3 sm:h-4 sm:w-4 text-gray-600" />
                           </div>
                           <span className="text-xs sm:text-sm font-medium text-gray-700">Essential</span>
-                          <span className="text-xs text-green-600 font-semibold">Silver</span>
                         </div>
                       </th>
                       <th className="px-1 sm:px-6 py-2 sm:py-4 text-center">
@@ -373,7 +372,6 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                             <CheckCircle2 className="h-3 w-3 sm:h-4 sm:w-4 text-yellow-700" />
                           </div>
                           <span className="text-xs sm:text-sm font-medium text-amber-700">Enhanced</span>
-                          <span className="text-xs text-yellow-600 font-semibold">Gold</span>
                         </div>
                       </th>
                       <th className="px-1 sm:px-6 py-2 sm:py-4 text-center">
@@ -382,7 +380,6 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                             <Star className="h-3 w-3 sm:h-4 sm:w-4 text-purple-700" />
                           </div>
                           <span className="text-xs sm:text-sm font-medium text-purple-700">Elite</span>
-                          <span className="text-xs text-purple-600 font-semibold">Platinum</span>
                         </div>
                       </th>
                     </tr>
@@ -518,7 +515,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                         </p>
                       </CardHeader>
                       <CardContent>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="flex flex-col gap-4">
                           {/* Essential */}
                           <div className="border border-gray-300 rounded-lg p-4 bg-gradient-to-br from-gray-50 to-gray-100">
                             <div className="flex items-center gap-2 mb-2">
@@ -642,7 +639,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
             </DialogHeader>
           
             <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="flex flex-col gap-4">
                 {/* Essential */}
                 <Card className="border-gray-300 bg-gradient-to-br from-gray-50 to-gray-100">
                   <CardHeader className="pb-2">
