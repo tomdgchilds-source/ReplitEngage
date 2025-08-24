@@ -86,7 +86,7 @@ export default function About() {
           <h1 className="text-4xl font-bold text-black mb-4" data-testid="about-title">
             About A-SAFE ENGAGE
           </h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
             Your comprehensive safety solution portal designed to empower businesses worldwide with cutting-edge workplace protection technology.
           </p>
         </div>
@@ -106,7 +106,7 @@ export default function About() {
                   className="rounded-lg shadow-lg w-full h-48 object-cover mb-4"
                 />
                 <h3 className="font-semibold text-lg">Working with Industry Leaders</h3>
-                <p className="text-gray-600">Collaborating with global companies like Unilever to create safer work environments.</p>
+                <p className="text-muted-foreground">Collaborating with global companies like Unilever to create safer work environments.</p>
               </div>
               
               {/* Engineering Team */}
@@ -117,7 +117,7 @@ export default function About() {
                   className="rounded-lg shadow-lg w-full h-48 object-cover mb-4"
                 />
                 <h3 className="font-semibold text-lg">Innovation Through Teamwork</h3>
-                <p className="text-gray-600">Our engineering teams work collaboratively to develop cutting-edge safety solutions.</p>
+                <p className="text-muted-foreground">Our engineering teams work collaboratively to develop cutting-edge safety solutions.</p>
               </div>
               
               {/* Customer Partnership */}
@@ -128,13 +128,13 @@ export default function About() {
                   className="rounded-lg shadow-lg w-full h-48 object-cover mb-4"
                 />
                 <h3 className="font-semibold text-lg">Customer Success Stories</h3>
-                <p className="text-gray-600">Building lasting partnerships that deliver measurable safety improvements and ROI.</p>
+                <p className="text-muted-foreground">Building lasting partnerships that deliver measurable safety improvements and ROI.</p>
               </div>
             </div>
             
             <div className="bg-yellow-50 p-6 rounded-lg text-center">
               <h3 className="font-bold text-xl text-black mb-2">Let's Work Together</h3>
-              <p className="text-gray-700">
+              <p className="text-muted-foreground">
                 Join our growing community of safety-conscious organizations. Together, we're creating the safest and most efficient workplaces in the world.
               </p>
             </div>
@@ -182,7 +182,7 @@ export default function About() {
                 {features.map((feature, index) => (
                   <div key={index} className="flex items-start space-x-3">
                     <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
-                    <p className="text-gray-700 text-sm">{feature}</p>
+                    <p className="text-foreground text-sm">{feature}</p>
                   </div>
                 ))}
               </div>
@@ -203,7 +203,7 @@ export default function About() {
                     </div>
                     <div>
                       <h3 className="font-semibold text-lg">Global Leader</h3>
-                      <p className="text-gray-600">Nearly 40 years of experience serving 65+ countries with industry-leading safety solutions.</p>
+                      <p className="text-muted-foreground">Nearly 40 years of experience serving 65+ countries with industry-leading safety solutions.</p>
                     </div>
                   </div>
                   
@@ -213,7 +213,7 @@ export default function About() {
                     </div>
                     <div>
                       <h3 className="font-semibold text-lg">Certified Excellence</h3>
-                      <p className="text-gray-600">PAS 13 certified products with independent TÜV Nord testing and validation.</p>
+                      <p className="text-muted-foreground">PAS 13 certified products with independent TÜV Nord testing and validation.</p>
                     </div>
                   </div>
                   
@@ -223,7 +223,7 @@ export default function About() {
                     </div>
                     <div>
                       <h3 className="font-semibold text-lg">Proven Results</h3>
-                      <p className="text-gray-600">Trusted by Fortune 500 companies worldwide for their most critical safety applications.</p>
+                      <p className="text-muted-foreground">Trusted by Fortune 500 companies worldwide for their most critical safety applications.</p>
                     </div>
                   </div>
                 </div>
@@ -323,10 +323,10 @@ export default function About() {
       <Dialog open={showContactModal} onOpenChange={setShowContactModal}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-center text-xl font-bold text-gray-900">
+            <DialogTitle className="text-center text-xl font-bold text-foreground">
               Contact A-SAFE
             </DialogTitle>
-            <DialogDescription className="text-center text-gray-600">
+            <DialogDescription className="text-center text-muted-foreground">
               Choose your preferred method to get in touch with our safety experts
             </DialogDescription>
           </DialogHeader>
@@ -371,7 +371,7 @@ export default function About() {
             </Button>
           </div>
 
-          <div className="mt-6 text-center text-sm text-gray-500">
+          <div className="mt-6 text-center text-sm text-muted-foreground">
             Available Monday - Friday, 8:00 AM - 6:00 PM (UAE Time)
           </div>
         </DialogContent>

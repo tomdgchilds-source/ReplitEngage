@@ -103,7 +103,7 @@ html, body {
   --background: hsl(0, 0%, 100%);
   --foreground: hsl(0, 0%, 0%);
   --muted: hsl(0, 0%, 96.1%);
-  --muted-foreground: hsl(0, 0%, 45.1%);
+  --muted-foreground: hsl(0, 0%, 25%);
   --popover: hsl(0, 0%, 100%);
   --popover-foreground: hsl(0, 0%, 0%);
   --card: hsl(0, 0%, 100%);
@@ -113,19 +113,19 @@ html, body {
   --primary: hsl(60, 100%, 50%);
   --primary-foreground: hsl(0, 0%, 0%);
   --secondary: hsl(0, 0%, 96.1%);
-  --secondary-foreground: hsl(0, 0%, 9%);
+  --secondary-foreground: hsl(0, 0%, 0%);
   --accent: hsl(0, 0%, 96.1%);
-  --accent-foreground: hsl(0, 0%, 9%);
+  --accent-foreground: hsl(0, 0%, 0%);
   --destructive: hsl(0, 84.2%, 60.2%);
   --destructive-foreground: hsl(60, 9.1%, 97.8%);
   --ring: hsl(0, 0%, 0%);
   --radius: 0.5rem;
   
-  /* A-SAFE Brand Colors */
+  /* A-SAFE Brand Colors - Professional Business Palette */
   --asafe-yellow: hsl(60, 100%, 50%);
   --asafe-yellow-dark: hsl(54, 100%, 45%);
-  --asafe-black: hsl(210, 10%, 40%);
-  --asafe-grey: hsl(210, 8%, 45%);
+  --asafe-black: hsl(0, 0%, 0%);
+  --asafe-grey: hsl(0, 0%, 15%);
   --asafe-grey-light: hsl(0, 0%, 85%);
 }
 
@@ -133,7 +133,7 @@ html, body {
   --background: hsl(210, 10%, 40%);
   --foreground: hsl(0, 0%, 98%);
   --muted: hsl(210, 8%, 45%);
-  --muted-foreground: hsl(0, 0%, 63.9%);
+  --muted-foreground: hsl(0, 0%, 85%);
   --popover: hsl(210, 10%, 40%);
   --popover-foreground: hsl(0, 0%, 98%);
   --card: hsl(210, 8%, 42%);
@@ -141,7 +141,7 @@ html, body {
   --border: hsl(210, 6%, 50%);
   --input: hsl(210, 6%, 50%);
   --primary: hsl(60, 100%, 50%);
-  --primary-foreground: hsl(210, 10%, 40%);
+  --primary-foreground: hsl(0, 0%, 0%);
   --secondary: hsl(210, 8%, 45%);
   --secondary-foreground: hsl(0, 0%, 98%);
   --accent: hsl(210, 8%, 45%);
@@ -174,7 +174,7 @@ html, body {
   }
 }
 
-/* A-SAFE Brand Utilities */
+/* A-SAFE Brand Utilities - Professional High-Contrast Text */
 .text-asafe-yellow {
   color: var(--asafe-yellow);
 }
@@ -185,6 +185,19 @@ html, body {
 
 .text-asafe-grey {
   color: var(--asafe-grey);
+}
+
+/* Professional Business Text Colors */
+.text-business-primary {
+  @apply text-foreground font-medium;
+}
+
+.text-business-secondary {
+  @apply text-muted-foreground font-normal;
+}
+
+.text-business-accent {
+  @apply text-primary font-semibold;
 }
 
 .bg-asafe-yellow {
