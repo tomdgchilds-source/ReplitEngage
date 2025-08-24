@@ -20,7 +20,6 @@ import {
   HelpCircle
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
-import { WhatsAppButton } from "./WhatsAppButton";
 import { CurrencySelector } from "@/components/CurrencySelector";
 
 interface LayoutProps {
@@ -99,7 +98,6 @@ export function Layout({ children }: LayoutProps) {
     return (
       <div className="min-h-screen bg-gray-50">
         {children}
-        <WhatsAppButton />
       </div>
     );
   }
@@ -285,8 +283,6 @@ export function Layout({ children }: LayoutProps) {
           </div>
         </div>
       </footer>
-
-      <WhatsAppButton />
     </div>
   );
 }
