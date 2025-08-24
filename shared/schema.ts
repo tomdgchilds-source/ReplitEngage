@@ -111,6 +111,8 @@ export const caseStudies = pgTable("case_studies", {
   outcomes: jsonb("outcomes"), // Array of outcomes/benefits
   imageUrl: varchar("image_url"),
   pdfUrl: varchar("pdf_url"),
+  videoUrl: varchar("video_url"), // YouTube or other video URLs
+  contentType: varchar("content_type").notNull().default("document"), // "document", "video"
   isPublished: boolean("is_published").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

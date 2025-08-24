@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Search, FileText, Info } from "lucide-react";
+import { Search, FileText, Info, Video, File } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { CaseStudyCard } from "@/components/CaseStudyCard";
 import type { CaseStudy } from "@shared/schema";
@@ -12,13 +12,15 @@ import type { CaseStudy } from "@shared/schema";
 export default function CaseStudies() {
   const [selectedIndustry, setSelectedIndustry] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [contentType, setContentType] = useState(""); // "document", "video", or ""
 
   const { data: caseStudies, isLoading, error } = useQuery<CaseStudy[]>({
-    queryKey: ["/api/case-studies", selectedIndustry],
+    queryKey: ["/api/case-studies", selectedIndustry, contentType],
     queryFn: async () => {
-      const url = selectedIndustry 
-        ? `/api/case-studies?industry=${selectedIndustry}` 
-        : `/api/case-studies`;
+      const params = new URLSearchParams();
+      if (selectedIndustry) params.append('industry', selectedIndustry);
+      if (contentType) params.append('contentType', contentType);
+      const url = `/api/case-studies${params.toString() ? '?' + params.toString() : ''}`;
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) {
         throw new Error(`${res.status}: ${res.statusText}`);
@@ -116,6 +118,7 @@ export default function CaseStudies() {
                 onClick={() => {
                   setSearchTerm("");
                   setSelectedIndustry("");
+                  setContentType("");
                 }}
                 data-testid="clear-filters"
               >
@@ -123,29 +126,69 @@ export default function CaseStudies() {
               </Button>
             </div>
 
-            {/* Industry Filter Buttons */}
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant={!selectedIndustry ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedIndustry("")}
-                className={!selectedIndustry ? "bg-yellow-400 text-black hover:bg-yellow-500" : ""}
-                data-testid="filter-all-industries"
-              >
-                All Industries
-              </Button>
-              {industries.map((industry) => (
+            {/* Content Type Filter Buttons */}
+            <div className="mb-4">
+              <h3 className="text-sm font-medium text-gray-700 mb-2">Content Type</h3>
+              <div className="flex flex-wrap gap-2">
                 <Button
-                  key={industry.value}
-                  variant={selectedIndustry === industry.value ? "default" : "outline"}
+                  variant={!contentType ? "default" : "outline"}
                   size="sm"
-                  onClick={() => setSelectedIndustry(industry.value)}
-                  className={selectedIndustry === industry.value ? "bg-yellow-400 text-black hover:bg-yellow-500" : ""}
-                  data-testid={`filter-industry-${industry.value}`}
+                  onClick={() => setContentType("")}
+                  className={!contentType ? "bg-yellow-400 text-black hover:bg-yellow-500" : ""}
+                  data-testid="filter-all-content"
                 >
-                  {industry.label}
+                  <File className="h-4 w-4 mr-1" />
+                  All Content
                 </Button>
-              ))}
+                <Button
+                  variant={contentType === "document" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setContentType("document")}
+                  className={contentType === "document" ? "bg-yellow-400 text-black hover:bg-yellow-500" : ""}
+                  data-testid="filter-documents"
+                >
+                  <FileText className="h-4 w-4 mr-1" />
+                  Documents
+                </Button>
+                <Button
+                  variant={contentType === "video" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setContentType("video")}
+                  className={contentType === "video" ? "bg-yellow-400 text-black hover:bg-yellow-500" : ""}
+                  data-testid="filter-videos"
+                >
+                  <Video className="h-4 w-4 mr-1" />
+                  Videos
+                </Button>
+              </div>
+            </div>
+
+            {/* Industry Filter Buttons */}
+            <div>
+              <h3 className="text-sm font-medium text-gray-700 mb-2">Industry</h3>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant={!selectedIndustry ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setSelectedIndustry("")}
+                  className={!selectedIndustry ? "bg-yellow-400 text-black hover:bg-yellow-500" : ""}
+                  data-testid="filter-all-industries"
+                >
+                  All Industries
+                </Button>
+                {industries.map((industry) => (
+                  <Button
+                    key={industry.value}
+                    variant={selectedIndustry === industry.value ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setSelectedIndustry(industry.value)}
+                    className={selectedIndustry === industry.value ? "bg-yellow-400 text-black hover:bg-yellow-500" : ""}
+                    data-testid={`filter-industry-${industry.value}`}
+                  >
+                    {industry.label}
+                  </Button>
+                ))}
+              </div>
             </div>
           </CardContent>
         </Card>

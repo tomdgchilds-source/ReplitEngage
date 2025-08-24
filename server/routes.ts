@@ -600,8 +600,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Case Study routes
   app.get('/api/case-studies', async (req, res) => {
     try {
-      const { industry } = req.query;
-      const caseStudies = await storage.getCaseStudies(industry as string);
+      const { industry, contentType } = req.query;
+      const caseStudies = await storage.getCaseStudies(industry as string, contentType as string);
       res.json(caseStudies);
     } catch (error) {
       console.error("Error fetching case studies:", error);

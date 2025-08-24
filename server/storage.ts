@@ -315,30 +315,29 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Case Study operations - Now using corrected schema
-  async getCaseStudies(industry?: string): Promise<CaseStudy[]> {
+  async getCaseStudies(industry?: string, contentType?: string): Promise<CaseStudy[]> {
     try {
-      console.log(`Fetching case studies with industry filter: ${industry || 'none'}`);
+      console.log(`Fetching case studies with filters - industry: ${industry || 'none'}, contentType: ${contentType || 'none'}`);
+      
+      // Build the where conditions
+      const conditions = [eq(caseStudies.isPublished, true)];
       
       if (industry) {
-        const filteredResults = await db
-          .select()
-          .from(caseStudies)
-          .where(and(
-            eq(caseStudies.isPublished, true),
-            eq(caseStudies.industry, industry)
-          ))
-          .orderBy(desc(caseStudies.createdAt));
-        console.log(`Found ${filteredResults.length} case studies for industry: ${industry}`);
-        return filteredResults;
-      } else {
-        const allResults = await db
-          .select()
-          .from(caseStudies)
-          .where(eq(caseStudies.isPublished, true))
-          .orderBy(desc(caseStudies.createdAt));
-        console.log(`Found ${allResults.length} published case studies`);
-        return allResults;
+        conditions.push(eq(caseStudies.industry, industry));
       }
+      
+      if (contentType) {
+        conditions.push(eq(caseStudies.contentType, contentType));
+      }
+      
+      const results = await db
+        .select()
+        .from(caseStudies)
+        .where(and(...conditions))
+        .orderBy(desc(caseStudies.createdAt));
+        
+      console.log(`Found ${results.length} case studies with applied filters`);
+      return results;
     } catch (error) {
       console.error('Error in getCaseStudies:', error);
       throw error;

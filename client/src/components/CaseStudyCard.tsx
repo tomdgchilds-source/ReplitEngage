@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download, Building } from "lucide-react";
+import { Download, Building, Play, FileText } from "lucide-react";
 import type { CaseStudy } from "@shared/schema";
 
 interface CaseStudyCardProps {
@@ -31,8 +31,26 @@ export function CaseStudyCard({ caseStudy, onDownload }: CaseStudyCardProps) {
   return (
     <Card className="group hover:shadow-lg transition-all duration-300" data-testid={`case-study-card-${caseStudy.id}`}>
       <CardHeader className="pb-3">
+        {/* Content Type Header with Icon */}
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            {(caseStudy as any).contentType === 'video' ? (
+              <div className="flex items-center gap-1 text-purple-600">
+                <Play className="h-4 w-4" />
+                <span className="text-xs font-medium">Video Case Study</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1 text-blue-600">
+                <FileText className="h-4 w-4" />
+                <span className="text-xs font-medium">Document Case Study</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Image or Video Thumbnail */}
         {caseStudy.imageUrl && (
-          <div className="aspect-video rounded-lg overflow-hidden mb-3">
+          <div className="aspect-video rounded-lg overflow-hidden mb-3 relative">
             <img
               src={caseStudy.imageUrl}
               alt={caseStudy.title}
@@ -43,6 +61,13 @@ export function CaseStudyCard({ caseStudy, onDownload }: CaseStudyCardProps) {
                 (e.target as HTMLImageElement).style.display = 'none';
               }}
             />
+            {(caseStudy as any).contentType === 'video' && (
+              <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+                <div className="bg-white bg-opacity-90 rounded-full p-3">
+                  <Play className="h-6 w-6 text-gray-800" />
+                </div>
+              </div>
+            )}
           </div>
         )}
         
@@ -102,17 +127,35 @@ export function CaseStudyCard({ caseStudy, onDownload }: CaseStudyCardProps) {
             {caseStudy.createdAt ? new Date(caseStudy.createdAt).toLocaleDateString() : ''}
           </div>
           
-          {caseStudy.pdfUrl && (
+          {/* Download/View Button */}
+          {(caseStudy as any).contentType === 'video' ? (
             <Button
-              onClick={handleDownload}
+              onClick={() => {
+                if ((caseStudy as any).videoUrl) {
+                  window.open((caseStudy as any).videoUrl, '_blank');
+                }
+              }}
               variant="outline"
               size="sm"
-              className="hover:bg-yellow-50"
-              data-testid={`button-download-case-study-${caseStudy.id}`}
+              className="text-xs bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200"
+              data-testid={`watch-video-${caseStudy.id}`}
             >
-              <Download className="h-3 w-3 mr-1" />
-              Download PDF
+              <Play className="h-3 w-3 mr-1" />
+              Watch Video
             </Button>
+          ) : (
+            caseStudy.pdfUrl && (
+              <Button
+                onClick={handleDownload}
+                variant="outline"
+                size="sm"
+                className="hover:bg-yellow-50"
+                data-testid={`button-download-case-study-${caseStudy.id}`}
+              >
+                <Download className="h-3 w-3 mr-1" />
+                Download PDF
+              </Button>
+            )
           )}
         </div>
       </CardContent>
