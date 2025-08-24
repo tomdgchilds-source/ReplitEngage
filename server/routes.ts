@@ -569,71 +569,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         search: search as string,
       });
 
-      // Group products by family name and consolidate
-      const productFamilies = new Map();
-      
-      for (const product of allProducts) {
-        // More aggressive family name extraction for better grouping
-        let familyName = product.name
-          // Remove common size patterns at the end
-          .replace(/\s*\d+\s*mm\s*$/i, '') // "XXX mm"
-          .replace(/\s*\d+\.?\d*\s*m\s*$/i, '') // "X.X m"  
-          .replace(/\s*\d+\s*x\s*\d+\s*mm\s*$/i, '') // "XXX x XXX mm"
-          .replace(/\s*\(\d+.*?\)\s*$/i, '') // "(dimensions)"
-          .replace(/\s*-\s*\d+.*$/i, '') // "- XXX..."
-          .replace(/\s*\d+OD\s*$/i, '') // "190OD"
-          // Remove duplicate patterns and clean up
-          .replace(/\s*-\s*(.+)\s*$/i, (match, suffix) => {
-            // If suffix looks like a repeat of the main name, remove it
-            const mainPart = product.name.replace(match, '').trim().toLowerCase();
-            if (suffix.toLowerCase().includes(mainPart.split(' ').slice(-2).join(' '))) {
-              return '';
+      // Products are already consolidated by family during import
+      // Just parse variants from specifications and format response
+      const productsWithVariants = allProducts.map(product => {
+        let variants = [];
+        
+        // Parse variants from specifications JSON if available
+        if (product.specifications) {
+          try {
+            const specs = typeof product.specifications === 'string' 
+              ? JSON.parse(product.specifications)
+              : product.specifications;
+            
+            if (specs.variants && Array.isArray(specs.variants)) {
+              variants = specs.variants;
             }
-            return match;
-          })
-          .replace(/\s+/g, ' ') // Normalize spaces
-          .trim();
-        
-        // Handle special cases where names have redundant parts
-        if (familyName.toLowerCase().includes('flexishield column guard')) {
-          familyName = 'FlexiShield Column Guard';
-        } else if (familyName.toLowerCase().includes('flexishield corner guard')) {
-          familyName = 'FlexiShield Corner Guard';
-        } else if (familyName.toLowerCase().includes('forkguard') && familyName.toLowerCase().includes('kerb')) {
-          familyName = familyName.includes('HD') ? 'HD ForkGuard Kerb Barrier' : 'ForkGuard Kerb Barrier';
+          } catch (parseError) {
+            console.warn(`Failed to parse specifications for product ${product.id}:`, parseError);
+          }
         }
         
-        if (!productFamilies.has(familyName)) {
-          // Create consolidated product using the first product as template
-          const consolidatedProduct = {
-            ...product,
-            id: `family-${familyName.replace(/\s+/g, '-').toLowerCase()}`, // Clean family ID
-            name: familyName, // Use clean family name
-            variants: []
-          };
-          productFamilies.set(familyName, consolidatedProduct);
-        }
-        
-        // Add this product as a variant
-        const family = productFamilies.get(familyName);
-        
-        // Extract variant info (size/dimensions) from original name
-        const variantInfo = product.name.replace(familyName, '').trim().replace(/^-\s*/, '');
-        
-        family.variants.push({
-          id: product.id,
-          name: product.name,
-          variant: variantInfo || 'Standard',
-          price: product.price,
-          specifications: product.specifications
-        });
-      }
+        return {
+          ...product,
+          id: `family-${product.name.replace(/\s+/g, '-').toLowerCase()}`,
+          variants: variants
+        };
+      });
 
-      // Convert map to array and sort by impact rating
-      const consolidatedProducts = Array.from(productFamilies.values())
+      // Sort by impact rating (ascending order)
+      const sortedProducts = productsWithVariants
         .sort((a, b) => (a.impactRating || 0) - (b.impactRating || 0));
 
-      res.json(consolidatedProducts);
+      res.json(sortedProducts);
     } catch (error) {
       console.error("Error fetching products:", error);
       res.status(500).json({ message: "Failed to fetch products" });
