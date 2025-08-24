@@ -18,7 +18,8 @@ import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp, Package, Calculator } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp, Package, Calculator, Ruler } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -29,6 +30,7 @@ interface Product {
   name: string;
   category: string;
   impactRating?: number;
+  specifications?: any;
 }
 
 interface AddToCartModalProps {
@@ -62,6 +64,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   const [applicationArea, setApplicationArea] = useState("");
   const [pricingData, setPricingData] = useState<PricingData | null>(null);
   const [isLoadingPrice, setIsLoadingPrice] = useState(false);
+  const [selectedVariant, setSelectedVariant] = useState<any>(null);
   
   // Delivery options
   const [requiresDelivery, setRequiresDelivery] = useState(true);
@@ -113,9 +116,37 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   const minQuantity = isLinearMeter ? 0.8 : 1;
   const unit = isLinearMeter ? "meters" : "items";
 
+  // Get available variants from product specifications
+  const getAvailableVariants = () => {
+    try {
+      const specs = typeof product.specifications === 'string' 
+        ? JSON.parse(product.specifications) 
+        : product.specifications || {};
+      return specs.availableVariants || [];
+    } catch (e) {
+      return [];
+    }
+  };
+
+  const availableVariants = getAvailableVariants();
+  const hasVariants = availableVariants.length > 0;
+
   const calculatePriceMutation = useMutation({
     mutationFn: async (qty: number): Promise<PricingData> => {
       setIsLoadingPrice(true);
+      
+      // If variant is selected, use its specific pricing
+      if (selectedVariant && selectedVariant.price) {
+        const unitPrice = selectedVariant.price;
+        const totalPrice = unitPrice * qty;
+        setIsLoadingPrice(false);
+        return {
+          unitPrice,
+          totalPrice,
+          tier: "Variant Pricing"
+        };
+      }
+      
       const response = await apiRequest("/api/product-pricing/calculate", "POST", {
         productName: product.name,
         quantity: qty,
@@ -167,6 +198,16 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         // Impact calculation linkage
         impactCalculationId,
         calculationContext,
+        // Selected variant information
+        selectedVariant: selectedVariant ? {
+          itemId: selectedVariant.itemId,
+          variant: selectedVariant.variant,
+          length: selectedVariant.length,
+          width: selectedVariant.width,
+          height: selectedVariant.height,
+          price: selectedVariant.price,
+          code: selectedVariant.code
+        } : null,
       });
       return response.json();
     },
@@ -187,6 +228,8 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       setDeliveryLocation(null);
       setManualAddress("");
       setRequiresInstallation(false);
+      // Reset variant selection
+      setSelectedVariant(null);
       // Reset column guard specific fields
       setColumnLength("");
       setColumnWidth("");
@@ -384,6 +427,55 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
               
               <div className="text-sm text-blue-700 bg-blue-100 p-3 rounded">
                 <p><strong>Note:</strong> Column dimensions help us provide accurate pricing and ensure proper fit for your specific application.</p>
+              </div>
+            </div>
+          )}
+
+          {/* Variant Selection */}
+          {hasVariants && (
+            <div className="space-y-3 border border-yellow-200 bg-yellow-50 p-4 rounded-lg">
+              <div className="flex items-center gap-2">
+                <Ruler className="h-4 w-4 text-yellow-600" />
+                <Label className="text-base font-medium text-yellow-800">Size Selection</Label>
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="variant-select">Choose Size/Variant</Label>
+                <Select 
+                  value={selectedVariant?.itemId || ""}
+                  onValueChange={(value) => {
+                    const variant = availableVariants.find((v: any) => v.itemId === value);
+                    setSelectedVariant(variant);
+                    if (variant) {
+                      // Recalculate pricing with selected variant
+                      calculatePriceMutation.mutate(quantity);
+                    }
+                  }}
+                >
+                  <SelectTrigger data-testid="select-variant">
+                    <SelectValue placeholder="Select size..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableVariants.map((variant: any) => (
+                      <SelectItem key={variant.itemId} value={variant.itemId}>
+                        <div className="flex justify-between items-center w-full">
+                          <span>{variant.variant}</span>
+                          <span className="text-sm text-muted-foreground ml-4">
+                            {formatPrice(variant.price)}
+                          </span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                
+                {selectedVariant && (
+                  <div className="text-sm text-yellow-700 bg-yellow-100 p-2 rounded">
+                    <strong>Selected:</strong> {selectedVariant.variant} - {formatPrice(selectedVariant.price)}
+                    {selectedVariant.length && <div>Length: {selectedVariant.length}mm</div>}
+                    {selectedVariant.height && <div>Height: {selectedVariant.height}mm</div>}
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -694,7 +786,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
             </Button>
             <Button
               onClick={() => addToCartMutation.mutate()}
-              disabled={!pricingData || addToCartMutation.isPending || (isColumnGuard && (!columnLength || !columnWidth))}
+              disabled={!pricingData || addToCartMutation.isPending || (isColumnGuard && (!columnLength || !columnWidth)) || (hasVariants && !selectedVariant)}
               className="flex-1"
               data-testid="button-confirm-add-to-cart"
             >
