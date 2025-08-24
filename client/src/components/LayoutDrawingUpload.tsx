@@ -3,6 +3,7 @@ import { ObjectUploader } from "@/components/ObjectUploader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Upload, FileImage, FileText, Trash2, Edit3, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -173,7 +174,21 @@ export function LayoutDrawingUpload({
         <CardTitle className="flex items-center gap-2 text-purple-900">
           <Upload className="h-5 w-5" />
           <div className="flex flex-col">
-            <span>Drawing Markup</span>
+            <div className="flex items-center gap-2">
+              <span>Drawing Markup</span>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="h-4 w-4 text-purple-600 hover:text-purple-800" />
+                </TooltipTrigger>
+                <TooltipContent className="max-w-xs p-3">
+                  <p className="text-sm">
+                    Upload your site layout drawing to mark barrier placement areas. 
+                    Our tool detects corners and calculates run lengths automatically, 
+                    making it easier to plan your safety barrier installation.
+                  </p>
+                </TooltipContent>
+              </Tooltip>
+            </div>
             <span className="text-sm text-purple-600 font-normal">(optional)</span>
           </div>
           <Badge variant="secondary" className="text-xs">PDF or JPG</Badge>
