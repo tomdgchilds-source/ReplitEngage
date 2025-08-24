@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "item_id": "958bfbacbd8f",
+      "Code": "A-01-05-0206",
+      "Product_Family": "eFlex Double Rack End Barrier",
+      "Variant": "2200 mm",
+      "Price_AED": 2724.7,
+      "quantity": 6,
+      "line_total": 8174.099999999999
+    },
+    {
+      "item_id": "aabeee880ab1",
+      "Code": "A-01-22-0014",
+      "Product_Family": "Step Guard",
+      "Variant": "900 mm",
+      "Price_AED": 1801.8,
+      "quantity": 1,
+      "line_total": 1801.8
+    }
+  ],
+  "total": 9975.9,
+  "currency": "AED"
+}
