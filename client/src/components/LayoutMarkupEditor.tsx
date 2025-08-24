@@ -598,6 +598,74 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     });
   };
 
+  // Auto-align function to convert rough drawings to perfect rectangles
+  const handleAutoAlign = async () => {
+    if (!markups || markups.length === 0) return;
+
+    try {
+      // Process each markup sequentially to avoid API conflicts
+      for (const markup of markups) {
+        const points = parsePathData(markup);
+        if (points.length < 3) continue;
+
+        // Find bounding box of all points
+        const minX = Math.min(...points.map(p => p.x));
+        const maxX = Math.max(...points.map(p => p.x));
+        const minY = Math.min(...points.map(p => p.y));
+        const maxY = Math.max(...points.map(p => p.y));
+
+        // Create perfect rectangle corners
+        const alignedPoints = [
+          { x: minX, y: minY }, // Top-left
+          { x: maxX, y: minY }, // Top-right
+          { x: maxX, y: maxY }, // Bottom-right
+          { x: minX, y: maxY }, // Bottom-left
+          { x: minX, y: minY }  // Close the rectangle
+        ];
+
+        // Update the markup with aligned path data
+        await updateMarkupMutation.mutateAsync({
+          id: markup.id,
+          pathData: JSON.stringify(alignedPoints),
+          endX: maxX,
+          endY: maxY,
+        });
+      }
+
+      toast({
+        title: "Auto-Align Complete",
+        description: "Barrier drawings have been aligned to perfect rectangles.",
+      });
+    } catch (error) {
+      toast({
+        title: "Alignment Error",
+        description: "Failed to align some drawings. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Update markup mutation
+  const updateMarkupMutation = useMutation({
+    mutationFn: async ({ id, pathData, endX, endY }: { id: string; pathData: string; endX: number; endY: number }) => {
+      return apiRequest(`/api/layout-markups/${id}`, "PUT", {
+        pathData,
+        endX,
+        endY,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings", drawing?.id, "markups"] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to align drawing. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleClose = () => {
     setCurrentPath(null);
     setPendingPath(null);
@@ -843,6 +911,20 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               >
                 <Pen className="h-5 w-5" />
               </Button>
+              
+              {markups && markups.length > 0 && (
+                <Button
+                  onClick={handleAutoAlign}
+                  className="h-12 w-12 rounded-full shadow-lg bg-green-600 hover:bg-green-700 text-white"
+                  data-testid="auto-align"
+                >
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                    <path d="M8 12h8"/>
+                    <path d="M12 8v8"/>
+                  </svg>
+                </Button>
+              )}
             </div>
 
             {/* PDF Controls */}
