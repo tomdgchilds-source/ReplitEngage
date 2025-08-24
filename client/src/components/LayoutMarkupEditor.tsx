@@ -85,6 +85,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [lastPinchDistance, setLastPinchDistance] = useState<number>(0);
   const [isPinching, setIsPinching] = useState<boolean>(false);
   const [activeTouches, setActiveTouches] = useState<number>(0);
+  const [isMarkupsExpanded, setIsMarkupsExpanded] = useState<boolean>(false);
+  const [autoCollapseTimer, setAutoCollapseTimer] = useState<NodeJS.Timeout | null>(null);
 
   // New product form states
   const [newProductName, setNewProductName] = useState("");
@@ -505,6 +507,20 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       pathData: JSON.stringify(pendingPath.points),
       comment: comment.trim() || undefined,
     });
+
+    // Show the markups list briefly after saving
+    setIsMarkupsExpanded(true);
+    
+    // Clear any existing timer
+    if (autoCollapseTimer) {
+      clearTimeout(autoCollapseTimer);
+    }
+    
+    // Auto-collapse after 3 seconds
+    const timer = setTimeout(() => {
+      setIsMarkupsExpanded(false);
+    }, 3000);
+    setAutoCollapseTimer(timer);
   };
 
   const handleAddNewProduct = () => {
@@ -532,6 +548,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     setIsDrawing(false);
     setShowProductSelector(false);
     setShowAddProductModal(false);
+    setIsMarkupsExpanded(false);
+    if (autoCollapseTimer) {
+      clearTimeout(autoCollapseTimer);
+    }
     onClose();
   };
 
@@ -824,6 +844,61 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               </div>
             )}
           </div>
+
+          {/* Minimizable Markups List */}
+          {markups && markups.length > 0 && (
+            <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-10">
+              {isMarkupsExpanded ? (
+                // Expanded View - Full List
+                <div className="bg-white rounded-lg shadow-lg border max-w-sm max-h-48 overflow-y-auto">
+                  <div className="flex items-center justify-between p-3 border-b bg-gray-50 rounded-t-lg">
+                    <h3 className="text-sm font-medium">Barrier Markings ({markups.length})</h3>
+                    <Button 
+                      variant="ghost" 
+                      size="sm" 
+                      onClick={() => setIsMarkupsExpanded(false)}
+                      className="h-6 w-6 p-0"
+                    >
+                      <X className="h-3 w-3" />
+                    </Button>
+                  </div>
+                  <div className="p-2 space-y-2">
+                    {markups.map((markup, index) => (
+                      <div key={markup.id} className="flex items-center justify-between p-2 bg-gray-50 rounded text-xs">
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium truncate">{markup.productName}</p>
+                          {markup.comment && (
+                            <p className="text-gray-600 truncate">{markup.comment}</p>
+                          )}
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => deleteMarkupMutation.mutate(markup.id)}
+                          className="h-6 w-6 p-0 text-red-500 hover:bg-red-50"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                // Minimized View - Icon with Count
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsMarkupsExpanded(true)}
+                  className="bg-white shadow-lg border-2 rounded-full h-12 w-12 p-0 relative"
+                >
+                  <div className="flex flex-col items-center justify-center">
+                    <ShoppingCart className="h-4 w-4" />
+                    <span className="text-xs font-bold">{markups.length}</span>
+                  </div>
+                </Button>
+              )}
+            </div>
+          )}
 
         </div>
 
