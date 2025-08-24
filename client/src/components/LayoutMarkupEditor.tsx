@@ -82,6 +82,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [pdfScale, setPdfScale] = useState<number>(1);
   const [isImageLoading, setIsImageLoading] = useState<boolean>(true);
   const [isPdfLoading, setIsPdfLoading] = useState<boolean>(true);
+  const [lastPinchDistance, setLastPinchDistance] = useState<number>(0);
+  const [isPinching, setIsPinching] = useState<boolean>(false);
+  const [activeTouches, setActiveTouches] = useState<number>(0);
 
   // New product form states
   const [newProductName, setNewProductName] = useState("");
@@ -210,20 +213,165 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     return { x, y };
   };
 
-  // Simplified drawing - no complex gesture detection
+  // Touch and drawing handlers with pinch-to-zoom
+  const handleTouchStart = (event: React.TouchEvent) => {
+    event.preventDefault();
+    const touches = event.touches.length;
+    setActiveTouches(touches);
+
+    if (touches === 2) {
+      // Two fingers - start pinch gesture
+      setIsPinching(true);
+      setIsDragging(false);
+      setIsDrawing(false);
+      const distance = getDistance(event.touches[0], event.touches[1]);
+      setLastPinchDistance(distance);
+    } else if (touches === 1 && !isPinching) {
+      const touch = event.touches[0];
+      
+      if (isInDrawMode) {
+        // Start drawing
+        const coords = getRelativeCoordinates(touch.clientX, touch.clientY);
+        setIsDrawing(true);
+        setCurrentPath({
+          points: [coords],
+          color: '#3B82F6'
+        });
+      } else {
+        // Start panning
+        setIsDragging(true);
+        setDragStart({
+          x: touch.clientX - imagePosition.x,
+          y: touch.clientY - imagePosition.y,
+          clientX: touch.clientX,
+          clientY: touch.clientY
+        });
+      }
+    }
+  };
+
+  const handleTouchMove = (event: React.TouchEvent) => {
+    event.preventDefault();
+    
+    if (event.touches.length === 2 && isPinching && containerRef.current) {
+      // Pinch zoom
+      const distance = getDistance(event.touches[0], event.touches[1]);
+      if (lastPinchDistance > 0) {
+        const scale = distance / lastPinchDistance;
+        const containerRect = containerRef.current.getBoundingClientRect();
+        const pinchCenterX = (event.touches[0].clientX + event.touches[1].clientX) / 2 - containerRect.left;
+        const pinchCenterY = (event.touches[0].clientY + event.touches[1].clientY) / 2 - containerRect.top;
+        
+        if (isImageFile) {
+          const newZoom = Math.min(Math.max(zoomLevel * scale, 0.5), 3);
+          if (newZoom !== zoomLevel) {
+            const unscaledX = (pinchCenterX - imagePosition.x) / zoomLevel;
+            const unscaledY = (pinchCenterY - imagePosition.y) / zoomLevel;
+            
+            const newPosition = {
+              x: pinchCenterX - (unscaledX * newZoom),
+              y: pinchCenterY - (unscaledY * newZoom)
+            };
+
+            setImagePosition(newPosition);
+            setZoomLevel(newZoom);
+          }
+        } else {
+          const newScale = Math.min(Math.max(pdfScale * scale, 0.5), 3);
+          if (newScale !== pdfScale) {
+            const unscaledX = (pinchCenterX - imagePosition.x) / pdfScale;
+            const unscaledY = (pinchCenterY - imagePosition.y) / pdfScale;
+            
+            const newPosition = {
+              x: pinchCenterX - (unscaledX * newScale),
+              y: pinchCenterY - (unscaledY * newScale)
+            };
+
+            setImagePosition(newPosition);
+            setPdfScale(newScale);
+          }
+        }
+      }
+      setLastPinchDistance(distance);
+    } else if (event.touches.length === 1 && !isPinching) {
+      const touch = event.touches[0];
+      
+      if (isDrawing && currentPath) {
+        // Continue drawing
+        const coords = getRelativeCoordinates(touch.clientX, touch.clientY);
+        const lastPoint = currentPath.points[currentPath.points.length - 1];
+        const distance = Math.sqrt(
+          Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
+        );
+        
+        if (distance > 0.5) {
+          setCurrentPath(prev => prev ? {
+            ...prev,
+            points: [...prev.points, coords]
+          } : null);
+        }
+      } else if (isDragging && !isDrawing) {
+        // Pan the image
+        const newPosition = {
+          x: touch.clientX - dragStart.x,
+          y: touch.clientY - dragStart.y,
+        };
+        setImagePosition(newPosition);
+      }
+    }
+  };
+
+  const handleTouchEnd = (event: React.TouchEvent) => {
+    const touches = event.touches.length;
+    setActiveTouches(touches);
+
+    if (touches === 0) {
+      // All fingers lifted
+      if (isDrawing) {
+        // Finish drawing
+        if (currentPath && currentPath.points.length >= 2) {
+          setPendingPath(currentPath);
+          setShowProductSelector(true);
+        }
+        setIsDrawing(false);
+        setCurrentPath(null);
+      }
+      
+      setIsDragging(false);
+      setIsPinching(false);
+      setLastPinchDistance(0);
+      setDragStart({ x: 0, y: 0, clientX: 0, clientY: 0 });
+    } else if (touches === 1 && isPinching) {
+      // One finger remaining, switch from pinch to pan
+      const touch = event.touches[0];
+      setIsPinching(false);
+      setLastPinchDistance(0);
+      
+      if (!isInDrawMode) {
+        setIsDragging(true);
+        setDragStart({
+          x: touch.clientX - imagePosition.x,
+          y: touch.clientY - imagePosition.y,
+          clientX: touch.clientX,
+          clientY: touch.clientY
+        });
+      }
+    }
+  };
+
+  // Mouse handlers for desktop
   const handlePointerDown = (event: React.PointerEvent) => {
+    if (event.pointerType === 'touch') return; // Handle with touch events
     event.preventDefault();
     
     if (isInDrawMode) {
-      // Start drawing
       const coords = getRelativeCoordinates(event.clientX, event.clientY);
       setIsDrawing(true);
       setCurrentPath({
         points: [coords],
         color: '#3B82F6'
       });
-    } else if (!isDragging) {
-      // Start panning
+    } else {
       setIsDragging(true);
       setDragStart({
         x: event.clientX - imagePosition.x,
@@ -235,8 +383,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   };
 
   const handlePointerMove = (event: React.PointerEvent) => {
+    if (event.pointerType === 'touch') return; // Handle with touch events
+    
     if (isDrawing && currentPath) {
-      // Continue drawing
       const coords = getRelativeCoordinates(event.clientX, event.clientY);
       const lastPoint = currentPath.points[currentPath.points.length - 1];
       const distance = Math.sqrt(
@@ -250,7 +399,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         } : null);
       }
     } else if (isDragging && !isDrawing) {
-      // Pan the image
       const newPosition = {
         x: event.clientX - dragStart.x,
         y: event.clientY - dragStart.y,
@@ -259,9 +407,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (event: React.PointerEvent) => {
+    if (event.pointerType === 'touch') return; // Handle with touch events
+    
     if (isDrawing) {
-      // Finish drawing
       if (currentPath && currentPath.points.length >= 2) {
         setPendingPath(currentPath);
         setShowProductSelector(true);
@@ -272,6 +421,13 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       setIsDragging(false);
       setDragStart({ x: 0, y: 0, clientX: 0, clientY: 0 });
     }
+  };
+
+  // Distance calculation for pinch gestures
+  const getDistance = (touch1: React.Touch, touch2: React.Touch) => {
+    const dx = touch1.clientX - touch2.clientX;
+    const dy = touch1.clientY - touch2.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
   };
 
   // Generate SVG path string from points
@@ -435,6 +591,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             <div 
               ref={containerRef}
               className="w-full h-full relative overflow-hidden select-none"
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
