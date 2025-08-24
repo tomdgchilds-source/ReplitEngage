@@ -19,6 +19,16 @@ import type { LayoutDrawing, LayoutMarkup } from "@shared/schema";
 // Set PDF.js worker to use local static file served from public directory
 pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
 
+// Configure PDF.js for high quality rendering
+const pdfOptions = {
+  cMapUrl: 'https://unpkg.com/pdfjs-dist@3.11.174/cmaps/',
+  cMapPacked: true,
+  disableWorker: false,
+  // Enable high quality rendering
+  renderInteractiveForms: false,
+  enableXfa: false
+};
+
 interface CartItem {
   id: string;
   productName: string;
@@ -86,7 +96,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [dragStart, setDragStart] = useState({ x: 0, y: 0, clientX: 0, clientY: 0 });
   const [pdfNumPages, setPdfNumPages] = useState<number>(1);
   const [pdfPageNumber, setPdfPageNumber] = useState<number>(1);
-  const [pdfScale, setPdfScale] = useState<number>(1);
+  const [pdfScale, setPdfScale] = useState<number>(2); // Start with 2x scale for better quality
   const [isImageLoading, setIsImageLoading] = useState<boolean>(true);
   const [isPdfLoading, setIsPdfLoading] = useState<boolean>(true);
   const [lastPinchDistance, setLastPinchDistance] = useState<number>(0);
@@ -292,7 +302,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         const pinchCenterY = (event.touches[0].clientY + event.touches[1].clientY) / 2 - containerRect.top;
         
         if (isImageFile) {
-          const newZoom = Math.min(Math.max(zoomLevel * scale, 0.5), 20);
+          const newZoom = Math.min(Math.max(zoomLevel * scale, 1.0), 20); // Minimum 1x zoom for quality
           if (newZoom !== zoomLevel) {
             const unscaledX = (pinchCenterX - imagePosition.x) / zoomLevel;
             const unscaledY = (pinchCenterY - imagePosition.y) / zoomLevel;
@@ -306,7 +316,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             setZoomLevel(newZoom);
           }
         } else {
-          const newScale = Math.min(Math.max(pdfScale * scale, 0.5), 20);
+          const newScale = Math.min(Math.max(pdfScale * scale, 1.0), 20); // Minimum 1x scale for quality
           if (newScale !== pdfScale) {
             const unscaledX = (pinchCenterX - imagePosition.x) / pdfScale;
             const unscaledY = (pinchCenterY - imagePosition.y) / pdfScale;
@@ -881,13 +891,14 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   ref={imageRef}
                   src={drawing.fileUrl}
                   alt={drawing.fileName}
-                  className="max-w-none pointer-events-none"
+                  className="max-w-none pointer-events-none layout-drawing-image"
                   style={{
                     transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${zoomLevel})`,
                     transformOrigin: '0 0',
                     width: '100%',
                     height: '100%',
                     objectFit: 'contain',
+                    imageRendering: '-webkit-optimize-contrast',
                   }}
                   onLoad={handleImageLoad}
                   onError={handleImageError}
@@ -902,12 +913,19 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     transformOrigin: '0 0',
                   }}
                 >
-                  <Document file={drawing.fileUrl} onLoadSuccess={onPdfLoadSuccess} onLoadError={handlePdfError}>
+                  <Document 
+                    file={drawing.fileUrl} 
+                    onLoadSuccess={onPdfLoadSuccess} 
+                    onLoadError={handlePdfError}
+                    options={pdfOptions}
+                  >
                     <Page
                       pageNumber={pdfPageNumber}
                       renderTextLayer={false}
                       renderAnnotationLayer={false}
-                      width={containerRef.current?.offsetWidth || 800}
+                      width={(containerRef.current?.offsetWidth || 800) * pdfScale}
+                      devicePixelRatio={window.devicePixelRatio || 1}
+                      scale={pdfScale}
                     />
                   </Document>
                 </div>

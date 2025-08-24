@@ -258,3 +258,36 @@ html, body {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
+
+/* HIGH-QUALITY IMAGE RENDERING FOR TECHNICAL DRAWINGS */
+/* This ensures maximum clarity and sharpness for layout drawings and technical images */
+img {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+/* Ensure canvas and SVG elements are high-DPI ready */
+canvas, svg {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+/* PDF rendering optimization */
+.react-pdf__Page {
+  image-rendering: -webkit-optimize-contrast !important;
+  image-rendering: crisp-edges !important;
+}
+
+.react-pdf__Page__canvas {
+  image-rendering: -webkit-optimize-contrast !important;
+  image-rendering: crisp-edges !important;
+}
+
+/* Layout drawings specific high-quality rendering */
+.layout-drawing-image {
+  image-rendering: -webkit-optimize-contrast !important;
+  image-rendering: crisp-edges !important;
+  image-rendering: pixelated !important;
+}

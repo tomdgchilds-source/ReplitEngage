@@ -199,7 +199,7 @@ export function LayoutDrawingUpload({
         {/* Upload Button */}
         <ObjectUploader
           maxNumberOfFiles={1}
-          maxFileSize={50 * 1024 * 1024} // 50MB
+          maxFileSize={100 * 1024 * 1024} // 100MB for high-quality drawings
           allowedFileTypes={['image/*', 'application/pdf']} // Allow images and PDF files
           onGetUploadParameters={handleGetUploadParameters}
           onComplete={handleUploadComplete}

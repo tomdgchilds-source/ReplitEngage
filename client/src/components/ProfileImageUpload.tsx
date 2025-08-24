@@ -80,9 +80,17 @@ export function ProfileImageUpload({ currentImage, onImageUpdate }: ProfileImage
     const cropWidth = crop.width * scaleX;
     const cropHeight = crop.height * scaleY;
 
-    canvas.width = 200;
-    canvas.height = 200;
-
+    // Use high resolution canvas for crisp quality
+    const pixelRatio = window.devicePixelRatio || 1;
+    const targetSize = 400; // Much higher base resolution
+    canvas.width = targetSize * pixelRatio;
+    canvas.height = targetSize * pixelRatio;
+    canvas.style.width = targetSize + 'px';
+    canvas.style.height = targetSize + 'px';
+    
+    // Scale context for high-DPI displays
+    ctx.scale(pixelRatio, pixelRatio);
+    ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
     const centerX = canvas.width / 2;
@@ -111,7 +119,7 @@ export function ProfileImageUpload({ currentImage, onImageUpdate }: ProfileImage
     return new Promise((resolve) => {
       canvas.toBlob((blob) => {
         if (blob) resolve(blob);
-      }, 'image/jpeg', 0.9);
+      }, 'image/png'); // Use PNG for lossless quality
     });
   };
 
