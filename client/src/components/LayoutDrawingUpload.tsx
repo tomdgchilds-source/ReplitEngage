@@ -181,7 +181,7 @@ export function LayoutDrawingUpload({
             >
               <Info className="h-4 w-4" />
             </button>
-            <div className="absolute bottom-full right-0 mb-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-50">
+            <div className="tooltip-below">
               Upload a facility layout drawing to mark product placement locations and add comments.
             </div>
           </div>

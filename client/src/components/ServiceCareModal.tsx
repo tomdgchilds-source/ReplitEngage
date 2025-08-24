@@ -383,7 +383,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                               title="Click for detailed explanation"
                             >
                               {feature.icon}
-                              <div className="absolute bottom-full right-0 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-50">
+                              <div className="tooltip-below">
                                 Click for details
                               </div>
                             </button>
