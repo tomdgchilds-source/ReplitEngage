@@ -51,7 +51,7 @@ import {
   type LayoutMarkup,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, ilike, or, sql } from "drizzle-orm";
+import { eq, desc, and, ilike, or, sql, isNull, isNotNull } from "drizzle-orm";
 
 export interface IStorage {
   // User operations (required for Replit Auth)
@@ -152,12 +152,17 @@ export interface IStorage {
   getLayoutDrawing(id: string): Promise<LayoutDrawing | undefined>;
   createLayoutDrawing(drawing: { userId: string; projectName?: string; company?: string; location?: string; fileName: string; fileUrl: string; fileType: string; thumbnailUrl?: string }): Promise<LayoutDrawing>;
   deleteLayoutDrawing(id: string): Promise<void>;
+  getTrashedLayoutDrawings(userId: string): Promise<LayoutDrawing[]>;
+  restoreLayoutDrawing(id: string): Promise<void>;
+  permanentlyDeleteLayoutDrawing(id: string): Promise<void>;
   
   // Layout Markup operations
   getLayoutMarkups(layoutDrawingId: string): Promise<LayoutMarkup[]>;
   createLayoutMarkup(markup: { layoutDrawingId: string; cartItemId?: string; productName?: string; xPosition: number; yPosition: number; endX?: number; endY?: number; pathData?: string; comment?: string }): Promise<LayoutMarkup>;
   updateLayoutMarkup(id: string, updates: { cartItemId?: string; productName?: string; xPosition?: number; yPosition?: number; endX?: number; endY?: number; pathData?: string; comment?: string }): Promise<LayoutMarkup>;
   deleteLayoutMarkup(id: string): Promise<void>;
+  restoreLayoutMarkup(id: string): Promise<void>;
+  permanentlyDeleteLayoutMarkup(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -884,7 +889,10 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select()
       .from(layoutDrawings)
-      .where(eq(layoutDrawings.userId, userId))
+      .where(and(
+        eq(layoutDrawings.userId, userId),
+        isNull(layoutDrawings.deletedAt)
+      ))
       .orderBy(desc(layoutDrawings.createdAt));
   }
 
@@ -892,7 +900,10 @@ export class DatabaseStorage implements IStorage {
     const [drawing] = await db
       .select()
       .from(layoutDrawings)
-      .where(eq(layoutDrawings.id, id));
+      .where(and(
+        eq(layoutDrawings.id, id),
+        isNull(layoutDrawings.deletedAt)
+      ));
     return drawing;
   }
 
@@ -913,13 +924,58 @@ export class DatabaseStorage implements IStorage {
     return newDrawing;
   }
 
+  // Soft delete layout drawing (move to trash)
   async deleteLayoutDrawing(id: string): Promise<void> {
-    // First delete all associated markups
+    const now = new Date();
+    
+    // First soft delete all associated markups
+    await db
+      .update(layoutMarkups)
+      .set({ deletedAt: now })
+      .where(eq(layoutMarkups.layoutDrawingId, id));
+    
+    // Then soft delete the drawing
+    await db
+      .update(layoutDrawings)
+      .set({ deletedAt: now })
+      .where(eq(layoutDrawings.id, id));
+  }
+
+  // Get trashed layout drawings
+  async getTrashedLayoutDrawings(userId: string): Promise<LayoutDrawing[]> {
+    return await db
+      .select()
+      .from(layoutDrawings)
+      .where(and(
+        eq(layoutDrawings.userId, userId),
+        isNotNull(layoutDrawings.deletedAt)
+      ))
+      .orderBy(desc(layoutDrawings.deletedAt));
+  }
+
+  // Restore layout drawing from trash
+  async restoreLayoutDrawing(id: string): Promise<void> {
+    // Restore the drawing
+    await db
+      .update(layoutDrawings)
+      .set({ deletedAt: null })
+      .where(eq(layoutDrawings.id, id));
+    
+    // Restore all associated markups
+    await db
+      .update(layoutMarkups)
+      .set({ deletedAt: null })
+      .where(eq(layoutMarkups.layoutDrawingId, id));
+  }
+
+  // Permanently delete layout drawing
+  async permanentlyDeleteLayoutDrawing(id: string): Promise<void> {
+    // First delete all associated markups permanently
     await db
       .delete(layoutMarkups)
       .where(eq(layoutMarkups.layoutDrawingId, id));
     
-    // Then delete the drawing
+    // Then delete the drawing permanently
     await db
       .delete(layoutDrawings)
       .where(eq(layoutDrawings.id, id));
@@ -930,7 +986,10 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select()
       .from(layoutMarkups)
-      .where(eq(layoutMarkups.layoutDrawingId, layoutDrawingId))
+      .where(and(
+        eq(layoutMarkups.layoutDrawingId, layoutDrawingId),
+        isNull(layoutMarkups.deletedAt)
+      ))
       .orderBy(desc(layoutMarkups.createdAt));
   }
 
@@ -970,7 +1029,24 @@ export class DatabaseStorage implements IStorage {
     return updatedMarkup;
   }
 
+  // Soft delete layout markup
   async deleteLayoutMarkup(id: string): Promise<void> {
+    await db
+      .update(layoutMarkups)
+      .set({ deletedAt: new Date() })
+      .where(eq(layoutMarkups.id, id));
+  }
+
+  // Restore layout markup
+  async restoreLayoutMarkup(id: string): Promise<void> {
+    await db
+      .update(layoutMarkups)
+      .set({ deletedAt: null })
+      .where(eq(layoutMarkups.id, id));
+  }
+
+  // Permanently delete layout markup
+  async permanentlyDeleteLayoutMarkup(id: string): Promise<void> {
     await db
       .delete(layoutMarkups)
       .where(eq(layoutMarkups.id, id));

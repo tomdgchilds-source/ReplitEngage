@@ -395,6 +395,7 @@ export const layoutDrawings = pgTable("layout_drawings", {
   fileUrl: varchar("file_url").notNull(),
   fileType: varchar("file_type").notNull(), // 'pdf' or 'image'
   thumbnailUrl: varchar("thumbnail_url"),
+  deletedAt: timestamp("deleted_at"), // For soft delete functionality
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -411,6 +412,7 @@ export const layoutMarkups = pgTable("layout_markups", {
   endY: real("end_y"), // End Y coordinate for lines (backward compatibility)
   pathData: text("path_data"), // JSON string of drawing path points for freehand drawing
   comment: text("comment"), // User comment like "tarmac floor" or "replace steel barrier"
+  deletedAt: timestamp("deleted_at"), // For soft delete functionality
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

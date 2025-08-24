@@ -1368,6 +1368,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Trash management routes
+  app.get("/api/layout-drawings/trash", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const trashedDrawings = await storage.getTrashedLayoutDrawings(userId);
+      res.json(trashedDrawings);
+    } catch (error) {
+      console.error("Error fetching trashed drawings:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/layout-drawings/:id/restore", isAuthenticated, async (req: any, res) => {
+    try {
+      await storage.restoreLayoutDrawing(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error restoring layout drawing:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.delete("/api/layout-drawings/:id/permanent", isAuthenticated, async (req: any, res) => {
+    try {
+      await storage.permanentlyDeleteLayoutDrawing(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error permanently deleting layout drawing:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // Layout Markup routes
   app.get("/api/layout-drawings/:drawingId/markups", isAuthenticated, async (req: any, res) => {
     try {

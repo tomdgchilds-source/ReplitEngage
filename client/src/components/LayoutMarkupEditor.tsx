@@ -6,8 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { X, Pen, Save, Trash2, Check, Plus, ShoppingCart, Move, Info, Wand2 } from "lucide-react";
+import { X, Pen, Save, Trash2, Check, Plus, ShoppingCart, Move, Info, Wand2, RotateCcw } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { Document, Page, pdfjs } from 'react-pdf';
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -58,6 +59,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [showProductSelector, setShowProductSelector] = useState(false);
   const [pendingPath, setPendingPath] = useState<MarkupPath | null>(null);
   const [showAddProductModal, setShowAddProductModal] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [markupToDelete, setMarkupToDelete] = useState<string | null>(null);
+  const [showTrashDialog, setShowTrashDialog] = useState(false);
 
   // Simple color system for products
   const productColors = [
@@ -171,11 +175,26 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings", drawing?.id, "markups"] });
       toast({
-        title: "Drawing Deleted",
+        title: "Markup Deleted",
         description: "Barrier placement marking has been removed.",
       });
+      setMarkupToDelete(null);
+      setShowDeleteConfirm(false);
     },
   });
+
+  // Handler for confirming delete
+  const handleDeleteConfirm = () => {
+    if (markupToDelete) {
+      deleteMarkupMutation.mutate(markupToDelete);
+    }
+  };
+
+  // Handler for clicking delete button - shows confirmation first
+  const handleDeleteClick = (markupId: string) => {
+    setMarkupToDelete(markupId);
+    setShowDeleteConfirm(true);
+  };
 
   // Add new product to cart
   const addProductToCartMutation = useMutation({
@@ -784,6 +803,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   };
 
   return (
+    <>
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent 
         className="max-w-[100vw] w-full max-h-[100vh] h-full flex flex-col p-0 overflow-hidden rounded-none sm:rounded-lg sm:max-w-[95vw] sm:max-h-[95vh] sm:p-1 [&>button]:hidden" 
@@ -1080,7 +1100,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => deleteMarkupMutation.mutate(markup.id)}
+                            onClick={() => handleDeleteClick(markup.id)}
                             className="h-6 w-6 p-0 text-red-500 hover:bg-red-50"
                           >
                             <Trash2 className="h-3 w-3" />
@@ -1310,5 +1330,18 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         </Dialog>
       </DialogContent>
     </Dialog>
+
+    {/* Delete Confirmation Dialog */}
+    <ConfirmationDialog
+      open={showDeleteConfirm}
+      onOpenChange={setShowDeleteConfirm}
+      title="Delete Markup"
+      description="Are you sure you want to delete this barrier placement marking? This action cannot be undone."
+      confirmText="Delete"
+      cancelText="Cancel"
+      onConfirm={handleDeleteConfirm}
+      variant="destructive"
+    />
+    </>
   );
 }
