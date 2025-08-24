@@ -9,6 +9,7 @@ import AwsS3 from "@uppy/aws-s3";
 import Webcam from "@uppy/webcam";
 import type { UploadResult } from "@uppy/core";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
 
 interface ObjectUploaderProps {
   maxNumberOfFiles?: number;
@@ -63,6 +64,8 @@ export function ObjectUploader({
   children,
 }: ObjectUploaderProps) {
   const [showModal, setShowModal] = useState(false);
+  const [cameraPermissionDenied, setCameraPermissionDenied] = useState(false);
+  const { toast } = useToast();
   const [uppy] = useState(() =>
     new Uppy({
       restrictions: {
@@ -95,16 +98,72 @@ export function ObjectUploader({
         console.error("Upload error:", error);
         // Handle camera-related errors with detailed mobile guidance
         if (error.message && (error.message.includes('camera') || error.message.includes('permission'))) {
-          alert(`Camera Access Required\n\nTo use the camera:\n1. Tap "Allow" when prompted for camera access\n2. If you previously denied access, go to your browser settings and enable camera permissions for this site\n3. Make sure your camera is not being used by another app\n\nError: ${error.message}`);
+          setCameraPermissionDenied(true);
+          toast({
+            title: "Camera Access Required",
+            description: "Camera permissions were denied. Please enable camera access in your browser settings.",
+            variant: "destructive",
+          });
         }
       })
   );
 
+  const requestCameraPermission = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      // Permission granted, close the stream immediately
+      stream.getTracks().forEach(track => track.stop());
+      setCameraPermissionDenied(false);
+      setShowModal(true);
+      toast({
+        title: "Camera Access Granted",
+        description: "You can now use the camera to take photos.",
+      });
+    } catch (error) {
+      console.error("Camera permission error:", error);
+      setCameraPermissionDenied(true);
+      toast({
+        title: "Camera Access Denied",
+        description: "Please allow camera access in your browser settings and try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleOpenModal = () => {
+    if (cameraPermissionDenied) {
+      requestCameraPermission();
+    } else {
+      setShowModal(true);
+    }
+  };
+
   return (
     <div>
-      <Button onClick={() => setShowModal(true)} className={buttonClassName}>
+      <Button onClick={handleOpenModal} className={buttonClassName}>
         {children}
       </Button>
+
+      {cameraPermissionDenied && (
+        <div className="mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+          <p className="text-sm text-yellow-800 mb-2">
+            Camera access is required to take photos. To enable:
+          </p>
+          <ol className="text-xs text-yellow-700 list-decimal list-inside space-y-1">
+            <li>Look for a camera icon in your browser's address bar</li>
+            <li>Click it and select "Allow" for camera permissions</li>
+            <li>Or go to your browser settings and enable camera for this site</li>
+            <li>Refresh the page if needed</li>
+          </ol>
+          <Button 
+            onClick={requestCameraPermission}
+            size="sm"
+            className="mt-2 bg-yellow-600 hover:bg-yellow-700"
+          >
+            Request Camera Access
+          </Button>
+        </div>
+      )}
 
       <DashboardModal
         uppy={uppy}
