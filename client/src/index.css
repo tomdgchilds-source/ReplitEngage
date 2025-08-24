@@ -202,7 +202,7 @@ html, body {
 /* Enhanced A-SAFE styling for industrial aesthetic */
 .asafe-industrial-card {
   @apply bg-card border border-border rounded-lg shadow-md hover:shadow-lg transition-all duration-200;
-  @apply hover:border-primary/20 dark:hover:border-primary/40;
+  @apply hover:border-primary dark:hover:border-primary;
 }
 
 .asafe-yellow-accent {
@@ -215,12 +215,12 @@ html, body {
 
 /* Professional button styles */
 .asafe-btn-primary {
-  @apply bg-primary text-primary-foreground hover:bg-primary/90 font-medium;
+  @apply bg-primary text-primary-foreground hover:bg-primary font-medium;
   @apply shadow-md hover:shadow-lg transition-all duration-200;
 }
 
 .asafe-btn-secondary {
-  @apply bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border;
+  @apply bg-secondary text-secondary-foreground hover:bg-secondary border border-border;
   @apply shadow-sm hover:shadow-md transition-all duration-200;
 }
 
