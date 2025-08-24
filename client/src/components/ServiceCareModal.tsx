@@ -41,6 +41,7 @@ interface ServiceCareModalProps {
 export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProps) {
   const [selectedService, setSelectedService] = useState<string>("");
   const [showFeatureExplanation, setShowFeatureExplanation] = useState<string | null>(null);
+  const [showDetailedComparison, setShowDetailedComparison] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -326,10 +327,24 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
             </div>
 
             {/* Comparison Table */}
-            <div className="bg-white rounded-lg border shadow-sm overflow-hidden">
+            <div 
+              className="bg-white rounded-lg border shadow-sm overflow-hidden cursor-pointer hover:shadow-md transition-shadow"
+              onClick={() => {
+                setShowDetailedComparison(true);
+                // Scroll to detailed section after a brief delay to allow state update
+                setTimeout(() => {
+                  document.getElementById('detailed-comparison')?.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start' 
+                  });
+                }, 100);
+              }}
+              title="Click to view detailed comparison"
+            >
               <div className="bg-gray-50 px-3 sm:px-6 py-3 sm:py-4 border-b">
                 <h3 className="text-base sm:text-lg font-semibold text-gray-900 text-center">
                   Service Package Comparison
+                  <span className="block text-xs text-gray-500 mt-1">Click for detailed view</span>
                 </h3>
               </div>
               
@@ -480,6 +495,122 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                 </div>
               </div>
             </div>
+
+            {/* Detailed Comparison Section */}
+            {showDetailedComparison && (
+              <div id="detailed-comparison" className="space-y-6 border-t pt-6">
+                <div className="text-center">
+                  <h3 className="text-xl font-bold text-gray-900 mb-2">Detailed Service Package Comparison</h3>
+                  <p className="text-gray-600">Complete breakdown of features and benefits for each service tier</p>
+                </div>
+
+                {/* Detailed Feature Cards */}
+                <div className="space-y-4">
+                  {comparisonFeatures.map((feature, index) => (
+                    <Card key={index} className="border border-gray-200">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="flex items-center gap-3 text-lg">
+                          {feature.icon}
+                          {feature.name}
+                        </CardTitle>
+                        <p className="text-sm text-gray-600 mt-1">
+                          {feature.explanation.description}
+                        </p>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          {/* Essential */}
+                          <div className="border border-gray-300 rounded-lg p-4 bg-gradient-to-br from-gray-50 to-gray-100">
+                            <div className="flex items-center gap-2 mb-2">
+                              <div className="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center">
+                                <Shield className="h-3 w-3 text-gray-600" />
+                              </div>
+                              <span className="font-semibold text-gray-700">Essential</span>
+                              <Badge className="bg-green-100 text-green-800 border-green-300 text-xs">Free</Badge>
+                            </div>
+                            <div className="flex justify-center mb-2">
+                              {feature.essential === true ? (
+                                <Check className="h-6 w-6 text-green-600" />
+                              ) : feature.essential === false ? (
+                                <X className="h-6 w-6 text-gray-400" />
+                              ) : (
+                                <span className="text-sm text-gray-600 font-medium">
+                                  {feature.essential}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-gray-600">
+                              {feature.explanation.essential}
+                            </p>
+                          </div>
+
+                          {/* Enhanced */}
+                          <div className="border border-yellow-300 rounded-lg p-4 bg-gradient-to-br from-yellow-50 to-amber-100">
+                            <div className="flex items-center gap-2 mb-2">
+                              <div className="w-6 h-6 bg-yellow-200 rounded-full flex items-center justify-center">
+                                <CheckCircle2 className="h-3 w-3 text-yellow-700" />
+                              </div>
+                              <span className="font-semibold text-amber-700">Enhanced</span>
+                              <Badge className="bg-yellow-100 text-yellow-800 border-yellow-300 text-xs">5%</Badge>
+                            </div>
+                            <div className="flex justify-center mb-2">
+                              {feature.enhanced === true ? (
+                                <Check className="h-6 w-6 text-green-600" />
+                              ) : feature.enhanced === false ? (
+                                <X className="h-6 w-6 text-gray-400" />
+                              ) : (
+                                <span className="text-sm text-amber-700 font-medium">
+                                  {feature.enhanced}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-amber-700">
+                              {feature.explanation.enhanced}
+                            </p>
+                          </div>
+
+                          {/* Elite */}
+                          <div className="border border-purple-300 rounded-lg p-4 bg-gradient-to-br from-purple-50 to-violet-100">
+                            <div className="flex items-center gap-2 mb-2">
+                              <div className="w-6 h-6 bg-purple-200 rounded-full flex items-center justify-center">
+                                <Star className="h-3 w-3 text-purple-700" />
+                              </div>
+                              <span className="font-semibold text-purple-700">Elite</span>
+                              <Badge className="bg-purple-100 text-purple-800 border-purple-300 text-xs">10%</Badge>
+                            </div>
+                            <div className="flex justify-center mb-2">
+                              {feature.elite === true ? (
+                                <Check className="h-6 w-6 text-green-600" />
+                              ) : feature.elite === false ? (
+                                <X className="h-6 w-6 text-gray-400" />
+                              ) : (
+                                <span className="text-sm text-purple-700 font-medium">
+                                  {feature.elite}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-purple-700">
+                              {feature.explanation.elite}
+                            </p>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+
+                {/* Hide Detailed View Button */}
+                <div className="flex justify-center pt-4">
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowDetailedComparison(false)}
+                    className="px-6 py-2"
+                  >
+                    Hide Detailed View
+                  </Button>
+                </div>
+              </div>
+            )}
 
             {/* Close Button */}
             <div className="flex justify-center pt-4 border-t">
