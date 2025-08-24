@@ -8,6 +8,12 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { 
   FileText, 
   User, 
@@ -34,7 +40,15 @@ import {
   Clock,
   Send,
   Cog,
-  CheckCircle2
+  CheckCircle2,
+  Image,
+  Eye,
+  ZoomIn,
+  ZoomOut,
+  X,
+  MessageCircle,
+  Lock,
+  Edit3
 } from "lucide-react";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useToast } from "@/hooks/use-toast";
@@ -60,6 +74,8 @@ interface OrderFormData {
   createdAt: string;
   user: any;
   impactCalculation?: any;
+  status?: string;
+  layoutDrawings?: any[];
 }
 
 export function OrderForm() {
@@ -74,6 +90,8 @@ export function OrderForm() {
   const [commercialSignerJobTitle, setCommercialSignerJobTitle] = useState("");
   const [commercialSignerMobile, setCommercialSignerMobile] = useState("");
   const [shareableUrl, setShareableUrl] = useState("");
+  const [fullScreenImage, setFullScreenImage] = useState<string | null>(null);
+  const [zoomLevel, setZoomLevel] = useState(1);
   const technicalCanvasRef = useRef<HTMLCanvasElement>(null);
   const commercialCanvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -99,6 +117,12 @@ export function OrderForm() {
   const { data: discountOptions } = useQuery({
     queryKey: ["/api/discount-options"],
   });
+
+  // Fetch layout drawings for this order
+  const { data: layoutDrawings } = useQuery({
+    queryKey: ["/api/layout-drawings"],
+    enabled: !!orderData?.user?.id,
+  });
   
   console.log('Query enabled:', !!id, 'isLoading:', isLoading, 'error:', error, 'data:', orderData);
 
@@ -117,7 +141,7 @@ export function OrderForm() {
       });
       
       // If both signatures are completed, automatically submit order for admin review
-      if (updatedOrder?.technicalSignature?.signed && updatedOrder?.commercialSignature?.signed) {
+      if (updatedOrder && (updatedOrder as any)?.technicalSignature?.signed && (updatedOrder as any)?.commercialSignature?.signed) {
         try {
           await apiRequest(`/api/orders/${id}/submit-for-review`, "POST", {});
           toast({
@@ -227,11 +251,38 @@ export function OrderForm() {
     jobTitle: orderData.customerJobTitle,
   };
 
+  // Check if form is editable (no signatures yet)
+  const isFormEditable = !orderData?.technicalSignature?.signed && !orderData?.commercialSignature?.signed;
+
+  // Full-screen image viewer functions
+  const openFullScreen = (imageUrl: string) => {
+    setFullScreenImage(imageUrl);
+    setZoomLevel(1);
+  };
+
+  const closeFullScreen = () => {
+    setFullScreenImage(null);
+    setZoomLevel(1);
+  };
+
+  const zoomIn = () => {
+    setZoomLevel(prev => Math.min(prev + 0.25, 3));
+  };
+
+  const zoomOut = () => {
+    setZoomLevel(prev => Math.max(prev - 0.25, 0.5));
+  };
+
+  // Filter layout drawings to show only those associated with order items
+  const orderLayoutDrawings = (layoutDrawings as any[])?.filter((drawing: any) => {
+    return orderData?.items?.some(item => item.layoutDrawingId === drawing.id);
+  }) || [];
+
   // Progress bar logic
   const getProgressStep = () => {
-    const hasTechnicalSignature = orderData.technicalSignature?.signed;
-    const hasCommercialSignature = orderData.commercialSignature?.signed;
-    const status = orderData.status;
+    const hasTechnicalSignature = orderData?.technicalSignature?.signed;
+    const hasCommercialSignature = orderData?.commercialSignature?.signed;
+    const status = orderData?.status;
 
     if (!hasTechnicalSignature || !hasCommercialSignature) {
       return 1; // Pending Signatures
@@ -698,6 +749,78 @@ export function OrderForm() {
           </CardContent>
         </Card>
 
+        {/* Layout Drawings */}
+        {orderLayoutDrawings.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Image className="h-5 w-5" />
+                Layout Drawings
+                {!isFormEditable && (
+                  <Badge variant="outline" className="text-xs">
+                    <Lock className="h-3 w-3 mr-1" />
+                    Locked
+                  </Badge>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {orderLayoutDrawings.map((drawing: any) => (
+                  <div key={drawing.id} className="border rounded-lg p-4 bg-white hover:shadow-md transition-shadow">
+                    <div className="aspect-square bg-gray-100 rounded-lg mb-3 overflow-hidden relative group">
+                      {drawing.fileType?.includes('image') ? (
+                        <img 
+                          src={drawing.fileUrl} 
+                          alt={drawing.fileName}
+                          className="w-full h-full object-cover cursor-pointer transition-transform group-hover:scale-105"
+                          onClick={() => openFullScreen(drawing.fileUrl)}
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-gray-400 cursor-pointer"
+                             onClick={() => openFullScreen(drawing.fileUrl)}>
+                          <div className="text-center">
+                            <FileText className="h-12 w-12 mx-auto mb-2" />
+                            <p className="text-sm">PDF Drawing</p>
+                          </div>
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity flex items-center justify-center opacity-0 group-hover:opacity-100">
+                        <Button
+                          size="sm"
+                          className="bg-white text-black hover:bg-gray-100"
+                          onClick={() => openFullScreen(drawing.fileUrl)}
+                        >
+                          <Eye className="h-4 w-4 mr-1" />
+                          View Full Size
+                        </Button>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <h4 className="font-medium text-sm truncate">{drawing.fileName}</h4>
+                      {drawing.projectName && (
+                        <p className="text-xs text-gray-600">Project: {drawing.projectName}</p>
+                      )}
+                      {drawing.location && (
+                        <p className="text-xs text-gray-600">Location: {drawing.location}</p>
+                      )}
+                      <p className="text-xs text-gray-500">
+                        Uploaded: {new Date(drawing.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+                <p className="text-sm text-blue-800">
+                  <Eye className="h-4 w-4 inline mr-1" />
+                  Click on any drawing thumbnail to view in full screen with zoom capabilities
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Service Package */}
         {orderData.servicePackage && (
           <Card>
@@ -705,6 +828,12 @@ export function OrderForm() {
               <CardTitle className="flex items-center gap-2">
                 <Shield className="h-5 w-5" />
                 Service Package
+                {!isFormEditable && (
+                  <Badge variant="outline" className="text-xs">
+                    <Lock className="h-3 w-3 mr-1" />
+                    Locked
+                  </Badge>
+                )}
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -1161,6 +1290,85 @@ export function OrderForm() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Full-Screen Image Viewer Dialog */}
+      <Dialog open={!!fullScreenImage} onOpenChange={closeFullScreen}>
+        <DialogContent className="max-w-[95vw] w-full max-h-[95vh] overflow-hidden p-2">
+          <DialogHeader className="pb-2">
+            <DialogTitle className="flex items-center justify-between">
+              <span className="flex items-center gap-2">
+                <Image className="h-5 w-5" />
+                Layout Drawing - Full Screen View
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={zoomOut}
+                  disabled={zoomLevel <= 0.5}
+                >
+                  <ZoomOut className="h-4 w-4" />
+                </Button>
+                <span className="text-sm font-mono px-2">
+                  {Math.round(zoomLevel * 100)}%
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={zoomIn}
+                  disabled={zoomLevel >= 3}
+                >
+                  <ZoomIn className="h-4 w-4" />
+                </Button>
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 overflow-auto bg-gray-100 rounded-lg p-4 min-h-[70vh]">
+            {fullScreenImage && (
+              <div 
+                className="w-full h-full flex items-center justify-center"
+                style={{ 
+                  transform: `scale(${zoomLevel})`,
+                  transformOrigin: 'center',
+                  transition: 'transform 0.2s ease'
+                }}
+              >
+                {fullScreenImage.includes('.pdf') ? (
+                  <div className="text-center">
+                    <FileText className="h-20 w-20 mx-auto mb-4 text-gray-400" />
+                    <p className="text-lg font-medium text-gray-700 mb-2">PDF Document</p>
+                    <Button 
+                      onClick={() => window.open(fullScreenImage, '_blank')}
+                      className="flex items-center gap-2"
+                    >
+                      <Eye className="h-4 w-4" />
+                      Open PDF in New Tab
+                    </Button>
+                  </div>
+                ) : (
+                  <img 
+                    src={fullScreenImage} 
+                    alt="Layout Drawing Full View"
+                    className="max-w-full max-h-full object-contain"
+                    style={{ 
+                      maxWidth: 'none',
+                      maxHeight: 'none',
+                      width: 'auto',
+                      height: 'auto'
+                    }}
+                  />
+                )}
+              </div>
+            )}
+          </div>
+          <div className="pt-2 text-center text-sm text-gray-600">
+            <p className="flex items-center justify-center gap-2">
+              <ZoomIn className="h-4 w-4" />
+              Use zoom controls above to get a closer look at marking details
+            </p>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
