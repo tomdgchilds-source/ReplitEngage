@@ -78,12 +78,28 @@ export function ObjectUploader({
         mirror: false,
         modes: ['picture'],
         videoConstraints: {
-          facingMode: { ideal: 'environment' },
-          width: { min: 320, ideal: 1280, max: 1920 },
-          height: { min: 240, ideal: 720, max: 1080 }
+          facingMode: 'environment', // Use rear camera by default
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
         },
         preferredImageMimeType: 'image/jpeg',
-        countdown: false
+        countdown: false,
+        locale: {
+          strings: {
+            noCameraTitle: 'Camera not available',
+            noCameraDescription: 'In order to take pictures, please connect a camera device or grant camera permissions.',
+            recordingStoppedMaxSize: 'Recording stopped because the file size would exceed the limit',
+            recordingLength: 'Recording length %{recording_length}',
+            stopRecording: 'Stop recording',
+            startRecording: 'Begin recording',
+            discardRecordedFile: 'Discard recorded file',
+            submitRecordedFile: 'Submit recorded file',
+            streamActive: 'Camera connected',
+            streamPassive: 'Camera disconnected',
+            micDisabled: 'Microphone access denied by user',
+            recording: 'Recording'
+          }
+        }
       })
       .use(AwsS3, {
         shouldUseMultipart: false,
@@ -98,6 +114,17 @@ export function ObjectUploader({
       })
       .on("error", (error) => {
         console.error("Upload error:", error);
+      })
+      .on("camera-error", (error) => {
+        console.error("Camera error:", error);
+        // Handle camera permission denied or device not available
+        if (error.name === 'NotAllowedError') {
+          alert('Camera access was denied. Please allow camera access and try again.');
+        } else if (error.name === 'NotFoundError') {
+          alert('No camera found. Please ensure you have a camera connected.');
+        } else {
+          alert('Camera error: ' + error.message);
+        }
       })
   );
 
