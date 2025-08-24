@@ -598,7 +598,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     });
   };
 
-  // Auto-align function to convert rough drawings to perfect rectangles
+  // Auto-align function to straighten lines and make corners exactly 90 degrees
   const handleAutoAlign = async () => {
     if (!markups || markups.length === 0) return;
 
@@ -608,20 +608,96 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         const points = parsePathData(markup);
         if (points.length < 3) continue;
 
-        // Find bounding box of all points
-        const minX = Math.min(...points.map(p => p.x));
-        const maxX = Math.max(...points.map(p => p.x));
-        const minY = Math.min(...points.map(p => p.y));
-        const maxY = Math.max(...points.map(p => p.y));
+        // Identify corner points by analyzing angle changes
+        const cornerIndices = [];
+        const angleThreshold = 45; // degrees - points with significant direction changes
+        
+        for (let i = 1; i < points.length - 1; i++) {
+          const prevPoint = points[i - 1];
+          const currentPoint = points[i];
+          const nextPoint = points[i + 1];
+          
+          // Calculate vectors
+          const vec1 = {
+            x: currentPoint.x - prevPoint.x,
+            y: currentPoint.y - prevPoint.y
+          };
+          const vec2 = {
+            x: nextPoint.x - currentPoint.x,
+            y: nextPoint.y - currentPoint.y
+          };
+          
+          // Calculate angle between vectors
+          const dotProduct = vec1.x * vec2.x + vec1.y * vec2.y;
+          const magnitude1 = Math.sqrt(vec1.x * vec1.x + vec1.y * vec1.y);
+          const magnitude2 = Math.sqrt(vec2.x * vec2.x + vec2.y * vec2.y);
+          
+          if (magnitude1 === 0 || magnitude2 === 0) continue;
+          
+          const cosAngle = dotProduct / (magnitude1 * magnitude2);
+          const angle = Math.acos(Math.max(-1, Math.min(1, cosAngle))) * (180 / Math.PI);
+          
+          // If there's a significant direction change, mark as corner
+          if (angle > angleThreshold && angle < (180 - angleThreshold)) {
+            cornerIndices.push(i);
+          }
+        }
 
-        // Create perfect rectangle corners
-        const alignedPoints = [
-          { x: minX, y: minY }, // Top-left
-          { x: maxX, y: minY }, // Top-right
-          { x: maxX, y: maxY }, // Bottom-right
-          { x: minX, y: maxY }, // Bottom-left
-          { x: minX, y: minY }  // Close the rectangle
-        ];
+        // Always include first and last points as corners
+        const allCorners = [0, ...cornerIndices, points.length - 1];
+        const uniqueCorners = [...new Set(allCorners)].sort((a, b) => a - b);
+
+        // Create aligned points by making each segment straight and corners 90 degrees
+        const alignedPoints = [];
+        
+        for (let i = 0; i < uniqueCorners.length; i++) {
+          const currentCornerIndex = uniqueCorners[i];
+          const currentCorner = points[currentCornerIndex];
+          
+          if (i === 0) {
+            // First corner - keep as is
+            alignedPoints.push(currentCorner);
+          } else {
+            const prevCorner = alignedPoints[alignedPoints.length - 1];
+            
+            // Determine if this should be horizontal or vertical line
+            const deltaX = Math.abs(currentCorner.x - prevCorner.x);
+            const deltaY = Math.abs(currentCorner.y - prevCorner.y);
+            
+            if (deltaX > deltaY) {
+              // Make horizontal line
+              alignedPoints.push({ x: currentCorner.x, y: prevCorner.y });
+            } else {
+              // Make vertical line  
+              alignedPoints.push({ x: prevCorner.x, y: currentCorner.y });
+            }
+          }
+        }
+
+        // Ensure we close the shape if it was originally closed
+        const isClosedShape = points.length > 3 && 
+          Math.abs(points[0].x - points[points.length - 1].x) < 5 &&
+          Math.abs(points[0].y - points[points.length - 1].y) < 5;
+          
+        if (isClosedShape && alignedPoints.length > 2) {
+          // Close the shape by connecting back to start with 90-degree corners
+          const lastPoint = alignedPoints[alignedPoints.length - 1];
+          const firstPoint = alignedPoints[0];
+          
+          // Add intermediate point to create 90-degree corner back to start
+          if (Math.abs(lastPoint.x - firstPoint.x) > Math.abs(lastPoint.y - firstPoint.y)) {
+            alignedPoints.push({ x: firstPoint.x, y: lastPoint.y });
+          } else {
+            alignedPoints.push({ x: lastPoint.x, y: firstPoint.y });
+          }
+          
+          // Close the shape
+          alignedPoints.push(firstPoint);
+        }
+
+        // Calculate end coordinates
+        const maxX = Math.max(...alignedPoints.map(p => p.x));
+        const maxY = Math.max(...alignedPoints.map(p => p.y));
 
         // Update the markup with aligned path data
         await updateMarkupMutation.mutateAsync({
@@ -634,7 +710,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
       toast({
         title: "Auto-Align Complete",
-        description: "Barrier drawings have been aligned to perfect rectangles.",
+        description: "Lines straightened and corners aligned to 90 degrees.",
       });
     } catch (error) {
       toast({
