@@ -758,10 +758,12 @@ export class DatabaseStorage implements IStorage {
     console.log(`Calculating price for product: "${productName}" with quantity: ${quantity}`);
     
     // First try exact match
-    let [pricing] = await db
+    const exactMatch = await db
       .select()
       .from(productPricing)
       .where(and(eq(productPricing.productName, productName), eq(productPricing.isActive, true)));
+    
+    let pricing: any = exactMatch[0];
       
     // If no exact match, try fuzzy matching (remove special characters and normalize)
     if (!pricing) {
@@ -774,7 +776,7 @@ export class DatabaseStorage implements IStorage {
       pricing = allPricing.find(p => {
         const normalizedPricingName = p.productName.replace(/[™®+]/g, '').trim();
         return normalizedPricingName.toLowerCase() === normalizedProductName.toLowerCase();
-      }) || undefined;
+      });
     }
       
     if (!pricing) {

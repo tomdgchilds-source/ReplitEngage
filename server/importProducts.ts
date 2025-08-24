@@ -48,6 +48,16 @@ const authenticImageMapping: Record<string, string> = {
   'rackguard rack leg protector': '/attached_assets/IMG_8944_1755638196038.webp',
   'eFlex Single Rackend Barrier': '/attached_assets/IMG_8946_1755638224306.webp',
   'iFlex Single Rackend Barrier': '/attached_assets/IMG_8950_1755638490640.webp',
+  // New specification sheet images
+  'Step Guard': '@assets/Step Guard_1756065446843.jpg',
+  'Traffic Gate': '@assets/Traffic Gate_1756065446844.jpg',
+  'iFlex RackGuard': '@assets/RackGuard_1756065446842.jpg',
+  'Monoplex Bollard': '@assets/Monoplex Bollard 190OD_1756065446842.jpg',
+  'Truck Stop': '@assets/Vehicle Stop_1756065446844.jpg',
+  'Coach Stop': '@assets/Vehicle Stop_1756065446844.jpg',
+  'Car Stop': '@assets/Vehicle Stop_1756065446844.jpg',
+  'Slider Plate': '@assets/Slider Base Plate_1756065446843.JPG',
+  '"Hydraulic Swing Gate': '@assets/Swing Gate_1756065446844.jpg',
 };
 
 function parseImpactJoules(impactStr?: string): number | null {

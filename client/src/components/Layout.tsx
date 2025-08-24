@@ -39,7 +39,9 @@ export function Layout({ children }: LayoutProps) {
     enabled: isAuthenticated,
   });
 
-  const cartItemCount = cartData?.reduce((total: number, item: any) => total + item.quantity, 0) || 0;
+  const cartItemCount = (cartData && Array.isArray(cartData)) 
+    ? cartData.reduce((total: number, item: any) => total + item.quantity, 0) 
+    : 0;
 
   const navigation = [
     { name: "Profile", href: "/profile", icon: User },
