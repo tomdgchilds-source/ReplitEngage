@@ -13,7 +13,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Shield, CheckCircle2, Star, Settings, Check, X, Clock, Headphones, GraduationCap, Wrench, DollarSign, Info, CheckCircle } from "lucide-react";
+import { Shield, CheckCircle2, Star, Settings, Check, X, Clock, Headphones, GraduationCap, Wrench, DollarSign, Info, CheckCircle, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 
@@ -179,15 +179,15 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
     {
       icon: <GraduationCap className="h-4 w-4" />,
       name: "Staff Training",
-      essential: false,
-      enhanced: "Basic",
-      elite: "Advanced",
+      essential: "No",
+      enhanced: "Once",
+      elite: "Annually",
       explanation: {
         title: "Staff Training",
         description: "Professional training for your team on barrier systems",
         essential: "Online resources and documentation only",
-        enhanced: "Basic on-site training session for key personnel",
-        elite: "Advanced comprehensive training program with certification"
+        enhanced: "One-time on-site training session for key personnel",
+        elite: "Annual comprehensive training program with certification"
       }
     },
     {
@@ -221,15 +221,29 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
     {
       icon: <Clock className="h-4 w-4" />,
       name: "Response Time",
-      essential: "Standard",
-      enhanced: "Fast",
-      elite: "48h",
+      essential: "7 days",
+      enhanced: "3 days",
+      elite: "1 day",
       explanation: {
         title: "Response Time",
         description: "How quickly we respond to your support requests",
-        essential: "Standard response within 5-7 business days",
-        enhanced: "Fast response within 2-3 business days",
-        elite: "Premium response within 48 hours guaranteed"
+        essential: "Standard response within 7 business days",
+        enhanced: "Fast response within 3 business days",
+        elite: "Premium response within 1 business day guaranteed"
+      }
+    },
+    {
+      icon: <Sparkles className="h-4 w-4" />,
+      name: "Barrier Cleaning",
+      essential: "No",
+      enhanced: "Once",
+      elite: "Three times",
+      explanation: {
+        title: "Barrier Cleaning",
+        description: "Professional cleaning service for your barrier systems",
+        essential: "Self-cleaning with guidance documentation",
+        enhanced: "One professional cleaning service per year",
+        elite: "Three professional cleaning services per year with detailed maintenance"
       }
     }
   ];
