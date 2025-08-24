@@ -256,258 +256,260 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
   const eliteOption = serviceOptions.find(opt => opt.id === "SERVICE_ELITE");
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-xl">
-            <Shield className="h-6 w-6" />
-            Service Care Package
-          </DialogTitle>
-          <DialogDescription className="text-base">
-            Choose your preferred service care package for ongoing support and maintenance
-          </DialogDescription>
-        </DialogHeader>
+    <>
+      <Dialog open={isOpen} onOpenChange={onClose}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-xl">
+              <Shield className="h-6 w-6" />
+              Service Care Package
+            </DialogTitle>
+            <DialogDescription className="text-base">
+              Choose your preferred service care package for ongoing support and maintenance
+            </DialogDescription>
+          </DialogHeader>
 
-        <div className="space-y-8">
-          {/* Service Package Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {[essentialOption, enhancedOption, eliteOption].map((option) => {
-              if (!option) return null;
-              const colors = getServiceColors(option.id);
-              const isSelected = selectedService === option.id;
-              
-              return (
-                <Card 
-                  key={option.id}
-                  className={`cursor-pointer transition-all duration-200 border-2 ${colors.border} ${colors.bg} ${
-                    isSelected ? 'ring-2 ring-blue-500 ring-offset-2 scale-105' : 'hover:scale-102'
-                  }`}
-                  onClick={() => {
-                    setSelectedService(option.id);
-                    saveSelectionMutation.mutate(option.id);
-                  }}
-                >
-                  <CardHeader className="text-center pb-3">
-                    <div className={`w-16 h-16 mx-auto rounded-full ${colors.iconBg} flex items-center justify-center mb-3`}>
-                      <div className={colors.iconText}>
-                        {getServiceIcon(option.id)}
+          <div className="space-y-8">
+            {/* Service Package Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {[essentialOption, enhancedOption, eliteOption].map((option) => {
+                if (!option) return null;
+                const colors = getServiceColors(option.id);
+                const isSelected = selectedService === option.id;
+                
+                return (
+                  <Card 
+                    key={option.id}
+                    className={`cursor-pointer transition-all duration-200 border-2 ${colors.border} ${colors.bg} ${
+                      isSelected ? 'ring-2 ring-blue-500 ring-offset-2 scale-105' : 'hover:scale-102'
+                    }`}
+                    onClick={() => {
+                      setSelectedService(option.id);
+                      saveSelectionMutation.mutate(option.id);
+                    }}
+                  >
+                    <CardHeader className="text-center pb-3">
+                      <div className={`w-16 h-16 mx-auto rounded-full ${colors.iconBg} flex items-center justify-center mb-3`}>
+                        <div className={colors.iconText}>
+                          {getServiceIcon(option.id)}
+                        </div>
                       </div>
-                    </div>
-                    <CardTitle className={`text-lg font-bold ${colors.text}`}>
-                      {option.title}
-                    </CardTitle>
-                    <div className={`flex items-center ${option.value === "Included" ? "justify-center" : "justify-center gap-2"}`}>
-                      <Badge 
-                        variant="secondary"
-                        className={`text-sm font-semibold px-3 py-1 ${
-                          option.value === "Included" 
-                            ? "bg-green-100 text-green-800 border-green-300" 
-                            : "bg-orange-100 text-orange-800 border-orange-300"
-                        }`}
-                      >
-                        {option.value}
-                      </Badge>
-                      {option.value !== "Included" && (
-                        <div className={`${isSelected ? 'text-blue-500' : 'text-gray-300'}`}>
-                          {isSelected ? <CheckCircle className="h-4 w-4" /> : <div className="w-4 h-4 rounded-full border-2 border-current" />}
-                        </div>
-                      )}
-                      {option.value === "Included" && (
-                        <div className={`ml-2 ${isSelected ? 'text-blue-500' : 'text-gray-300'}`}>
-                          {isSelected ? <CheckCircle className="h-4 w-4" /> : <div className="w-4 h-4 rounded-full border-2 border-current" />}
-                        </div>
-                      )}
-                    </div>
-                  </CardHeader>
-                </Card>
-              );
-            })}
-          </div>
-
-          {/* Comparison Table */}
-          <div className="bg-white rounded-lg border shadow-sm overflow-hidden">
-            <div className="bg-gray-50 px-6 py-4 border-b">
-              <h3 className="text-lg font-semibold text-gray-900 text-center">
-                Service Package Comparison
-              </h3>
+                      <CardTitle className={`text-lg font-bold ${colors.text}`}>
+                        {option.title}
+                      </CardTitle>
+                      <div className={`flex items-center ${option.value === "Included" ? "justify-center" : "justify-center gap-2"}`}>
+                        <Badge 
+                          variant="secondary"
+                          className={`text-sm font-semibold px-3 py-1 ${
+                            option.value === "Included" 
+                              ? "bg-green-100 text-green-800 border-green-300" 
+                              : "bg-orange-100 text-orange-800 border-orange-300"
+                          }`}
+                        >
+                          {option.value}
+                        </Badge>
+                        {option.value !== "Included" && (
+                          <div className={`${isSelected ? 'text-blue-500' : 'text-gray-300'}`}>
+                            {isSelected ? <CheckCircle className="h-4 w-4" /> : <div className="w-4 h-4 rounded-full border-2 border-current" />}
+                          </div>
+                        )}
+                        {option.value === "Included" && (
+                          <div className={`ml-2 ${isSelected ? 'text-blue-500' : 'text-gray-300'}`}>
+                            {isSelected ? <CheckCircle className="h-4 w-4" /> : <div className="w-4 h-4 rounded-full border-2 border-current" />}
+                          </div>
+                        )}
+                      </div>
+                    </CardHeader>
+                  </Card>
+                );
+              })}
             </div>
-            
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="bg-gray-50 border-b">
-                    <th className="px-6 py-4 text-left">
-                      <div className="flex items-center gap-2">
-                        <Settings className="h-4 w-4 text-gray-500" />
-                        <span className="text-sm font-medium text-gray-700">Features</span>
-                      </div>
-                    </th>
-                    <th className="px-6 py-4 text-center">
-                      <div className="flex flex-col items-center gap-2">
-                        <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
-                          <Shield className="h-4 w-4 text-gray-600" />
+
+            {/* Comparison Table */}
+            <div className="bg-white rounded-lg border shadow-sm overflow-hidden">
+              <div className="bg-gray-50 px-6 py-4 border-b">
+                <h3 className="text-lg font-semibold text-gray-900 text-center">
+                  Service Package Comparison
+                </h3>
+              </div>
+              
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="bg-gray-50 border-b">
+                      <th className="px-6 py-4 text-left">
+                        <div className="flex items-center gap-2">
+                          <Settings className="h-4 w-4 text-gray-500" />
+                          <span className="text-sm font-medium text-gray-700">Features</span>
                         </div>
-                        <span className="text-sm font-medium text-gray-700">Essential</span>
-                        <span className="text-xs text-green-600 font-semibold">Silver</span>
-                      </div>
-                    </th>
-                    <th className="px-6 py-4 text-center">
-                      <div className="flex flex-col items-center gap-2">
-                        <div className="w-8 h-8 bg-yellow-200 rounded-full flex items-center justify-center">
-                          <CheckCircle2 className="h-4 w-4 text-yellow-700" />
+                      </th>
+                      <th className="px-6 py-4 text-center">
+                        <div className="flex flex-col items-center gap-2">
+                          <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center">
+                            <Shield className="h-4 w-4 text-gray-600" />
+                          </div>
+                          <span className="text-sm font-medium text-gray-700">Essential</span>
+                          <span className="text-xs text-green-600 font-semibold">Silver</span>
                         </div>
-                        <span className="text-sm font-medium text-amber-700">Enhanced</span>
-                        <span className="text-xs text-yellow-600 font-semibold">Gold</span>
-                      </div>
-                    </th>
-                    <th className="px-6 py-4 text-center">
-                      <div className="flex flex-col items-center gap-2">
-                        <div className="w-8 h-8 bg-purple-200 rounded-full flex items-center justify-center">
-                          <Star className="h-4 w-4 text-purple-700" />
+                      </th>
+                      <th className="px-6 py-4 text-center">
+                        <div className="flex flex-col items-center gap-2">
+                          <div className="w-8 h-8 bg-yellow-200 rounded-full flex items-center justify-center">
+                            <CheckCircle2 className="h-4 w-4 text-yellow-700" />
+                          </div>
+                          <span className="text-sm font-medium text-amber-700">Enhanced</span>
+                          <span className="text-xs text-yellow-600 font-semibold">Gold</span>
                         </div>
-                        <span className="text-sm font-medium text-purple-700">Elite</span>
-                        <span className="text-xs text-purple-600 font-semibold">Platinum</span>
-                      </div>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {comparisonFeatures.map((feature, index) => (
-                    <tr key={index} className="border-b hover:bg-gray-50">
+                      </th>
+                      <th className="px-6 py-4 text-center">
+                        <div className="flex flex-col items-center gap-2">
+                          <div className="w-8 h-8 bg-purple-200 rounded-full flex items-center justify-center">
+                            <Star className="h-4 w-4 text-purple-700" />
+                          </div>
+                          <span className="text-sm font-medium text-purple-700">Elite</span>
+                          <span className="text-xs text-purple-600 font-semibold">Platinum</span>
+                        </div>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {comparisonFeatures.map((feature, index) => (
+                      <tr key={index} className="border-b hover:bg-gray-50">
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <button
+                              className="text-gray-500 hover:text-blue-600 transition-colors cursor-pointer p-1 rounded-full hover:bg-blue-50 relative group"
+                              onClick={() => setShowFeatureExplanation(feature.name)}
+                              title="Click for detailed explanation"
+                            >
+                              {feature.icon}
+                              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                                Click for details
+                              </div>
+                            </button>
+                            <span className="text-sm font-medium text-gray-900">
+                              {feature.name}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 text-center">
+                          <div className="flex justify-center">
+                            {feature.essential === true ? (
+                              <Check className="h-5 w-5 text-green-600" />
+                            ) : feature.essential === false ? (
+                              <X className="h-5 w-5 text-gray-400" />
+                            ) : (
+                              <span className="text-sm text-gray-600 font-medium">
+                                {feature.essential}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 text-center">
+                          <div className="flex justify-center">
+                            {feature.enhanced === true ? (
+                              <Check className="h-5 w-5 text-green-600" />
+                            ) : feature.enhanced === false ? (
+                              <X className="h-5 w-5 text-gray-400" />
+                            ) : (
+                              <span className="text-sm text-amber-700 font-medium">
+                                {feature.enhanced}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 text-center">
+                          <div className="flex justify-center">
+                            {feature.elite === true ? (
+                              <Check className="h-5 w-5 text-green-600" />
+                            ) : feature.elite === false ? (
+                              <X className="h-5 w-5 text-gray-400" />
+                            ) : (
+                              <span className="text-sm text-purple-700 font-medium">
+                                {feature.elite}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                    
+                    {/* Pricing Row */}
+                    <tr className="bg-gray-50 border-b-2 border-gray-200">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <button
-                            className="text-gray-500 hover:text-blue-600 transition-colors cursor-pointer p-1 rounded-full hover:bg-blue-50 relative group"
-                            onClick={() => setShowFeatureExplanation(feature.name)}
-                            title="Click for detailed explanation"
-                          >
-                            {feature.icon}
-                            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                              Click for details
-                            </div>
-                          </button>
-                          <span className="text-sm font-medium text-gray-900">
-                            {feature.name}
-                          </span>
+                          <DollarSign className="h-4 w-4 text-gray-500" />
+                          <span className="text-sm font-semibold text-gray-900">Cost</span>
                         </div>
                       </td>
                       <td className="px-6 py-4 text-center">
-                        <div className="flex justify-center">
-                          {feature.essential === true ? (
-                            <Check className="h-5 w-5 text-green-600" />
-                          ) : feature.essential === false ? (
-                            <X className="h-5 w-5 text-gray-400" />
-                          ) : (
-                            <span className="text-sm text-gray-600 font-medium">
-                              {feature.essential}
-                            </span>
-                          )}
-                        </div>
+                        <Badge className="bg-green-100 text-green-800 border-green-300 font-bold">
+                          Free
+                        </Badge>
                       </td>
                       <td className="px-6 py-4 text-center">
-                        <div className="flex justify-center">
-                          {feature.enhanced === true ? (
-                            <Check className="h-5 w-5 text-green-600" />
-                          ) : feature.enhanced === false ? (
-                            <X className="h-5 w-5 text-gray-400" />
-                          ) : (
-                            <span className="text-sm text-amber-700 font-medium">
-                              {feature.enhanced}
-                            </span>
-                          )}
-                        </div>
+                        <Badge className="bg-yellow-100 text-yellow-800 border-yellow-300 font-bold">
+                          5%
+                        </Badge>
                       </td>
                       <td className="px-6 py-4 text-center">
-                        <div className="flex justify-center">
-                          {feature.elite === true ? (
-                            <Check className="h-5 w-5 text-green-600" />
-                          ) : feature.elite === false ? (
-                            <X className="h-5 w-5 text-gray-400" />
-                          ) : (
-                            <span className="text-sm text-purple-700 font-medium">
-                              {feature.elite}
-                            </span>
-                          )}
-                        </div>
+                        <Badge className="bg-purple-100 text-purple-800 border-purple-300 font-bold">
+                          10%
+                        </Badge>
                       </td>
                     </tr>
-                  ))}
-                  
-                  {/* Pricing Row */}
-                  <tr className="bg-gray-50 border-b-2 border-gray-200">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <DollarSign className="h-4 w-4 text-gray-500" />
-                        <span className="text-sm font-semibold text-gray-900">Cost</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <Badge className="bg-green-100 text-green-800 border-green-300 font-bold">
-                        Free
-                      </Badge>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <Badge className="bg-yellow-100 text-yellow-800 border-yellow-300 font-bold">
-                        5%
-                      </Badge>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <Badge className="bg-purple-100 text-purple-800 border-purple-300 font-bold">
-                        10%
-                      </Badge>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            
-            {/* Footer with rating indicators */}
-            <div className="bg-gray-50 px-6 py-4 border-t">
-              <div className="flex justify-center gap-8 text-sm">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                  <span className="text-gray-600">Good</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                  <span className="text-gray-600">Better</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
-                  <span className="text-gray-600">Best</span>
+                  </tbody>
+                </table>
+              </div>
+              
+              {/* Footer with rating indicators */}
+              <div className="bg-gray-50 px-6 py-4 border-t">
+                <div className="flex justify-center gap-8 text-sm">
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                    <span className="text-gray-600">Good</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                    <span className="text-gray-600">Better</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
+                    <span className="text-gray-600">Best</span>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Close Button */}
-          <div className="flex justify-center pt-4 border-t">
-            <Button
-              variant="outline"
-              onClick={onClose}
-              className="px-8 py-2"
-              data-testid="button-close-service"
-            >
-              Close
-            </Button>
+            {/* Close Button */}
+            <div className="flex justify-center pt-4 border-t">
+              <Button
+                variant="outline"
+                onClick={onClose}
+                className="px-8 py-2"
+                data-testid="button-close-service"
+              >
+                Close
+              </Button>
+            </div>
           </div>
-        </div>
-      </DialogContent>
+        </DialogContent>
+      </Dialog>
 
       {/* Feature Explanation Dialog */}
-      <Dialog open={!!showFeatureExplanation} onOpenChange={() => setShowFeatureExplanation(null)}>
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Info className="h-5 w-5" />
-              {showFeatureExplanation && comparisonFeatures.find(f => f.name === showFeatureExplanation)?.explanation.title}
-            </DialogTitle>
-            <DialogDescription>
-              {showFeatureExplanation && comparisonFeatures.find(f => f.name === showFeatureExplanation)?.explanation.description}
-            </DialogDescription>
-          </DialogHeader>
+      {showFeatureExplanation && (
+        <Dialog open={true} onOpenChange={() => setShowFeatureExplanation(null)}>
+          <DialogContent className="max-w-2xl z-[60]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Info className="h-5 w-5" />
+                {comparisonFeatures.find(f => f.name === showFeatureExplanation)?.explanation.title}
+              </DialogTitle>
+              <DialogDescription>
+                {comparisonFeatures.find(f => f.name === showFeatureExplanation)?.explanation.description}
+              </DialogDescription>
+            </DialogHeader>
           
-          {showFeatureExplanation && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Essential */}
@@ -538,7 +540,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                       {comparisonFeatures.find(f => f.name === showFeatureExplanation)?.explanation.enhanced}
                     </p>
                   </CardContent>
-                </Card>
+                  </Card>
 
                 {/* Elite */}
                 <Card className="border-purple-300 bg-gradient-to-br from-purple-50 to-violet-100">
@@ -566,9 +568,9 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                 </Button>
               </div>
             </div>
-          )}
-        </DialogContent>
-      </Dialog>
-    </Dialog>
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
   );
 }
