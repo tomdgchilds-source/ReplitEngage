@@ -3,7 +3,7 @@ import { ObjectUploader } from "@/components/ObjectUploader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Upload, FileImage, FileText, Trash2, Edit3 } from "lucide-react";
+import { Upload, FileImage, FileText, Trash2, Edit3, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -174,12 +174,20 @@ export function LayoutDrawingUpload({
           <Upload className="h-5 w-5" />
           Layout Drawing (Optional)
           <Badge variant="secondary" className="text-xs">PDF or JPG</Badge>
+          <div className="group relative">
+            <button 
+              className="ml-2 text-purple-600 hover:text-purple-800 transition-colors"
+              title="Click for more information"
+            >
+              <Info className="h-4 w-4" />
+            </button>
+            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
+              Upload a facility layout drawing to mark product placement locations and add comments.
+            </div>
+          </div>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-sm text-purple-700">
-          Upload a facility layout drawing to mark product placement locations and add comments.
-        </p>
 
         {/* Upload Button */}
         <ObjectUploader
