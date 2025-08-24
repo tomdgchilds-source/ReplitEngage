@@ -71,10 +71,13 @@ export function Cart({ className }: CartProps) {
   const [summerOfferApplied, setSummerOfferApplied] = useState(false);
   const [editingQuantity, setEditingQuantity] = useState<{[key: string]: string}>({});
   
-  // Auto-minimize hooks for different sections
-  const cartItemsSection = useAutoMinimize(true);
-  const serviceCareSection = useAutoMinimize(true);
-  const costBreakdownSection = useAutoMinimize(true);
+  // Single auto-minimize hook for the entire cart
+  const { isExpanded: isCartExpanded, toggleExpanded: toggleCartExpanded, cardRef: cartRef } = useAutoMinimize(true);
+  
+  // Individual section expansion states (not auto-minimized)
+  const [isCartItemsExpanded, setIsCartItemsExpanded] = useState(true);
+  const [isServiceCareExpanded, setIsServiceCareExpanded] = useState(true);
+  const [isCostBreakdownExpanded, setIsCostBreakdownExpanded] = useState(true);
   const [company, setCompany] = useState<string>(() => {
     return localStorage.getItem('projectCompany') || '';
   });
@@ -391,8 +394,8 @@ export function Cart({ className }: CartProps) {
 
   return (
     <>
-    <Card className={className} data-testid="cart-component">
-      <CardHeader ref={cartItemsSection.cardRef} className="flex flex-row items-center justify-between space-y-0 pb-4">
+    <Card className={className} data-testid="cart-component" ref={cartRef}>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
         <CardTitle className="flex items-center gap-2">
           <ShoppingCart className="h-5 w-5" />
           <div className="flex flex-col">
@@ -404,11 +407,11 @@ export function Cart({ className }: CartProps) {
           <Button
             variant="ghost"
             size="sm"
-            onClick={cartItemsSection.toggleExpanded}
+            onClick={() => setIsCartItemsExpanded(!isCartItemsExpanded)}
             className="h-8 w-8 p-0"
             data-testid="button-toggle-cart-items"
           >
-            {cartItemsSection.isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            {isCartItemsExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </Button>
           {cartItems.length > 0 && (
             <Button
@@ -424,14 +427,14 @@ export function Cart({ className }: CartProps) {
         </div>
       </CardHeader>
       
-      {!cartItemsSection.isExpanded && cartItems.length > 0 && (
+      {!isCartItemsExpanded && cartItems.length > 0 && (
         <div className="px-6 pb-4">
           <p className="text-sm text-gray-600">
             Total: {formatPrice(cartItems.reduce((sum, item) => sum + item.totalPrice, 0))}
           </p>
         </div>
       )}
-      {cartItemsSection.isExpanded && (
+      {isCartItemsExpanded && (
         <CardContent className="space-y-4">
         {/* Project Name Field - Always visible when there are items */}
         {cartItems.length > 0 && (
@@ -796,7 +799,7 @@ export function Cart({ className }: CartProps) {
             <Separator />
 
             {/* Service Care Package Selection - Horizontal Layout */}
-            <div ref={serviceCareSection.cardRef} className="bg-white border rounded-lg p-4">
+            <div className="bg-white border rounded-lg p-4">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-semibold text-gray-800 flex items-center gap-2">
                   <Shield className="h-5 w-5 text-blue-600" />
@@ -806,11 +809,11 @@ export function Cart({ className }: CartProps) {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={serviceCareSection.toggleExpanded}
+                    onClick={() => setIsServiceCareExpanded(!isServiceCareExpanded)}
                     className="h-8 w-8 p-0"
                     data-testid="button-toggle-service-care"
                   >
-                    {serviceCareSection.isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                    {isServiceCareExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                   </Button>
                   <Button 
                     variant="ghost" 
@@ -825,7 +828,7 @@ export function Cart({ className }: CartProps) {
                 </div>
               </div>
               
-              {!serviceCareSection.isExpanded && (
+              {!isServiceCareExpanded && (
                 <p className="text-sm text-gray-600">
                   Selected: {userServiceSelection ? 
                     serviceOptions.find(opt => opt.id === userServiceSelection.serviceOptionId)?.title || 'Essential Care'
@@ -833,7 +836,7 @@ export function Cart({ className }: CartProps) {
                 </p>
               )}
               
-              {serviceCareSection.isExpanded && (
+              {isServiceCareExpanded && (
                 <TooltipProvider>
                 <div className="grid grid-cols-3 gap-3">
                   {serviceOptions
@@ -977,7 +980,7 @@ export function Cart({ className }: CartProps) {
               </TooltipProvider>
               )}
 
-              {serviceCareSection.isExpanded && (
+              {isServiceCareExpanded && (
               <>
               {/* Feature Comparison Table */}
               <div className="mt-4">
@@ -1168,21 +1171,21 @@ export function Cart({ className }: CartProps) {
             </div>
 
             {/* Cost Breakdown */}
-            <div ref={costBreakdownSection.cardRef} className="bg-white border rounded-lg p-4">
+            <div className="bg-white border rounded-lg p-4">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-semibold text-gray-800">Cost Breakdown</h3>
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={costBreakdownSection.toggleExpanded}
+                  onClick={() => setIsCostBreakdownExpanded(!isCostBreakdownExpanded)}
                   className="h-8 w-8 p-0"
                   data-testid="button-toggle-cost-breakdown"
                 >
-                  {costBreakdownSection.isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  {isCostBreakdownExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                 </Button>
               </div>
               
-              {!costBreakdownSection.isExpanded && (
+              {!isCostBreakdownExpanded && (
                 <p className="text-sm text-gray-600">
                   Subtotal: {formatPrice((() => {
                     const productTotal = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
@@ -1204,7 +1207,7 @@ export function Cart({ className }: CartProps) {
                 </p>
               )}
               
-              {costBreakdownSection.isExpanded && (
+              {isCostBreakdownExpanded && (
                 <div className="space-y-2 text-sm">
                 {(() => {
                   const productTotal = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
