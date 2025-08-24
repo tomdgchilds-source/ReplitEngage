@@ -16,7 +16,7 @@ import {
   Star,
   ExternalLink
 } from "lucide-react";
-import { SiFacebook, SiLinkedin, SiX, SiYoutube } from "react-icons/si";
+import { SiFacebook, SiLinkedin, SiX, SiYoutube, SiTiktok } from "react-icons/si";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -230,6 +230,16 @@ export default function Contact() {
                         data-testid="link-youtube"
                       >
                         <SiYoutube className="h-4 w-4" />
+                      </a>
+                      <a 
+                        href="https://www.tiktok.com/@asafegroup?_t=ZS-8z9OURLnDzo&_r=1" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="p-2 rounded-full bg-black text-white hover:bg-gray-800 transition-colors"
+                        title="Follow us on TikTok"
+                        data-testid="link-tiktok"
+                      >
+                        <SiTiktok className="h-4 w-4" />
                       </a>
                     </div>
                     <p className="text-sm text-gray-600 mt-2">
