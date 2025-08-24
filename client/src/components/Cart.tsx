@@ -7,7 +7,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator, Gift, Calendar, Star, Building, AlertCircle, CheckCircle2, Check, X, Search, Headphones, GraduationCap, ShieldCheck, Clock, DollarSign, Info, FileText, ExternalLink, ChevronDown, ChevronUp } from "lucide-react";
+import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator, Gift, Calendar, Star, Building, AlertCircle, CheckCircle2, Check, X, Search, Headphones, GraduationCap, ShieldCheck, Clock, DollarSign, Info, FileText, ExternalLink, ChevronDown, ChevronUp, ArrowRight } from "lucide-react";
 import { useAutoMinimize } from "@/hooks/useAutoMinimize";
 import { CartItem } from "@/components/CartItem";
 import { Label } from "@/components/ui/label";
@@ -25,6 +25,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import type { Product, LayoutDrawing } from "@shared/schema";
+import { Link } from "wouter";
 
 interface CartItemType {
   id: string;
@@ -430,6 +431,37 @@ export function Cart() {
                   removeItemMutation={removeItemMutation}
                 />
               ))}
+
+              {/* Add More Products Button */}
+              <div className="flex justify-center my-6">
+                <div className="flex gap-3">
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="flex items-center gap-2 border-2 border-primary bg-primary/5 hover:bg-primary/10 text-primary hover:text-primary"
+                    data-testid="button-browse-products"
+                  >
+                    <Link href="/products">
+                      <Plus className="h-4 w-4" />
+                      Browse Products
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                  
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="flex items-center gap-2 border-2 border-blue-500 bg-blue-50 hover:bg-blue-100 text-blue-600 hover:text-blue-700"
+                    data-testid="button-use-calculator"
+                  >
+                    <Link href="/calculator">
+                      <Calculator className="h-4 w-4" />
+                      Use Calculator
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                </div>
+              </div>
 
               <Separator />
 
