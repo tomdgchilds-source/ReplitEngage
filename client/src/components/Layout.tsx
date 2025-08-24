@@ -119,15 +119,15 @@ export function Layout({ children }: LayoutProps) {
     <div className="min-h-screen bg-background transition-colors">
       {/* Header */}
       <header className="bg-card text-foreground shadow-lg fixed top-0 left-0 right-0 z-40 border-b border-border">
-        <div className="container mx-auto px-2 sm:px-4">
-          <div className="flex items-center justify-between h-16 w-full">
+        <div className="container mx-auto px-1 sm:px-2 md:px-4">
+          <div className="flex items-center justify-between h-14 sm:h-16 w-full">
             {/* Logo and Menu - Left Section */}
             <div className="flex items-center flex-shrink-0 min-w-0">
               {/* Mobile Menu Trigger */}
               <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="sm" className="md:hidden mr-2" data-testid="mobile-menu-trigger">
-                    <Menu className="h-5 w-5" />
+                  <Button variant="ghost" size="sm" className="md:hidden mr-1 p-2" data-testid="mobile-menu-trigger">
+                    <Menu className="h-4 w-4" />
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="w-80 p-0">
@@ -164,19 +164,18 @@ export function Layout({ children }: LayoutProps) {
               </Sheet>
 
               {/* A-SAFE Logo */}
-              <Link href="/" className="flex items-center space-x-2 text-foreground hover:text-primary transition-colors" data-testid="logo">
+              <Link href="/" className="flex items-center space-x-1 sm:space-x-2 text-foreground hover:text-primary transition-colors" data-testid="logo">
                 <img 
                   src="/assets/A-SAFE_Logo_Primary_Version.png" 
                   alt="A-SAFE"
-                  className="h-8 w-auto dark:hidden"
+                  className="h-6 sm:h-8 w-auto dark:hidden"
                 />
                 <img 
                   src="/assets/A-SAFE_Logo_Mono_Version.png" 
                   alt="A-SAFE"
-                  className="h-8 w-auto hidden dark:block"
+                  className="h-6 sm:h-8 w-auto hidden dark:block"
                 />
-                <span className="font-bold text-lg xs:block hidden">ENGAGE</span>
-                <span className="font-bold text-base xs:hidden block">ENGAGE</span>
+                <span className="font-bold text-sm sm:text-base md:text-lg hidden xs:block">ENGAGE</span>
               </Link>
             </div>
 
@@ -187,15 +186,15 @@ export function Layout({ children }: LayoutProps) {
             </div>
 
             {/* Right Section - User Info & Cart */}
-            <div className="flex items-center space-x-3 flex-shrink-0">
+            <div className="flex items-center space-x-1 sm:space-x-2 flex-shrink-0">
               {/* Cart Icon with Badge - Mobile */}
               <Link href="/cart" className="md:hidden relative">
-                <Button variant="ghost" size="sm" className="relative hover:bg-muted hover:text-primary" data-testid="mobile-cart">
-                  <ShoppingCart className="h-5 w-5" />
+                <Button variant="ghost" size="sm" className="relative hover:bg-muted hover:text-primary p-2" data-testid="mobile-cart">
+                  <ShoppingCart className="h-4 w-4" />
                   {cartItemCount > 0 && (
                     <Badge 
                       variant="secondary" 
-                      className="absolute -top-2 -right-2 bg-primary text-primary-foreground border-0 min-w-[1.25rem] h-5 flex items-center justify-center p-0 text-xs font-bold"
+                      className="absolute -top-1 -right-1 bg-primary text-primary-foreground border-0 min-w-[1rem] h-4 flex items-center justify-center p-0 text-xs font-bold"
                     >
                       {cartItemCount}
                     </Badge>
@@ -235,10 +234,9 @@ export function Layout({ children }: LayoutProps) {
                 </Button>
               </div>
 
-              {/* Mobile Currency Selector & Theme Toggle */}
-              <div className="md:hidden flex items-center space-x-2">
+              {/* Mobile Theme Toggle */}
+              <div className="md:hidden">
                 <ThemeToggle />
-                <CurrencySelector />
               </div>
             </div>
           </div>
