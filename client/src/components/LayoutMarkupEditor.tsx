@@ -104,10 +104,18 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [activeTouches, setActiveTouches] = useState<number>(0);
   const [isMarkupsExpanded, setIsMarkupsExpanded] = useState<boolean>(false);
   const [autoCollapseTimer, setAutoCollapseTimer] = useState<NodeJS.Timeout | null>(null);
+  const [isMiddleMouseDown, setIsMiddleMouseDown] = useState<boolean>(false);
+  const [isPanMode, setIsPanMode] = useState<boolean>(false);
+  const [isShiftHeld, setIsShiftHeld] = useState<boolean>(false);
+  const [isCtrlHeld, setIsCtrlHeld] = useState<boolean>(false);
 
   // New product form states
   const [newProductName, setNewProductName] = useState("");
   const [newProductQuantity, setNewProductQuantity] = useState("1");
+
+  // Desktop interaction states
+  const [mouseClickStartTime, setMouseClickStartTime] = useState<number>(0);
+  const [mouseClickStartPos, setMouseClickStartPos] = useState<{x: number, y: number}>({x: 0, y: 0});
 
   const { data: existingMarkups = [] } = useQuery<LayoutMarkup[]>({
     queryKey: ["/api/layout-drawings", drawing?.id, "markups"],
@@ -398,20 +406,18 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
   };
 
-  // Mouse handlers for desktop
+  // Enhanced mouse handlers for desktop
   const handlePointerDown = (event: React.PointerEvent) => {
     if (event.pointerType === 'touch') return; // Handle with touch events
     event.preventDefault();
-    
-    if (isInDrawMode) {
-      haptic.draw();
-      const coords = getRelativeCoordinates(event.clientX, event.clientY);
-      setIsDrawing(true);
-      setCurrentPath({
-        points: [coords],
-        color: '#3B82F6'
-      });
-    } else {
+
+    // Record click start time and position for click detection
+    setMouseClickStartTime(Date.now());
+    setMouseClickStartPos({x: event.clientX, y: event.clientY});
+
+    // Middle mouse button for panning
+    if (event.button === 1) {
+      setIsMiddleMouseDown(true);
       setIsDragging(true);
       setDragStart({
         x: event.clientX - imagePosition.x,
@@ -419,26 +425,70 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         clientX: event.clientX,
         clientY: event.clientY
       });
+      return;
+    }
+
+    // Right click - prevent context menu and enter pan mode temporarily
+    if (event.button === 2) {
+      event.preventDefault();
+      setIsDragging(true);
+      setDragStart({
+        x: event.clientX - imagePosition.x,
+        y: event.clientY - imagePosition.y,
+        clientX: event.clientX,
+        clientY: event.clientY
+      });
+      return;
+    }
+
+    // Left click behavior
+    if (event.button === 0) {
+      if (isInDrawMode && !isPanMode && !isShiftHeld) {
+        haptic.draw();
+        const coords = getRelativeCoordinates(event.clientX, event.clientY);
+        setIsDrawing(true);
+        setCurrentPath({
+          points: [coords],
+          color: '#3B82F6'
+        });
+      } else if (isPanMode || isShiftHeld || (!isInDrawMode)) {
+        setIsDragging(true);
+        setDragStart({
+          x: event.clientX - imagePosition.x,
+          y: event.clientY - imagePosition.y,
+          clientX: event.clientX,
+          clientY: event.clientY
+        });
+      }
     }
   };
 
   const handlePointerMove = (event: React.PointerEvent) => {
     if (event.pointerType === 'touch') return; // Handle with touch events
     
-    if (isDrawing && currentPath) {
+    // Calculate movement distance for click detection
+    const moveDistance = Math.sqrt(
+      Math.pow(event.clientX - mouseClickStartPos.x, 2) + 
+      Math.pow(event.clientY - mouseClickStartPos.y, 2)
+    );
+    
+    // If we've moved more than 5 pixels, it's a drag, not a click
+    const isDragGesture = moveDistance > 5;
+    
+    if (isDrawing && currentPath && !isDragGesture) {
       const coords = getRelativeCoordinates(event.clientX, event.clientY);
       const lastPoint = currentPath.points[currentPath.points.length - 1];
       const distance = Math.sqrt(
         Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
       );
       
-      if (distance > 0.5) {
+      if (distance > 0.3) {
         setCurrentPath(prev => prev ? {
           ...prev,
           points: [...prev.points, coords]
         } : null);
       }
-    } else if (isDragging && !isDrawing) {
+    } else if (isDragging && (!isDrawing || isDragGesture)) {
       const newPosition = {
         x: event.clientX - dragStart.x,
         y: event.clientY - dragStart.y,
@@ -450,9 +500,35 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const handlePointerUp = (event: React.PointerEvent) => {
     if (event.pointerType === 'touch') return; // Handle with touch events
     
+    // Calculate time and distance to determine if it was a click or drag
+    const clickDuration = Date.now() - mouseClickStartTime;
+    const moveDistance = Math.sqrt(
+      Math.pow(event.clientX - mouseClickStartPos.x, 2) + 
+      Math.pow(event.clientY - mouseClickStartPos.y, 2)
+    );
+    
+    const wasClick = clickDuration < 200 && moveDistance < 5;
+    
+    // Reset middle mouse state
+    if (event.button === 1) {
+      setIsMiddleMouseDown(false);
+    }
+    
     if (isDrawing) {
       if (currentPath && currentPath.points.length >= 2) {
         setPendingPath(currentPath);
+        setShowProductSelector(true);
+      } else if (wasClick && currentPath && currentPath.points.length === 1) {
+        // Single click in draw mode - create a point marker
+        const clickPoint = currentPath.points[0];
+        setCurrentPath({
+          ...currentPath,
+          points: [clickPoint, {x: clickPoint.x + 0.1, y: clickPoint.y + 0.1}] // Tiny marker
+        });
+        setPendingPath({
+          ...currentPath,
+          points: [clickPoint, {x: clickPoint.x + 0.1, y: clickPoint.y + 0.1}]
+        });
         setShowProductSelector(true);
       }
       setIsDrawing(false);
@@ -460,6 +536,52 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     } else {
       setIsDragging(false);
       setDragStart({ x: 0, y: 0, clientX: 0, clientY: 0 });
+    }
+  };
+
+  // Mouse wheel zoom handler for desktop
+  const handleWheel = (event: React.WheelEvent) => {
+    event.preventDefault();
+    
+    if (!containerRef.current) return;
+    
+    const containerRect = containerRef.current.getBoundingClientRect();
+    const mouseX = event.clientX - containerRect.left;
+    const mouseY = event.clientY - containerRect.top;
+    
+    // Determine zoom direction and amount
+    const zoomFactor = event.deltaY > 0 ? 0.9 : 1.1;
+    
+    if (isImageFile) {
+      const newZoom = Math.min(Math.max(zoomLevel * zoomFactor, 0.5), 20);
+      if (newZoom !== zoomLevel) {
+        // Zoom towards mouse cursor
+        const unscaledX = (mouseX - imagePosition.x) / zoomLevel;
+        const unscaledY = (mouseY - imagePosition.y) / zoomLevel;
+        
+        const newPosition = {
+          x: mouseX - (unscaledX * newZoom),
+          y: mouseY - (unscaledY * newZoom)
+        };
+        
+        setImagePosition(newPosition);
+        setZoomLevel(newZoom);
+      }
+    } else {
+      const newScale = Math.min(Math.max(pdfScale * zoomFactor, 0.5), 20);
+      if (newScale !== pdfScale) {
+        // Zoom towards mouse cursor
+        const unscaledX = (mouseX - imagePosition.x) / pdfScale;
+        const unscaledY = (mouseY - imagePosition.y) / pdfScale;
+        
+        const newPosition = {
+          x: mouseX - (unscaledX * newScale),
+          y: mouseY - (unscaledY * newScale)
+        };
+        
+        setImagePosition(newPosition);
+        setPdfScale(newScale);
+      }
     }
   };
 
@@ -800,6 +922,50 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const isImageFile = drawing.fileType === 'image' || 
     drawing.fileName.toLowerCase().match(/\.(jpg|jpeg|png|gif|webp)$/);
 
+  // Keyboard event handlers for desktop
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Shift') setIsShiftHeld(true);
+      if (event.key === 'Control' || event.key === 'Meta') setIsCtrlHeld(true);
+      if (event.key === ' ') {
+        event.preventDefault();
+        setIsPanMode(true);
+      }
+      if (event.key === 'Escape') {
+        setIsInDrawMode(false);
+        setCurrentPath(null);
+        setIsDrawing(false);
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key === 'z') {
+        event.preventDefault();
+        // Undo last markup if available
+        if (markups.length > 0) {
+          const lastMarkup = markups[markups.length - 1];
+          handleDeleteClick(lastMarkup.id);
+        }
+      }
+    };
+
+    const handleKeyUp = (event: KeyboardEvent) => {
+      if (event.key === 'Shift') setIsShiftHeld(false);
+      if (event.key === 'Control' || event.key === 'Meta') setIsCtrlHeld(false);
+      if (event.key === ' ') {
+        event.preventDefault();
+        setIsPanMode(false);
+      }
+    };
+
+    if (isOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+      window.addEventListener('keyup', handleKeyUp);
+    }
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
+  }, [isOpen, markups]);
+
   // Calculate marked quantities for each cart item
   const getMarkedQuantity = (cartItemId: string) => {
     return markups?.filter(markup => markup.cartItemId === cartItemId).length || 0;
@@ -880,8 +1046,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
+              onWheel={handleWheel}
+              onContextMenu={(e) => e.preventDefault()}
               style={{ 
-                cursor: isInDrawMode ? 'crosshair' : isDragging ? 'grabbing' : 'grab',
+                cursor: isInDrawMode && !isPanMode && !isShiftHeld ? 'crosshair' : 
+                        isDragging || isPanMode || isShiftHeld || isMiddleMouseDown ? 'grabbing' : 'grab',
                 touchAction: 'none'
               }}
             >
@@ -907,7 +1076,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               ) : (
                 <div
                   ref={pdfContainerRef}
-                  className="w-full h-full relative pointer-events-none"
+                  className="w-full h-full relative"
                   style={{
                     transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${pdfScale})`,
                     transformOrigin: '0 0',
@@ -1080,6 +1249,21 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 </Button>
               </div>
             )}
+
+            {/* Desktop Help Panel */}
+            <div className="absolute top-4 right-4 bg-white/90 backdrop-blur rounded-lg shadow-lg p-3 text-xs text-gray-600 max-w-64">
+              <h4 className="font-semibold text-gray-800 mb-2">Desktop Controls</h4>
+              <div className="space-y-1">
+                <div>• <span className="font-mono bg-gray-100 px-1 rounded">Mouse Wheel</span> - Zoom in/out</div>
+                <div>• <span className="font-mono bg-gray-100 px-1 rounded">Left Click + Drag</span> - Draw/Pan</div>
+                <div>• <span className="font-mono bg-gray-100 px-1 rounded">Right Click</span> - Pan mode</div>
+                <div>• <span className="font-mono bg-gray-100 px-1 rounded">Middle Click</span> - Pan mode</div>
+                <div>• <span className="font-mono bg-gray-100 px-1 rounded">Shift + Drag</span> - Force pan</div>
+                <div>• <span className="font-mono bg-gray-100 px-1 rounded">Space + Drag</span> - Pan mode</div>
+                <div>• <span className="font-mono bg-gray-100 px-1 rounded">Escape</span> - Exit draw mode</div>
+                <div>• <span className="font-mono bg-gray-100 px-1 rounded">Ctrl+Z</span> - Undo last markup</div>
+              </div>
+            </div>
 
           </div>
 
