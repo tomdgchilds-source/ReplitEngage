@@ -45,7 +45,7 @@ export default function Landing() {
             Welcome to <span className="text-yellow-400">A-SAFE ENGAGE</span>
           </h1>
           <p className="text-xl md:text-2xl mb-8 max-w-3xl mx-auto">
-            Your comprehensive safety solution portal around the world. Access products, calculate impact ratings, manage orders, and download resources.
+            The dedicated B2B customer portal for A-SAFE's safety barrier solutions. Design workplace protection layouts, calculate precise impact requirements using PAS 13 methodology, explore certified product catalogs, and manage comprehensive safety projects with expert support.
           </p>
           <div className="flex flex-col md:flex-row gap-4 justify-center">
             <Button 
