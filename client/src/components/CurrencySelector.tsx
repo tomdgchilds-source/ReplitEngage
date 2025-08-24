@@ -31,9 +31,8 @@ export function CurrencySelector() {
             value={currency.code}
             data-testid={`option-currency-${currency.code}`}
           >
-            <div className="flex items-center justify-between w-full">
-              <span className="font-medium">{currency.code}</span>
-              <span className="text-sm text-gray-500 ml-2">{currency.symbol}</span>
+            <div className="flex items-center justify-center w-full">
+              <span className="text-sm text-gray-500">{currency.symbol}</span>
             </div>
           </SelectItem>
         ))}
