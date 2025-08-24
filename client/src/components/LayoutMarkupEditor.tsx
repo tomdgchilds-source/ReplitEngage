@@ -931,7 +931,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                             fontSize={1.2 / (isImageFile ? zoomLevel : pdfScale)}
                             fontWeight="bold"
                           >
-                            {index + 1}
+                            {markups.length - index}
                           </text>
                         </g>
                       )}
@@ -1057,7 +1057,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                               className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
                               style={{ backgroundColor: color }}
                             >
-                              {index + 1}
+                              {markups.length - index}
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2">
