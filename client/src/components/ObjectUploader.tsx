@@ -77,7 +77,9 @@ export function ObjectUploader({
         mirror: false,
         showVideoSourceDropdown: true,
         countdown: false,
-        preferredImageMimeType: 'image/jpeg'
+        preferredImageMimeType: 'image/jpeg',
+        facingMode: 'environment', // Use back camera on mobile devices
+        mobileNativeCamera: true   // Use native camera on mobile
       })
       .use(AwsS3, {
         shouldUseMultipart: false,
@@ -92,9 +94,9 @@ export function ObjectUploader({
       })
       .on("error", (error) => {
         console.error("Upload error:", error);
-        // Handle camera-related errors
-        if (error.message && error.message.includes('camera')) {
-          alert('Camera access error. Please allow camera permissions and try again.');
+        // Handle camera-related errors with detailed mobile guidance
+        if (error.message && (error.message.includes('camera') || error.message.includes('permission'))) {
+          alert(`Camera Access Required\n\nTo use the camera:\n1. Tap "Allow" when prompted for camera access\n2. If you previously denied access, go to your browser settings and enable camera permissions for this site\n3. Make sure your camera is not being used by another app\n\nError: ${error.message}`);
         }
       })
   );
@@ -120,6 +122,19 @@ export function ObjectUploader({
         showSelectedFiles={true}
         waitForThumbnailsBeforeUpload={false}
         plugins={['Webcam']}
+        theme="light"
+        locale={{
+          strings: {
+            browse: 'Choose files',
+            browseFiles: 'Choose files',
+            dropPasteFiles: 'Drop files here, %{browseFiles} or take a photo',
+            dropPasteFolders: 'Drop files here, %{browseFiles} or take a photo',
+            takePicture: 'Take a Photo',
+            recordVideo: 'Record Video',
+            takePictureBtn: 'Take Photo',
+            cameraPermissions: 'Camera permissions required. Please allow camera access to take photos.',
+          }
+        }}
       />
     </div>
   );
