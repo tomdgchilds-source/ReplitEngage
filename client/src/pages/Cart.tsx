@@ -3,20 +3,28 @@ import { Layout } from "@/components/Layout";
 import { Cart } from "@/components/Cart";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Calculator, RotateCcw, FileText, Calendar } from "lucide-react";
+import { Calculator, RotateCcw, FileText, Calendar, Save } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { Link } from "wouter";
+import { DraftProjectDialog } from "@/components/DraftProjectDialog";
 
 export default function CartPage() {
   const { toast } = useToast();
   const { user } = useAuth();
   const [isReportSelectionOpen, setIsReportSelectionOpen] = useState(false);
+  const [isDraftDialogOpen, setIsDraftDialogOpen] = useState(false);
 
   // Fetch user's calculations to get all of them
   const { data: calculations = [] } = useQuery<any[]>({
     queryKey: ["/api/calculations"],
+    enabled: !!user,
+  });
+
+  // Fetch cart items to know count for draft dialog
+  const { data: cartItems = [] } = useQuery<any[]>({
+    queryKey: ["/api/cart"],
     enabled: !!user,
   });
 
@@ -70,6 +78,17 @@ export default function CartPage() {
                   >
                     <RotateCcw className="h-4 w-4" />
                     Reopen Past Report
+                  </Button>
+
+                  <Button 
+                    onClick={() => setIsDraftDialogOpen(true)}
+                    disabled={cartItems.length === 0}
+                    variant="outline"
+                    className="flex items-center gap-2 w-full sm:w-auto"
+                    data-testid="button-save-draft"
+                  >
+                    <Save className="h-4 w-4" />
+                    Save as Draft
                   </Button>
                 </div>
               ) : null}
@@ -150,6 +169,13 @@ export default function CartPage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Draft Project Dialog */}
+      <DraftProjectDialog
+        open={isDraftDialogOpen}
+        onOpenChange={setIsDraftDialogOpen}
+        cartItemsCount={cartItems.length}
+      />
     </Layout>
   );
 }

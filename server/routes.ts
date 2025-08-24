@@ -12,7 +12,8 @@ import {
   insertResourceSchema,
   insertFaqSchema,
   insertImpactCalculationSchema,
-  insertQuoteRequestSchema
+  insertQuoteRequestSchema,
+  insertDraftProjectSchema
 } from "@shared/schema";
 import {
   ObjectStorageService,
@@ -1135,6 +1136,167 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error clearing cart:", error);
       res.status(500).json({ message: "Failed to clear cart" });
+    }
+  });
+
+  // Draft Project routes
+  app.get('/api/draft-projects', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const draftProjects = await storage.getUserDraftProjects(userId);
+      res.json(draftProjects);
+    } catch (error) {
+      console.error("Error fetching draft projects:", error);
+      res.status(500).json({ message: "Failed to fetch draft projects" });
+    }
+  });
+
+  app.get('/api/draft-projects/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const draftProject = await storage.getDraftProject(req.params.id);
+      if (!draftProject) {
+        return res.status(404).json({ message: "Draft project not found" });
+      }
+      // Check if user owns this draft project
+      if (draftProject.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+      res.json(draftProject);
+    } catch (error) {
+      console.error("Error fetching draft project:", error);
+      res.status(500).json({ message: "Failed to fetch draft project" });
+    }
+  });
+
+  app.post('/api/draft-projects', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Get current cart data
+      const cartItems = await storage.getUserCart(userId);
+      const discountSelections = await storage.getUserDiscountSelections(userId);
+      const serviceSelection = await storage.getUserServiceSelection(userId);
+      
+      if (cartItems.length === 0) {
+        return res.status(400).json({ message: "Cannot save empty cart as draft project" });
+      }
+
+      // Calculate total amount
+      const currencyService = new CurrencyService();
+      const totalAmount = cartItems.reduce((sum, item) => sum + Number(item.totalPrice || 0), 0);
+
+      // Prepare draft project data
+      const draftData = insertDraftProjectSchema.parse({
+        userId,
+        projectName: req.body.projectName || `Draft Project ${new Date().toLocaleDateString()}`,
+        description: req.body.description || '',
+        totalAmount: totalAmount.toString(),
+        currency: 'AED',
+        cartData: cartItems,
+        discountSelections: discountSelections,
+        serviceSelections: serviceSelection ? [serviceSelection] : []
+      });
+
+      const newDraft = await storage.createDraftProject(draftData);
+      
+      // Clear cart after saving as draft if requested
+      if (req.body.clearCart !== false) {
+        await storage.clearUserCart(userId);
+      }
+      
+      res.json(newDraft);
+    } catch (error) {
+      console.error("Error creating draft project:", error);
+      res.status(500).json({ message: "Failed to create draft project" });
+    }
+  });
+
+  app.put('/api/draft-projects/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const draftProject = await storage.getDraftProject(req.params.id);
+      if (!draftProject) {
+        return res.status(404).json({ message: "Draft project not found" });
+      }
+      // Check if user owns this draft project
+      if (draftProject.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+
+      const updates = insertDraftProjectSchema.partial().parse(req.body);
+      const updatedDraft = await storage.updateDraftProject(req.params.id, updates);
+      res.json(updatedDraft);
+    } catch (error) {
+      console.error("Error updating draft project:", error);
+      res.status(500).json({ message: "Failed to update draft project" });
+    }
+  });
+
+  app.delete('/api/draft-projects/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const draftProject = await storage.getDraftProject(req.params.id);
+      if (!draftProject) {
+        return res.status(404).json({ message: "Draft project not found" });
+      }
+      // Check if user owns this draft project
+      if (draftProject.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+
+      await storage.deleteDraftProject(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting draft project:", error);
+      res.status(500).json({ message: "Failed to delete draft project" });
+    }
+  });
+
+  // Load draft project back into cart
+  app.post('/api/draft-projects/:id/load', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const draftProject = await storage.getDraftProject(req.params.id);
+      
+      if (!draftProject) {
+        return res.status(404).json({ message: "Draft project not found" });
+      }
+      // Check if user owns this draft project
+      if (draftProject.userId !== userId) {
+        return res.status(403).json({ message: "Unauthorized" });
+      }
+
+      // Clear current cart first if requested
+      if (req.body.clearCart !== false) {
+        await storage.clearUserCart(userId);
+      }
+
+      // Load cart items from draft
+      const cartData = draftProject.cartData as any[];
+      const loadedItems = [];
+
+      for (const item of cartData) {
+        const { id, createdAt, updatedAt, ...cartItem } = item;
+        const newItem = await storage.addToCart({ ...cartItem, userId });
+        loadedItems.push(newItem);
+      }
+
+      // Load discount selections if available
+      if (draftProject.discountSelections && Array.isArray(draftProject.discountSelections)) {
+        const discountIds = (draftProject.discountSelections as any[]).map(d => d.discountOptionId);
+        await storage.saveUserDiscountSelections(userId, discountIds);
+      }
+
+      // Load service selection if available  
+      if (draftProject.serviceSelections && Array.isArray(draftProject.serviceSelections)) {
+        const serviceSelections = draftProject.serviceSelections as any[];
+        if (serviceSelections.length > 0) {
+          await storage.saveUserServiceSelection(userId, serviceSelections[0].serviceOptionId);
+        }
+      }
+
+      res.json({ success: true, loadedItems });
+    } catch (error) {
+      console.error("Error loading draft project:", error);
+      res.status(500).json({ message: "Failed to load draft project" });
     }
   });
 

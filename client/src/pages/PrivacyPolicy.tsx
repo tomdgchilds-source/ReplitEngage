@@ -168,7 +168,7 @@ export default function PrivacyPolicy() {
               If you have questions about this privacy policy or our data practices, please contact us:
             </p>
             <div className="space-y-2 text-gray-700">
-              <p><strong>Email:</strong> privacy@asafe.ae</p>
+              <p><strong>Email:</strong> support@asafe.ae</p>
               <p><strong>Phone:</strong> +971 4 884 2422</p>
               <p><strong>Address:</strong> A-SAFE Middle East, Dubai, United Arab Emirates</p>
               <p><strong>Business Hours:</strong> Monday to Friday, 8:30 AM - 5:30 PM (GST)</p>

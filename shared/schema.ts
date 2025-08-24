@@ -417,12 +417,35 @@ export const layoutMarkups = pgTable("layout_markups", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Draft Projects table - for saving cart projects as drafts
+export const draftProjects = pgTable("draft_projects", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  projectName: varchar("project_name").notNull(),
+  description: text("description"),
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }),
+  currency: varchar("currency").default("AED"),
+  // Store the entire cart as JSON including all cart items and their details
+  cartData: jsonb("cart_data").notNull(), // Complete cart snapshot
+  // Additional project metadata
+  discountSelections: jsonb("discount_selections"), // User's discount selections
+  serviceSelections: jsonb("service_selections"), // User's service selections
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertServiceCareOptionSchema = createInsertSchema(serviceCareOptions).omit({
   createdAt: true,
   updatedAt: true,
 });
 
 export const insertUserServiceSelectionSchema = createInsertSchema(userServiceSelections).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertDraftProjectSchema = createInsertSchema(draftProjects).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
@@ -484,3 +507,5 @@ export type InsertUserServiceSelection = z.infer<typeof insertUserServiceSelecti
 export type UserServiceSelection = typeof userServiceSelections.$inferSelect;
 export type LayoutDrawing = typeof layoutDrawings.$inferSelect;
 export type LayoutMarkup = typeof layoutMarkups.$inferSelect;
+export type InsertDraftProject = z.infer<typeof insertDraftProjectSchema>;
+export type DraftProject = typeof draftProjects.$inferSelect;

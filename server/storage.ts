@@ -16,6 +16,7 @@ import {
   userServiceSelections,
   layoutDrawings,
   layoutMarkups,
+  draftProjects,
   type User,
   type UpsertUser,
   type InsertUser,
@@ -49,6 +50,8 @@ import {
   type InsertUserServiceSelection,
   type LayoutDrawing,
   type LayoutMarkup,
+  type DraftProject,
+  type InsertDraftProject,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, or, sql, isNull, isNotNull } from "drizzle-orm";
@@ -163,6 +166,13 @@ export interface IStorage {
   deleteLayoutMarkup(id: string): Promise<void>;
   restoreLayoutMarkup(id: string): Promise<void>;
   permanentlyDeleteLayoutMarkup(id: string): Promise<void>;
+
+  // Draft Project operations
+  getUserDraftProjects(userId: string): Promise<DraftProject[]>;
+  getDraftProject(id: string): Promise<DraftProject | undefined>;
+  createDraftProject(draft: InsertDraftProject): Promise<DraftProject>;
+  updateDraftProject(id: string, updates: Partial<InsertDraftProject>): Promise<DraftProject>;
+  deleteDraftProject(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1050,6 +1060,38 @@ export class DatabaseStorage implements IStorage {
     await db
       .delete(layoutMarkups)
       .where(eq(layoutMarkups.id, id));
+  }
+
+  // Draft Project operations
+  async getUserDraftProjects(userId: string): Promise<DraftProject[]> {
+    return await db
+      .select()
+      .from(draftProjects)
+      .where(eq(draftProjects.userId, userId))
+      .orderBy(desc(draftProjects.updatedAt));
+  }
+
+  async getDraftProject(id: string): Promise<DraftProject | undefined> {
+    const [draft] = await db.select().from(draftProjects).where(eq(draftProjects.id, id));
+    return draft;
+  }
+
+  async createDraftProject(draft: InsertDraftProject): Promise<DraftProject> {
+    const [newDraft] = await db.insert(draftProjects).values(draft).returning();
+    return newDraft;
+  }
+
+  async updateDraftProject(id: string, updates: Partial<InsertDraftProject>): Promise<DraftProject> {
+    const [updatedDraft] = await db
+      .update(draftProjects)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(draftProjects.id, id))
+      .returning();
+    return updatedDraft;
+  }
+
+  async deleteDraftProject(id: string): Promise<void> {
+    await db.delete(draftProjects).where(eq(draftProjects.id, id));
   }
 }
 
