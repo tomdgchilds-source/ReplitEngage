@@ -40,7 +40,7 @@ export function Layout({ children }: LayoutProps) {
   });
 
   const cartItemCount = (cartData && Array.isArray(cartData)) 
-    ? cartData.reduce((total: number, item: any) => total + item.quantity, 0) 
+    ? cartData.length 
     : 0;
 
   const navigation = [
