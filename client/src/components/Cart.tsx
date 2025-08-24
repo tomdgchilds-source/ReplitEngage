@@ -186,7 +186,22 @@ export function Cart() {
   // Helper functions
   const cartItems = cartData || [];
   const totalAmount = cartItems.reduce((sum, item) => sum + (item.totalPrice || 0), 0);
-  const userServiceSelection = null;
+  // Fetch user's current service selection
+  const { data: userServiceSelectionData } = useQuery({
+    queryKey: ["/api/user-service-selection"],
+    enabled: !!user,
+  });
+
+  // Fetch service care options to get details
+  const { data: serviceOptions = [] } = useQuery({
+    queryKey: ["/api/service-care-options"],
+    enabled: !!user,
+  });
+
+  // Get the selected service details
+  const userServiceSelection = userServiceSelectionData?.serviceOptionId 
+    ? serviceOptions.find(opt => opt.id === userServiceSelectionData.serviceOptionId)?.title
+    : null;
   const userDiscountSelections = [];
 
   const getProductImage = (productName: string): string | null => {
