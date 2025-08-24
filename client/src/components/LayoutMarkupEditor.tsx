@@ -813,11 +813,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <div className="space-y-2">
                     <p className="font-semibold">Drawing Tool Guide:</p>
                     <div className="space-y-1">
+                      <p>👋 <strong>Pan & zoom</strong> to navigate layout</p>
                       <p>✏️ <strong>Tap pen button</strong> to start drawing mode</p>
                       <p>🖊️ <strong>Draw naturally</strong> like pen on paper</p>
                       <p>🔗 <strong>Link drawings</strong> to products in cart</p>
-                      <p>👋 <strong>Pan & zoom</strong> to navigate layout</p>
-                      <p>📱 <strong>Touch optimized</strong> for mobile devices</p>
+                      <p>📐 <strong>Auto calibrate</strong> for straight lines and corners (optional)</p>
                     </div>
                   </div>
                 </div>
