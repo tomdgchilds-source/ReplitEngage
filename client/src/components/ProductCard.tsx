@@ -72,7 +72,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
           )}
         </div>
         <div className="space-y-2">
-          <h3 className="font-bold text-black text-lg leading-tight" data-testid={`product-name-${product.id}`}>
+          <h3 className="font-bold text-gray-900 dark:text-white text-lg leading-tight" data-testid={`product-name-${product.id}`}>
             {product.name}
           </h3>
           <div className="flex gap-2 flex-wrap items-center">

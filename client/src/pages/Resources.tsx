@@ -91,8 +91,8 @@ export default function Resources() {
           <Card className="max-w-md mx-auto">
             <CardContent className="p-6 text-center">
               <Download className="h-12 w-12 text-red-500 mx-auto mb-4" />
-              <h2 className="text-xl font-bold text-black mb-2">Error Loading Resources</h2>
-              <p className="text-gray-600">
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Error Loading Resources</h2>
+              <p className="text-gray-600 dark:text-gray-300">
                 Unable to load the resource center. Please try again later.
               </p>
             </CardContent>
@@ -108,13 +108,13 @@ export default function Resources() {
         {/* Header */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-4">
-            <h1 className="text-3xl font-bold text-black" data-testid="resources-title">
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white" data-testid="resources-title">
               Resource Download Center
             </h1>
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger>
-                  <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
+                  <Info className="h-5 w-5 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer" />
                 </TooltipTrigger>
                 <TooltipContent className="max-w-[90vw] w-max">
                   <p>Download installation guides, PAS 13 certifications, safety templates, and technical specifications. All resources are free for A-SAFE customers.</p>
@@ -135,7 +135,7 @@ export default function Resources() {
           <CardContent>
             <div className="flex flex-col md:flex-row gap-4">
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 h-4 w-4" />
                 <Input
                   placeholder="Search resources..."
                   value={searchTerm}
@@ -174,7 +174,7 @@ export default function Resources() {
                 >
                   <CardHeader className="pb-2">
                     <div className="flex items-center justify-between">
-                      <Icon className="h-8 w-8 text-gray-700 group-hover:text-yellow-500 transition-colors" />
+                      <Icon className="h-8 w-8 text-gray-700 dark:text-gray-300 group-hover:text-yellow-500 transition-colors" />
                       <Badge variant="secondary" className={category.color}>
                         {categoryResources.length}
                       </Badge>
@@ -182,13 +182,13 @@ export default function Resources() {
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center gap-2 mb-2">
-                      <h3 className="font-semibold text-black group-hover:text-yellow-600 transition-colors">
+                      <h3 className="font-semibold text-gray-900 dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">
                         {category.label}
                       </h3>
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger>
-                            <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
+                            <Info className="h-4 w-4 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer" />
                           </TooltipTrigger>
                           <TooltipContent className="max-w-[90vw] w-max">
                             <p>{category.description}</p>
@@ -207,13 +207,13 @@ export default function Resources() {
         {isLoading ? (
           <div className="text-center py-12">
             <div className="animate-spin h-8 w-8 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto mb-4"></div>
-            <p className="text-gray-500">Loading resources...</p>
+            <p className="text-gray-500 dark:text-gray-400">Loading resources...</p>
           </div>
         ) : filteredResources.length > 0 ? (
           <>
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-4">
-                <h2 className="text-xl font-bold text-black">
+                <h2 className="text-xl font-bold text-gray-900 dark:text-white">
                   Resources ({filteredResources.length})
                 </h2>
                 {(searchTerm || selectedCategory) && (
@@ -247,8 +247,8 @@ export default function Resources() {
           <Card>
             <CardContent className="text-center py-12">
               <Download className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-black mb-2">No Resources Found</h3>
-              <p className="text-gray-600 mb-4">
+              <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">No Resources Found</h3>
+              <p className="text-gray-600 dark:text-gray-300 mb-4">
                 {searchTerm || selectedCategory
                   ? "No resources match your current search. Try adjusting your search criteria."
                   : "No resources are currently available. Please check back later."
@@ -276,11 +276,11 @@ export default function Resources() {
               <FileText className="h-6 w-6 text-blue-600 mt-1 flex-shrink-0" />
               <div>
                 <div className="flex items-center gap-2 mb-4">
-                  <h3 className="font-bold text-black">Need Additional Resources?</h3>
+                  <h3 className="font-bold text-gray-900 dark:text-white">Need Additional Resources?</h3>
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger>
-                        <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
+                        <Info className="h-4 w-4 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer" />
                       </TooltipTrigger>
                       <TooltipContent className="max-w-[90vw] w-max">
                         <p>Can't find what you're looking for? Our technical support team can provide custom documentation, additional certifications, or specific installation guidance for your project.</p>
@@ -307,37 +307,37 @@ export default function Resources() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
           <Card className="text-center">
             <CardContent className="p-4">
-              <div className="text-2xl font-bold text-black mb-1">
+              <div className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
                 {resources.reduce((total: number, r: Resource) => total + (r.downloadCount || 0), 0)}
               </div>
-              <p className="text-xs text-gray-600">Total Downloads</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">Total Downloads</p>
             </CardContent>
           </Card>
           
           <Card className="text-center">
             <CardContent className="p-4">
-              <div className="text-2xl font-bold text-black mb-1">
+              <div className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
                 {resources.filter((r: Resource) => r.category === 'installation-guides').length}
               </div>
-              <p className="text-xs text-gray-600">Installation Guides</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">Installation Guides</p>
             </CardContent>
           </Card>
           
           <Card className="text-center">
             <CardContent className="p-4">
-              <div className="text-2xl font-bold text-black mb-1">
+              <div className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
                 {resources.filter((r: Resource) => r.category === 'certificates').length}
               </div>
-              <p className="text-xs text-gray-600">Certificates</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">Certificates</p>
             </CardContent>
           </Card>
           
           <Card className="text-center">
             <CardContent className="p-4">
-              <div className="text-2xl font-bold text-black mb-1">
+              <div className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
                 {resources.filter((r: Resource) => r.category === 'technical-specs').length}
               </div>
-              <p className="text-xs text-gray-600">Technical Specs</p>
+              <p className="text-xs text-gray-600 dark:text-gray-300">Technical Specs</p>
             </CardContent>
           </Card>
         </div>

@@ -73,10 +73,10 @@ export default function Contact() {
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-black mb-4" data-testid="contact-title">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4" data-testid="contact-title">
             Contact A-SAFE Middle East
           </h1>
-          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
+          <p className="text-gray-600 dark:text-gray-300 text-lg max-w-2xl mx-auto">
             Get in touch with our Dubai-based team for expert safety solutions, technical support, and consultation services.
           </p>
         </div>
@@ -96,7 +96,7 @@ export default function Contact() {
                 <div className="flex items-start gap-4">
                   <Star className="h-6 w-6 text-yellow-500 mt-1 flex-shrink-0" />
                   <div>
-                    <h3 className="font-semibold text-black mb-1">Visit Us on Google Maps</h3>
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Visit Us on Google Maps</h3>
                     <div className="flex items-center gap-2 mb-2">
                       <div className="flex items-center">
                         {[...Array(5)].map((_, i) => (

@@ -74,18 +74,18 @@ export function CartItem({
           <div className="flex-1 min-w-0">
             {productDetails ? (
               <h4 
-                className="font-medium text-gray-900 text-sm truncate hover:text-primary transition-colors cursor-pointer" 
+                className="font-medium text-gray-900 dark:text-white text-sm truncate hover:text-primary transition-colors cursor-pointer" 
                 title={`${item.productName} - Click to modify`}
                 onClick={handleProductClick}
               >
                 {item.productName}
               </h4>
             ) : (
-              <h4 className="font-medium text-gray-900 text-sm truncate" title={item.productName}>
+              <h4 className="font-medium text-gray-900 dark:text-white text-sm truncate" title={item.productName}>
                 {item.productName}
               </h4>
             )}
-            <div className="flex items-center gap-2 text-xs text-gray-600">
+            <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
               <span>{item.quantity}{item.pricingType === "linear_meter" ? "m" : " items"}</span>
               <span>•</span>
               <span className="font-medium">{formatPrice(item.totalPrice)}</span>

@@ -145,13 +145,13 @@ export default function Dashboard() {
         {/* Welcome Section */}
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-2">
-            <h1 className="text-3xl font-bold text-black" data-testid="welcome-title">
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white" data-testid="welcome-title">
               Welcome back, {(user as any)?.firstName || 'User'}!
             </h1>
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger>
-                  <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
+                  <Info className="h-5 w-5 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer" />
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>Here's an overview of your A-SAFE account and recent activity.</p>
@@ -237,13 +237,13 @@ export default function Dashboard() {
                 {(Array.isArray(orders) ? orders : []).slice(0, 3).map((order: any) => (
                   <div key={order.id} className="flex items-center justify-between p-3 border rounded-lg">
                     <div className="flex-1">
-                      <p className="font-semibold text-black">
+                      <p className="font-semibold text-gray-900 dark:text-white">
                         Order #{order.orderNumber}
                       </p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-gray-600 dark:text-gray-300">
                         Total Value: {formatCurrencyValue(parseFloat(order.totalAmount), order.currency)}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
                         Submitted: {order.orderDate ? new Date(order.orderDate).toLocaleString() : 'N/A'}
                       </p>
                     </div>
@@ -286,7 +286,7 @@ export default function Dashboard() {
                 {calculations.slice(0, 3).map((calc: any) => (
                   <div key={calc.id} className="flex items-center justify-between p-3 border rounded-lg">
                     <div>
-                      <p className="font-semibold text-black">
+                      <p className="font-semibold text-gray-900 dark:text-white">
                         {Math.round(calc.kineticEnergy).toLocaleString()} J
                       </p>
                       {calc.operatingZone && (

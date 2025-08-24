@@ -42,7 +42,7 @@ export function FAQSection({ selectedCategory, onCategoryChange }: FAQSectionPro
     return (
       <div className="text-center py-8">
         <div className="animate-spin h-8 w-8 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto mb-4"></div>
-        <p className="text-gray-500">Loading FAQs...</p>
+        <p className="text-gray-500 dark:text-gray-400">Loading FAQs...</p>
       </div>
     );
   }
@@ -51,11 +51,11 @@ export function FAQSection({ selectedCategory, onCategoryChange }: FAQSectionPro
     <div className="max-w-4xl mx-auto">
       <div className="text-center mb-8">
         <div className="flex items-center justify-center gap-2 mb-4">
-          <h2 className="text-3xl font-bold text-black">Frequently Asked Questions</h2>
+          <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Frequently Asked Questions</h2>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger>
-                <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
+                <Info className="h-5 w-5 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer" />
               </TooltipTrigger>
               <TooltipContent>
                 <p>Find answers to common questions about A-SAFE products and services</p>
@@ -68,7 +68,7 @@ export function FAQSection({ selectedCategory, onCategoryChange }: FAQSectionPro
       {/* Search and Filters */}
       <div className="mb-8 space-y-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 h-4 w-4" />
           <Input
             placeholder="Search FAQs..."
             value={searchTerm}

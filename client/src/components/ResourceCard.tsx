@@ -108,7 +108,7 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
           <Badge className={getCategoryColor(resource.category)}>
             {resource.category.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}
           </Badge>
-          <div className="flex items-center text-xs text-gray-500">
+          <div className="flex items-center text-xs text-gray-500 dark:text-gray-400">
             <Download className="h-3 w-3 mr-1" />
             {resource.downloadCount || 0}
           </div>
@@ -124,20 +124,20 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
                   className="w-16 h-12 object-contain rounded-lg border border-gray-200 bg-white"
                 />
                 <div className="absolute -bottom-1 -right-1 p-1 bg-gray-100 rounded-full">
-                  <FileIcon className="h-3 w-3 text-gray-600" />
+                  <FileIcon className="h-3 w-3 text-gray-600 dark:text-gray-400" />
                 </div>
               </div>
             ) : (
               <div className="p-3 bg-gray-100 rounded-lg">
-                <FileIcon className="h-6 w-6 text-gray-600" />
+                <FileIcon className="h-6 w-6 text-gray-600 dark:text-gray-400" />
               </div>
             )}
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-bold text-black text-lg leading-tight mb-1" data-testid={`resource-title-${resource.id}`}>
+            <h3 className="font-bold text-gray-900 dark:text-white text-lg leading-tight mb-1" data-testid={`resource-title-${resource.id}`}>
               {resource.title}
             </h3>
-            <div className="flex items-center gap-2 text-xs text-gray-500">
+            <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
               <span className="uppercase">{resource.fileType}</span>
               {resource.fileSize && (
                 <>
@@ -152,13 +152,13 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
       
       <CardContent className="pt-0">
         {resource.description && (
-          <p className="text-gray-600 text-sm mb-4 line-clamp-3" data-testid={`resource-description-${resource.id}`}>
+          <p className="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-3" data-testid={`resource-description-${resource.id}`}>
             {resource.description}
           </p>
         )}
 
         <div className="flex justify-between items-center pt-4 border-t">
-          <div className="text-xs text-gray-500">
+          <div className="text-xs text-gray-500 dark:text-gray-400">
             Added {new Date(resource.createdAt || new Date()).toLocaleDateString()}
           </div>
           
