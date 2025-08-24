@@ -439,6 +439,25 @@ export const draftProjects = pgTable("draft_projects", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Chat conversations table
+export const chatConversations = pgTable("chat_conversations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  title: varchar("title").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Chat messages table
+export const chatMessages = pgTable("chat_messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  conversationId: varchar("conversation_id").notNull().references(() => chatConversations.id, { onDelete: "cascade" }),
+  role: varchar("role").notNull(), // 'user' or 'assistant'
+  content: text("content").notNull(),
+  imageUrl: varchar("image_url"), // For screenshot uploads
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertServiceCareOptionSchema = createInsertSchema(serviceCareOptions).omit({
   createdAt: true,
   updatedAt: true,
@@ -456,6 +475,17 @@ export const insertDraftProjectSchema = createInsertSchema(draftProjects).omit({
   updatedAt: true,
 });
 
+export const insertChatConversationSchema = createInsertSchema(chatConversations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -463,6 +493,10 @@ export type User = typeof users.$inferSelect;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type Order = typeof orders.$inferSelect;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
+export type ChatConversation = typeof chatConversations.$inferSelect;
+export type ChatMessage = typeof chatMessages.$inferSelect;
+export type InsertChatConversation = z.infer<typeof insertChatConversationSchema>;
+export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
 
 // Product type with proper nullable field handling
 export interface Product {

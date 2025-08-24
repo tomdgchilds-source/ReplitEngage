@@ -13,13 +13,18 @@ import {
   insertFaqSchema,
   insertImpactCalculationSchema,
   insertQuoteRequestSchema,
-  insertDraftProjectSchema
+  insertDraftProjectSchema,
+  insertChatConversationSchema,
+  insertChatMessageSchema
 } from "@shared/schema";
 import {
   ObjectStorageService,
   ObjectNotFoundError,
 } from "./objectStorage";
+import { openaiService } from "./openaiService";
 import { z } from "zod";
+import multer from "multer";
+import fs from "fs";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Static file serving for attached assets (PDFs, etc.)
@@ -1625,6 +1630,148 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting layout markup:", error);
       res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  // Set up multer for image uploads
+  const upload = multer({
+    dest: path.join(process.cwd(), 'temp-uploads'),
+    limits: {
+      fileSize: 10 * 1024 * 1024, // 10MB limit
+    },
+    fileFilter: (req, file, cb) => {
+      if (file.mimetype.startsWith('image/')) {
+        cb(null, true);
+      } else {
+        cb(new Error('Only image files are allowed'));
+      }
+    },
+  });
+
+  // AI Chat Routes
+  
+  // Get user's conversations
+  app.get('/api/chat/conversations', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const conversations = await storage.getChatConversations(userId);
+      res.json(conversations);
+    } catch (error) {
+      console.error('Error fetching conversations:', error);
+      res.status(500).json({ message: 'Failed to fetch conversations' });
+    }
+  });
+
+  // Create new conversation
+  app.post('/api/chat/conversations', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { title } = req.body;
+      
+      if (!title) {
+        return res.status(400).json({ message: 'Title is required' });
+      }
+      
+      const conversation = await storage.createChatConversation({ userId, title });
+      res.json(conversation);
+    } catch (error) {
+      console.error('Error creating conversation:', error);
+      res.status(500).json({ message: 'Failed to create conversation' });
+    }
+  });
+
+  // Delete conversation
+  app.delete('/api/chat/conversations/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const conversationId = req.params.id;
+      
+      await storage.deleteChatConversation(conversationId, userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting conversation:', error);
+      res.status(500).json({ message: 'Failed to delete conversation' });
+    }
+  });
+
+  // Get messages for a conversation
+  app.get('/api/chat/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const conversationId = req.params.id;
+      
+      const messages = await storage.getChatMessages(conversationId, userId);
+      res.json(messages);
+    } catch (error) {
+      console.error('Error fetching messages:', error);
+      res.status(500).json({ message: 'Failed to fetch messages' });
+    }
+  });
+
+  // Send message and get AI response
+  app.post('/api/chat/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const conversationId = req.params.id;
+      const { content, imageUrl } = req.body;
+      
+      if (!content?.trim()) {
+        return res.status(400).json({ message: 'Message content is required' });
+      }
+      
+      // Save user message
+      const userMessage = await storage.createChatMessage({
+        conversationId,
+        role: 'user',
+        content: content.trim(),
+        imageUrl: imageUrl || undefined,
+      });
+      
+      // Get conversation history for context
+      const messages = await storage.getChatMessages(conversationId, userId);
+      
+      // Generate AI response
+      const aiResponse = await openaiService.generateChatResponse(
+        messages.map(msg => ({
+          role: msg.role as 'user' | 'assistant',
+          content: msg.content,
+          imageUrl: msg.imageUrl || undefined,
+        }))
+      );
+      
+      // Save AI response
+      await storage.createChatMessage({
+        conversationId,
+        role: 'assistant',
+        content: aiResponse,
+      });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error sending message:', error);
+      res.status(500).json({ message: 'Failed to send message' });
+    }
+  });
+
+  // Upload image for chat
+  app.post('/api/chat/upload-image', isAuthenticated, upload.single('image'), async (req: any, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: 'No image file provided' });
+      }
+      
+      // Read the uploaded file
+      const imageBuffer = fs.readFileSync(req.file.path);
+      const base64Image = imageBuffer.toString('base64');
+      const dataUrl = `data:${req.file.mimetype};base64,${base64Image}`;
+      
+      // Clean up temp file
+      fs.unlinkSync(req.file.path);
+      
+      res.json({ imageUrl: dataUrl });
+    } catch (error) {
+      console.error('Error uploading image:', error);
+      res.status(500).json({ message: 'Failed to upload image' });
     }
   });
 

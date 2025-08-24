@@ -17,6 +17,8 @@ import {
   layoutDrawings,
   layoutMarkups,
   draftProjects,
+  chatConversations,
+  chatMessages,
   type User,
   type UpsertUser,
   type InsertUser,
@@ -52,6 +54,10 @@ import {
   type LayoutMarkup,
   type DraftProject,
   type InsertDraftProject,
+  type ChatConversation,
+  type ChatMessage,
+  type InsertChatConversation,
+  type InsertChatMessage,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, or, sql, isNull, isNotNull } from "drizzle-orm";
@@ -173,6 +179,13 @@ export interface IStorage {
   createDraftProject(draft: InsertDraftProject): Promise<DraftProject>;
   updateDraftProject(id: string, updates: Partial<InsertDraftProject>): Promise<DraftProject>;
   deleteDraftProject(id: string): Promise<void>;
+
+  // Chat operations
+  getChatConversations(userId: string): Promise<ChatConversation[]>;
+  createChatConversation(conversation: InsertChatConversation): Promise<ChatConversation>;
+  deleteChatConversation(conversationId: string, userId: string): Promise<void>;
+  getChatMessages(conversationId: string, userId: string): Promise<ChatMessage[]>;
+  createChatMessage(message: InsertChatMessage): Promise<ChatMessage>;
 
   // OTP operations
   generateAndStoreOtp(userId: string): Promise<{ otpCode: string; expiryTime: Date }>;
@@ -1211,6 +1224,79 @@ export class DatabaseStorage implements IStorage {
   async getUserByPhone(phone: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.phone, phone));
     return user;
+  }
+
+  // Chat operations
+  async getChatConversations(userId: string): Promise<ChatConversation[]> {
+    return await db
+      .select()
+      .from(chatConversations)
+      .where(eq(chatConversations.userId, userId))
+      .orderBy(desc(chatConversations.updatedAt));
+  }
+
+  async createChatConversation(conversation: InsertChatConversation): Promise<ChatConversation> {
+    const [newConversation] = await db
+      .insert(chatConversations)
+      .values(conversation)
+      .returning();
+    return newConversation;
+  }
+
+  async deleteChatConversation(conversationId: string, userId: string): Promise<void> {
+    // Delete all messages in the conversation first
+    await db
+      .delete(chatMessages)
+      .where(eq(chatMessages.conversationId, conversationId));
+    
+    // Delete the conversation
+    await db
+      .delete(chatConversations)
+      .where(
+        and(
+          eq(chatConversations.id, conversationId),
+          eq(chatConversations.userId, userId)
+        )
+      );
+  }
+
+  async getChatMessages(conversationId: string, userId: string): Promise<ChatMessage[]> {
+    // First verify the conversation belongs to the user
+    const conversation = await db
+      .select()
+      .from(chatConversations)
+      .where(
+        and(
+          eq(chatConversations.id, conversationId),
+          eq(chatConversations.userId, userId)
+        )
+      )
+      .limit(1);
+    
+    if (conversation.length === 0) {
+      throw new Error('Conversation not found or access denied');
+    }
+    
+    return await db
+      .select()
+      .from(chatMessages)
+      .where(eq(chatMessages.conversationId, conversationId))
+      .orderBy(chatMessages.createdAt);
+  }
+
+  async createChatMessage(message: InsertChatMessage): Promise<ChatMessage> {
+    const [newMessage] = await db
+      .insert(chatMessages)
+      .values(message)
+      .returning();
+    
+    // Update conversation's updatedAt timestamp
+    await db
+      .update(chatConversations)
+      .set({ updatedAt: new Date() })
+      .where(eq(chatConversations.id, message.conversationId));
+    
+    return newMessage;
   }
 }
 

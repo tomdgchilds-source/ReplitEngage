@@ -15,7 +15,8 @@ import {
   Clock,
   Package,
   FileText,
-  Info
+  Info,
+  Bot
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { isUnauthorizedError } from "../lib/authUtils";
@@ -23,6 +24,7 @@ import { Cart } from "@/components/Cart";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import { QuoteListModal } from "@/components/QuoteListModal";
 import { OrderListModal } from "@/components/OrderListModal";
+import { AIChat } from "@/components/AIChat";
 import type { Order, QuoteRequest } from "@shared/schema";
 
 export default function Dashboard() {
@@ -309,8 +311,20 @@ export default function Dashboard() {
           </Card>
         )}
 
-        
-
+        {/* AI Chat Assistant */}
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Bot className="h-5 w-5" />
+              AI Assistant
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-96">
+              <AIChat />
+            </div>
+          </CardContent>
+        </Card>
         
       </div>
       
