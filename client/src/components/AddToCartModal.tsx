@@ -19,7 +19,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp, Package, Calculator, Ruler } from "lucide-react";
+import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp, Package, Calculator, Ruler, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -296,7 +296,17 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       return response.json();
     },
     onSuccess: (data: PricingData) => {
-      setPricingData(data);
+      // Only set pricing data if it's not fallback pricing
+      if (data.tier !== "Fallback") {
+        setPricingData(data);
+      } else {
+        setPricingData(null);
+        toast({
+          title: "Pricing Unavailable",
+          description: "Pricing information is not available for this product. Please contact us for a quote.",
+          variant: "default",
+        });
+      }
     },
     onError: (error: any) => {
       setIsLoadingPrice(false);
@@ -858,6 +868,22 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
             </div>
           )}
 
+          {!pricingData && !isLoadingPrice && (
+            <div className="space-y-3 p-4 bg-yellow-50 border border-yellow-200 rounded-lg" data-testid="pricing-unavailable">
+              <div className="flex items-center gap-2 text-yellow-800">
+                <AlertCircle className="h-4 w-4" />
+                <span className="font-medium">Pricing Not Available</span>
+              </div>
+              <p className="text-sm text-yellow-700">
+                This product requires a custom quote. Please contact our sales team for accurate pricing and availability.
+              </p>
+              <div className="text-xs text-yellow-600">
+                <p>• Pricing varies based on quantity, specifications, and location</p>
+                <p>• Size options and per-piece pricing will be provided in your quote</p>
+              </div>
+            </div>
+          )}
+
           {isLoadingPrice && (
             <div className="text-center py-4 text-muted-foreground">
               Calculating pricing...
@@ -1013,7 +1039,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
               className="flex-1"
               data-testid="button-confirm-add-to-cart"
             >
-              {addToCartMutation.isPending ? "Adding..." : "Add to Cart"}
+              {addToCartMutation.isPending ? "Adding..." : !pricingData ? "Contact for Quote" : "Add to Cart"}
             </Button>
           </div>
         </div>
