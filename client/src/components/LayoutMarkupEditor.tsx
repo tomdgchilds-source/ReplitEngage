@@ -73,6 +73,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   
   const [selectedCartItem, setSelectedCartItem] = useState<string>("");
   const [comment, setComment] = useState("");
+  const [barrierRunLengths, setBarrierRunLengths] = useState<string[]>([]);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [imagePosition, setImagePosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
@@ -747,6 +748,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     setPendingPath(null);
     setSelectedCartItem("");
     setComment("");
+    setBarrierRunLengths([]);
     setIsInDrawMode(false);
     setIsDrawing(false);
     setShowProductSelector(false);
@@ -1157,6 +1159,58 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 </Button>
               </div>
 
+              {/* Corner Count Display */}
+              {pendingPath && (
+                <div className="bg-gray-50 p-3 rounded-lg">
+                  <Label className="text-sm font-medium">Detected Corners</Label>
+                  <div className="text-2xl font-bold text-blue-600">
+                    {detectCorners(pendingPath.points)} corners
+                  </div>
+                </div>
+              )}
+
+              {/* Barrier Run Lengths */}
+              {pendingPath && (() => {
+                const segments = Math.max(1, pendingPath.points.length - 1);
+                const runInputs = [];
+                
+                // Initialize barrier run lengths if needed
+                if (barrierRunLengths.length !== segments) {
+                  setBarrierRunLengths(new Array(segments).fill(''));
+                }
+                
+                for (let i = 0; i < segments; i++) {
+                  runInputs.push(
+                    <div key={i} className="flex items-center gap-2">
+                      <Label className="text-sm min-w-0 flex-shrink-0">Run {i + 1}:</Label>
+                      <Input
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        placeholder="0.0"
+                        value={barrierRunLengths[i] || ''}
+                        onChange={(e) => {
+                          const newLengths = [...barrierRunLengths];
+                          newLengths[i] = e.target.value;
+                          setBarrierRunLengths(newLengths);
+                        }}
+                        className="flex-1"
+                      />
+                      <span className="text-sm text-gray-500 flex-shrink-0">m</span>
+                    </div>
+                  );
+                }
+                
+                return (
+                  <div className="space-y-2">
+                    <Label className="text-sm font-medium">Barrier Run Lengths</Label>
+                    <div className="space-y-2">
+                      {runInputs}
+                    </div>
+                  </div>
+                );
+              })()}
+
               <div>
                 <Label htmlFor="comment">Notes (Optional)</Label>
                 <Textarea
@@ -1177,6 +1231,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     setPendingPath(null);
                     setSelectedCartItem("");
                     setComment("");
+                    setBarrierRunLengths([]);
                   }}
                   className="flex-1"
                   size="sm"
