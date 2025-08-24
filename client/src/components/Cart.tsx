@@ -90,7 +90,7 @@ export function Cart() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { triggerHapticFeedback } = useHapticFeedback();
+  const haptic = useHapticFeedback();
   const { convertPrice, formatPrice, currency } = useCurrency();
 
   // Auto-minimize states for main sections
@@ -126,14 +126,11 @@ export function Cart() {
   // Cart mutations
   const updateItemMutation = useMutation({
     mutationFn: async ({ id, quantity }: { id: string; quantity: number }) => {
-      return apiRequest('/api/cart/items', {
-        method: 'PATCH',
-        body: { id, quantity }
-      });
+      return apiRequest('/api/cart/items', 'PATCH', { id, quantity });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
-      triggerHapticFeedback('light');
+      haptic.triggerHaptic('light');
     },
     onError: () => {
       toast({
@@ -146,13 +143,11 @@ export function Cart() {
 
   const removeItemMutation = useMutation({
     mutationFn: async (id: string) => {
-      return apiRequest(`/api/cart/items/${id}`, {
-        method: 'DELETE'
-      });
+      return apiRequest(`/api/cart/items/${id}`, 'DELETE');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
-      triggerHapticFeedback('medium');
+      haptic.triggerHaptic('medium');
       toast({
         title: "Item Removed",
         description: "Item has been removed from your cart"
@@ -169,13 +164,11 @@ export function Cart() {
 
   const clearCartMutation = useMutation({
     mutationFn: async () => {
-      return apiRequest('/api/cart/clear', {
-        method: 'POST'
-      });
+      return apiRequest('/api/cart/clear', 'POST');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
-      triggerHapticFeedback('heavy');
+      haptic.triggerHaptic('heavy');
       toast({
         title: "Cart Cleared",
         description: "All items have been removed from your cart"
@@ -191,10 +184,10 @@ export function Cart() {
   });
 
   // Helper functions
-  const cartItems = cartData?.items || [];
-  const totalAmount = cartData?.finalAmount || 0;
-  const userServiceSelection = cartData?.serviceSelection;
-  const userDiscountSelections = cartData?.userDiscountSelections || [];
+  const cartItems = cartData || [];
+  const totalAmount = cartItems.reduce((sum, item) => sum + (item.totalPrice || 0), 0);
+  const userServiceSelection = null;
+  const userDiscountSelections = [];
 
   const getProductImage = (productName: string): string | null => {
     const product = products?.find(p => p.name === productName);
@@ -425,43 +418,8 @@ export function Cart() {
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
                     <span>Subtotal:</span>
-                    <span>{formatPrice((cartData?.originalTotalAmount || 0) - (cartData?.serviceCarePrice || 0) - (cartData?.deliveryPrice || 0) - (cartData?.installationPrice || 0))}</span>
+                    <span>{formatPrice(totalAmount)}</span>
                   </div>
-                  
-                  {cartData?.serviceCarePrice && cartData.serviceCarePrice > 0 && (
-                    <div className="flex justify-between">
-                      <span>Service Care:</span>
-                      <span>{formatPrice(cartData.serviceCarePrice)}</span>
-                    </div>
-                  )}
-                  
-                  {cartData?.deliveryPrice && cartData.deliveryPrice > 0 && (
-                    <div className="flex justify-between">
-                      <span>Delivery:</span>
-                      <span>{formatPrice(cartData.deliveryPrice)}</span>
-                    </div>
-                  )}
-                  
-                  {cartData?.installationPrice && cartData.installationPrice > 0 && (
-                    <div className="flex justify-between">
-                      <span>Installation:</span>
-                      <span>{formatPrice(cartData.installationPrice)}</span>
-                    </div>
-                  )}
-                  
-                  {cartData?.discountAmount && cartData.discountAmount > 0 && (
-                    <div className="flex justify-between text-green-600">
-                      <span>Discount:</span>
-                      <span>-{formatPrice(cartData.discountAmount)}</span>
-                    </div>
-                  )}
-                  
-                  {cartData?.vatAmount && cartData.vatAmount > 0 && (
-                    <div className="flex justify-between">
-                      <span>VAT (5%):</span>
-                      <span>{formatPrice(cartData.vatAmount)}</span>
-                    </div>
-                  )}
                   
                   <Separator />
                   
