@@ -16,6 +16,7 @@ import {
   Star,
   ExternalLink
 } from "lucide-react";
+import { SiFacebook, SiLinkedin, SiX, SiYoutube } from "react-icons/si";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -182,6 +183,58 @@ export default function Contact() {
                       <p>Saturday - Sunday: Closed</p>
                       <p className="text-xs text-gray-500 mt-2">Gulf Standard Time (GST)</p>
                     </div>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <Globe className="h-6 w-6 text-yellow-600 mt-1 flex-shrink-0" />
+                  <div>
+                    <h3 className="font-semibold text-black mb-2">Follow Us</h3>
+                    <div className="flex items-center gap-3">
+                      <a 
+                        href="https://m.facebook.com/ASAFEUK/" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="p-2 rounded-full bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+                        title="Follow us on Facebook"
+                        data-testid="link-facebook"
+                      >
+                        <SiFacebook className="h-4 w-4" />
+                      </a>
+                      <a 
+                        href="https://ae.linkedin.com/company/a-safe-uae" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="p-2 rounded-full bg-blue-700 text-white hover:bg-blue-800 transition-colors"
+                        title="Connect with us on LinkedIn"
+                        data-testid="link-linkedin"
+                      >
+                        <SiLinkedin className="h-4 w-4" />
+                      </a>
+                      <a 
+                        href="http://www.x.com/ASAFE_UK" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="p-2 rounded-full bg-black text-white hover:bg-gray-800 transition-colors"
+                        title="Follow us on X (Twitter)"
+                        data-testid="link-twitter"
+                      >
+                        <SiX className="h-4 w-4" />
+                      </a>
+                      <a 
+                        href="https://www.youtube.com/asafebarrier" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="p-2 rounded-full bg-red-600 text-white hover:bg-red-700 transition-colors"
+                        title="Subscribe to our YouTube channel"
+                        data-testid="link-youtube"
+                      >
+                        <SiYoutube className="h-4 w-4" />
+                      </a>
+                    </div>
+                    <p className="text-sm text-gray-600 mt-2">
+                      Stay updated with our latest products, case studies, and safety insights
+                    </p>
                   </div>
                 </div>
               </CardContent>

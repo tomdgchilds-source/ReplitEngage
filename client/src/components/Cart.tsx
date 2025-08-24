@@ -830,7 +830,7 @@ export function Cart({ className }: CartProps) {
               )}
               
               {serviceCareSection.isExpanded && (
-              <TooltipProvider>
+                <TooltipProvider>
                 <div className="grid grid-cols-3 gap-3">
                   {serviceOptions
                     .sort((a, b) => {
