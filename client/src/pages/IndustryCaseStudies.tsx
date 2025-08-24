@@ -1,10 +1,15 @@
+import { useState } from "react";
 import { useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Download, ExternalLink, MapPin, Phone, Mail, Star } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { ArrowLeft, Download, ExternalLink, MapPin, Phone, Mail, Star, Search, FileText, File, Video, Info } from "lucide-react";
 import { Link } from "wouter";
+import { CaseStudyCard } from "@/components/CaseStudyCard";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import type { CaseStudy } from "@shared/schema";
 
 // Industry display names mapping
 const industryDisplayNames: Record<string, string> = {
@@ -25,27 +30,54 @@ const industryTags: Record<string, string[]> = {
 export default function IndustryCaseStudies() {
   const params = useParams();
   const industry = params.industry as string;
+  const [searchTerm, setSearchTerm] = useState("");
+  const [contentType, setContentType] = useState(""); // "document", "video", or ""
   
   const displayName = industryDisplayNames[industry] || industry;
   const relevantTags = industryTags[industry] || [];
 
-  // Fetch case studies
-  const { data: caseStudies, isLoading } = useQuery({
-    queryKey: ["/api/case-studies"],
+  // Fetch case studies with filters
+  const { data: caseStudies, isLoading, error } = useQuery<CaseStudy[]>({
+    queryKey: ["/api/case-studies", contentType],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (contentType) params.append('contentType', contentType);
+      const url = `/api/case-studies${params.toString() ? '?' + params.toString() : ''}`;
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) {
+        throw new Error(`${res.status}: ${res.statusText}`);
+      }
+      return res.json();
+    },
     retry: false,
   });
 
-  // Filter case studies by industry tags
-  const filteredCaseStudies = Array.isArray(caseStudies) ? caseStudies.filter((study: any) => 
-    relevantTags.some(tag => 
+  // Filter case studies by industry tags and search term
+  const filteredCaseStudies = Array.isArray(caseStudies) ? caseStudies.filter((study: CaseStudy) => {
+    // Industry filtering
+    const matchesIndustry = relevantTags.some(tag => 
       study.tags?.some((studyTag: string) => 
         studyTag.toLowerCase().includes(tag.toLowerCase())
       ) ||
       study.title?.toLowerCase().includes(tag.toLowerCase()) ||
       study.description?.toLowerCase().includes(tag.toLowerCase()) ||
       study.industry?.toLowerCase().includes(tag.toLowerCase())
-    )
-  ) : [];
+    );
+
+    // Search term filtering
+    const matchesSearch = !searchTerm || 
+      study.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      study.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      study.company?.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    return matchesIndustry && matchesSearch;
+  }) : [];
+
+  const handleDownload = async (caseStudy: CaseStudy) => {
+    if (caseStudy.pdfUrl) {
+      window.open(caseStudy.pdfUrl, '_blank');
+    }
+  };
 
   if (isLoading) {
     return (
@@ -110,82 +142,184 @@ export default function IndustryCaseStudies() {
         </div>
 
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-black mb-2">
-            {displayName} Case Studies
-          </h1>
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <h1 className="text-3xl font-bold text-black" data-testid="industry-case-studies-title">
+              {displayName} Case Studies
+            </h1>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
+                </TooltipTrigger>
+                <TooltipContent className="max-w-[90vw] w-max">
+                  <p>Discover how A-SAFE solutions transform workplace safety in the {displayName.toLowerCase()} industry. Learn from real-world implementations and their measurable outcomes.</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
           <p className="text-gray-600 text-lg">
-            Discover how A-SAFE solutions transform workplace safety in the {displayName.toLowerCase()} industry
+            Real-world safety transformations and success stories from the {displayName.toLowerCase()} industry
           </p>
         </div>
 
-        {/* Case Studies Grid */}
-        {filteredCaseStudies.length === 0 ? (
-          <div className="text-center py-12">
-            <h3 className="text-xl font-semibold text-gray-700 mb-2">
-              No case studies available yet
-            </h3>
-            <p className="text-gray-600 mb-6">
-              We're continuously adding new case studies for the {displayName.toLowerCase()} industry.
-            </p>
-            <Button asChild className="bg-yellow-400 text-black hover:bg-yellow-500">
-              <a href="/api/login">Sign In to Access Full Portal</a>
-            </Button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-            {filteredCaseStudies.map((study: any) => (
-              <Card key={study.id} className="hover:shadow-lg transition-shadow">
-                <CardHeader>
-                  <div className="flex flex-wrap gap-2 mb-2">
-                    {study.tags && study.tags.slice(0, 2).map((tag: string, index: number) => (
-                      <Badge key={index} variant="secondary" className="text-xs">
-                        {tag}
-                      </Badge>
-                    ))}
-                  </div>
-                  <CardTitle className="text-lg">{study.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-gray-600 text-sm mb-4 line-clamp-3">
-                    {study.description}
-                  </p>
-                  
-                  {study.keyBenefits && (
-                    <div className="mb-4">
-                      <h4 className="font-semibold text-sm mb-2">Key Benefits:</h4>
-                      <ul className="text-xs text-gray-600 space-y-1">
-                        {study.keyBenefits.slice(0, 2).map((benefit: string, index: number) => (
-                          <li key={index} className="flex items-start">
-                            <span className="w-1 h-1 bg-yellow-400 rounded-full mt-2 mr-2 flex-shrink-0"></span>
-                            {benefit}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+        {/* Search and Filters */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Search className="h-5 w-5" />
+              Search & Filter {displayName} Case Studies
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col md:flex-row gap-4 mb-6">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Input
+                  placeholder={`Search ${displayName.toLowerCase()} case studies...`}
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 focus:ring-yellow-400 focus:border-yellow-400"
+                  data-testid="search-case-studies"
+                />
+              </div>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSearchTerm("");
+                  setContentType("");
+                }}
+                data-testid="clear-filters"
+              >
+                Clear Filters
+              </Button>
+            </div>
 
-                  {study.pdfUrl && (
-                    <Button 
-                      asChild 
-                      size="sm" 
-                      className="w-full bg-yellow-400 text-black hover:bg-yellow-500"
-                    >
-                      <a 
-                        href={study.pdfUrl} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-2"
-                      >
-                        <Download className="w-4 h-4" />
-                        Download Case Study
-                      </a>
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
+            {/* Content Type Filter Buttons */}
+            <div className="mb-4">
+              <h3 className="text-sm font-medium text-gray-700 mb-2">Content Type</h3>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant={!contentType ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setContentType("")}
+                  className={!contentType ? "bg-yellow-400 text-black hover:bg-yellow-500" : ""}
+                  data-testid="filter-all-content"
+                >
+                  <File className="h-4 w-4 mr-1" />
+                  All Content
+                </Button>
+                <Button
+                  variant={contentType === "document" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setContentType("document")}
+                  className={contentType === "document" ? "bg-yellow-400 text-black hover:bg-yellow-500" : ""}
+                  data-testid="filter-documents"
+                >
+                  <FileText className="h-4 w-4 mr-1" />
+                  Documents
+                </Button>
+                <Button
+                  variant={contentType === "video" ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setContentType("video")}
+                  className={contentType === "video" ? "bg-yellow-400 text-black hover:bg-yellow-500" : ""}
+                  data-testid="filter-videos"
+                >
+                  <Video className="h-4 w-4 mr-1" />
+                  Videos
+                </Button>
+              </div>
+            </div>
+
+            {/* Industry Badge */}
+            <div>
+              <h3 className="text-sm font-medium text-gray-700 mb-2">Industry Focus</h3>
+              <Badge variant="default" className="bg-yellow-400 text-black">
+                {displayName}
+              </Badge>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Case Studies Grid */}
+        {error ? (
+          <Card>
+            <CardContent className="p-6 text-center">
+              <FileText className="h-12 w-12 text-red-500 mx-auto mb-4" />
+              <h2 className="text-xl font-bold text-black mb-2">Error Loading Case Studies</h2>
+              <p className="text-gray-600">
+                Unable to load case studies. Please try again later.
+              </p>
+            </CardContent>
+          </Card>
+        ) : isLoading ? (
+          <div className="text-center py-12">
+            <div className="animate-spin h-8 w-8 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto mb-4"></div>
+            <p className="text-gray-500">Loading {displayName.toLowerCase()} case studies...</p>
           </div>
+        ) : filteredCaseStudies.length > 0 ? (
+          <>
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-4">
+                <h2 className="text-xl font-bold text-black">
+                  {displayName} Case Studies ({filteredCaseStudies.length})
+                </h2>
+                {(searchTerm || contentType) && (
+                  <div className="flex gap-2">
+                    {searchTerm && (
+                      <Badge variant="secondary">
+                        Search: "{searchTerm}"
+                      </Badge>
+                    )}
+                    {contentType && (
+                      <Badge variant="secondary">
+                        Type: {contentType === "document" ? "Documents" : "Videos"}
+                      </Badge>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8" data-testid="case-studies-grid">
+              {filteredCaseStudies.map((caseStudy: CaseStudy) => (
+                <CaseStudyCard
+                  key={caseStudy.id}
+                  caseStudy={caseStudy}
+                  onDownload={handleDownload}
+                />
+              ))}
+            </div>
+          </>
+        ) : (
+          <Card>
+            <CardContent className="text-center py-12">
+              <FileText className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+              <h3 className="text-xl font-bold text-black mb-2">No {displayName} Case Studies Found</h3>
+              <p className="text-gray-600 mb-4">
+                {searchTerm || contentType
+                  ? `No ${displayName.toLowerCase()} case studies match your current filters. Try adjusting your search criteria.`
+                  : `We're continuously adding new case studies for the ${displayName.toLowerCase()} industry. Please check back later.`
+                }
+              </p>
+              {(searchTerm || contentType) && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSearchTerm("");
+                    setContentType("");
+                  }}
+                  className="mb-4"
+                >
+                  Clear All Filters
+                </Button>
+              )}
+              <Button asChild className="bg-yellow-400 text-black hover:bg-yellow-500">
+                <a href="/api/login">Sign In to Access Full Portal</a>
+              </Button>
+            </CardContent>
+          </Card>
         )}
 
         {/* Call to Action */}
