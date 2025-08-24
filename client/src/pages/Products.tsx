@@ -223,10 +223,10 @@ export default function Products() {
               )}
 
               {/* Actions */}
-              <div className="flex gap-4">
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                 <AddToCartModal product={individualProduct as any}>
                   <Button 
-                    className="bg-green-600 hover:bg-green-700 text-white flex-1"
+                    className="bg-green-600 hover:bg-green-700 text-white flex-1 w-full sm:w-auto"
                     data-testid="add-to-cart-button"
                   >
                     Add to Cart
@@ -234,7 +234,7 @@ export default function Products() {
                 </AddToCartModal>
 
                 {individualProduct.technicalSheetUrl && (
-                  <Button variant="outline" onClick={() => window.open(individualProduct.technicalSheetUrl!, '_blank')}>
+                  <Button variant="outline" onClick={() => window.open(individualProduct.technicalSheetUrl!, '_blank')} className="w-full sm:w-auto">
                     <ExternalLink className="h-4 w-4 mr-2" />
                     Technical Sheet
                   </Button>
@@ -287,7 +287,7 @@ export default function Products() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                 <Input
@@ -302,7 +302,7 @@ export default function Products() {
 
               <Button
                 onClick={handleSearch}
-                className="bg-yellow-400 hover:bg-yellow-500 text-black"
+                className="bg-yellow-400 hover:bg-yellow-500 text-black w-full sm:w-auto"
                 data-testid="search-button"
               >
                 <Search className="h-4 w-4 mr-2" />
@@ -346,6 +346,7 @@ export default function Products() {
                   setSelectedIndustry("all");
                 }}
                 data-testid="clear-filters"
+                className="w-full sm:w-auto"
               >
                 Clear Filters
               </Button>
@@ -364,24 +365,24 @@ export default function Products() {
         ) : products && Array.isArray(products) && products.length > 0 ? (
           <>
             <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-4">
-                <h2 className="text-xl font-bold text-black">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                <h2 className="text-lg sm:text-xl font-bold text-black">
                   Products ({Array.isArray(products) ? products.length : 0})
                 </h2>
                 {(searchTerm || selectedCategory || selectedIndustry) && (
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {searchTerm && (
-                      <Badge variant="secondary">
+                      <Badge variant="secondary" className="text-xs">
                         Search: "{searchTerm}"
                       </Badge>
                     )}
                     {selectedCategory && (
-                      <Badge variant="secondary">
+                      <Badge variant="secondary" className="text-xs">
                         Category: {categories.find(c => c.value === selectedCategory)?.label}
                       </Badge>
                     )}
                     {selectedIndustry && (
-                      <Badge variant="secondary">
+                      <Badge variant="secondary" className="text-xs">
                         Industry: {industries.find(i => i.value === selectedIndustry)?.label}
                       </Badge>
                     )}
@@ -390,7 +391,7 @@ export default function Products() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="products-grid">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6" data-testid="products-grid">
               {Array.isArray(products) && products.map((product: Product) => (
                 <ProductCard
                   key={product.id}

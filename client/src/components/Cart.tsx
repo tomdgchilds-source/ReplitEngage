@@ -603,16 +603,16 @@ export function Cart() {
 
               {/* Add More Products Button */}
               <div className="flex justify-center my-6">
-                <div className="flex gap-3">
+                <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
                   <Button
                     asChild
                     variant="outline"
-                    className="flex items-center gap-2 border-2 border-primary bg-primary/5 hover:bg-primary/10 text-primary hover:text-primary"
+                    className="flex items-center justify-center gap-2 border-2 border-primary bg-primary/5 hover:bg-primary/10 text-primary hover:text-primary w-full sm:w-auto"
                     data-testid="button-browse-products"
                   >
                     <Link href="/products">
                       <Plus className="h-4 w-4" />
-                      Browse Products
+                      <span className="text-sm">Browse Products</span>
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </Button>
@@ -620,12 +620,12 @@ export function Cart() {
                   <Button
                     asChild
                     variant="outline"
-                    className="flex items-center gap-2 border-2 border-blue-500 bg-blue-50 hover:bg-blue-100 text-blue-600 hover:text-blue-700"
+                    className="flex items-center justify-center gap-2 border-2 border-blue-500 bg-blue-50 hover:bg-blue-100 text-blue-600 hover:text-blue-700 w-full sm:w-auto"
                     data-testid="button-use-calculator"
                   >
                     <Link href="/calculator">
                       <Calculator className="h-4 w-4" />
-                      Use Calculator
+                      <span className="text-sm">Use Calculator</span>
                       <ArrowRight className="h-4 w-4" />
                     </Link>
                   </Button>
@@ -635,13 +635,13 @@ export function Cart() {
               <Separator />
 
               {/* Service Care Package Selection */}
-              <div className="bg-white border rounded-lg p-4">
-                <div className="flex items-center justify-between mb-4">
+              <div className="bg-white border rounded-lg p-3 sm:p-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-0 mb-4">
                   <h3 className="font-semibold text-gray-800 flex items-center gap-2">
                     <Shield className="h-5 w-5 text-blue-600" />
                     Service Care Package
                   </h3>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col xs:flex-row items-start xs:items-center gap-2">
                     <Button
                       variant="ghost"
                       size="sm"
@@ -693,24 +693,24 @@ export function Cart() {
                   </div>
                 </div>
 
-                <div className="flex gap-2 pt-4">
+                <div className="flex flex-col sm:flex-row gap-2 pt-4">
                   <Button
                     onClick={() => setQuoteModalOpen(true)}
-                    className="flex-1"
+                    className="flex-1 w-full sm:w-auto"
                     data-testid="button-request-quote"
                   >
                     <FileText className="h-4 w-4 mr-2" />
-                    Request Quote
+                    <span className="text-sm">Request Quote</span>
                   </Button>
                   
                   <Button
                     onClick={() => setCreateOrderModalOpen(true)}
                     variant="outline"
-                    className="flex-1"
+                    className="flex-1 w-full sm:w-auto"
                     data-testid="button-create-order"
                   >
                     <ShoppingCart className="h-4 w-4 mr-2" />
-                    Create Order
+                    <span className="text-sm">Create Order</span>
                   </Button>
                 </div>
               </div>

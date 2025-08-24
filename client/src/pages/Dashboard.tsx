@@ -175,29 +175,29 @@ export default function Dashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <Button asChild className="h-16 flex-col bg-yellow-400 text-black hover:bg-yellow-500">
+            <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3">
+              <Button asChild className="h-16 flex-col bg-yellow-400 text-black hover:bg-yellow-500 w-full">
                 <Link href="/calculator">
                   <Calculator className="h-5 w-5 mb-1" />
-                  <span className="text-sm">Impact Calculator</span>
+                  <span className="text-xs sm:text-sm text-center">Impact Calculator</span>
                 </Link>
               </Button>
-              <Button asChild variant="outline" className="h-16 flex-col hover:bg-gray-50">
+              <Button asChild variant="outline" className="h-16 flex-col hover:bg-gray-50 w-full">
                 <Link href="/products">
                   <Package className="h-5 w-5 mb-1" />
-                  <span className="text-sm">Browse Products</span>
+                  <span className="text-xs sm:text-sm text-center">Browse Products</span>
                 </Link>
               </Button>
-              <Button asChild variant="outline" className="h-16 flex-col hover:bg-gray-50">
+              <Button asChild variant="outline" className="h-16 flex-col hover:bg-gray-50 w-full">
                 <Link href="/resources">
                   <Download className="h-5 w-5 mb-1" />
-                  <span className="text-sm">Download Resources</span>
+                  <span className="text-xs sm:text-sm text-center">Download Resources</span>
                 </Link>
               </Button>
               <Button 
                 asChild
                 variant="outline" 
-                className="h-16 flex-col hover:bg-gray-50"
+                className="h-16 flex-col hover:bg-gray-50 w-full"
                 data-testid="button-virtual-tour"
               >
                 <a href="https://virtualtour.asafe.com/" target="_blank" rel="noopener noreferrer">
@@ -206,7 +206,7 @@ export default function Dashboard() {
                     <path d="M2 17l10 5 10-5"/>
                     <path d="M2 12l10 5 10-5"/>
                   </svg>
-                  <span className="text-sm">Virtual Tour</span>
+                  <span className="text-xs sm:text-sm text-center">Virtual Tour</span>
                 </a>
               </Button>
             </div>
@@ -235,7 +235,7 @@ export default function Dashboard() {
             <CardContent>
               <div className="max-h-64 overflow-y-auto space-y-3">
                 {(Array.isArray(orders) ? orders : []).slice(0, 3).map((order: any) => (
-                  <div key={order.id} className="flex items-center justify-between p-3 border rounded-lg">
+                  <div key={order.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0 p-3 border rounded-lg">
                     <div className="flex-1">
                       <p className="font-semibold text-gray-900 dark:text-white">
                         Order #{order.orderNumber}
@@ -247,11 +247,11 @@ export default function Dashboard() {
                         Submitted: {order.orderDate ? new Date(order.orderDate).toLocaleString() : 'N/A'}
                       </p>
                     </div>
-                    <div className="flex flex-col items-end gap-1">
+                    <div className="flex flex-row sm:flex-col items-center sm:items-end gap-2 sm:gap-1">
                       <Badge className={getStatusColor(order.status)}>
                         {order.status.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
                       </Badge>
-                      <Button variant="outline" size="sm" asChild>
+                      <Button variant="outline" size="sm" asChild className="w-full sm:w-auto">
                         <Link href={`/orders/${order.id}`}>View</Link>
                       </Button>
                     </div>
@@ -284,7 +284,7 @@ export default function Dashboard() {
             <CardContent>
               <div className="max-h-64 overflow-y-auto space-y-3">
                 {calculations.slice(0, 3).map((calc: any) => (
-                  <div key={calc.id} className="flex items-center justify-between p-3 border rounded-lg">
+                  <div key={calc.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0 p-3 border rounded-lg">
                     <div>
                       <p className="font-semibold text-gray-900 dark:text-white">
                         {Math.round(calc.kineticEnergy).toLocaleString()} J
@@ -301,7 +301,7 @@ export default function Dashboard() {
                         {new Date(calc.createdAt).toLocaleDateString()}
                       </p>
                     </div>
-                    <Button variant="outline" size="sm" asChild>
+                    <Button variant="outline" size="sm" asChild className="w-full sm:w-auto">
                       <Link href="/calculator">Recalculate</Link>
                     </Button>
                   </div>

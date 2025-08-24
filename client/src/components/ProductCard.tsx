@@ -52,8 +52,8 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
 
   return (
     <Card className="group hover:shadow-lg transition-all duration-300 hover:scale-105" data-testid={`product-card-${product.id}`}>
-      <CardHeader className="pb-3">
-        <div className="aspect-video rounded-lg overflow-hidden mb-3 bg-gray-100">
+      <CardHeader className="pb-2 sm:pb-3 px-3 sm:px-6 pt-3 sm:pt-6">
+        <div className="aspect-video rounded-lg overflow-hidden mb-2 sm:mb-3 bg-gray-100">
           {product.imageUrl ? (
             <img
               src={getImageSrc()}
@@ -71,26 +71,26 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
             </div>
           )}
         </div>
-        <div className="space-y-2">
-          <h3 className="font-bold text-gray-900 dark:text-white text-lg leading-tight" data-testid={`product-name-${product.id}`}>
+        <div className="space-y-1 sm:space-y-2">
+          <h3 className="font-bold text-gray-900 dark:text-white text-base sm:text-lg leading-tight" data-testid={`product-name-${product.id}`}>
             {product.name}
           </h3>
-          <div className="flex gap-2 flex-wrap items-center">
+          <div className="flex gap-1 sm:gap-2 flex-wrap items-center">
             {product.impactRating && product.impactRating > 0 && (
-              <Badge className="bg-yellow-400 text-black hover:bg-yellow-500 shrink-0">
+              <Badge className="bg-yellow-400 text-black hover:bg-yellow-500 shrink-0 text-xs px-2 py-1">
                 {product.impactRating.toLocaleString()}J
               </Badge>
             )}
             {product.heightMax && (
-              <Badge className="bg-blue-500 text-white">
+              <Badge className="bg-blue-500 text-white text-xs px-2 py-1">
                 {product.heightMax}mm Height
               </Badge>
             )}
-            <Badge variant="outline" className="text-xs">
+            <Badge variant="outline" className="text-xs px-2 py-1">
               {product.category}
             </Badge>
             {product.subcategory && (
-              <Badge variant="outline" className="text-xs">
+              <Badge variant="outline" className="text-xs px-2 py-1">
                 {product.subcategory}
               </Badge>
             )}
@@ -98,14 +98,14 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
         </div>
       </CardHeader>
       
-      <CardContent className="pt-0">
-        <p className="text-gray-600 text-sm mb-4 line-clamp-3" data-testid={`product-description-${product.id}`}>
+      <CardContent className="pt-0 px-3 sm:px-6 pb-3 sm:pb-6">
+        <p className="text-gray-600 text-xs sm:text-sm mb-3 sm:mb-4 line-clamp-3" data-testid={`product-description-${product.id}`}>
           {product.description}
         </p>
 
         {product.features && Array.isArray(product.features) && product.features.length > 0 && (
-          <div className="mb-4">
-            <h4 className="font-semibold text-sm mb-2">Key Features:</h4>
+          <div className="mb-3 sm:mb-4">
+            <h4 className="font-semibold text-xs sm:text-sm mb-1 sm:mb-2">Key Features:</h4>
             <ul className="text-xs text-gray-600 space-y-1">
               {(product.features as string[]).slice(0, 3).map((feature, index) => (
                 <li key={index} className="flex items-center">
@@ -118,11 +118,11 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
         )}
 
         {product.applications && Array.isArray(product.applications) && product.applications.length > 0 && (
-          <div className="mb-4">
-            <h4 className="font-semibold text-sm mb-2">Applications:</h4>
+          <div className="mb-3 sm:mb-4">
+            <h4 className="font-semibold text-xs sm:text-sm mb-1 sm:mb-2">Applications:</h4>
             <div className="flex flex-wrap gap-1">
               {(product.applications as string[]).slice(0, 3).map((application, index) => (
-                <Badge key={index} variant="secondary" className="text-xs">
+                <Badge key={index} variant="secondary" className="text-xs px-2 py-1">
                   {String(application)}
                 </Badge>
               ))}
@@ -141,7 +141,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
           />
         )}
 
-        <div className="space-y-3 pt-4 border-t">
+        <div className="space-y-2 sm:space-y-3 pt-3 sm:pt-4 border-t">
           {hasVariations ? (
             // Show calculated price for products with variations
             dynamicPrice > 0 ? (
@@ -172,7 +172,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
           
           <Button
             onClick={handleViewDetails}
-            className="w-full bg-black text-white hover:bg-gray-800"
+            className="w-full bg-black text-white hover:bg-gray-800 text-xs sm:text-sm"
             size="sm"
             data-testid={`button-view-details-${product.id}`}
           >
@@ -182,7 +182,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
           
           <AddToCartModal product={product as any}>
             <Button
-              className="w-full bg-green-600 hover:bg-green-700 text-white"
+              className="w-full bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm"
               size="sm"
               data-testid={`button-add-to-cart-${product.id}`}
             >
@@ -196,7 +196,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
               variant="outline"
               size="sm"
               onClick={handleDownloadSpec}
-              className="w-full hover:bg-yellow-50"
+              className="w-full hover:bg-yellow-50 text-xs sm:text-sm"
               data-testid={`button-download-spec-${product.id}`}
             >
               <Download className="h-3 w-3 mr-1" />

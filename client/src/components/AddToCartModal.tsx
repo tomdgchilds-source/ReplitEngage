@@ -618,7 +618,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                   {processedVariants.map((heightGroup: any) => (
                     <div key={heightGroup.id} className="space-y-2">
                       <div className="font-medium text-sm text-yellow-800">{heightGroup.label}</div>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {heightGroup.variants.map((variant: any) => (
                           <button
                             key={variant.id}
@@ -734,13 +734,14 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                 Length rounded to nearest 100mm. Minimum 500mm.
               </p>
             )}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => updateQuantity(quantity - step)}
                 disabled={quantity <= minQuantity || isLoadingPrice}
                 data-testid="button-decrease-quantity"
+                className="flex-shrink-0"
               >
                 <Minus className="h-3 w-3" />
               </Button>
@@ -748,6 +749,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                 id="quantity"
                 type="text"
                 value={quantity === 0 ? "" : quantity.toString()}
+                className="text-center sm:text-left"
                 onChange={(e) => {
                   const value = e.target.value;
                   
@@ -814,7 +816,6 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                 }}
                 min={minQuantity}
                 step={step}
-                className="text-center"
                 data-testid="input-quantity"
               />
               <Button
@@ -823,6 +824,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                 onClick={() => updateQuantity(quantity + step)}
                 disabled={isLoadingPrice}
                 data-testid="button-increase-quantity"
+                className="flex-shrink-0"
               >
                 <Plus className="h-3 w-3" />
               </Button>
@@ -839,46 +841,46 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
           </div>
 
           {pricingData && (
-            <div className="space-y-3 p-4 bg-muted rounded-lg" data-testid="pricing-info">
-              <div className="flex justify-between items-center">
-                <span>Unit Price:</span>
-                <span className="font-medium" data-testid="text-unit-price">
+            <div className="space-y-2 sm:space-y-3 p-3 sm:p-4 bg-muted rounded-lg" data-testid="pricing-info">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 sm:gap-0">
+                <span className="text-sm sm:text-base">Unit Price:</span>
+                <span className="font-medium text-sm sm:text-base" data-testid="text-unit-price">
                   {formatPrice(pricingData.unitPrice)}/{isLinearMeter ? "m" : "item"}
                 </span>
               </div>
-              <div className="flex justify-between items-center">
-                <span>Pricing Tier:</span>
-                <Badge variant="secondary" data-testid="badge-pricing-tier">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 sm:gap-0">
+                <span className="text-sm sm:text-base">Pricing Tier:</span>
+                <Badge variant="secondary" data-testid="badge-pricing-tier" className="text-xs">
                   {pricingData.tier}
                 </Badge>
               </div>
               <Separator />
-              <div className="flex justify-between items-center">
-                <span>Product Subtotal:</span>
-                <span data-testid="text-product-subtotal">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 sm:gap-0">
+                <span className="text-sm sm:text-base">Product Subtotal:</span>
+                <span data-testid="text-product-subtotal" className="text-sm sm:text-base">
                   {formatPrice(pricingData.totalPrice)}
                 </span>
               </div>
               {requiresDelivery && (
-                <div className="flex justify-between items-center text-blue-600">
-                  <span>Delivery:</span>
-                  <span data-testid="text-delivery-cost">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 sm:gap-0 text-blue-600">
+                  <span className="text-sm sm:text-base">Delivery:</span>
+                  <span data-testid="text-delivery-cost" className="text-sm sm:text-base">
                     {formatPrice(getDeliveryCost())}
                   </span>
                 </div>
               )}
               {requiresInstallation && (
-                <div className="flex justify-between items-center text-orange-600">
-                  <span>Installation:</span>
-                  <span data-testid="text-installation-cost">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 sm:gap-0 text-orange-600">
+                  <span className="text-sm sm:text-base">Installation:</span>
+                  <span data-testid="text-installation-cost" className="text-sm sm:text-base">
                     {formatPrice(getInstallationCost())}
                   </span>
                 </div>
               )}
               <Separator />
-              <div className="flex justify-between items-center text-lg font-semibold">
-                <span>Total:</span>
-                <span data-testid="text-total-price">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 sm:gap-0 text-lg font-semibold">
+                <span className="text-base sm:text-lg">Total:</span>
+                <span data-testid="text-total-price" className="text-base sm:text-lg">
                   {formatPrice(getFinalTotal())}
                 </span>
               </div>

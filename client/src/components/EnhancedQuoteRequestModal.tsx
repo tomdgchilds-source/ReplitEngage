@@ -313,7 +313,7 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
           {/* Left Column - Form */}
           <div className="lg:col-span-2">
             <Form {...form}>
@@ -321,7 +321,7 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
                 {/* Contact Method Selection */}
                 <div className="space-y-3">
                   <label className="text-sm font-medium">Select Contact Method *</label>
-                  <div className="flex gap-3">
+                  <div className="flex flex-col sm:flex-row gap-3">
                     <Button
                       type="button"
                       variant={selectedMethod === "email" ? "default" : "outline"}
@@ -529,7 +529,7 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
                   )}
                 />
 
-                <div className="flex gap-3 pt-4">
+                <div className="flex flex-col sm:flex-row gap-3 pt-4">
                   <Button
                     type="submit"
                     disabled={createQuoteRequestMutation.isPending || !selectedMethod}
@@ -553,7 +553,7 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
           </div>
 
           {/* Right Column - Summary */}
-          <div className="space-y-4">
+          <div className="space-y-3 lg:space-y-4">
             {/* User Info */}
             <Card>
               <CardContent className="p-4">
