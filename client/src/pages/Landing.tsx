@@ -271,24 +271,41 @@ export default function Landing() {
       {/* Footer */}
       <footer className="bg-gray-600 text-white py-8">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
               <h3 className="font-bold mb-4 text-yellow-400">A-SAFE Middle East</h3>
               <div className="space-y-2 text-sm">
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4 text-yellow-400" />
                   <div>
-                    <p>Office 220, Dubai South Business Park</p>
-                    <p>Dubai, UAE</p>
+                    <a 
+                      href="https://www.google.com/maps/dir/?api=1&destination=Office+220,+Dubai+South+Business+Park,+Dubai,+UAE"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-yellow-300 transition-colors cursor-pointer"
+                    >
+                      <p>Office 220, Dubai South Business Park</p>
+                      <p>Dubai, UAE</p>
+                    </a>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <Phone className="h-4 w-4 text-yellow-400" />
-                  <p>+971 4884 2422</p>
+                  <a 
+                    href="tel:+97148842422"
+                    className="hover:text-yellow-300 transition-colors cursor-pointer"
+                  >
+                    <p>+971 4884 2422</p>
+                  </a>
                 </div>
                 <div className="flex items-center gap-2">
                   <Mail className="h-4 w-4 text-yellow-400" />
-                  <p>support@asafe.ae</p>
+                  <a 
+                    href="mailto:support@asafe.ae"
+                    className="hover:text-yellow-300 transition-colors cursor-pointer"
+                  >
+                    <p>support@asafe.ae</p>
+                  </a>
                 </div>
                 
                 {/* Google Maps Rating */}
@@ -315,21 +332,28 @@ export default function Landing() {
               </div>
             </div>
             <div>
-              <h4 className="font-semibold mb-4">Products</h4>
-              <ul className="space-y-2 text-sm">
-                <li>Traffic Guardrails</li>
-                <li>Pedestrian Barriers</li>
-                <li>Safety Bollards</li>
-                <li>Column Protection</li>
-              </ul>
-            </div>
-            <div>
               <h4 className="font-semibold mb-4">Industries</h4>
               <ul className="space-y-2 text-sm">
-                <li>Manufacturing</li>
-                <li>Logistics & Warehousing</li>
-                <li>Pharmaceuticals</li>
-                <li>Automotive</li>
+                <li>
+                  <Link href="/industry-case-studies/manufacturing" className="hover:text-yellow-300 transition-colors cursor-pointer">
+                    Manufacturing
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/industry-case-studies/logistics" className="hover:text-yellow-300 transition-colors cursor-pointer">
+                    Logistics & Warehousing
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/industry-case-studies/pharmaceuticals" className="hover:text-yellow-300 transition-colors cursor-pointer">
+                    Pharmaceuticals
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/industry-case-studies/automotive" className="hover:text-yellow-300 transition-colors cursor-pointer">
+                    Automotive
+                  </Link>
+                </li>
               </ul>
             </div>
           </div>

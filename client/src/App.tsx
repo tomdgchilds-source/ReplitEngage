@@ -25,6 +25,7 @@ import CalculationsHistory from "@/pages/CalculationsHistory";
 import { OrderForm } from "@/pages/OrderForm";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import TermsOfService from "@/pages/TermsOfService";
+import IndustryCaseStudies from "@/pages/IndustryCaseStudies";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -38,6 +39,7 @@ function Router() {
           <Route path="/" component={Landing} />
           <Route path="/calculator" component={Calculator} />
           <Route path="/products" component={Products} />
+          <Route path="/industry-case-studies/:industry" component={IndustryCaseStudies} />
           <Route path="/privacy-policy" component={PrivacyPolicy} />
           <Route path="/terms-of-service" component={TermsOfService} />
         </>
