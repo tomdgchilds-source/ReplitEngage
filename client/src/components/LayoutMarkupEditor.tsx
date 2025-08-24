@@ -181,7 +181,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     mutationFn: async (productData: { productName: string; quantity: number }) => {
       return apiRequest("/api/cart", "POST", productData);
     },
-    onSuccess: (newProduct) => {
+    onSuccess: async (response) => {
+      const newProduct = await response.json();
       queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
       setNewProductName("");
       setNewProductQuantity("1");
@@ -484,6 +485,47 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     setIsPdfLoading(false);
   };
 
+  // Corner detection function to count 90-degree corners
+  const detectCorners = (points: { x: number; y: number }[]): number => {
+    if (points.length < 3) return 0;
+    
+    let cornerCount = 0;
+    const angleThreshold = 20; // degrees tolerance for 90-degree detection
+    
+    for (let i = 1; i < points.length - 1; i++) {
+      const prevPoint = points[i - 1];
+      const currentPoint = points[i];
+      const nextPoint = points[i + 1];
+      
+      // Calculate vectors
+      const vec1 = {
+        x: currentPoint.x - prevPoint.x,
+        y: currentPoint.y - prevPoint.y
+      };
+      const vec2 = {
+        x: nextPoint.x - currentPoint.x,
+        y: nextPoint.y - currentPoint.y
+      };
+      
+      // Calculate angle between vectors
+      const dotProduct = vec1.x * vec2.x + vec1.y * vec2.y;
+      const magnitude1 = Math.sqrt(vec1.x * vec1.x + vec1.y * vec1.y);
+      const magnitude2 = Math.sqrt(vec2.x * vec2.x + vec2.y * vec2.y);
+      
+      if (magnitude1 === 0 || magnitude2 === 0) continue;
+      
+      const cosAngle = dotProduct / (magnitude1 * magnitude2);
+      const angle = Math.acos(Math.max(-1, Math.min(1, cosAngle))) * (180 / Math.PI);
+      
+      // Check if angle is approximately 90 degrees
+      if (Math.abs(angle - 90) <= angleThreshold) {
+        cornerCount++;
+      }
+    }
+    
+    return cornerCount;
+  };
+
   const handleSavePathMarkup = () => {
     if (!pendingPath || !selectedCartItem || pendingPath.points.length < 2) {
       toast({
@@ -499,6 +541,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
     const firstPoint = pendingPath.points[0];
     
+    // Detect 90-degree corners
+    const cornerCount = detectCorners(pendingPath.points);
+    
     createMarkupMutation.mutate({
       cartItemId: selectedCartItem,
       productName: cartItem.productName,
@@ -507,6 +552,20 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       pathData: JSON.stringify(pendingPath.points),
       comment: comment.trim() || undefined,
     });
+
+    // Add corner posts to cart if corners detected
+    if (cornerCount > 0) {
+      addProductToCartMutation.mutate({
+        productName: `Corner Posts (${cartItem.productName})`,
+        quantity: cornerCount,
+        notes: `Auto-added for ${cartItem.productName} barriers - ${cornerCount} corners detected`,
+      });
+      
+      toast({
+        title: "Corner Posts Added",
+        description: `${cornerCount} corner posts automatically added to cart`,
+      });
+    }
 
     // Show the markups list briefly after saving
     setIsMarkupsExpanded(true);
