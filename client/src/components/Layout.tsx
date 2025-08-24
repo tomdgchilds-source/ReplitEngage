@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { CurrencySelector } from "@/components/CurrencySelector";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface LayoutProps {
   children: ReactNode;
@@ -75,7 +76,7 @@ export function Layout({ children }: LayoutProps) {
             <a key={item.name} href={item.href} target="_blank" rel="noopener noreferrer">
               <Button
                 variant="ghost"
-                className="w-full justify-start text-black hover:bg-gray-100 hover:text-yellow-400 h-auto py-2 px-3 text-left whitespace-normal"
+                className="w-full justify-start text-foreground hover:bg-muted hover:text-primary h-auto py-2 px-3 text-left whitespace-normal transition-colors"
                 data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
                 onClick={onItemClick}
               >
@@ -91,8 +92,8 @@ export function Layout({ children }: LayoutProps) {
               variant={isActive ? "default" : "ghost"}
               className={`w-full justify-start transition-colors duration-100 h-auto py-2 px-3 text-left whitespace-normal ${
                 isActive 
-                  ? "bg-yellow-400 text-black hover:bg-yellow-500" 
-                  : "text-black hover:bg-gray-100 hover:text-yellow-400"
+                  ? "bg-primary text-primary-foreground hover:bg-primary/90" 
+                  : "text-foreground hover:bg-muted hover:text-primary"
               }`}
               data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
               onClick={onItemClick}
@@ -108,217 +109,148 @@ export function Layout({ children }: LayoutProps) {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-background transition-colors">
         {children}
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background transition-colors">
       {/* Header */}
-      <header className="bg-white text-black shadow-lg fixed top-0 left-0 right-0 z-40">
-
+      <header className="bg-card text-foreground shadow-lg fixed top-0 left-0 right-0 z-40 border-b border-border">
         <div className="container mx-auto px-2 sm:px-4">
           <div className="flex items-center justify-between h-16 w-full">
             {/* Logo and Menu - Left Section */}
             <div className="flex items-center flex-shrink-0 min-w-0">
+              {/* Mobile Menu Trigger */}
               <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                 <SheetTrigger asChild>
-                  <Button 
-                    variant="ghost" 
-                    className="p-0 hover:bg-transparent flex items-center space-x-2 sm:space-x-4"
-                    data-testid="logo-menu-trigger"
-                  >
-                    <img 
-                      src="/asafe-logo.jpeg" 
-                      alt="A-SAFE Logo - Click to open menu" 
-                      className="h-6 sm:h-9 md:h-10 w-auto cursor-pointer hover:opacity-80 transition-opacity flex-shrink-0"
-                    />
+                  <Button variant="ghost" size="sm" className="md:hidden mr-2" data-testid="mobile-menu-trigger">
+                    <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="bg-white text-black w-80 max-w-[85vw]">
-                  <div className="flex flex-col space-y-1 mt-4">
-                    <div className="flex items-center justify-center mb-4 pb-3 border-b border-gray-200">
-                      <img 
-                        src="/asafe-logo.jpeg" 
-                        alt="A-SAFE Logo" 
-                        className="h-10 w-auto"
-                      />
+                <SheetContent side="left" className="w-80 p-0">
+                  <div className="flex flex-col h-full">
+                    {/* Header */}
+                    <div className="p-6 border-b border-border">
+                      <h2 className="text-lg font-semibold text-foreground">Navigation</h2>
                     </div>
-                    <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 space-y-1 max-h-[calc(100vh-8rem)]">
-                      <NavItems onItemClick={() => setIsSheetOpen(false)} />
+                    
+                    {/* Navigation Items */}
+                    <nav className="flex-1 p-6">
+                      <div className="space-y-1">
+                        <NavItems onItemClick={() => setIsSheetOpen(false)} />
+                      </div>
+                    </nav>
+                    
+                    {/* Footer with Logout */}
+                    <div className="border-t border-border p-6">
+                      <Button 
+                        variant="outline" 
+                        onClick={() => {
+                          handleLogout();
+                          setIsSheetOpen(false);
+                        }}
+                        className="w-full"
+                        data-testid="mobile-logout"
+                      >
+                        <LogOut className="mr-2 h-4 w-4" />
+                        Logout
+                      </Button>
                     </div>
                   </div>
                 </SheetContent>
               </Sheet>
+
+              {/* A-SAFE Logo */}
+              <Link href="/" className="flex items-center space-x-2 text-foreground hover:text-primary transition-colors" data-testid="logo">
+                <Shield className="h-6 w-6 text-primary" />
+                <span className="font-bold text-lg xs:block hidden">A-SAFE ENGAGE</span>
+                <span className="font-bold text-base xs:hidden block">A-SAFE</span>
+              </Link>
             </div>
 
-            {/* Center Section - ENGAGE Title (hidden on mobile) */}
-            <div className="hidden sm:flex justify-center flex-1">
-              <h1 className="text-lg sm:text-2xl md:text-3xl font-bold text-gray-600" data-testid="brand-title-center">ENGAGE</h1>
+            {/* Center Section - Currency Selector & Theme Toggle for desktop */}
+            <div className="hidden md:flex items-center justify-center space-x-4">
+              <CurrencySelector />
+              <ThemeToggle />
             </div>
 
-            {/* Mobile ENGAGE Title - Show only on small screens with proper centering */}
-            <div className="flex justify-center sm:hidden flex-1 mx-2">
-              <h1 className="text-base font-bold text-gray-600" data-testid="brand-title-mobile">ENGAGE</h1>
-            </div>
-
-            {/* Right Section - User Menu */}
-            <div className="flex items-center space-x-1 sm:space-x-4 flex-shrink-0">
-              {/* Cart Icon with Badge */}
-              <Link href="/cart">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="relative text-black hover:text-yellow-400 px-1 sm:px-2 py-1 sm:py-2 flex items-center"
-                  data-testid="cart-icon-button"
-                >
-                  <ShoppingCart className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
+            {/* Right Section - User Info & Cart */}
+            <div className="flex items-center space-x-3 flex-shrink-0">
+              {/* Cart Icon with Badge - Mobile */}
+              <Link href="/cart" className="md:hidden relative">
+                <Button variant="ghost" size="sm" className="relative hover:bg-muted hover:text-primary" data-testid="mobile-cart">
+                  <ShoppingCart className="h-5 w-5" />
                   {cartItemCount > 0 && (
                     <Badge 
-                      className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs bg-yellow-400 text-black hover:bg-yellow-500 border-2 border-white"
-                      data-testid="cart-badge"
+                      variant="secondary" 
+                      className="absolute -top-2 -right-2 bg-primary text-primary-foreground border-0 min-w-[1.25rem] h-5 flex items-center justify-center p-0 text-xs font-bold"
                     >
-                      {cartItemCount > 99 ? '99+' : cartItemCount}
+                      {cartItemCount}
                     </Badge>
                   )}
                 </Button>
               </Link>
 
-              {/* Currency Selector */}
-              <div className="z-30">
+              {/* User Welcome & Settings - Desktop */}
+              <div className="hidden md:flex items-center space-x-4">
+                <span className="text-sm text-foreground font-medium" data-testid="user-welcome">
+                  Welcome, {(user as any)?.name || (user as any)?.email?.split('@')[0] || 'User'}
+                </span>
+                
+                {/* Cart Icon with Badge - Desktop */}
+                <Link href="/cart" className="relative">
+                  <Button variant="ghost" size="sm" className="relative hover:bg-muted hover:text-primary" data-testid="desktop-cart">
+                    <ShoppingCart className="h-5 w-5" />
+                    {cartItemCount > 0 && (
+                      <Badge 
+                        variant="secondary" 
+                        className="absolute -top-2 -right-2 bg-primary text-primary-foreground border-0 min-w-[1.25rem] h-5 flex items-center justify-center p-0 text-xs font-bold"
+                      >
+                        {cartItemCount}
+                      </Badge>
+                    )}
+                  </Button>
+                </Link>
+
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={handleLogout}
+                  data-testid="desktop-logout"
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Logout
+                </Button>
+              </div>
+
+              {/* Mobile Currency Selector & Theme Toggle */}
+              <div className="md:hidden flex items-center space-x-2">
+                <ThemeToggle />
                 <CurrencySelector />
               </div>
-
-              {/* User Info - responsive display */}
-              <div className="hidden md:flex items-center space-x-2 px-1 sm:px-2">
-                <User className="h-4 w-4" />
-                <span className="text-sm whitespace-nowrap font-medium" data-testid="user-name">
-                  {(user as any)?.firstName} {(user as any)?.lastName}
-                </span>
-              </div>
-
-              {/* User icon for smaller screens */}
-              <div className="flex md:hidden items-center px-0.5">
-                <User className="h-3 w-3 text-gray-600" />
-              </div>
-
-              {/* Logout Button - responsive */}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleLogout}
-                className="text-black hover:text-yellow-400 px-0.5 sm:px-2 py-1 sm:py-2 flex items-center"
-                data-testid="logout-button"
-              >
-                <LogOut className="h-3 w-3 sm:h-4 sm:w-4 flex-shrink-0" />
-                <span className="hidden lg:inline ml-1">Logout</span>
-              </Button>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 pt-16">
-        {children}
-      </main>
+      {/* Navigation Sidebar - Desktop */}
+      <div className="hidden md:block fixed left-0 top-16 bottom-0 w-64 bg-card shadow-lg border-r border-border z-30 overflow-y-auto">
+        <nav className="p-4">
+          <div className="space-y-1">
+            <NavItems />
+          </div>
+        </nav>
+      </div>
 
-      {/* Footer */}
-      <footer className="bg-gray-600 text-white py-8">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div>
-              <h3 className="font-bold mb-4 text-yellow-400">A-SAFE ENGAGE</h3>
-              <p className="text-sm text-gray-300">
-                Pioneering workplace safety around the world with industry-leading polymer safety solutions.
-              </p>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Quick Links</h4>
-              <ul className="space-y-2 text-sm">
-                {navigation.map((item) => (
-                  <li key={item.name}>
-                    <Link href={item.href}>
-                      <Button
-                        variant="ghost"
-                        className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal"
-                      >
-                        {item.name}
-                      </Button>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Support</h4>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <Link href="/resources">
-                    <Button variant="ghost" className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal">
-                      Installation Guides
-                    </Button>
-                  </Link>
-                </li>
-                <li>
-                  <Button 
-                    asChild
-                    variant="ghost" 
-                    className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal"
-                  >
-                    <a 
-                      href="https://wa.me/971503881285?text=Hello%20A-SAFE%20team%2C%0A%0AI%20need%20technical%20support%20regarding%20A-SAFE%20products.%20Could%20you%20please%20assist%20me%20with%20the%20following%3A%0A%0A-%20Product%20installation%20guidance%0A-%20Technical%20specifications%0A-%20Troubleshooting%20assistance%0A%0AThank%20you%20for%20your%20support."
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Technical Support
-                    </a>
-                  </Button>
-                </li>
-                <li>
-                  <Button 
-                    asChild
-                    variant="ghost" 
-                    className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal"
-                  >
-                    <a 
-                      href="https://wa.me/971503881285?text=Hello%20A-SAFE%20team%2C%0A%0AI%20am%20interested%20in%20training%20opportunities%20for%20A-SAFE%20products.%20Please%20provide%20information%20about%3A%0A%0A-%20Product%20installation%20training%0A-%20Safety%20training%20programs%0A-%20Certification%20courses%0A-%20On-site%20training%20options%0A%0AThank%20you%20for%20your%20assistance."
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Training
-                    </a>
-                  </Button>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4 className="font-semibold mb-4">Legal</h4>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <Link href="/privacy-policy">
-                    <Button variant="ghost" className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal">
-                      Privacy Policy
-                    </Button>
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/terms-of-service">
-                    <Button variant="ghost" className="text-gray-300 hover:text-yellow-400 p-0 h-auto font-normal">
-                      Terms of Service
-                    </Button>
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="border-t border-gray-500 mt-8 pt-8 text-center text-sm text-gray-300">
-            <p>&copy; 2025 A-SAFE Middle East. All rights reserved. | Pioneering Workplace Safety</p>
-          </div>
+      {/* Main Content Area */}
+      <main className="md:ml-64 pt-16 min-h-screen bg-background transition-colors">
+        <div className="p-4">
+          {children}
         </div>
-      </footer>
+      </main>
     </div>
   );
 }
