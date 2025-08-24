@@ -7,7 +7,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator, Gift, Calendar, Star, Building, AlertCircle, CheckCircle2, Check, X, Search, Headphones, GraduationCap, ShieldCheck, Clock, DollarSign, Info, FileText, ExternalLink } from "lucide-react";
+import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator, Gift, Calendar, Star, Building, AlertCircle, CheckCircle2, Check, X, Search, Headphones, GraduationCap, ShieldCheck, Clock, DollarSign, Info, FileText, ExternalLink, ChevronDown, ChevronUp } from "lucide-react";
+import { useAutoMinimize } from "@/hooks/useAutoMinimize";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
@@ -68,6 +69,11 @@ export function Cart({ className }: CartProps) {
   const [selectedDiscountType, setSelectedDiscountType] = useState<string>("");
   const [summerOfferApplied, setSummerOfferApplied] = useState(false);
   const [editingQuantity, setEditingQuantity] = useState<{[key: string]: string}>({});
+  
+  // Auto-minimize hooks for different sections
+  const cartItemsSection = useAutoMinimize(true);
+  const serviceCareSection = useAutoMinimize(true);
+  const costBreakdownSection = useAutoMinimize(true);
   const [company, setCompany] = useState<string>(() => {
     return localStorage.getItem('projectCompany') || '';
   });
@@ -382,7 +388,7 @@ export function Cart({ className }: CartProps) {
   return (
     <>
     <Card className={className} data-testid="cart-component">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+      <CardHeader ref={cartItemsSection.cardRef} className="flex flex-row items-center justify-between space-y-0 pb-4">
         <CardTitle className="flex items-center gap-2">
           <ShoppingCart className="h-5 w-5" />
           <div className="flex flex-col">
@@ -390,19 +396,39 @@ export function Cart({ className }: CartProps) {
             <span className="text-sm text-gray-600 font-normal">({cartItems.length} items)</span>
           </div>
         </CardTitle>
-        {cartItems.length > 0 && (
+        <div className="flex items-center gap-2">
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
-            onClick={() => clearCartMutation.mutate()}
-            disabled={clearCartMutation.isPending}
-            data-testid="button-clear-cart"
+            onClick={cartItemsSection.toggleExpanded}
+            className="h-8 w-8 p-0"
+            data-testid="button-toggle-cart-items"
           >
-            Clear All
+            {cartItemsSection.isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </Button>
-        )}
+          {cartItems.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => clearCartMutation.mutate()}
+              disabled={clearCartMutation.isPending}
+              data-testid="button-clear-cart"
+            >
+              Clear All
+            </Button>
+          )}
+        </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      
+      {!cartItemsSection.isExpanded && cartItems.length > 0 && (
+        <div className="px-6 pb-4">
+          <p className="text-sm text-gray-600">
+            Total: {formatPrice(cartItems.reduce((sum, item) => sum + item.totalPrice, 0))}
+          </p>
+        </div>
+      )}
+      {cartItemsSection.isExpanded && (
+        <CardContent className="space-y-4">
         {/* Project Name Field - Always visible when there are items */}
         {cartItems.length > 0 && (
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-3">
@@ -766,24 +792,44 @@ export function Cart({ className }: CartProps) {
             <Separator />
 
             {/* Service Care Package Selection - Horizontal Layout */}
-            <div className="bg-white border rounded-lg p-4">
+            <div ref={serviceCareSection.cardRef} className="bg-white border rounded-lg p-4">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-semibold text-gray-800 flex items-center gap-2">
                   <Shield className="h-5 w-5 text-blue-600" />
                   Service Care Package
                 </h3>
-                <Button 
-                  variant="ghost" 
-                  size="sm"
-                  onClick={() => setServiceCareModalOpen(true)}
-                  className="text-blue-600 hover:bg-blue-50"
-                  data-testid="button-view-service-details"
-                >
-                  <Settings className="h-4 w-4 mr-1" />
-                  View Details
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={serviceCareSection.toggleExpanded}
+                    className="h-8 w-8 p-0"
+                    data-testid="button-toggle-service-care"
+                  >
+                    {serviceCareSection.isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    onClick={() => setServiceCareModalOpen(true)}
+                    className="text-blue-600 hover:bg-blue-50"
+                    data-testid="button-view-service-details"
+                  >
+                    <Settings className="h-4 w-4 mr-1" />
+                    View Details
+                  </Button>
+                </div>
               </div>
               
+              {!serviceCareSection.isExpanded && (
+                <p className="text-sm text-gray-600">
+                  Selected: {userServiceSelection ? 
+                    serviceOptions.find(opt => opt.id === userServiceSelection.serviceOptionId)?.title || 'Essential Care'
+                    : 'Essential Care'}
+                </p>
+              )}
+              
+              {serviceCareSection.isExpanded && (
               <TooltipProvider>
                 <div className="grid grid-cols-3 gap-3">
                   {serviceOptions
@@ -1110,12 +1156,48 @@ export function Cart({ className }: CartProps) {
                   </div>
                 </div>
               </div>
+              )}
             </div>
 
             {/* Cost Breakdown */}
-            <div className="bg-white border rounded-lg p-4">
-              <h3 className="font-semibold text-gray-800 mb-3">Cost Breakdown</h3>
-              <div className="space-y-2 text-sm">
+            <div ref={costBreakdownSection.cardRef} className="bg-white border rounded-lg p-4">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-semibold text-gray-800">Cost Breakdown</h3>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={costBreakdownSection.toggleExpanded}
+                  className="h-8 w-8 p-0"
+                  data-testid="button-toggle-cost-breakdown"
+                >
+                  {costBreakdownSection.isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                </Button>
+              </div>
+              
+              {!costBreakdownSection.isExpanded && (
+                <p className="text-sm text-gray-600">
+                  Subtotal: {formatPrice((() => {
+                    const productTotal = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
+                    const deliveryTotal = cartItems
+                      .filter(item => item.requiresDelivery)
+                      .reduce((sum, item) => sum + (item.totalPrice * 0.096271916), 0);
+                    const installationTotal = cartItems
+                      .filter(item => item.requiresInstallation)
+                      .reduce((sum, item) => sum + (item.totalPrice * 0.235679237), 0);
+                    let servicePackageCost = 0;
+                    if (userServiceSelection?.serviceOptionId) {
+                      const selectedOption = serviceOptions.find(opt => opt.id === userServiceSelection.serviceOptionId);
+                      if (selectedOption && selectedOption.priceAED) {
+                        servicePackageCost = selectedOption.priceAED;
+                      }
+                    }
+                    return productTotal + deliveryTotal + installationTotal + servicePackageCost;
+                  })())}
+                </p>
+              )}
+              
+              {costBreakdownSection.isExpanded && (
+                <div className="space-y-2 text-sm">
                 {(() => {
                   const productTotal = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
                   const deliveryTotal = cartItems
@@ -1201,7 +1283,8 @@ export function Cart({ className }: CartProps) {
                     </>
                   );
                 })()}
-              </div>
+                </div>
+              )}
             </div>
 
             <div className="bg-gray-50 rounded-lg p-4 sm:p-6">
@@ -1304,7 +1387,8 @@ export function Cart({ className }: CartProps) {
             </div>
           </div>
         )}
-      </CardContent>
+        </CardContent>
+      )}
     </Card>
     
     {/* Quote Request Modal */}

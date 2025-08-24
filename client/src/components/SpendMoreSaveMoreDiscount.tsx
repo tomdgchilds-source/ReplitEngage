@@ -1,10 +1,11 @@
-import React, { useState, useCallback, useEffect, useRef } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Percent, DollarSign, TrendingUp, ChevronDown, ChevronUp } from "lucide-react";
+import { useAutoMinimize } from "@/hooks/useAutoMinimize";
 
 interface SpendMoreSaveMoreDiscountProps {
   cartItems: any[];
@@ -15,8 +16,7 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
   const [dragPosition, setDragPosition] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [showPercentage, setShowPercentage] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
+  const { isExpanded, toggleExpanded, cardRef } = useAutoMinimize(false);
 
   // Get currency rates for conversion
   const { data: rates = {} } = useQuery<{ [key: string]: number }>({
@@ -177,31 +177,6 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
   const activeDiscountPercent = isDragging ? draggedDiscountPercent : currentDiscountPercent;
   const activeSavings = calculateSavings(activeContractValue, activeDiscountPercent);
 
-  // Auto-minimize on scroll
-  useEffect(() => {
-    const handleScroll = () => {
-      if (isExpanded && cardRef.current) {
-        const rect = cardRef.current.getBoundingClientRect();
-        const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
-        
-        // Only minimize when the ENTIRE card is completely out of view
-        const isCompletelyAboveViewport = rect.bottom < 0;
-        const isCompletelyBelowViewport = rect.top > viewportHeight;
-        const isCompletelyOutOfView = isCompletelyAboveViewport || isCompletelyBelowViewport;
-        
-        // If entire card is out of view, minimize it
-        if (isCompletelyOutOfView) {
-          setIsExpanded(false);
-        }
-      }
-    };
-
-    if (isExpanded) {
-      window.addEventListener('scroll', handleScroll, { passive: true });
-      return () => window.removeEventListener('scroll', handleScroll);
-    }
-  }, [isExpanded]);
-
   return (
     <Card ref={cardRef} className="w-full">
       <CardHeader>
@@ -213,7 +188,7 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setIsExpanded(!isExpanded)}
+            onClick={toggleExpanded}
             className="h-8 w-8 p-0"
             data-testid="button-toggle-savings-slider"
           >
