@@ -938,31 +938,31 @@ export function Cart({ className }: CartProps) {
                   <table className="w-full text-xs border-collapse">
                     <thead>
                       <tr className="border-b bg-gray-50">
-                        <th className="text-left py-3 px-3 font-medium text-gray-700 w-2/5">
-                          <div className="flex items-center gap-2">
-                            <Settings className="h-4 w-4" />
-                            Features
+                        <th className="text-left py-2 px-2 font-medium text-gray-700 w-2/5">
+                          <div className="flex items-center gap-1">
+                            <Settings className="h-3 w-3" />
+                            <span className="text-xs">Features</span>
                           </div>
                         </th>
-                        <th className="text-center py-3 px-2 font-medium text-green-700 w-1/5">
-                          <div className="flex flex-col items-center gap-1">
-                            <div className="w-5 h-5 rounded-full border-2 border-green-500 flex items-center justify-center">
+                        <th className="text-center py-2 px-1 font-medium text-green-700 w-1/5">
+                          <div className="flex flex-col items-center gap-0.5">
+                            <div className="w-4 h-4 rounded-full border-2 border-green-500 flex items-center justify-center">
                               <span className="text-xs font-bold">0</span>
                             </div>
                             <span className="text-xs">Essential</span>
                           </div>
                         </th>
-                        <th className="text-center py-3 px-2 font-medium text-yellow-600 w-1/5">
-                          <div className="flex flex-col items-center gap-1">
-                            <div className="w-5 h-5 rounded-full bg-yellow-400 flex items-center justify-center">
+                        <th className="text-center py-2 px-1 font-medium text-yellow-600 w-1/5">
+                          <div className="flex flex-col items-center gap-0.5">
+                            <div className="w-4 h-4 rounded-full bg-yellow-400 flex items-center justify-center">
                               <span className="text-xs">😊</span>
                             </div>
                             <span className="text-xs">Enhanced</span>
                           </div>
                         </th>
-                        <th className="text-center py-3 px-2 font-medium text-purple-700 w-1/5">
-                          <div className="flex flex-col items-center gap-1">
-                            <div className="w-5 h-5 rounded-full bg-purple-400 flex items-center justify-center">
+                        <th className="text-center py-2 px-1 font-medium text-purple-700 w-1/5">
+                          <div className="flex flex-col items-center gap-0.5">
+                            <div className="w-4 h-4 rounded-full bg-purple-400 flex items-center justify-center">
                               <Star className="h-3 w-3 text-white" />
                             </div>
                             <span className="text-xs">Elite</span>
@@ -972,122 +972,122 @@ export function Cart({ className }: CartProps) {
                     </thead>
                     <tbody className="divide-y divide-gray-100">
                       <tr className="hover:bg-gray-25">
-                        <td className="py-3 px-3 text-left">
-                          <div className="flex items-center gap-2">
-                            <Check className="h-4 w-4 text-green-600" />
-                            <span className="text-sm">Basic Inspection</span>
+                        <td className="py-2 px-2 text-left">
+                          <div className="flex items-center gap-1">
+                            <Check className="h-3 w-3 text-green-600" />
+                            <span className="text-xs">Basic Inspection</span>
                           </div>
                         </td>
-                        <td className="py-3 px-2 text-center">
-                          <Check className="h-4 w-4 text-green-600 mx-auto" />
+                        <td className="py-2 px-1 text-center">
+                          <Check className="h-3 w-3 text-green-600 mx-auto" />
                         </td>
-                        <td className="py-3 px-2 text-center">
-                          <Check className="h-4 w-4 text-green-600 mx-auto" />
+                        <td className="py-2 px-1 text-center">
+                          <Check className="h-3 w-3 text-green-600 mx-auto" />
                         </td>
-                        <td className="py-3 px-2 text-center">
-                          <Check className="h-4 w-4 text-green-600 mx-auto" />
+                        <td className="py-2 px-1 text-center">
+                          <Check className="h-3 w-3 text-green-600 mx-auto" />
                         </td>
                       </tr>
                       <tr className="hover:bg-gray-25">
-                        <td className="py-3 px-3 text-left">
-                          <div className="flex items-center gap-2">
-                            <Headphones className="h-4 w-4 text-gray-600" />
-                            <span className="text-sm">Technical Support</span>
+                        <td className="py-2 px-2 text-left">
+                          <div className="flex items-center gap-1">
+                            <Headphones className="h-3 w-3 text-gray-600" />
+                            <span className="text-xs">Technical Support</span>
                           </div>
                         </td>
-                        <td className="py-3 px-2 text-center">
+                        <td className="py-2 px-1 text-center">
                           <span className="text-xs text-gray-600">Standard</span>
                         </td>
-                        <td className="py-3 px-2 text-center">
+                        <td className="py-2 px-1 text-center">
                           <span className="text-xs text-yellow-600 font-medium">Priority</span>
                         </td>
-                        <td className="py-3 px-2 text-center">
+                        <td className="py-2 px-1 text-center">
                           <span className="text-xs text-purple-600 font-medium">24/7 Premium</span>
                         </td>
                       </tr>
                       <tr className="hover:bg-gray-25">
-                        <td className="py-3 px-3 text-left">
-                          <div className="flex items-center gap-2">
-                            <GraduationCap className="h-4 w-4 text-gray-600" />
-                            <span className="text-sm">Staff Training</span>
+                        <td className="py-2 px-2 text-left">
+                          <div className="flex items-center gap-1">
+                            <GraduationCap className="h-3 w-3 text-gray-600" />
+                            <span className="text-xs">Staff Training</span>
                           </div>
                         </td>
-                        <td className="py-3 px-2 text-center">
-                          <X className="h-4 w-4 text-gray-400 mx-auto" />
+                        <td className="py-2 px-1 text-center">
+                          <X className="h-3 w-3 text-gray-400 mx-auto" />
                         </td>
-                        <td className="py-3 px-2 text-center">
+                        <td className="py-2 px-1 text-center">
                           <span className="text-xs text-yellow-600 font-medium">Basic</span>
                         </td>
-                        <td className="py-3 px-2 text-center">
+                        <td className="py-2 px-1 text-center">
                           <span className="text-xs text-purple-600 font-medium">Advanced</span>
                         </td>
                       </tr>
                       <tr className="hover:bg-gray-25">
-                        <td className="py-3 px-3 text-left">
-                          <div className="flex items-center gap-2">
-                            <Wrench className="h-4 w-4 text-gray-600" />
-                            <span className="text-sm">Maintenance Visits</span>
+                        <td className="py-2 px-2 text-left">
+                          <div className="flex items-center gap-1">
+                            <Wrench className="h-3 w-3 text-gray-600" />
+                            <span className="text-xs">Maintenance Visits</span>
                           </div>
                         </td>
-                        <td className="py-3 px-2 text-center">
-                          <X className="h-4 w-4 text-gray-400 mx-auto" />
+                        <td className="py-2 px-1 text-center">
+                          <X className="h-3 w-3 text-gray-400 mx-auto" />
                         </td>
-                        <td className="py-3 px-2 text-center">
+                        <td className="py-2 px-1 text-center">
                           <span className="text-xs text-yellow-600 font-medium">2 per year</span>
                         </td>
-                        <td className="py-3 px-2 text-center">
+                        <td className="py-2 px-1 text-center">
                           <span className="text-xs text-purple-600 font-medium">4 per year</span>
                         </td>
                       </tr>
                       <tr className="hover:bg-gray-25">
-                        <td className="py-3 px-3 text-left">
-                          <div className="flex items-center gap-2">
-                            <ShieldCheck className="h-4 w-4 text-gray-600" />
-                            <span className="text-sm">Extended Warranty</span>
+                        <td className="py-2 px-2 text-left">
+                          <div className="flex items-center gap-1">
+                            <ShieldCheck className="h-3 w-3 text-gray-600" />
+                            <span className="text-xs">Extended Warranty</span>
                           </div>
                         </td>
-                        <td className="py-3 px-2 text-center">
-                          <X className="h-4 w-4 text-gray-400 mx-auto" />
+                        <td className="py-2 px-1 text-center">
+                          <X className="h-3 w-3 text-gray-400 mx-auto" />
                         </td>
-                        <td className="py-3 px-2 text-center">
+                        <td className="py-2 px-1 text-center">
                           <span className="text-xs text-yellow-600 font-medium">+1 Year</span>
                         </td>
-                        <td className="py-3 px-2 text-center">
+                        <td className="py-2 px-1 text-center">
                           <span className="text-xs text-purple-600 font-medium">+2 Years</span>
                         </td>
                       </tr>
                       <tr className="hover:bg-gray-25">
-                        <td className="py-3 px-3 text-left">
-                          <div className="flex items-center gap-2">
-                            <Clock className="h-4 w-4 text-gray-600" />
-                            <span className="text-sm">Response Time</span>
+                        <td className="py-2 px-2 text-left">
+                          <div className="flex items-center gap-1">
+                            <Clock className="h-3 w-3 text-gray-600" />
+                            <span className="text-xs">Response Time</span>
                           </div>
                         </td>
-                        <td className="py-3 px-2 text-center">
+                        <td className="py-2 px-1 text-center">
                           <span className="text-xs text-gray-600">Standard</span>
                         </td>
-                        <td className="py-3 px-2 text-center">
+                        <td className="py-2 px-1 text-center">
                           <span className="text-xs text-yellow-600 font-medium">Fast</span>
                         </td>
-                        <td className="py-3 px-2 text-center">
+                        <td className="py-2 px-1 text-center">
                           <span className="text-xs text-purple-600 font-medium">48h</span>
                         </td>
                       </tr>
                       <tr className="bg-gray-50 border-t-2">
-                        <td className="py-3 px-3 text-left">
-                          <div className="flex items-center gap-2">
-                            <DollarSign className="h-4 w-4 text-gray-800" />
-                            <span className="text-sm font-medium">Cost</span>
+                        <td className="py-2 px-2 text-left">
+                          <div className="flex items-center gap-1">
+                            <DollarSign className="h-3 w-3 text-gray-800" />
+                            <span className="text-xs font-medium">Cost</span>
                           </div>
                         </td>
-                        <td className="py-3 px-2 text-center">
-                          <Badge className="bg-green-100 text-green-800 text-xs px-2 py-1">Free</Badge>
+                        <td className="py-2 px-1 text-center">
+                          <Badge className="bg-green-100 text-green-800 text-xs px-1.5 py-0.5">Free</Badge>
                         </td>
-                        <td className="py-3 px-2 text-center">
-                          <Badge className="bg-yellow-100 text-yellow-800 text-xs px-2 py-1">5%</Badge>
+                        <td className="py-2 px-1 text-center">
+                          <Badge className="bg-yellow-100 text-yellow-800 text-xs px-1.5 py-0.5">5%</Badge>
                         </td>
-                        <td className="py-3 px-2 text-center">
-                          <Badge className="bg-purple-100 text-purple-800 text-xs px-2 py-1">10%</Badge>
+                        <td className="py-2 px-1 text-center">
+                          <Badge className="bg-purple-100 text-purple-800 text-xs px-1.5 py-0.5">10%</Badge>
                         </td>
                       </tr>
                     </tbody>
