@@ -91,6 +91,12 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     product.name.toLowerCase().includes("column protector");
   
   const isFlexiShieldColumnGuard = product.name.toLowerCase().includes("flexishield column guard");
+  
+  const isBollard = product.category === "bollards";
+  const isRackEndBarrier = product.name.toLowerCase().includes("rack end barrier");
+  const isHeightRestrictor = product.name.toLowerCase().includes("height restrictor");
+  const isTrafficBarrier = product.category === "traffic-barriers" && !product.name.toLowerCase().includes("gate");
+  const isVehicleStop = product.category === "vehicle-stops";
 
   // Helper functions for cost calculations
   const getDeliveryCost = () => {
@@ -108,13 +114,81 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     return pricingData.totalPrice + getDeliveryCost() + getInstallationCost();
   };
 
-  // Determine pricing type based on product category
-  // Traffic and pedestrian barriers use linear meter pricing
-  // Warehouse protection products (bollards, rack guards) use single-item pricing
-  const isLinearMeter = ["traffic-barriers", "pedestrian-barriers"].includes(product.category);
-  const step = isLinearMeter ? 0.2 : 1;
-  const minQuantity = isLinearMeter ? 0.8 : 1;
-  const unit = isLinearMeter ? "meters" : "items";
+  // Determine pricing type and quantity rules based on product category
+  const getProductConfig = () => {
+    if (isBollard) {
+      return {
+        isLinearMeter: false,
+        step: 1,
+        minQuantity: 1,
+        maxQuantity: 50, // Reasonable limit for bollards
+        unit: "units",
+        quantityLabel: "Quantity (Individual Units)"
+      };
+    }
+    
+    if (isRackEndBarrier) {
+      return {
+        isLinearMeter: false,
+        step: 1,
+        minQuantity: 1,
+        maxQuantity: 100, // Higher quantities for racking projects
+        unit: "sets",
+        quantityLabel: "Quantity (Sets)"
+      };
+    }
+    
+    if (isHeightRestrictor) {
+      return {
+        isLinearMeter: false,
+        step: 1,
+        minQuantity: 1,
+        maxQuantity: 20,
+        unit: "units",
+        quantityLabel: "Quantity (Units)"
+      };
+    }
+    
+    if (isTrafficBarrier) {
+      return {
+        isLinearMeter: true,
+        step: 0.1, // 100mm increments
+        minQuantity: 0.5, // Minimum 500mm
+        maxQuantity: 50,
+        unit: "meters",
+        quantityLabel: "Length (Meters, to nearest 100mm)"
+      };
+    }
+    
+    if (isVehicleStop) {
+      return {
+        isLinearMeter: false,
+        step: 1,
+        minQuantity: 1,
+        maxQuantity: 20,
+        unit: "units",
+        quantityLabel: "Quantity (Units)"
+      };
+    }
+    
+    // Default for other products
+    return {
+      isLinearMeter: false,
+      step: 1,
+      minQuantity: 1,
+      maxQuantity: 100,
+      unit: "items",
+      quantityLabel: "Quantity"
+    };
+  };
+
+  const config = getProductConfig();
+  const isLinearMeter = config.isLinearMeter;
+  const step = config.step;
+  const minQuantity = config.minQuantity;
+  const maxQuantity = config.maxQuantity;
+  const unit = config.unit;
+  const quantityLabel = config.quantityLabel;
 
   // Get available variants from product specifications
   const getAvailableVariants = () => {
@@ -122,7 +196,9 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       const specs = typeof product.specifications === 'string' 
         ? JSON.parse(product.specifications) 
         : product.specifications || {};
-      return specs.availableVariants || [];
+      
+      // Use the variants array from the new product structure
+      return specs.variants || specs.availableVariants || [];
     } catch (e) {
       return [];
     }
@@ -130,6 +206,71 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
 
   const availableVariants = getAvailableVariants();
   const hasVariants = availableVariants.length > 0;
+
+  // Get processed variants for specific product types
+  const getProcessedVariants = () => {
+    if (!hasVariants) return [];
+    
+    if (isBollard) {
+      // Group bollards by height, show color options
+      const heightGroups = availableVariants.reduce((groups: any, variant: any) => {
+        const height = variant.height || 'Unknown';
+        if (!groups[height]) {
+          groups[height] = [];
+        }
+        groups[height].push(variant);
+        return groups;
+      }, {});
+      
+      return Object.entries(heightGroups).map(([height, variants]: [string, any]) => ({
+        id: `height-${height}`,
+        label: `${height}mm Height`,
+        variants: variants,
+        type: 'height'
+      }));
+    }
+    
+    if (isRackEndBarrier) {
+      // Show common racking lengths prominently
+      const commonLengths = ['2500', '1100', '900', '600'];
+      const lengthGroups = availableVariants.reduce((groups: any, variant: any) => {
+        const length = variant.length || variant.variant?.replace(/[^\d]/g, '') || 'Other';
+        if (!groups[length]) {
+          groups[length] = [];
+        }
+        groups[length].push(variant);
+        return groups;
+      }, {});
+      
+      // Sort by common lengths first, then others
+      const sortedLengths = Object.keys(lengthGroups).sort((a, b) => {
+        const aIndex = commonLengths.indexOf(a);
+        const bIndex = commonLengths.indexOf(b);
+        if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
+        if (aIndex !== -1) return -1;
+        if (bIndex !== -1) return 1;
+        return parseInt(a) - parseInt(b);
+      });
+      
+      return sortedLengths.map(length => ({
+        id: `length-${length}`,
+        label: length === 'Other' ? 'Other Length' : `${length}mm Length`,
+        variants: lengthGroups[length],
+        type: 'length',
+        isCommon: commonLengths.includes(length)
+      }));
+    }
+    
+    // Default variant processing for other products
+    return availableVariants.map((variant: any, index: number) => ({
+      id: variant.id || variant.itemId || `variant-${index}`,
+      label: variant.variant || variant.name || `Option ${index + 1}`,
+      variants: [variant],
+      type: 'default'
+    }));
+  };
+
+  const processedVariants = getProcessedVariants();
 
   const calculatePriceMutation = useMutation({
     mutationFn: async (qty: number): Promise<PricingData> => {
@@ -247,7 +388,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   });
 
   const updateQuantity = (newQuantity: number) => {
-    if (newQuantity < minQuantity) return;
+    if (newQuantity < minQuantity || newQuantity > maxQuantity) return;
     
     // Round to nearest step increment for linear meters
     if (isLinearMeter) {
@@ -431,59 +572,141 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
             </div>
           )}
 
-          {/* Variant Selection */}
+          {/* Product-Specific Variant Selection */}
           {hasVariants && (
             <div className="space-y-3 border border-yellow-200 bg-yellow-50 p-4 rounded-lg">
               <div className="flex items-center gap-2">
                 <Ruler className="h-4 w-4 text-yellow-600" />
-                <Label className="text-base font-medium text-yellow-800">Size Selection</Label>
+                <Label className="text-base font-medium text-yellow-800">
+                  {isBollard && "Height & Color Selection"}
+                  {isRackEndBarrier && "Length Selection"}
+                  {isHeightRestrictor && "Size Selection"}
+                  {!isBollard && !isRackEndBarrier && !isHeightRestrictor && "Size Selection"}
+                </Label>
               </div>
               
-              <div className="space-y-2">
-                <Label htmlFor="variant-select">Choose Size/Variant</Label>
-                <Select 
-                  value={selectedVariant?.itemId || ""}
-                  onValueChange={(value) => {
-                    const variant = availableVariants.find((v: any) => v.itemId === value);
-                    setSelectedVariant(variant);
-                    if (variant) {
-                      // Recalculate pricing with selected variant
-                      calculatePriceMutation.mutate(quantity);
-                    }
-                  }}
-                >
-                  <SelectTrigger data-testid="select-variant">
-                    <SelectValue placeholder="Select size..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableVariants.map((variant: any) => (
-                      <SelectItem key={variant.itemId} value={variant.itemId}>
-                        <div className="flex justify-between items-center w-full">
-                          <span>{variant.variant}</span>
-                          <span className="text-sm text-muted-foreground ml-4">
-                            {formatPrice(variant.price)}
-                          </span>
+              {isBollard && (
+                <div className="space-y-3">
+                  <Label>Select Height and Color</Label>
+                  {processedVariants.map((heightGroup: any) => (
+                    <div key={heightGroup.id} className="space-y-2">
+                      <div className="font-medium text-sm text-yellow-800">{heightGroup.label}</div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {heightGroup.variants.map((variant: any) => (
+                          <button
+                            key={variant.id}
+                            onClick={() => {
+                              setSelectedVariant(variant);
+                              calculatePriceMutation.mutate(quantity);
+                            }}
+                            className={`p-3 border rounded-lg text-left transition-colors ${
+                              selectedVariant?.id === variant.id 
+                                ? 'border-yellow-500 bg-yellow-100' 
+                                : 'border-gray-200 hover:border-yellow-300'
+                            }`}
+                          >
+                            <div className="font-medium">{variant.variant?.trim()}</div>
+                            <div className="text-sm text-muted-foreground">{formatPrice(variant.price)}</div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {isRackEndBarrier && (
+                <div className="space-y-3">
+                  <Label>Select Length (Common racking lengths shown first)</Label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {processedVariants.map((lengthGroup: any) => (
+                      <button
+                        key={lengthGroup.id}
+                        onClick={() => {
+                          const variant = lengthGroup.variants[0]; // Use first variant in group
+                          setSelectedVariant(variant);
+                          calculatePriceMutation.mutate(quantity);
+                        }}
+                        className={`p-3 border rounded-lg text-left transition-colors ${
+                          lengthGroup.isCommon ? 'border-blue-200 bg-blue-50' : 'border-gray-200'
+                        } ${
+                          selectedVariant?.length === lengthGroup.variants[0]?.length 
+                            ? 'border-yellow-500 bg-yellow-100' 
+                            : 'hover:border-yellow-300'
+                        }`}
+                      >
+                        <div className="flex justify-between items-center">
+                          <div className="font-medium">{lengthGroup.label}</div>
+                          {lengthGroup.isCommon && (
+                            <span className="text-xs bg-blue-500 text-white px-2 py-1 rounded">Common</span>
+                          )}
                         </div>
-                      </SelectItem>
+                        <div className="text-sm text-muted-foreground">
+                          {formatPrice(lengthGroup.variants[0]?.price || 0)}
+                        </div>
+                      </button>
                     ))}
-                  </SelectContent>
-                </Select>
-                
-                {selectedVariant && (
-                  <div className="text-sm text-yellow-700 bg-yellow-100 p-2 rounded">
-                    <strong>Selected:</strong> {selectedVariant.variant} - {formatPrice(selectedVariant.price)}
-                    {selectedVariant.length && <div>Length: {selectedVariant.length}mm</div>}
-                    {selectedVariant.height && <div>Height: {selectedVariant.height}mm</div>}
                   </div>
-                )}
-              </div>
+                </div>
+              )}
+
+              {!isBollard && !isRackEndBarrier && (
+                <div className="space-y-2">
+                  <Label htmlFor="variant-select">Choose Size/Variant</Label>
+                  <Select 
+                    value={selectedVariant?.id || selectedVariant?.itemId || ""}
+                    onValueChange={(value) => {
+                      const variant = availableVariants.find((v: any) => (v.id || v.itemId) === value);
+                      setSelectedVariant(variant);
+                      if (variant) {
+                        calculatePriceMutation.mutate(quantity);
+                      }
+                    }}
+                  >
+                    <SelectTrigger data-testid="select-variant">
+                      <SelectValue placeholder="Select size..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {availableVariants.map((variant: any) => (
+                        <SelectItem key={variant.id || variant.itemId} value={variant.id || variant.itemId}>
+                          <div className="flex justify-between items-center w-full">
+                            <span>{variant.variant}</span>
+                            <span className="text-sm text-muted-foreground ml-4">
+                              {formatPrice(variant.price)}
+                            </span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+                
+              {selectedVariant && (
+                <div className="text-sm text-yellow-700 bg-yellow-100 p-2 rounded">
+                  <strong>Selected:</strong> {selectedVariant.variant} - {formatPrice(selectedVariant.price)}
+                  {selectedVariant.length && <div>Length: {selectedVariant.length}mm</div>}
+                  {selectedVariant.height && <div>Height: {selectedVariant.height}mm</div>}
+                  {selectedVariant.code && <div>Product Code: {selectedVariant.code}</div>}
+                </div>
+              )}
             </div>
           )}
 
           <div className="space-y-2">
             <Label htmlFor="quantity">
-              Quantity ({unit})
+              {quantityLabel}
             </Label>
+            {isRackEndBarrier && (
+              <p className="text-xs text-muted-foreground">
+                Typical orders: 2500mm x 20 qty, 1100mm x 4 qty for racking projects
+              </p>
+            )}
+            {isTrafficBarrier && (
+              <p className="text-xs text-muted-foreground">
+                Length rounded to nearest 100mm. Minimum 500mm.
+              </p>
+            )}
             <div className="flex items-center gap-2">
               <Button
                 variant="outline"
