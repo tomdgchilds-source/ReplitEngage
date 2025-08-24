@@ -13,7 +13,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Shield, CheckCircle2, Star, Settings, Check, X, Clock, Headphones, GraduationCap, Wrench, DollarSign } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Shield, CheckCircle2, Star, Settings, Check, X, Clock, Headphones, GraduationCap, Wrench, DollarSign, Info, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface ServiceCareOption {
@@ -40,6 +41,7 @@ interface ServiceCareModalProps {
 
 export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProps) {
   const [selectedService, setSelectedService] = useState<string>("");
+  const [showFeatureExplanation, setShowFeatureExplanation] = useState<string | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -149,42 +151,84 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
       name: "Basic Inspection",
       essential: true,
       enhanced: true,
-      elite: true
+      elite: true,
+      explanation: {
+        title: "Basic Inspection",
+        description: "Initial safety assessment and barrier condition check",
+        essential: "Standard visual inspection included",
+        enhanced: "Comprehensive inspection with detailed report",
+        elite: "Advanced inspection with performance analysis and recommendations"
+      }
     },
     {
       icon: <Headphones className="h-4 w-4" />,
       name: "Technical Support",
       essential: "Standard",
       enhanced: "Priority",
-      elite: "24/7 Premium"
+      elite: "24/7 Premium",
+      explanation: {
+        title: "Technical Support",
+        description: "Expert assistance for technical issues and guidance",
+        essential: "Business hours email and phone support",
+        enhanced: "Priority support with faster response times",
+        elite: "24/7 premium support with dedicated account manager"
+      }
     },
     {
       icon: <GraduationCap className="h-4 w-4" />,
       name: "Staff Training",
       essential: false,
       enhanced: "Basic",
-      elite: "Advanced"
+      elite: "Advanced",
+      explanation: {
+        title: "Staff Training",
+        description: "Professional training for your team on barrier systems",
+        essential: "Online resources and documentation only",
+        enhanced: "Basic on-site training session for key personnel",
+        elite: "Advanced comprehensive training program with certification"
+      }
     },
     {
       icon: <Wrench className="h-4 w-4" />,
       name: "Maintenance Visits",
       essential: false,
       enhanced: "2 per year",
-      elite: "4 per year"
+      elite: "4 per year",
+      explanation: {
+        title: "Maintenance Visits",
+        description: "Regular professional maintenance to ensure optimal performance",
+        essential: "Self-maintenance with guidance documentation",
+        enhanced: "2 professional maintenance visits per year",
+        elite: "Quarterly professional maintenance visits with detailed reports"
+      }
     },
     {
       icon: <Shield className="h-4 w-4" />,
       name: "Extended Warranty",
       essential: false,
       enhanced: "+1 Year",
-      elite: "+2 Years"
+      elite: "+2 Years",
+      explanation: {
+        title: "Extended Warranty",
+        description: "Additional warranty coverage beyond standard terms",
+        essential: "Standard warranty coverage only",
+        enhanced: "Extended warranty for additional 1 year coverage",
+        elite: "Premium extended warranty for additional 2 years coverage"
+      }
     },
     {
       icon: <Clock className="h-4 w-4" />,
       name: "Response Time",
       essential: "Standard",
       enhanced: "Fast",
-      elite: "48h"
+      elite: "48h",
+      explanation: {
+        title: "Response Time",
+        description: "How quickly we respond to your support requests",
+        essential: "Standard response within 5-7 business days",
+        enhanced: "Fast response within 2-3 business days",
+        elite: "Premium response within 48 hours guaranteed"
+      }
     }
   ];
 
@@ -253,7 +297,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                     <CardTitle className={`text-lg font-bold ${colors.text}`}>
                       {option.title}
                     </CardTitle>
-                    <div className="flex items-center justify-center gap-2">
+                    <div className={`flex items-center ${option.value === "Included" ? "justify-center" : "justify-center gap-2"}`}>
                       <Badge 
                         variant="secondary"
                         className={`text-sm font-semibold px-3 py-1 ${
@@ -264,7 +308,16 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                       >
                         {option.value}
                       </Badge>
-                      <div className={`w-3 h-3 rounded-full ${isSelected ? 'bg-blue-500' : 'bg-gray-300'}`} />
+                      {option.value !== "Included" && (
+                        <div className={`${isSelected ? 'text-blue-500' : 'text-gray-300'}`}>
+                          {isSelected ? <CheckCircle className="h-4 w-4" /> : <div className="w-4 h-4 rounded-full border-2 border-current" />}
+                        </div>
+                      )}
+                      {option.value === "Included" && (
+                        <div className={`ml-2 ${isSelected ? 'text-blue-500' : 'text-gray-300'}`}>
+                          {isSelected ? <CheckCircle className="h-4 w-4" /> : <div className="w-4 h-4 rounded-full border-2 border-current" />}
+                        </div>
+                      )}
                     </div>
                   </CardHeader>
                 </Card>
@@ -324,9 +377,21 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                     <tr key={index} className="border-b hover:bg-gray-50">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="text-gray-500">
-                            {feature.icon}
-                          </div>
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <button
+                                  className="text-gray-500 hover:text-blue-600 transition-colors cursor-pointer p-1 rounded-full hover:bg-blue-50"
+                                  onClick={() => setShowFeatureExplanation(feature.name)}
+                                >
+                                  {feature.icon}
+                                </button>
+                              </TooltipTrigger>
+                              <TooltipContent side="right" className="max-w-xs">
+                                <p className="text-sm">Click for detailed explanation</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
                           <span className="text-sm font-medium text-gray-900">
                             {feature.name}
                           </span>
@@ -434,6 +499,82 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
           </div>
         </div>
       </DialogContent>
+
+      {/* Feature Explanation Dialog */}
+      <Dialog open={!!showFeatureExplanation} onOpenChange={() => setShowFeatureExplanation(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Info className="h-5 w-5" />
+              {showFeatureExplanation && comparisonFeatures.find(f => f.name === showFeatureExplanation)?.explanation.title}
+            </DialogTitle>
+            <DialogDescription>
+              {showFeatureExplanation && comparisonFeatures.find(f => f.name === showFeatureExplanation)?.explanation.description}
+            </DialogDescription>
+          </DialogHeader>
+          
+          {showFeatureExplanation && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* Essential */}
+                <Card className="border-gray-300 bg-gradient-to-br from-gray-50 to-gray-100">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-gray-700 text-base flex items-center gap-2">
+                      <Shield className="h-4 w-4" />
+                      Essential
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-gray-600">
+                      {comparisonFeatures.find(f => f.name === showFeatureExplanation)?.explanation.essential}
+                    </p>
+                  </CardContent>
+                </Card>
+
+                {/* Enhanced */}
+                <Card className="border-yellow-300 bg-gradient-to-br from-yellow-50 to-amber-100">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-amber-700 text-base flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4" />
+                      Enhanced
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-amber-700">
+                      {comparisonFeatures.find(f => f.name === showFeatureExplanation)?.explanation.enhanced}
+                    </p>
+                  </CardContent>
+                </Card>
+
+                {/* Elite */}
+                <Card className="border-purple-300 bg-gradient-to-br from-purple-50 to-violet-100">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-purple-700 text-base flex items-center gap-2">
+                      <Star className="h-4 w-4" />
+                      Elite
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-purple-700">
+                      {comparisonFeatures.find(f => f.name === showFeatureExplanation)?.explanation.elite}
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+              
+              <div className="flex justify-center pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setShowFeatureExplanation(null)}
+                  className="px-6 py-2"
+                >
+                  Close
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </Dialog>
   );
 }
