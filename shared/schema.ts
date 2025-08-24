@@ -137,6 +137,7 @@ export const solutionRequests = pgTable("solution_requests", {
   currentSolutions: text("current_solutions"), // What they currently use
   budget: varchar("budget"), // budget range
   timeline: varchar("timeline"), // when they need solution
+  urgency: varchar("urgency").default("medium"), // low, medium, high - priority level
   keywords: jsonb("keywords"), // Extracted keywords for matching
   recommendedProducts: jsonb("recommended_products"), // AI-generated product recommendations
   recommendedCaseStudies: jsonb("recommended_case_studies"), // AI-generated case study recommendations
