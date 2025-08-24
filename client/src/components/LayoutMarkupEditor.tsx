@@ -11,6 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { Document, Page, pdfjs } from 'react-pdf';
 import { useToast } from "@/hooks/use-toast";
+import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import type { LayoutDrawing, LayoutMarkup } from "@shared/schema";
@@ -47,6 +48,7 @@ interface MarkupPath {
 
 export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: LayoutMarkupEditorProps) {
   const { toast } = useToast();
+  const haptic = useHapticFeedback();
   const queryClient = useQueryClient();
   const imageRef = useRef<HTMLImageElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -145,6 +147,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       return response.json() as Promise<LayoutMarkup>;
     },
     onSuccess: (newMarkupData: LayoutMarkup) => {
+      haptic.save();
       queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings", drawing?.id, "markups"] });
       setMarkups([...markups, newMarkupData]);
       setCurrentPath(null);
@@ -160,6 +163,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       });
     },
     onError: () => {
+      haptic.error();
       toast({
         title: "Error",
         description: "Failed to save drawing. Please try again.",
@@ -173,6 +177,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       return apiRequest(`/api/layout-markups/${id}`, "DELETE");
     },
     onSuccess: () => {
+      haptic.delete();
       queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings", drawing?.id, "markups"] });
       toast({
         title: "Markup Deleted",
@@ -254,6 +259,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       
       if (isInDrawMode) {
         // Start drawing
+        haptic.draw();
         const coords = getRelativeCoordinates(touch.clientX, touch.clientY);
         setIsDrawing(true);
         setCurrentPath({
@@ -388,6 +394,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     event.preventDefault();
     
     if (isInDrawMode) {
+      haptic.draw();
       const coords = getRelativeCoordinates(event.clientX, event.clientY);
       setIsDrawing(true);
       setCurrentPath({

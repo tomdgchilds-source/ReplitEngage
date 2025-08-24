@@ -10,6 +10,7 @@ import Webcam from "@uppy/webcam";
 import type { UploadResult } from "@uppy/core";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 
 interface ObjectUploaderProps {
   maxNumberOfFiles?: number;
@@ -66,6 +67,7 @@ export function ObjectUploader({
   const [showModal, setShowModal] = useState(false);
   const [cameraPermissionDenied, setCameraPermissionDenied] = useState(false);
   const { toast } = useToast();
+  const haptic = useHapticFeedback();
   const [uppy] = useState(() =>
     new Uppy({
       restrictions: {
@@ -88,6 +90,7 @@ export function ObjectUploader({
         getUploadParameters: onGetUploadParameters,
       })
       .on("complete", (result) => {
+        haptic.upload();
         onComplete?.(result);
         setShowModal(false);
       })
@@ -96,6 +99,7 @@ export function ObjectUploader({
       })
       .on("error", (error) => {
         console.error("Upload error:", error);
+        haptic.error();
         // Handle camera-related errors with detailed mobile guidance
         if (error.message && (error.message.includes('camera') || error.message.includes('permission'))) {
           setCameraPermissionDenied(true);

@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Camera, Upload, RotateCcw, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
+import { useHapticFeedback } from '@/hooks/useHapticFeedback';
 import defaultAvatar from '@/assets/default-avatar.svg';
 
 interface ProfileImageUploadProps {
@@ -16,6 +17,7 @@ interface ProfileImageUploadProps {
 
 export function ProfileImageUpload({ currentImage, onImageUpdate }: ProfileImageUploadProps) {
   const { toast } = useToast();
+  const haptic = useHapticFeedback();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [imageSrc, setImageSrc] = useState<string>('');
   const [crop, setCrop] = useState<Crop>({
@@ -137,6 +139,7 @@ export function ProfileImageUpload({ currentImage, onImageUpdate }: ProfileImage
 
       if (uploadResponse.ok) {
         const { imageUrl } = await uploadResponse.json();
+        haptic.upload();
         onImageUpdate(imageUrl);
         setIsModalOpen(false);
         toast({
@@ -148,6 +151,7 @@ export function ProfileImageUpload({ currentImage, onImageUpdate }: ProfileImage
       }
     } catch (error) {
       console.error('Image upload error:', error);
+      haptic.error();
       toast({
         title: 'Error',
         description: 'Failed to upload profile picture.',

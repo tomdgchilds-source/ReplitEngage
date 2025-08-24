@@ -21,6 +21,7 @@ import { LayoutDrawingUpload } from "@/components/LayoutDrawingUpload";
 import { LayoutMarkupEditor } from "@/components/LayoutMarkupEditor";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
+import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import type { Product, LayoutDrawing } from "@shared/schema";
 
@@ -93,6 +94,7 @@ export function Cart({ className }: CartProps) {
   });
   const [isEditingProject, setIsEditingProject] = useState(false);
   const { toast } = useToast();
+  const haptic = useHapticFeedback();
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { formatPrice } = useCurrency();
@@ -147,6 +149,7 @@ export function Cart({ className }: CartProps) {
       return apiRequest(`/api/cart/${id}`, "PUT", { quantity });
     },
     onSuccess: () => {
+      haptic.save();
       queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
     },
     onError: () => {
@@ -163,6 +166,7 @@ export function Cart({ className }: CartProps) {
       return apiRequest(`/api/cart/${id}`, "DELETE");
     },
     onSuccess: () => {
+      haptic.delete();
       queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
       toast({
         title: "Success",

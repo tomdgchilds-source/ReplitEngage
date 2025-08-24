@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
+import { useHapticFeedback } from '@/hooks/useHapticFeedback';
 import { queryClient, apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/hooks/useAuth';
 import { User, Building, Phone, Mail, MapPin, Briefcase, Camera, Upload, Download, FileText, Calendar, ExternalLink, Eye, Info, Edit3 } from 'lucide-react';
@@ -36,6 +37,7 @@ type ProfileFormData = z.infer<typeof profileSchema>;
 export default function Profile() {
   const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
+  const haptic = useHapticFeedback();
   const [profileImage, setProfileImage] = useState<string>('');
   const [isEditExpanded, setIsEditExpanded] = useState(false);
 
@@ -118,6 +120,7 @@ export default function Profile() {
       return response.json();
     },
     onSuccess: () => {
+      haptic.save();
       queryClient.invalidateQueries({ queryKey: ['/api/auth/profile'] });
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
       toast({
@@ -126,6 +129,7 @@ export default function Profile() {
       });
     },
     onError: (error: any) => {
+      haptic.error();
       toast({
         title: 'Error',
         description: error.message || 'Failed to update profile',

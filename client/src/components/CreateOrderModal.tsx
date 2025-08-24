@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { User, UserPlus, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 
 interface CreateOrderModalProps {
   isOpen: boolean;
@@ -46,6 +47,7 @@ export function CreateOrderModal({
   });
   
   const { toast } = useToast();
+  const haptic = useHapticFeedback();
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
 
@@ -56,6 +58,7 @@ export function CreateOrderModal({
     },
     onSuccess: (data: any) => {
       console.log('Order creation response:', data);
+      haptic.success();
       queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
       toast({
         title: "Order Form Created",
@@ -69,6 +72,7 @@ export function CreateOrderModal({
       resetForm();
     },
     onError: (error: any) => {
+      haptic.error();
       toast({
         title: "Error",
         description: error.message || "Failed to create order form",

@@ -26,6 +26,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Mail, MessageCircle, Package } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 import type { Product, User } from "@shared/schema";
 
 const quoteRequestSchema = z.object({
@@ -49,6 +50,7 @@ interface QuoteRequestModalProps {
 export function QuoteRequestModal({ isOpen, onClose, product, user }: QuoteRequestModalProps) {
   const [selectedMethod, setSelectedMethod] = useState<"email" | "whatsapp" | null>(null);
   const { toast } = useToast();
+  const haptic = useHapticFeedback();
   const queryClient = useQueryClient();
 
   // Reset state when modal opens or closes
@@ -89,6 +91,7 @@ export function QuoteRequestModal({ isOpen, onClose, product, user }: QuoteReque
       });
     },
     onSuccess: () => {
+      haptic.success();
       queryClient.invalidateQueries({ queryKey: ["/api/quote-requests"] });
       queryClient.invalidateQueries({ queryKey: ["/api/quote-requests/stats"] });
       toast({
@@ -101,6 +104,7 @@ export function QuoteRequestModal({ isOpen, onClose, product, user }: QuoteReque
     },
     onError: (error) => {
       console.error("Quote request error:", error);
+      haptic.error();
       toast({
         title: "Error",
         description: "Failed to submit quote request. Please try again.",

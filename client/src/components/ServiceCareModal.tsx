@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Shield, CheckCircle2, Star, Settings, Check, X, Clock, Headphones, GraduationCap, Wrench, DollarSign, Info, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 
 interface ServiceCareOption {
   id: string;
@@ -41,6 +42,7 @@ interface ServiceCareModalProps {
 export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProps) {
   const [selectedService, setSelectedService] = useState<string>("");
   const { toast } = useToast();
+  const haptic = useHapticFeedback();
   const queryClient = useQueryClient();
 
   // Fetch available service care options
@@ -73,6 +75,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
       });
     },
     onSuccess: () => {
+      haptic.save();
       queryClient.invalidateQueries({ queryKey: ["/api/user-service-selection"] });
       toast({
         title: "Success",
@@ -81,6 +84,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
       onClose();
     },
     onError: (error: any) => {
+      haptic.error();
       toast({
         title: "Error",
         description: error.message || "Failed to save service selection",

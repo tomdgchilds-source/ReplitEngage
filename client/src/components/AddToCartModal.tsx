@@ -20,6 +20,7 @@ import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp, Package, Calculator } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { GoogleMapSelector } from "./GoogleMapSelector";
 
@@ -77,6 +78,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   const [sidesToProtect, setSidesToProtect] = useState<number>(4);
   
   const { toast } = useToast();
+  const haptic = useHapticFeedback();
   const queryClient = useQueryClient();
   const { formatPrice } = useCurrency();
 
@@ -169,6 +171,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       return response.json();
     },
     onSuccess: () => {
+      haptic.success();
       queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
       toast({
         title: "Success",
@@ -191,6 +194,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     },
     onError: (error: any) => {
       console.error("Add to cart error:", error);
+      haptic.error();
       toast({
         title: "Error",
         description: `Failed to add to cart: ${error.message || "Unknown error"}`,

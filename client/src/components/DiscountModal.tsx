@@ -15,6 +15,7 @@ import { Separator } from "@/components/ui/separator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Percent, Tag, AlertCircle, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 import { DiscountTermsModal } from "@/components/DiscountTermsModal";
 
 interface DiscountOption {
@@ -45,6 +46,7 @@ export function DiscountModal({ isOpen, onClose, user, cartItems }: DiscountModa
   const [termsModalOpen, setTermsModalOpen] = useState(false);
   const [selectedDiscountType, setSelectedDiscountType] = useState<string>("");
   const { toast } = useToast();
+  const haptic = useHapticFeedback();
   const queryClient = useQueryClient();
 
   // Fetch available discount options
@@ -77,6 +79,7 @@ export function DiscountModal({ isOpen, onClose, user, cartItems }: DiscountModa
       });
     },
     onSuccess: () => {
+      haptic.save();
       queryClient.invalidateQueries({ queryKey: ["/api/user-discount-selections"] });
       toast({
         title: "Success",
@@ -85,6 +88,7 @@ export function DiscountModal({ isOpen, onClose, user, cartItems }: DiscountModa
       onClose();
     },
     onError: (error: any) => {
+      haptic.error();
       toast({
         title: "Error",
         description: error.message || "Failed to save discount selections",
