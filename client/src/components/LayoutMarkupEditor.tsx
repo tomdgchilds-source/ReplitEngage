@@ -560,6 +560,25 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const isImageFile = drawing.fileType === 'image' || 
     drawing.fileName.toLowerCase().match(/\.(jpg|jpeg|png|gif|webp)$/);
 
+  // Calculate marked quantities for each cart item
+  const getMarkedQuantity = (cartItemId: string) => {
+    return markups?.filter(markup => markup.cartItemId === cartItemId).length || 0;
+  };
+
+  // Get cart item details with marked count
+  const getCartItemWithMarkings = (cartItemId: string) => {
+    const cartItem = cartItems.find(item => item.id === cartItemId);
+    if (!cartItem) return null;
+    
+    const markedCount = getMarkedQuantity(cartItemId);
+    return {
+      ...cartItem,
+      markedCount,
+      isFullyMarked: markedCount >= cartItem.quantity,
+      isOverMarked: markedCount > cartItem.quantity
+    };
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent 
@@ -863,24 +882,37 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     </Button>
                   </div>
                   <div className="p-2 space-y-2">
-                    {markups.map((markup, index) => (
-                      <div key={markup.id} className="flex items-center justify-between p-2 bg-gray-50 rounded text-xs">
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium truncate">{markup.productName}</p>
-                          {markup.comment && (
-                            <p className="text-gray-600 truncate">{markup.comment}</p>
-                          )}
+                    {markups.map((markup, index) => {
+                      const cartItem = markup.cartItemId ? getCartItemWithMarkings(markup.cartItemId) : null;
+                      return (
+                        <div key={markup.id} className="flex items-center justify-between p-2 bg-gray-50 rounded text-xs">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <p className="font-medium truncate">{markup.productName}</p>
+                              {cartItem && (
+                                <Badge 
+                                  variant={cartItem.isOverMarked ? "destructive" : cartItem.isFullyMarked ? "default" : "secondary"}
+                                  className="text-xs px-1 py-0"
+                                >
+                                  {cartItem.markedCount}/{cartItem.quantity}
+                                </Badge>
+                              )}
+                            </div>
+                            {markup.comment && (
+                              <p className="text-gray-600 truncate">{markup.comment}</p>
+                            )}
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => deleteMarkupMutation.mutate(markup.id)}
+                            className="h-6 w-6 p-0 text-red-500 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => deleteMarkupMutation.mutate(markup.id)}
-                          className="h-6 w-6 p-0 text-red-500 hover:bg-red-50"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               ) : (
@@ -917,11 +949,24 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     <SelectValue placeholder="Choose product..." />
                   </SelectTrigger>
                   <SelectContent>
-                    {cartItems.map((item) => (
-                      <SelectItem key={item.id} value={item.id}>
-                        {item.productName} (Qty: {item.quantity})
-                      </SelectItem>
-                    ))}
+                    {cartItems.map((item) => {
+                      const itemWithMarkings = getCartItemWithMarkings(item.id);
+                      return (
+                        <SelectItem key={item.id} value={item.id}>
+                          <div className="flex items-center justify-between w-full">
+                            <span className="truncate">{item.productName}</span>
+                            <div className="flex items-center gap-2 ml-2">
+                              <Badge 
+                                variant={itemWithMarkings?.isOverMarked ? "destructive" : itemWithMarkings?.isFullyMarked ? "default" : "secondary"}
+                                className="text-xs"
+                              >
+                                {itemWithMarkings?.markedCount || 0}/{item.quantity}
+                              </Badge>
+                            </div>
+                          </div>
+                        </SelectItem>
+                      );
+                    })}
                   </SelectContent>
                 </Select>
               </div>
