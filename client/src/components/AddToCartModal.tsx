@@ -59,7 +59,7 @@ interface PricingData {
 
 export function AddToCartModal({ product, children, impactCalculationId, calculationContext }: AddToCartModalProps) {
   const [open, setOpen] = useState(false);
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState(0);
   const [notes, setNotes] = useState("");
   const [applicationArea, setApplicationArea] = useState("");
   const [pricingData, setPricingData] = useState<PricingData | null>(null);
@@ -168,6 +168,17 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         minQuantity: 1,
         maxQuantity: 20,
         unit: "units",
+        quantityLabel: "Quantity (Units)"
+      };
+    }
+    
+    if (isFlexiShieldColumnGuard) {
+      return {
+        isLinearMeter: false,
+        step: 1,
+        minQuantity: 1,
+        maxQuantity: 50,
+        unit: "units", 
         quantityLabel: "Quantity (Units)"
       };
     }
@@ -608,7 +619,8 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                   {isBollard && "Height & Color Selection"}
                   {isRackEndBarrier && "Length Selection"}
                   {isHeightRestrictor && "Size Selection"}
-                  {!isBollard && !isRackEndBarrier && !isHeightRestrictor && "Size Selection"}
+                  {isFlexiShieldColumnGuard && "Size Configuration Selection"}
+                  {!isBollard && !isRackEndBarrier && !isHeightRestrictor && !isFlexiShieldColumnGuard && "Size Selection"}
                 </Label>
               </div>
               
@@ -677,7 +689,44 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                 </div>
               )}
 
-              {!isBollard && !isRackEndBarrier && (
+              {isFlexiShieldColumnGuard && (
+                <div className="space-y-3">
+                  <Label>Select Column Size Configuration</Label>
+                  <p className="text-sm text-yellow-700">Choose the size that matches your column dimensions:</p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {availableVariants
+                      .filter((variant: any) => !variant.variant?.toLowerCase().includes('spacer')) // Filter out spacer accessories
+                      .map((variant: any) => (
+                        <button
+                          key={variant.id || variant.itemId}
+                          onClick={() => {
+                            setSelectedVariant(variant);
+                            calculatePriceMutation.mutate(quantity);
+                          }}
+                          className={`p-3 border rounded-lg text-left transition-colors ${
+                            selectedVariant?.id === variant.id || selectedVariant?.itemId === variant.itemId
+                              ? 'border-yellow-500 bg-yellow-100' 
+                              : 'border-gray-200 hover:border-yellow-300'
+                          }`}
+                          data-testid={`button-size-${variant.variant?.replace(/[^a-zA-Z0-9]/g, '-')}`}
+                        >
+                          <div className="font-medium">{variant.variant}</div>
+                          <div className="text-sm text-muted-foreground">{formatPrice(variant.price)}</div>
+                          {variant.length && variant.width && (
+                            <div className="text-xs text-gray-600 mt-1">
+                              Dimensions: {variant.length}mm x {variant.width}mm
+                            </div>
+                          )}
+                        </button>
+                      ))}
+                  </div>
+                  <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded">
+                    <strong>Tip:</strong> If you entered custom dimensions above, select the size that is equal to or larger than your column dimensions for proper protection.
+                  </div>
+                </div>
+              )}
+
+              {!isBollard && !isRackEndBarrier && !isFlexiShieldColumnGuard && (
                 <div className="space-y-2">
                   <Label htmlFor="variant-select">Choose Size/Variant</Label>
                   <Select 
@@ -748,26 +797,26 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
               <Input
                 id="quantity"
                 type="text"
-                value={quantity === 0 ? "" : quantity.toString()}
+                value={quantity.toString()}
                 className="text-center sm:text-left"
                 onChange={(e) => {
                   const value = e.target.value;
                   
-                  // Allow completely empty input for easy deletion
+                  // Allow completely empty input (will default to 0 on blur)
                   if (value === "") {
                     setQuantity(0);
                     return;
                   }
                   
-                  // Allow partial decimal inputs like "." or "0."
-                  if (value === "." || value === "0.") {
+                  // Allow partial decimal inputs like "." or "0." for linear meters
+                  if ((value === "." || value === "0.") && isLinearMeter) {
                     setQuantity(0);
                     return;
                   }
                   
                   const inputValue = parseFloat(value);
-                  if (isNaN(inputValue)) {
-                    return;
+                  if (isNaN(inputValue) || inputValue < 0) {
+                    return; // Don't allow negative numbers or invalid input
                   }
                   
                   // Allow intermediate values during typing
