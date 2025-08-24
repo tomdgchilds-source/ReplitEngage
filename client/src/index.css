@@ -2,6 +2,55 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Prevent horizontal scrolling on mobile */
+html, body {
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100vw;
+}
+
+#root {
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100vw;
+}
+
+/* Ensure all containers stay within viewport */
+* {
+  box-sizing: border-box;
+}
+
+.container {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* Smart tooltip positioning utility */
+@layer utilities {
+  .tooltip-smart {
+    @apply absolute z-50 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none;
+    
+    /* Position to the right by default, but adjust based on available space */
+    right: 0;
+    bottom: 100%;
+    margin-bottom: 0.5rem;
+    
+    /* On smaller screens, position above */
+    @apply sm:right-0 sm:bottom-full sm:mb-2;
+  }
+  
+  .tooltip-smart:before {
+    content: '';
+    position: absolute;
+    top: 100%;
+    right: 12px;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: rgb(31 41 55) transparent transparent transparent;
+  }
+}
+
 /* Text truncation utilities */
 @layer utilities {
   .line-clamp-2 {
