@@ -78,7 +78,7 @@ export default function Landing() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Card className="hover:shadow-lg transition-shadow">
               <CardContent className="p-6 text-center">
                 <div className="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -157,7 +157,7 @@ export default function Landing() {
       {/* About A-SAFE Section */}
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
             <div>
               <h2 className="text-3xl font-bold text-black mb-6">About A-SAFE</h2>
               <p className="text-gray-700 mb-6 text-lg">
@@ -271,7 +271,7 @@ export default function Landing() {
       {/* Footer */}
       <footer className="bg-gray-600 text-white py-8">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <h3 className="font-bold mb-4 text-yellow-400">A-SAFE Middle East</h3>
               <div className="space-y-2 text-sm">
