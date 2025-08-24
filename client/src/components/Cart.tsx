@@ -385,7 +385,10 @@ export function Cart({ className }: CartProps) {
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
         <CardTitle className="flex items-center gap-2">
           <ShoppingCart className="h-5 w-5" />
-          Project Cart ({cartItems.length} items)
+          <div className="flex flex-col">
+            <span>Project Cart</span>
+            <span className="text-sm text-gray-600 font-normal">({cartItems.length} items)</span>
+          </div>
         </CardTitle>
         {cartItems.length > 0 && (
           <Button

@@ -172,10 +172,7 @@ export function LayoutDrawingUpload({
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-purple-900">
           <Upload className="h-5 w-5" />
-          <div className="flex flex-col">
-            <span>Drawing Markup</span>
-            <span className="text-sm text-purple-600 font-normal">(optional)</span>
-          </div>
+          <span>Drawing Markup (optional)</span>
           <Badge variant="secondary" className="text-xs">PDF or JPG</Badge>
         </CardTitle>
       </CardHeader>
