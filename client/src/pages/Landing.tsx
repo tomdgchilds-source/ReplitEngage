@@ -13,7 +13,7 @@ export default function Landing() {
             {/* Logo */}
             <div className="flex items-center flex-shrink-0">
               <img 
-                src="/asafe-logo.jpeg" 
+                src="/assets/A-SAFE_Logo_Primary_Version.png" 
                 alt="A-SAFE Logo" 
                 className="h-10 w-auto"
               />

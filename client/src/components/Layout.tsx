@@ -165,9 +165,18 @@ export function Layout({ children }: LayoutProps) {
 
               {/* A-SAFE Logo */}
               <Link href="/" className="flex items-center space-x-2 text-foreground hover:text-primary transition-colors" data-testid="logo">
-                <Shield className="h-6 w-6 text-primary" />
-                <span className="font-bold text-lg xs:block hidden">A-SAFE ENGAGE</span>
-                <span className="font-bold text-base xs:hidden block">A-SAFE</span>
+                <img 
+                  src="/assets/A-SAFE_Logo_Primary_Version.png" 
+                  alt="A-SAFE"
+                  className="h-8 w-auto dark:hidden"
+                />
+                <img 
+                  src="/assets/A-SAFE_Logo_Mono_Version.png" 
+                  alt="A-SAFE"
+                  className="h-8 w-auto hidden dark:block"
+                />
+                <span className="font-bold text-lg xs:block hidden">ENGAGE</span>
+                <span className="font-bold text-base xs:hidden block">ENGAGE</span>
               </Link>
             </div>
 
