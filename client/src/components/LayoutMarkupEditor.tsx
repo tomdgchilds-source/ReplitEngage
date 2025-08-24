@@ -1171,7 +1171,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
               {/* Barrier Run Lengths */}
               {pendingPath && (() => {
-                const segments = Math.max(1, pendingPath.points.length - 1);
+                // Calculate meaningful segments: corners + 1
+                const corners = detectCorners(pendingPath.points);
+                const segments = Math.max(1, corners + 1);
                 const runInputs = [];
                 
                 // Initialize barrier run lengths if needed
