@@ -16,7 +16,8 @@ import {
   Eye,
   Shield,
   ShoppingCart,
-  Info
+  Info,
+  HelpCircle
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { WhatsAppButton } from "./WhatsAppButton";
@@ -39,6 +40,7 @@ export function Layout({ children }: LayoutProps) {
     { name: "Products", href: "/products", icon: Package },
     { name: "Case Studies", href: "/case-studies", icon: FileText },
     { name: "Resources", href: "/resources", icon: Download },
+    { name: "FAQs", href: "/faqs", icon: HelpCircle },
     { name: "About", href: "/about", icon: Info },
     { name: "PAS 13 Videos", href: "https://youtube.com/playlist?list=PL0sD7WA0DgAPFKBTUeHfMIIWYI0z6KEXn&si=RII3MzaXu-0or1f9", icon: Eye, external: true },
     { name: "Discovery Videos", href: "https://youtube.com/playlist?list=PL0sD7WA0DgAMH7v-4ujH3m9CABJvNYRCS&si=AYb8PIxWxd3TcvIL", icon: Eye, external: true },
