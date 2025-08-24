@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Calculator, ChevronDown, ChevronUp } from "lucide-react";
+import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Calculator, ChevronDown, ChevronUp, Edit } from "lucide-react";
 import { useAutoMinimize } from "@/hooks/useAutoMinimize";
+import { Link } from "wouter";
 
 interface CartItemProps {
   item: any;
@@ -35,6 +36,10 @@ export function CartItem({
   removeItemMutation
 }: CartItemProps) {
   const itemAutoMinimize = useAutoMinimize(true);
+  
+  // Get product details to find the product ID
+  const productDetails = getProductDetails(item.productName);
+  const productId = productDetails?.id;
 
   return (
     <div
@@ -59,9 +64,17 @@ export function CartItem({
             )}
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-medium text-gray-900 text-sm truncate" title={item.productName}>
-              {item.productName}
-            </h4>
+            {productId ? (
+              <Link href={`/products/${productId}`}>
+                <h4 className="font-medium text-gray-900 text-sm truncate hover:text-primary transition-colors cursor-pointer" title={`${item.productName} - Click to modify`}>
+                  {item.productName}
+                </h4>
+              </Link>
+            ) : (
+              <h4 className="font-medium text-gray-900 text-sm truncate" title={item.productName}>
+                {item.productName}
+              </h4>
+            )}
             <div className="flex items-center gap-2 text-xs text-gray-600">
               <span>{item.quantity}{item.pricingType === "linear_meter" ? "m" : " items"}</span>
               <span>•</span>
@@ -70,6 +83,19 @@ export function CartItem({
           </div>
         </div>
         <div className="flex items-center gap-2">
+          {productId && (
+            <Link href={`/products/${productId}`}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 h-7 w-7 p-0"
+                data-testid={`button-edit-${item.id}`}
+                title="Modify item"
+              >
+                <Edit className="h-3 w-3" />
+              </Button>
+            </Link>
+          )}
           <Button
             variant="ghost"
             size="sm"
@@ -118,11 +144,21 @@ export function CartItem({
               </div>
 
               <div className="flex-1 min-w-0">
-                <h4 className="font-semibold text-gray-900 leading-tight mb-2 text-sm sm:text-base break-words line-clamp-2" 
-                    data-testid={`text-product-name-${item.id}`}
-                    title={item.productName}>
-                  {item.productName}
-                </h4>
+                {productId ? (
+                  <Link href={`/products/${productId}`}>
+                    <h4 className="font-semibold text-gray-900 leading-tight mb-2 text-sm sm:text-base break-words line-clamp-2 hover:text-primary transition-colors cursor-pointer" 
+                        data-testid={`text-product-name-${item.id}`}
+                        title={`${item.productName} - Click to modify`}>
+                      {item.productName}
+                    </h4>
+                  </Link>
+                ) : (
+                  <h4 className="font-semibold text-gray-900 leading-tight mb-2 text-sm sm:text-base break-words line-clamp-2" 
+                      data-testid={`text-product-name-${item.id}`}
+                      title={item.productName}>
+                    {item.productName}
+                  </h4>
+                )}
                 
                 {/* Product Details - Better spacing on all sizes */}
                 <div className="space-y-1.5">

@@ -187,6 +187,11 @@ export function Layout({ children }: LayoutProps) {
 
             {/* Right Section - User Info & Cart */}
             <div className="flex items-center space-x-1 sm:space-x-2 flex-shrink-0">
+              {/* Currency Selector - Mobile (always visible) */}
+              <div className="md:hidden">
+                <CurrencySelector />
+              </div>
+
               {/* Cart Icon with Badge - Mobile */}
               <Link href="/cart" className="md:hidden relative">
                 <Button variant="ghost" size="sm" className="relative hover:bg-muted hover:text-primary p-2" data-testid="mobile-cart">
@@ -208,7 +213,6 @@ export function Layout({ children }: LayoutProps) {
                   Welcome, {(user as any)?.name || (user as any)?.email?.split('@')[0] || 'User'}
                 </span>
                 
-                {/* Cart Icon with Badge - Desktop */}
                 {/* Notification Center */}
                 <NotificationCenter />
 
