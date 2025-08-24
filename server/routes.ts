@@ -1720,6 +1720,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Cart Project Information endpoints
+  app.get('/api/cart-project-info', isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    
+    try {
+      const projectInfo = await storage.getCartProjectInfo(userId);
+      res.json(projectInfo || { company: '', location: '', projectDescription: '' });
+    } catch (error) {
+      console.error("Error fetching cart project info:", error);
+      res.status(500).json({ message: "Failed to fetch project information" });
+    }
+  });
+
+  app.post('/api/cart-project-info', isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const { company, location, projectDescription } = req.body;
+    
+    try {
+      const projectInfo = await storage.saveCartProjectInfo(userId, {
+        company: company || null,
+        location: location || null,
+        projectDescription: projectDescription || null,
+      });
+      res.json(projectInfo);
+    } catch (error) {
+      console.error("Error saving cart project info:", error);
+      res.status(500).json({ message: "Failed to save project information" });
+    }
+  });
+
   // Object Storage routes for operational zone images
   app.post("/api/objects/upload", isAuthenticated, async (req, res) => {
     try {

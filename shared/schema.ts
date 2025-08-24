@@ -464,6 +464,16 @@ export const draftProjects = pgTable("draft_projects", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Cart Project Information table - for auto-saving project info in cart
+export const cartProjectInfo = pgTable("cart_project_info", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  company: varchar("company"),
+  location: varchar("location"),
+  projectDescription: text("project_description"),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Chat conversations table
 export const chatConversations = pgTable("chat_conversations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -515,6 +525,11 @@ export const insertChatConversationSchema = createInsertSchema(chatConversations
 export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   id: true,
   createdAt: true,
+});
+
+export const insertCartProjectInfoSchema = createInsertSchema(cartProjectInfo).omit({
+  id: true,
+  updatedAt: true,
 });
 
 // Notifications and Messaging System
@@ -825,6 +840,8 @@ export type ChatConversation = typeof chatConversations.$inferSelect;
 export type ChatMessage = typeof chatMessages.$inferSelect;
 export type InsertChatConversation = z.infer<typeof insertChatConversationSchema>;
 export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
+export type InsertCartProjectInfo = z.infer<typeof insertCartProjectInfoSchema>;
+export type CartProjectInfo = typeof cartProjectInfo.$inferSelect;
 
 // Product type with proper nullable field handling
 export interface Product {

@@ -14,6 +14,7 @@ import {
   userDiscountSelections,
   serviceCareOptions,
   userServiceSelections,
+  cartProjectInfo,
   layoutDrawings,
   layoutMarkups,
   draftProjects,
@@ -68,6 +69,8 @@ import {
   type InsertServiceCareOption,
   type UserServiceSelection,
   type InsertUserServiceSelection,
+  type InsertCartProjectInfo,
+  type CartProjectInfo,
   type LayoutDrawing,
   type LayoutMarkup,
   type DraftProject,
@@ -1074,6 +1077,43 @@ export class DatabaseStorage implements IStorage {
       .returning();
 
     return newSelection;
+  }
+
+  // Cart Project Information operations
+  async getCartProjectInfo(userId: string): Promise<CartProjectInfo | undefined> {
+    const [projectInfo] = await db
+      .select()
+      .from(cartProjectInfo)
+      .where(eq(cartProjectInfo.userId, userId));
+    return projectInfo;
+  }
+
+  async saveCartProjectInfo(userId: string, data: Partial<InsertCartProjectInfo>): Promise<CartProjectInfo> {
+    // Check if project info already exists for this user
+    const existing = await this.getCartProjectInfo(userId);
+    
+    if (existing) {
+      // Update existing record
+      const [updated] = await db
+        .update(cartProjectInfo)
+        .set({
+          ...data,
+          updatedAt: new Date(),
+        })
+        .where(eq(cartProjectInfo.userId, userId))
+        .returning();
+      return updated;
+    } else {
+      // Create new record
+      const [newProjectInfo] = await db
+        .insert(cartProjectInfo)
+        .values({
+          userId,
+          ...data,
+        })
+        .returning();
+      return newProjectInfo;
+    }
   }
 
   // Layout Drawing operations

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -122,6 +122,45 @@ export function Cart() {
     queryKey: ['/api/products'],
     enabled: !!user
   });
+
+  // Fetch cart project information
+  const { data: projectInfo } = useQuery({
+    queryKey: ['/api/cart-project-info'],
+    enabled: !!user
+  });
+
+  // Load saved project information when data is available
+  useEffect(() => {
+    if (projectInfo) {
+      setCompany(projectInfo.company || '');
+      setLocation(projectInfo.location || '');
+      setProjectDescription(projectInfo.projectDescription || '');
+    }
+  }, [projectInfo]);
+
+  // Auto-save project information mutation
+  const saveProjectInfoMutation = useMutation({
+    mutationFn: async (data: { company?: string; location?: string; projectDescription?: string }) => {
+      return apiRequest('/api/cart-project-info', 'POST', data);
+    },
+    onError: (error) => {
+      console.error("Failed to save project information:", error);
+    }
+  });
+
+  // Auto-save functions with debouncing
+  const autoSaveProjectInfo = (field: string, value: string) => {
+    const data = {
+      company: field === 'company' ? value : company,
+      location: field === 'location' ? value : location,
+      projectDescription: field === 'projectDescription' ? value : projectDescription,
+    };
+    
+    // Debounce the save operation
+    setTimeout(() => {
+      saveProjectInfoMutation.mutate(data);
+    }, 500);
+  };
 
   // Cart mutations
   const updateItemMutation = useMutation({
@@ -311,7 +350,10 @@ export function Cart() {
                   <Input
                     id="company"
                     value={company}
-                    onChange={(e) => setCompany(e.target.value)}
+                    onChange={(e) => {
+                      setCompany(e.target.value);
+                      autoSaveProjectInfo('company', e.target.value);
+                    }}
                     placeholder="Enter company name"
                     className="mt-1"
                     data-testid="input-company"
@@ -325,7 +367,10 @@ export function Cart() {
                   <Input
                     id="location"
                     value={location}
-                    onChange={(e) => setLocation(e.target.value)}
+                    onChange={(e) => {
+                      setLocation(e.target.value);
+                      autoSaveProjectInfo('location', e.target.value);
+                    }}
                     placeholder="Enter project location"
                     className="mt-1"
                     data-testid="input-location"
@@ -339,7 +384,10 @@ export function Cart() {
                   <Input
                     id="project"
                     value={projectDescription}
-                    onChange={(e) => setProjectDescription(e.target.value)}
+                    onChange={(e) => {
+                      setProjectDescription(e.target.value);
+                      autoSaveProjectInfo('projectDescription', e.target.value);
+                    }}
                     placeholder="Brief project description"
                     className="mt-1"
                     data-testid="input-project-description"
