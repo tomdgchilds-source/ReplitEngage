@@ -63,11 +63,11 @@ export default function Products() {
   const categories = [
     { value: "traffic-barriers", label: "Traffic Barriers" },
     { value: "pedestrian-barriers", label: "Pedestrian Barriers" },
-    { value: "bollards", label: "Bollards" },
-    { value: "column-protection", label: "Column Protection" },
-    { value: "wall-guards", label: "Wall Guards" },
     { value: "rack-protection", label: "Rack Protection" },
+    { value: "column-protection", label: "Column Protection" },
+    { value: "bollards", label: "Bollards" },
     { value: "gates", label: "Gates & Access Control" },
+    { value: "wall-protection", label: "Wall Protection" },
   ];
 
   const industries = [
