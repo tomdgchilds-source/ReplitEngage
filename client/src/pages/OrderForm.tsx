@@ -348,7 +348,27 @@ export function OrderForm() {
               <img src="/asafe-logo.jpeg" alt="A-SAFE Logo" className="h-10" />
             </div>
             <CardTitle className="text-2xl font-bold text-gray-900">
-              ORDER FORM
+              {customer.company && (
+                <div className="text-xl text-gray-800 mb-1">
+                  <Building className="h-5 w-5 inline mr-2" />
+                  {customer.company}
+                </div>
+              )}
+              {orderData.impactCalculation?.operatingZone && (
+                <div className="text-lg text-gray-700 mb-1">
+                  <MapPin className="h-4 w-4 inline mr-2" />
+                  {orderData.impactCalculation.operatingZone}
+                </div>
+              )}
+              {orderData.notes && (
+                <div className="text-base text-gray-600 mb-2 font-normal">
+                  <FileText className="h-4 w-4 inline mr-2" />
+                  {orderData.notes}
+                </div>
+              )}
+              <div className="text-lg text-yellow-600 border-t border-gray-200 pt-2 mt-2">
+                ORDER FORM
+              </div>
             </CardTitle>
 
             {/* Progress Bar */}
@@ -417,9 +437,14 @@ export function OrderForm() {
             </div>
 
             <div className="flex flex-col sm:flex-row justify-between items-center mt-4 gap-4">
-              <Badge variant="outline" className="text-lg px-4 py-2">
-                Order #{orderData.orderNumber}
-              </Badge>
+              <div className="flex flex-col items-center sm:items-start gap-2">
+                <Badge variant="outline" className="text-lg px-4 py-2">
+                  Order #{orderData.orderNumber}
+                </Badge>
+                <div className="text-sm text-gray-600 text-center sm:text-left">
+                  Created: {new Date(orderData.createdAt).toLocaleDateString()}
+                </div>
+              </div>
               <div className="flex gap-2">
                 <Button onClick={copyShareableUrl} variant="outline" size="sm">
                   <Share2 className="h-4 w-4 mr-2" />
