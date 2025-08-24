@@ -80,7 +80,7 @@ export function ObjectUploader({
       .use(Webcam, {
         modes: ['picture'],
         mirror: false,
-        showVideoSourceDropdown: true,
+        showVideoSourceDropdown: false,
         countdown: false,
         preferredImageMimeType: 'image/jpeg',
         mobileNativeCamera: true   // Use native camera on mobile
@@ -175,16 +175,27 @@ export function ObjectUploader({
         onRequestClose={() => setShowModal(false)}
         proudlyDisplayPoweredByUppy={false}
         showLinkToFileUploadResult={false}
-        showProgressDetails={true}
+        showProgressDetails={false}
         hideUploadButton={false}
-        hideRetryButton={false}
-        hidePauseResumeButton={false}
+        hideRetryButton={true}
+        hidePauseResumeButton={true}
         hideCancelButton={false}
-        showRemoveButtonAfterComplete={false}
-        showSelectedFiles={true}
+        showRemoveButtonAfterComplete={true}
+        showSelectedFiles={false}
         waitForThumbnailsBeforeUpload={false}
         plugins={['Webcam']}
         theme="light"
+        autoOpenFileEditor={false}
+        disableStatusBar={true}
+        disableInformer={true}
+        disableThumbnailGenerator={true}
+        closeModalOnClickOutside={true}
+        animateOpenClose={false}
+        browserBackButtonClose={false}
+        width="100%"
+        height="400px"
+        note=""
+        metaFields={[]}
       />
     </div>
   );
