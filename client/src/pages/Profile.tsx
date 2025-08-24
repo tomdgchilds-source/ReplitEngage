@@ -15,7 +15,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useToast } from '@/hooks/use-toast';
 import { queryClient, apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/hooks/useAuth';
-import { User, Building, Phone, Mail, MapPin, Briefcase, Camera, Upload, Download, FileText, Calendar, ExternalLink, Eye, Info } from 'lucide-react';
+import { User, Building, Phone, Mail, MapPin, Briefcase, Camera, Upload, Download, FileText, Calendar, ExternalLink, Eye, Info, Edit3 } from 'lucide-react';
 import { ProfileImageUpload } from '@/components/ProfileImageUpload';
 
 const profileSchema = z.object({
@@ -37,6 +37,7 @@ export default function Profile() {
   const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
   const [profileImage, setProfileImage] = useState<string>('');
+  const [isEditExpanded, setIsEditExpanded] = useState(false);
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ['/api/auth/profile'],
@@ -182,211 +183,266 @@ export default function Profile() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <User className="h-5 w-5" />
-                Personal Information
+              <CardTitle className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <User className="h-5 w-5" />
+                  Personal Information
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setIsEditExpanded(!isEditExpanded)}
+                  className="h-8 w-8 p-0"
+                  data-testid="button-toggle-edit-profile"
+                >
+                  <Edit3 className="h-4 w-4" />
+                </Button>
               </CardTitle>
               <CardDescription>
-                Update your contact details and company information
+                {isEditExpanded ? 'Update your contact details and company information' : 'Basic profile information'}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  {/* Profile Picture Section */}
-                  <div className="flex flex-col items-center space-y-4">
-                    <ProfileImageUpload 
-                      currentImage={profileImage}
-                      onImageUpdate={handleImageUpdate}
-                    />
-                    <p className="text-sm text-gray-600">Click the camera icon to upload and crop your profile picture</p>
-                  </div>
-                  {/* Personal Details */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="firstName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>First Name *</FormLabel>
-                          <FormControl>
-                            <Input {...field} data-testid="input-first-name" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="lastName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Last Name *</FormLabel>
-                          <FormControl>
-                            <Input {...field} data-testid="input-last-name" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+                  {isEditExpanded && (
+                    <>
+                      {/* Profile Picture Section */}
+                      <div className="flex flex-col items-center space-y-4">
+                        <ProfileImageUpload 
+                          currentImage={profileImage}
+                          onImageUpdate={handleImageUpdate}
+                        />
+                        <p className="text-sm text-gray-600">Click the camera icon to upload and crop your profile picture</p>
+                      </div>
+                    </>
+                  )}
 
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="flex items-center gap-2">
-                          <Mail className="h-4 w-4" />
-                          Email Address *
-                        </FormLabel>
-                        <FormControl>
-                          <Input {...field} type="email" data-testid="input-email" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  {/* Basic Information - Always Visible */}
+                  <div className="space-y-4">
+                    {!isEditExpanded ? (
+                      // Compact View - Display only 
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                          {profileImage && (
+                            <Avatar className="h-10 w-10">
+                              <AvatarImage src={profileImage} alt="Profile" />
+                              <AvatarFallback>
+                                {(profile as any)?.firstName?.[0]}{(profile as any)?.lastName?.[0]}
+                              </AvatarFallback>
+                            </Avatar>
+                          )}
+                          <div>
+                            <p className="font-medium text-gray-900" data-testid="text-display-name">
+                              {form.watch('firstName')} {form.watch('lastName')}
+                            </p>
+                            {form.watch('jobTitle') && (
+                              <p className="text-sm text-gray-600 flex items-center gap-1" data-testid="text-display-job-title">
+                                <Briefcase className="h-3 w-3" />
+                                {form.watch('jobTitle')}
+                              </p>
+                            )}
+                            {form.watch('company') && (
+                              <p className="text-sm text-gray-600 flex items-center gap-1" data-testid="text-display-company">
+                                <Building className="h-3 w-3" />
+                                {form.watch('company')}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      // Expanded Edit View - Show all fields
+                      <>
+                        {/* Personal Details */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <FormField
+                            control={form.control}
+                            name="firstName"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>First Name *</FormLabel>
+                                <FormControl>
+                                  <Input {...field} data-testid="input-first-name" />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name="lastName"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Last Name *</FormLabel>
+                                <FormControl>
+                                  <Input {...field} data-testid="input-last-name" />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
 
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="flex items-center gap-2">
-                          <Phone className="h-4 w-4" />
-                          Phone Number
-                        </FormLabel>
-                        <FormControl>
-                          <Input {...field} type="tel" placeholder="+971 50 123 4567" data-testid="input-phone" />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  {/* Company Information */}
-                  <div className="border-t pt-6">
-                    <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center gap-2">
-                      <Building className="h-5 w-5" />
-                      Company Information
-                    </h3>
-                    
-                    <div className="space-y-4">
-                      <FormField
-                        control={form.control}
-                        name="company"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Company Name *</FormLabel>
-                            <FormControl>
-                              <Input {...field} data-testid="input-company" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <FormField
                           control={form.control}
-                          name="jobTitle"
+                          name="email"
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel className="flex items-center gap-2">
-                                <Briefcase className="h-4 w-4" />
-                                Job Title
+                                <Mail className="h-4 w-4" />
+                                Email Address *
                               </FormLabel>
                               <FormControl>
-                                <Input {...field} placeholder="Safety Manager" data-testid="input-job-title" />
+                                <Input {...field} type="email" data-testid="input-email" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
                           )}
                         />
+
                         <FormField
                           control={form.control}
-                          name="department"
+                          name="phone"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Department</FormLabel>
+                              <FormLabel className="flex items-center gap-2">
+                                <Phone className="h-4 w-4" />
+                                Phone Number
+                              </FormLabel>
                               <FormControl>
-                                <Input {...field} placeholder="Operations" data-testid="input-department" />
+                                <Input {...field} type="tel" placeholder="+971 50 123 4567" data-testid="input-phone" />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
                           )}
                         />
-                      </div>
-                    </div>
-                  </div>
 
-                  {/* Address Information */}
-                  <div className="border-t pt-6">
-                    <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center gap-2">
-                      <MapPin className="h-5 w-5" />
-                      Address Information
-                    </h3>
-                    
-                    <div className="space-y-4">
-                      <FormField
-                        control={form.control}
-                        name="address"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Address</FormLabel>
-                            <FormControl>
-                              <Textarea 
-                                {...field} 
-                                placeholder="Street address, building number, area..."
-                                rows={3}
-                                data-testid="input-address"
+                        {/* Company Information */}
+                        <div className="border-t pt-6">
+                          <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center gap-2">
+                            <Building className="h-5 w-5" />
+                            Company Information
+                          </h3>
+                          
+                          <div className="space-y-4">
+                            <FormField
+                              control={form.control}
+                              name="company"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Company Name *</FormLabel>
+                                  <FormControl>
+                                    <Input {...field} data-testid="input-company" />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <FormField
+                                control={form.control}
+                                name="jobTitle"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel className="flex items-center gap-2">
+                                      <Briefcase className="h-4 w-4" />
+                                      Job Title
+                                    </FormLabel>
+                                    <FormControl>
+                                      <Input {...field} placeholder="Safety Manager" data-testid="input-job-title" />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
                               />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                              <FormField
+                                control={form.control}
+                                name="department"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Department</FormLabel>
+                                    <FormControl>
+                                      <Input {...field} placeholder="Operations" data-testid="input-department" />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            </div>
+                          </div>
+                        </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <FormField
-                          control={form.control}
-                          name="city"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>City</FormLabel>
-                              <FormControl>
-                                <Input {...field} placeholder="Dubai" data-testid="input-city" />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="country"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Country</FormLabel>
-                              <FormControl>
-                                <Input {...field} placeholder="United Arab Emirates" data-testid="input-country" />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-                    </div>
-                  </div>
+                        {/* Address Information */}
+                        <div className="border-t pt-6">
+                          <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center gap-2">
+                            <MapPin className="h-5 w-5" />
+                            Address Information
+                          </h3>
+                          
+                          <div className="space-y-4">
+                            <FormField
+                              control={form.control}
+                              name="address"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel>Address</FormLabel>
+                                  <FormControl>
+                                    <Textarea 
+                                      {...field} 
+                                      placeholder="Street address, building number, area..."
+                                      rows={3}
+                                      data-testid="input-address"
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
 
-                  <div className="flex justify-end pt-6">
-                    <Button 
-                      type="submit" 
-                      disabled={updateProfileMutation.isPending}
-                      data-testid="button-save-profile"
-                    >
-                      {updateProfileMutation.isPending ? 'Saving...' : 'Save Profile'}
-                    </Button>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              <FormField
+                                control={form.control}
+                                name="city"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>City</FormLabel>
+                                    <FormControl>
+                                      <Input {...field} placeholder="Dubai" data-testid="input-city" />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                              <FormField
+                                control={form.control}
+                                name="country"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel>Country</FormLabel>
+                                    <FormControl>
+                                      <Input {...field} placeholder="United Arab Emirates" data-testid="input-country" />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex justify-end pt-6">
+                          <Button 
+                            type="submit" 
+                            disabled={updateProfileMutation.isPending}
+                            data-testid="button-save-profile"
+                          >
+                            {updateProfileMutation.isPending ? 'Saving...' : 'Save Profile'}
+                          </Button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </form>
               </Form>
