@@ -170,12 +170,7 @@ export function Layout({ children }: LayoutProps) {
                 <img 
                   src="/assets/A-SAFE_Logo_Primary_Version.png" 
                   alt="A-SAFE"
-                  className="h-6 sm:h-8 w-auto dark:hidden"
-                />
-                <img 
-                  src="/assets/A-SAFE_Logo_Mono_Version.png" 
-                  alt="A-SAFE"
-                  className="h-6 sm:h-8 w-auto hidden dark:block"
+                  className="h-6 sm:h-8 w-auto"
                 />
                 <span className="font-bold text-sm sm:text-base md:text-lg hidden xs:block text-primary">ENGAGE</span>
               </Link>
