@@ -265,7 +265,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         const pinchCenterY = (event.touches[0].clientY + event.touches[1].clientY) / 2 - containerRect.top;
         
         if (isImageFile) {
-          const newZoom = Math.min(Math.max(zoomLevel * scale, 0.5), 5);
+          const newZoom = Math.min(Math.max(zoomLevel * scale, 0.5), 20);
           if (newZoom !== zoomLevel) {
             const unscaledX = (pinchCenterX - imagePosition.x) / zoomLevel;
             const unscaledY = (pinchCenterY - imagePosition.y) / zoomLevel;
@@ -279,7 +279,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             setZoomLevel(newZoom);
           }
         } else {
-          const newScale = Math.min(Math.max(pdfScale * scale, 0.5), 5);
+          const newScale = Math.min(Math.max(pdfScale * scale, 0.5), 20);
           if (newScale !== pdfScale) {
             const unscaledX = (pinchCenterX - imagePosition.x) / pdfScale;
             const unscaledY = (pinchCenterY - imagePosition.y) / pdfScale;
