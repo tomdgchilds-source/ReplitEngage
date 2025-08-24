@@ -585,12 +585,70 @@ export function Cart({ className }: CartProps) {
           </div>
         ) : (
           <div className="space-y-4">
-            {cartItems.map((item) => (
+            {cartItems.map((item) => {
+              // Each cart item gets its own auto-minimize hook
+              const itemAutoMinimize = useAutoMinimize(true);
+              
+              return (
               <div
                 key={item.id}
-                className="border rounded-lg p-3 sm:p-4 space-y-3"
+                ref={itemAutoMinimize.cardRef}
+                className="border rounded-lg overflow-hidden"
                 data-testid={`cart-item-${item.id}`}
               >
+                {/* Minimized Header - Always Visible */}
+                <div className="p-3 sm:p-4 flex items-center justify-between bg-gray-50 border-b">
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <div className="w-10 h-10 rounded-lg overflow-hidden bg-gray-100 border flex-shrink-0">
+                      {getProductImage(item.productName) ? (
+                        <img
+                          src={getProductImage(item.productName)!}
+                          alt={item.productName}
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-gray-400">
+                          <ShoppingCart className="h-4 w-4" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-medium text-gray-900 text-sm truncate" title={item.productName}>
+                        {item.productName}
+                      </h4>
+                      <div className="flex items-center gap-2 text-xs text-gray-600">
+                        <span>{item.quantity}{item.pricingType === "linear_meter" ? "m" : " items"}</span>
+                        <span>•</span>
+                        <span className="font-medium">{formatPrice(item.totalPrice)}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeItemMutation.mutate(item.id)}
+                      disabled={removeItemMutation.isPending}
+                      className="text-red-600 hover:text-red-700 hover:bg-red-50 h-7 w-7 p-0"
+                      data-testid={`button-remove-${item.id}`}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={itemAutoMinimize.toggleExpanded}
+                      className="h-7 w-7 p-0"
+                      data-testid={`button-toggle-${item.id}`}
+                    >
+                      {itemAutoMinimize.isExpanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Expanded Content */}
+                {itemAutoMinimize.isExpanded && (
+                <div className="p-3 sm:p-4 space-y-3">
                 {/* Fully Responsive Layout */}
                 <div className="flex flex-col space-y-3 md:grid md:grid-cols-12 md:gap-4 md:space-y-0">
                   
@@ -793,8 +851,11 @@ export function Cart({ className }: CartProps) {
                     </p>
                   </div>
                 )}
+                </div>
+                )}
               </div>
-            ))}
+              );
+            })}
 
             <Separator />
 
