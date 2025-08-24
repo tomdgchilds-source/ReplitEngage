@@ -584,7 +584,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       <DialogContent 
         className="max-w-[100vw] w-full max-h-[100vh] h-full flex flex-col p-0 overflow-hidden rounded-none sm:rounded-lg sm:max-w-[95vw] sm:max-h-[95vh] sm:p-1" 
         onPointerDownOutside={(e) => e.preventDefault()}
-        hideCloseButton={true}
       >
         {/* Header - Clean and Minimal */}
         <div className="p-3 pb-2 flex-shrink-0 border-b bg-white">
@@ -701,7 +700,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       <path
                         d={pathString}
                         stroke={color}
-                        strokeWidth="1"
+                        strokeWidth={2 / (isImageFile ? zoomLevel : pdfScale)}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         fill="none"
@@ -712,10 +711,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                           <circle
                             cx={points[0].x}
                             cy={points[0].y}
-                            r="2"
+                            r={2 / (isImageFile ? zoomLevel : pdfScale)}
                             fill={color}
                             stroke="white"
-                            strokeWidth="0.5"
+                            strokeWidth={0.5 / (isImageFile ? zoomLevel : pdfScale)}
                           />
                           <text
                             x={points[0].x}
@@ -723,7 +722,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                             textAnchor="middle"
                             dominantBaseline="central"
                             fill="white"
-                            fontSize="1.2"
+                            fontSize={1.2 / (isImageFile ? zoomLevel : pdfScale)}
                             fontWeight="bold"
                           >
                             {index + 1}
@@ -739,11 +738,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <path
                     d={generatePathString(currentPath.points)}
                     stroke={currentPath.color}
-                    strokeWidth="1"
+                    strokeWidth={2 / (isImageFile ? zoomLevel : pdfScale)}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
-                    strokeDasharray="3,2"
                     style={{ filter: 'drop-shadow(0 0 3px rgba(0,0,0,0.3))' }}
                   />
                 )}
@@ -753,11 +751,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <path
                     d={generatePathString(pendingPath.points)}
                     stroke="#F59E0B"
-                    strokeWidth="1.2"
+                    strokeWidth={2.5 / (isImageFile ? zoomLevel : pdfScale)}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
-                    strokeDasharray="4,3"
                     style={{ filter: 'drop-shadow(0 0 3px rgba(0,0,0,0.4))' }}
                   />
                 )}
