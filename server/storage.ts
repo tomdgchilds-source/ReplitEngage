@@ -19,6 +19,7 @@ import {
   draftProjects,
   chatConversations,
   chatMessages,
+  solutionRequests,
   type User,
   type UpsertUser,
   type InsertUser,
@@ -58,6 +59,8 @@ import {
   type ChatMessage,
   type InsertChatConversation,
   type InsertChatMessage,
+  type SolutionRequest,
+  type InsertSolutionRequest,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, or, sql, isNull, isNotNull } from "drizzle-orm";
@@ -192,6 +195,12 @@ export interface IStorage {
   verifyOtp(userId: string, otpCode: string): Promise<{ success: boolean; attempts: number; maxAttemptsReached: boolean }>;
   markPhoneAsVerified(userId: string): Promise<User>;
   getUserByPhone(phone: string): Promise<User | undefined>;
+
+  // Solution Request operations
+  getSolutionRequestsByUser(userId: string): Promise<SolutionRequest[]>;
+  getSolutionRequest(id: string, userId: string): Promise<SolutionRequest | undefined>;
+  createSolutionRequest(request: InsertSolutionRequest): Promise<SolutionRequest>;
+  updateSolutionRequest(id: string, updates: Partial<InsertSolutionRequest>): Promise<SolutionRequest>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1322,6 +1331,45 @@ export class DatabaseStorage implements IStorage {
       .where(eq(chatConversations.id, message.conversationId));
     
     return newMessage;
+  }
+
+  // Solution Request operations
+  async getSolutionRequestsByUser(userId: string): Promise<SolutionRequest[]> {
+    return await db
+      .select()
+      .from(solutionRequests)
+      .where(eq(solutionRequests.userId, userId))
+      .orderBy(desc(solutionRequests.createdAt));
+  }
+
+  async getSolutionRequest(id: string, userId: string): Promise<SolutionRequest | undefined> {
+    const [request] = await db
+      .select()
+      .from(solutionRequests)
+      .where(
+        and(
+          eq(solutionRequests.id, id),
+          eq(solutionRequests.userId, userId)
+        )
+      );
+    return request;
+  }
+
+  async createSolutionRequest(request: InsertSolutionRequest): Promise<SolutionRequest> {
+    const [newRequest] = await db
+      .insert(solutionRequests)
+      .values(request)
+      .returning();
+    return newRequest;
+  }
+
+  async updateSolutionRequest(id: string, updates: Partial<InsertSolutionRequest>): Promise<SolutionRequest> {
+    const [updatedRequest] = await db
+      .update(solutionRequests)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(solutionRequests.id, id))
+      .returning();
+    return updatedRequest;
   }
 }
 

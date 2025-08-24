@@ -123,6 +123,30 @@ export const caseStudies = pgTable("case_studies", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Solution Finder - Problem submissions table
+export const solutionRequests = pgTable("solution_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  problemTitle: varchar("problem_title").notNull(),
+  problemDescription: text("problem_description").notNull(),
+  industry: varchar("industry"),
+  workplaceType: varchar("workplace_type"), // warehouse, manufacturing, office, outdoor, etc.
+  vehicleTypes: jsonb("vehicle_types"), // Array of vehicle types involved (forklift, trucks, pedestrians, etc.)
+  hazardTypes: jsonb("hazard_types"), // Array of hazard types (collision, impact, falling, etc.)
+  impactRequirement: integer("impact_requirement"), // Estimated impact rating needed
+  currentSolutions: text("current_solutions"), // What they currently use
+  budget: varchar("budget"), // budget range
+  timeline: varchar("timeline"), // when they need solution
+  keywords: jsonb("keywords"), // Extracted keywords for matching
+  recommendedProducts: jsonb("recommended_products"), // AI-generated product recommendations
+  recommendedCaseStudies: jsonb("recommended_case_studies"), // AI-generated case study recommendations
+  matchScore: real("match_score"), // Confidence score of recommendations
+  status: varchar("status").default("pending"), // pending, reviewed, resolved
+  isPublished: boolean("is_published").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Resources table
 export const resources = pgTable("resources", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -475,6 +499,12 @@ export const insertDraftProjectSchema = createInsertSchema(draftProjects).omit({
   updatedAt: true,
 });
 
+export const insertSolutionRequestSchema = createInsertSchema(solutionRequests).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertChatConversationSchema = createInsertSchema(chatConversations).omit({
   id: true,
   createdAt: true,
@@ -548,3 +578,5 @@ export type LayoutDrawing = typeof layoutDrawings.$inferSelect;
 export type LayoutMarkup = typeof layoutMarkups.$inferSelect;
 export type InsertDraftProject = z.infer<typeof insertDraftProjectSchema>;
 export type DraftProject = typeof draftProjects.$inferSelect;
+export type InsertSolutionRequest = z.infer<typeof insertSolutionRequestSchema>;
+export type SolutionRequest = typeof solutionRequests.$inferSelect;

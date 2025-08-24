@@ -19,7 +19,8 @@ import {
   Shield,
   ShoppingCart,
   Info,
-  HelpCircle
+  HelpCircle,
+  Lightbulb
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { CurrencySelector } from "@/components/CurrencySelector";
@@ -49,6 +50,7 @@ export function Layout({ children }: LayoutProps) {
     { name: "Cart", href: "/cart", icon: ShoppingCart },
     { name: "Dashboard", href: "/", icon: Home },
     { name: "Calculator", href: "/calculator", icon: Calculator },
+    { name: "Solution Finder", href: "/solution-finder", icon: Lightbulb },
     { name: "Products", href: "/products", icon: Package },
     { name: "Case Studies", href: "/case-studies", icon: FileText },
     { name: "Resources", href: "/resources", icon: Download },

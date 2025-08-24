@@ -15,7 +15,8 @@ import {
   insertQuoteRequestSchema,
   insertDraftProjectSchema,
   insertChatConversationSchema,
-  insertChatMessageSchema
+  insertChatMessageSchema,
+  insertSolutionRequestSchema
 } from "@shared/schema";
 import {
   ObjectStorageService,
@@ -25,6 +26,262 @@ import { openaiService } from "./openaiService";
 import { z } from "zod";
 import multer from "multer";
 import fs from "fs";
+
+// =============================================
+// INTELLIGENT MATCHING ALGORITHM
+// =============================================
+
+async function performIntelligentMatching(problemData: any) {
+  try {
+    // Extract keywords from problem description and title
+    const extractedKeywords = extractKeywords(problemData.problemTitle + " " + problemData.problemDescription);
+    
+    // Get all products and case studies for matching
+    const [allProducts, allCaseStudies] = await Promise.all([
+      storage.getProducts(),
+      storage.getCaseStudies()
+    ]);
+
+    // Match products based on multiple criteria
+    const productMatches = matchProducts(problemData, allProducts, extractedKeywords);
+    
+    // Match case studies based on industry and problem type
+    const caseStudyMatches = matchCaseStudies(problemData, allCaseStudies, extractedKeywords);
+    
+    // Calculate overall match score
+    const matchScore = calculateMatchScore(productMatches, caseStudyMatches);
+    
+    return {
+      recommendedProducts: productMatches.slice(0, 6), // Top 6 product recommendations
+      recommendedCaseStudies: caseStudyMatches.slice(0, 4), // Top 4 case studies
+      extractedKeywords,
+      matchScore
+    };
+  } catch (error) {
+    console.error("Error in intelligent matching:", error);
+    return {
+      recommendedProducts: [],
+      recommendedCaseStudies: [],
+      extractedKeywords: [],
+      matchScore: 0
+    };
+  }
+}
+
+function extractKeywords(text: string): string[] {
+  const commonWords = ['the', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'is', 'are', 'was', 'were', 'will', 'would', 'could', 'should', 'have', 'has', 'had', 'a', 'an'];
+  
+  return text
+    .toLowerCase()
+    .replace(/[^\w\s]/g, ' ')
+    .split(/\s+/)
+    .filter(word => word.length > 2 && !commonWords.includes(word))
+    .filter((word, index, arr) => arr.indexOf(word) === index) // Remove duplicates
+    .slice(0, 20); // Limit to top 20 keywords
+}
+
+function matchProducts(problemData: any, products: any[], keywords: string[]) {
+  const matches = products.map(product => {
+    let score = 0;
+    
+    // Industry matching (high weight)
+    if (problemData.industry && product.industries) {
+      const productIndustries = Array.isArray(product.industries) ? product.industries : [];
+      if (productIndustries.includes(problemData.industry)) {
+        score += 40;
+      }
+    }
+    
+    // Application matching (high weight)
+    if (product.applications) {
+      const productApplications = Array.isArray(product.applications) ? product.applications : [];
+      const matchingApps = productApplications.filter((app: string) => 
+        keywords.some(keyword => app.toLowerCase().includes(keyword))
+      );
+      score += matchingApps.length * 15;
+    }
+    
+    // Features matching (medium weight)
+    if (product.features) {
+      const productFeatures = Array.isArray(product.features) ? product.features : [];
+      const matchingFeatures = productFeatures.filter((feature: string) => 
+        keywords.some(keyword => feature.toLowerCase().includes(keyword))
+      );
+      score += matchingFeatures.length * 10;
+    }
+    
+    // Category matching (medium weight)
+    if (problemData.workplaceType) {
+      const categoryMapping: { [key: string]: string[] } = {
+        'warehouse': ['traffic-barriers', 'pedestrian-barriers'],
+        'manufacturing': ['traffic-barriers', 'pedestrian-barriers', 'bollards'],
+        'office': ['pedestrian-barriers'],
+        'outdoor': ['traffic-barriers', 'bollards']
+      };
+      
+      const relevantCategories = categoryMapping[problemData.workplaceType] || [];
+      if (relevantCategories.includes(product.category)) {
+        score += 25;
+      }
+    }
+    
+    // Impact requirement matching (medium weight)
+    if (problemData.impactRequirement && product.impactRating) {
+      const ratingDiff = Math.abs(product.impactRating - problemData.impactRequirement);
+      if (ratingDiff <= 5000) { // Within 5,000 Joules is good match
+        score += 30 - (ratingDiff / 1000) * 5; // Closer = higher score
+      }
+    }
+    
+    // Vehicle type matching (medium weight)
+    if (problemData.vehicleTypes && product.applications) {
+      const productApplications = Array.isArray(product.applications) ? product.applications : [];
+      const vehicleTypes = Array.isArray(problemData.vehicleTypes) ? problemData.vehicleTypes : [];
+      
+      vehicleTypes.forEach((vehicleType: string) => {
+        if (productApplications.some((app: string) => 
+          app.toLowerCase().includes(vehicleType.toLowerCase())
+        )) {
+          score += 20;
+        }
+      });
+    }
+    
+    // Keyword matching in name and description (low weight)
+    const productText = (product.name + " " + product.description).toLowerCase();
+    const matchingKeywords = keywords.filter(keyword => productText.includes(keyword));
+    score += matchingKeywords.length * 5;
+    
+    return {
+      product,
+      score,
+      matchingReasons: generateMatchingReasons(product, problemData, keywords)
+    };
+  });
+  
+  return matches
+    .filter(match => match.score > 0)
+    .sort((a, b) => b.score - a.score);
+}
+
+function matchCaseStudies(problemData: any, caseStudies: any[], keywords: string[]) {
+  const matches = caseStudies.map(caseStudy => {
+    let score = 0;
+    
+    // Industry matching (highest weight for case studies)
+    if (problemData.industry && caseStudy.industry === problemData.industry) {
+      score += 50;
+    }
+    
+    // Challenge/problem description matching (high weight)
+    if (caseStudy.challenge) {
+      const challengeText = caseStudy.challenge.toLowerCase();
+      const matchingKeywords = keywords.filter(keyword => challengeText.includes(keyword));
+      score += matchingKeywords.length * 15;
+    }
+    
+    // Solution matching (medium weight)
+    if (caseStudy.solution) {
+      const solutionText = caseStudy.solution.toLowerCase();
+      const matchingKeywords = keywords.filter(keyword => solutionText.includes(keyword));
+      score += matchingKeywords.length * 10;
+    }
+    
+    // Title and description matching (low weight)
+    const caseStudyText = (caseStudy.title + " " + caseStudy.description).toLowerCase();
+    const matchingKeywords = keywords.filter(keyword => caseStudyText.includes(keyword));
+    score += matchingKeywords.length * 5;
+    
+    return {
+      caseStudy,
+      score,
+      matchingReasons: generateCaseStudyMatchingReasons(caseStudy, problemData, keywords)
+    };
+  });
+  
+  return matches
+    .filter(match => match.score > 0)
+    .sort((a, b) => b.score - a.score);
+}
+
+function generateMatchingReasons(product: any, problemData: any, keywords: string[]): string[] {
+  const reasons = [];
+  
+  if (problemData.industry && product.industries?.includes(problemData.industry)) {
+    reasons.push(`Perfect for ${problemData.industry} industry`);
+  }
+  
+  if (product.applications) {
+    const matchingApps = product.applications.filter((app: string) => 
+      keywords.some(keyword => app.toLowerCase().includes(keyword))
+    );
+    if (matchingApps.length > 0) {
+      reasons.push(`Designed for ${matchingApps[0]}`);
+    }
+  }
+  
+  if (problemData.impactRequirement && product.impactRating) {
+    if (product.impactRating >= problemData.impactRequirement) {
+      reasons.push(`Exceeds your impact requirement (${product.impactRating} J)`);
+    }
+  }
+  
+  return reasons.slice(0, 3); // Top 3 reasons
+}
+
+function generateCaseStudyMatchingReasons(caseStudy: any, problemData: any, keywords: string[]): string[] {
+  const reasons = [];
+  
+  if (problemData.industry && caseStudy.industry === problemData.industry) {
+    reasons.push(`Same industry: ${problemData.industry}`);
+  }
+  
+  if (caseStudy.challenge) {
+    const matchingKeywords = keywords.filter(keyword => 
+      caseStudy.challenge.toLowerCase().includes(keyword)
+    );
+    if (matchingKeywords.length > 0) {
+      reasons.push(`Similar challenge involving ${matchingKeywords[0]}`);
+    }
+  }
+  
+  return reasons.slice(0, 2); // Top 2 reasons
+}
+
+function calculateMatchScore(productMatches: any[], caseStudyMatches: any[]): number {
+  const avgProductScore = productMatches.length > 0 ? 
+    productMatches.reduce((sum, match) => sum + match.score, 0) / productMatches.length : 0;
+  const avgCaseStudyScore = caseStudyMatches.length > 0 ? 
+    caseStudyMatches.reduce((sum, match) => sum + match.score, 0) / caseStudyMatches.length : 0;
+  
+  return Math.round((avgProductScore + avgCaseStudyScore) / 2);
+}
+
+async function getDetailedRecommendations(solutionRequest: any) {
+  try {
+    const [productDetails, caseStudyDetails] = await Promise.all([
+      Promise.all((solutionRequest.recommendedProducts || []).map(async (rec: any) => {
+        const product = await storage.getProduct(rec.product.id);
+        return { ...rec, product };
+      })),
+      Promise.all((solutionRequest.recommendedCaseStudies || []).map(async (rec: any) => {
+        const caseStudy = await storage.getCaseStudy(rec.caseStudy.id);
+        return { ...rec, caseStudy };
+      }))
+    ]);
+    
+    return {
+      products: productDetails,
+      caseStudies: caseStudyDetails
+    };
+  } catch (error) {
+    console.error("Error getting detailed recommendations:", error);
+    return {
+      products: [],
+      caseStudies: []
+    };
+  }
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Static file serving for attached assets (PDFs, etc.)
@@ -1804,6 +2061,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error uploading image:', error);
       res.status(500).json({ message: 'Failed to upload image' });
+    }
+  });
+
+  // =============================================
+  // SOLUTION FINDER ROUTES - Intelligent Problem Matching
+  // =============================================
+
+  // Submit a problem for intelligent solution matching
+  app.post('/api/solution-requests', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validation = insertSolutionRequestSchema.safeParse(req.body);
+      
+      if (!validation.success) {
+        return res.status(400).json({ 
+          message: "Validation failed", 
+          errors: validation.error.errors 
+        });
+      }
+
+      const data = { ...validation.data, userId };
+      
+      // Intelligent matching algorithm
+      const matchingResults = await performIntelligentMatching(data);
+      
+      // Add matching results to the data
+      data.recommendedProducts = matchingResults.recommendedProducts;
+      data.recommendedCaseStudies = matchingResults.recommendedCaseStudies;
+      data.matchScore = matchingResults.matchScore;
+      data.keywords = matchingResults.extractedKeywords;
+
+      const solutionRequest = await storage.createSolutionRequest(data);
+      res.json(solutionRequest);
+    } catch (error) {
+      console.error("Error creating solution request:", error);
+      res.status(500).json({ message: "Failed to create solution request" });
+    }
+  });
+
+  // Get solution requests for the authenticated user
+  app.get('/api/solution-requests', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const solutionRequests = await storage.getSolutionRequestsByUser(userId);
+      res.json(solutionRequests);
+    } catch (error) {
+      console.error("Error fetching solution requests:", error);
+      res.status(500).json({ message: "Failed to fetch solution requests" });
+    }
+  });
+
+  // Get a specific solution request with detailed recommendations
+  app.get('/api/solution-requests/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { id } = req.params;
+      
+      const solutionRequest = await storage.getSolutionRequest(id, userId);
+      if (!solutionRequest) {
+        return res.status(404).json({ message: "Solution request not found" });
+      }
+
+      // Get detailed product and case study information
+      const detailedRecommendations = await getDetailedRecommendations(solutionRequest);
+      
+      res.json({
+        ...solutionRequest,
+        detailedRecommendations
+      });
+    } catch (error) {
+      console.error("Error fetching solution request:", error);
+      res.status(500).json({ message: "Failed to fetch solution request" });
     }
   });
 
