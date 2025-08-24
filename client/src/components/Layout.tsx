@@ -78,12 +78,12 @@ export function Layout({ children }: LayoutProps) {
             <a key={item.name} href={item.href} target="_blank" rel="noopener noreferrer">
               <Button
                 variant="ghost"
-                className="w-full justify-start text-foreground hover:bg-muted hover:text-primary h-auto py-2 px-3 text-left whitespace-normal transition-colors"
+                className="w-full justify-start text-foreground hover:bg-muted hover:text-primary h-auto py-2 px-3 text-left whitespace-normal transition-colors text-sm"
                 data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
                 onClick={onItemClick}
               >
                 <Icon className="mr-2 h-4 w-4 flex-shrink-0" />
-                <span className="text-sm break-words">{item.name}</span>
+                <span className="text-xs break-words leading-tight">{item.name}</span>
               </Button>
             </a>
           );
@@ -92,7 +92,7 @@ export function Layout({ children }: LayoutProps) {
           <Link key={item.name} href={item.href}>
             <Button
               variant={isActive ? "default" : "ghost"}
-              className={`w-full justify-start transition-colors duration-100 h-auto py-2 px-3 text-left whitespace-normal ${
+              className={`w-full justify-start transition-colors duration-100 h-auto py-2 px-3 text-left whitespace-normal text-sm ${
                 isActive 
                   ? "bg-primary text-primary-foreground hover:bg-primary/90" 
                   : "text-foreground hover:bg-muted hover:text-primary"
@@ -101,7 +101,7 @@ export function Layout({ children }: LayoutProps) {
               onClick={onItemClick}
             >
               <Icon className="mr-2 h-4 w-4 flex-shrink-0" />
-              <span className="text-sm break-words">{item.name}</span>
+              <span className="text-xs break-words leading-tight">{item.name}</span>
             </Button>
           </Link>
         );
@@ -140,7 +140,7 @@ export function Layout({ children }: LayoutProps) {
                     </div>
                     
                     {/* Navigation Items */}
-                    <nav className="flex-1 p-6">
+                    <nav className="flex-1 p-6 overflow-y-auto">
                       <div className="space-y-1">
                         <NavItems onItemClick={() => setIsSheetOpen(false)} />
                       </div>

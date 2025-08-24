@@ -306,13 +306,13 @@ export function SolutionFinder() {
                                         />
                                       </FormControl>
                                       <FormLabel className="text-sm font-normal">
-                                        {vehicle.replace(/\b\w/g, l => l.toUpperCase())}
+                                        {vehicle.replace(/\b\w/g, (l: string) => l.toUpperCase())}
                                       </FormLabel>
                                     </FormItem>
                                   );
                                 }}
                               />
-                            ))}
+                            ))} 
                           </div>
                         </FormItem>
                       )}
