@@ -933,7 +933,7 @@ export function Cart({ className }: CartProps) {
                     <thead>
                       <tr className="border-b bg-gray-50">
                         <th className="text-center py-2 px-1 font-medium text-gray-700 w-1/4">
-                          <Info className="h-3 w-3 mx-auto" />
+                          Features
                         </th>
                         <th className="text-center py-2 px-1 font-medium text-green-700 w-1/4">
                           <Shield className="h-4 w-4 mx-auto" />

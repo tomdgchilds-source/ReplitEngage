@@ -559,7 +559,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       addProductToCartMutation.mutate({
         productName: `Corner Posts (${cartItem.productName})`,
         quantity: cornerCount,
-        notes: `Auto-added for ${cartItem.productName} barriers - ${cornerCount} corners detected`,
       });
       
       toast({
@@ -646,10 +645,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
         // Always include first and last points as corners
         const allCorners = [0, ...cornerIndices, points.length - 1];
-        const uniqueCorners = [...new Set(allCorners)].sort((a, b) => a - b);
+        const uniqueCorners = Array.from(new Set(allCorners)).sort((a, b) => a - b);
 
         // Create aligned points by making each segment straight and corners 90 degrees
-        const alignedPoints = [];
+        const alignedPoints: { x: number; y: number }[] = [];
         
         for (let i = 0; i < uniqueCorners.length; i++) {
           const currentCornerIndex = uniqueCorners[i];
@@ -659,7 +658,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             // First corner - keep as is
             alignedPoints.push(currentCorner);
           } else {
-            const prevCorner = alignedPoints[alignedPoints.length - 1];
+            const prevCorner: { x: number; y: number } = alignedPoints[alignedPoints.length - 1];
             
             // Determine if this should be horizontal or vertical line
             const deltaX = Math.abs(currentCorner.x - prevCorner.x);
