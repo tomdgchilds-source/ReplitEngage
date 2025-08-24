@@ -563,12 +563,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/products', async (req, res) => {
     try {
       const { category, industry, search } = req.query;
-      const products = await storage.getProducts({
+      const allProducts = await storage.getProducts({
         category: category === 'all' ? undefined : category as string,
         industry: industry === 'all' ? undefined : industry as string,
         search: search as string,
       });
-      res.json(products);
+
+      // Group products by family name and consolidate
+      const productFamilies = new Map();
+      
+      for (const product of allProducts) {
+        // Extract family name by removing size/dimension suffixes
+        let familyName = product.name
+          .replace(/\s*\d+\s*mm\s*$/i, '') // Remove "XXX mm" at end
+          .replace(/\s*\d+\.?\d*\s*m\s*$/i, '') // Remove "X.X m" at end  
+          .replace(/\s*\d+\s*x\s*\d+\s*mm\s*$/i, '') // Remove "XXX x XXX mm"
+          .replace(/\s*\(\d+.*?\)\s*$/i, '') // Remove dimensions in parentheses
+          .replace(/\s*-\s*\d+.*$/i, '') // Remove dash followed by numbers
+          .replace(/\s*\d+OD\s*$/i, '') // Remove "190OD" style suffixes
+          .trim();
+        
+        if (!productFamilies.has(familyName)) {
+          // Create consolidated product using the first product as template
+          const consolidatedProduct = {
+            ...product,
+            id: `family-${familyName.replace(/\s+/g, '-').toLowerCase()}`, // Clean family ID
+            name: familyName, // Use clean family name
+            variants: []
+          };
+          productFamilies.set(familyName, consolidatedProduct);
+        }
+        
+        // Add this product as a variant
+        const family = productFamilies.get(familyName);
+        
+        // Extract variant info (size/dimensions) from original name
+        const variantInfo = product.name.replace(familyName, '').trim().replace(/^-\s*/, '');
+        
+        family.variants.push({
+          id: product.id,
+          name: product.name,
+          variant: variantInfo || 'Standard',
+          price: product.price,
+          specifications: product.specifications
+        });
+      }
+
+      // Convert map to array and sort by impact rating
+      const consolidatedProducts = Array.from(productFamilies.values())
+        .sort((a, b) => (a.impactRating || 0) - (b.impactRating || 0));
+
+      res.json(consolidatedProducts);
     } catch (error) {
       console.error("Error fetching products:", error);
       res.status(500).json({ message: "Failed to fetch products" });
