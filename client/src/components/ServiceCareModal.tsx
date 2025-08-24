@@ -13,7 +13,6 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Shield, CheckCircle2, Star, Settings, Check, X, Clock, Headphones, GraduationCap, Wrench, DollarSign, Info, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -377,21 +376,16 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                     <tr key={index} className="border-b hover:bg-gray-50">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <button
-                                  className="text-gray-500 hover:text-blue-600 transition-colors cursor-pointer p-1 rounded-full hover:bg-blue-50"
-                                  onClick={() => setShowFeatureExplanation(feature.name)}
-                                >
-                                  {feature.icon}
-                                </button>
-                              </TooltipTrigger>
-                              <TooltipContent side="right" className="max-w-xs">
-                                <p className="text-sm">Click for detailed explanation</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
+                          <button
+                            className="text-gray-500 hover:text-blue-600 transition-colors cursor-pointer p-1 rounded-full hover:bg-blue-50 relative group"
+                            onClick={() => setShowFeatureExplanation(feature.name)}
+                            title="Click for detailed explanation"
+                          >
+                            {feature.icon}
+                            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
+                              Click for details
+                            </div>
+                          </button>
                           <span className="text-sm font-medium text-gray-900">
                             {feature.name}
                           </span>
