@@ -411,10 +411,11 @@ export function Cart({ className }: CartProps) {
                 <button 
                   className="ml-2 text-blue-600 hover:text-blue-800 transition-colors"
                   title="Click for more information"
+                  data-testid="button-project-info"
                 >
                   <Info className="h-4 w-4" />
                 </button>
-                <div className="tooltip-below">
+                <div className="absolute top-full right-0 mt-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 max-w-xs whitespace-normal">
                   Please provide your company name, project location, and description of the application (e.g., pedestrian segregation, racking protection, loading bay protection, etc.)
                 </div>
               </div>
