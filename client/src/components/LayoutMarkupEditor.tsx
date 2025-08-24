@@ -830,43 +830,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               </div>
             )}
 
-            {/* Markups List - Sliding Panel */}
-            {markups.length > 0 && (
-              <div className="absolute bottom-4 right-4 bg-white rounded-lg shadow-lg p-3 max-w-60 max-h-40 overflow-y-auto">
-                <h4 className="text-sm font-semibold mb-2">Drawings ({markups.length})</h4>
-                <div className="space-y-1">
-                  {markups.map((markup, index) => (
-                    <div
-                      key={markup.id}
-                      className="flex items-center justify-between p-2 text-xs bg-gray-50 rounded"
-                    >
-                      <div className="flex items-center gap-2 flex-1 min-w-0">
-                        <div 
-                          className="w-4 h-4 rounded-full flex items-center justify-center text-white text-xs font-bold"
-                          style={{ backgroundColor: markup.cartItemId ? getProductColor(markup.cartItemId) : '#6B7280' }}
-                        >
-                          {index + 1}
-                        </div>
-                        <span className="truncate">{markup.productName || 'No product'}</span>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => deleteMarkupMutation.mutate(markup.id)}
-                        className="h-6 w-6 p-0 text-red-500 hover:text-red-700"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Minimizable Markups List */}
           {markups && markups.length > 0 && (
-            <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-10">
+            <div className="absolute bottom-6 right-4 z-10">
               {isMarkupsExpanded ? (
                 // Expanded View - Full List
                 <div className="bg-white rounded-lg shadow-lg border max-w-sm max-h-48 overflow-y-auto">
