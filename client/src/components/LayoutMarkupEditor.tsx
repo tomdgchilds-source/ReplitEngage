@@ -800,27 +800,28 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               </h2>
             </div>
             <div className="flex items-center gap-2">
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                      <Info className="h-4 w-4" />
-                    </Button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" className="max-w-xs p-3">
-                    <div className="space-y-2 text-sm">
-                      <p className="font-semibold">Drawing Tool Guide:</p>
-                      <div className="space-y-1">
-                        <p>✏️ <strong>Tap pen button</strong> to start drawing mode</p>
-                        <p>🖊️ <strong>Draw naturally</strong> like pen on paper</p>
-                        <p>🔗 <strong>Link drawings</strong> to products in cart</p>
-                        <p>👋 <strong>Pan & zoom</strong> to navigate layout</p>
-                        <p>📱 <strong>Touch optimized</strong> for mobile devices</p>
-                      </div>
+              <div className="group relative">
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="h-8 w-8 p-0"
+                  data-testid="button-drawing-help"
+                >
+                  <Info className="h-4 w-4" />
+                </Button>
+                <div className="absolute top-full right-0 mt-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity pointer-events-none z-50 max-w-xs whitespace-normal">
+                  <div className="space-y-2">
+                    <p className="font-semibold">Drawing Tool Guide:</p>
+                    <div className="space-y-1">
+                      <p>✏️ <strong>Tap pen button</strong> to start drawing mode</p>
+                      <p>🖊️ <strong>Draw naturally</strong> like pen on paper</p>
+                      <p>🔗 <strong>Link drawings</strong> to products in cart</p>
+                      <p>👋 <strong>Pan & zoom</strong> to navigate layout</p>
+                      <p>📱 <strong>Touch optimized</strong> for mobile devices</p>
                     </div>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+                  </div>
+                </div>
+              </div>
               <Button variant="ghost" size="sm" onClick={handleClose} className="h-8 w-8 p-0">
                 <X className="h-4 w-4" />
               </Button>

@@ -78,7 +78,6 @@ export function ObjectUploader({
         showVideoSourceDropdown: true,
         countdown: false,
         preferredImageMimeType: 'image/jpeg',
-        facingMode: 'environment', // Use back camera on mobile devices
         mobileNativeCamera: true   // Use native camera on mobile
       })
       .use(AwsS3, {
@@ -123,18 +122,6 @@ export function ObjectUploader({
         waitForThumbnailsBeforeUpload={false}
         plugins={['Webcam']}
         theme="light"
-        locale={{
-          strings: {
-            browse: 'Choose files',
-            browseFiles: 'Choose files',
-            dropPasteFiles: 'Drop files here, %{browseFiles} or take a photo',
-            dropPasteFolders: 'Drop files here, %{browseFiles} or take a photo',
-            takePicture: 'Take a Photo',
-            recordVideo: 'Record Video',
-            takePictureBtn: 'Take Photo',
-            cameraPermissions: 'Camera permissions required. Please allow camera access to take photos.',
-          }
-        }}
       />
     </div>
   );
