@@ -15,7 +15,8 @@ import {
   Building,
   TrendingUp,
   Users,
-  Zap
+  Zap,
+  Smartphone
 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -85,6 +86,12 @@ export default function FAQs() {
       description: "Consultations, assessments, and ongoing support services",
       icon: Info,
       color: "bg-gray-100 text-gray-800"
+    },
+    "app-usage-platform": {
+      title: "App Usage & Platform",
+      description: "How to use A-SAFE ENGAGE platform features and maximize your experience",
+      icon: Smartphone,
+      color: "bg-teal-100 text-teal-800"
     }
   };
 
@@ -303,6 +310,58 @@ export default function FAQs() {
       category: "assessment-support",
       question: "Do you work internationally?",
       answer: "A‑SAFE has a global presence with offices and partners in multiple regions. We supply and install barrier solutions worldwide, adapting to local standards and languages."
+    },
+
+    // App Usage & Platform
+    {
+      category: "app-usage-platform",
+      question: "How does the Impact Calculator help me choose the right barriers?",
+      answer: "The Impact Calculator uses PAS 13 methodology to calculate kinetic energy based on your vehicle specifications (weight, speed, turning angles). It provides instant product recommendations with impact ratings and safety margins, eliminating guesswork and ensuring you select barriers engineered for your specific application."
+    },
+    {
+      category: "app-usage-platform",
+      question: "What makes the A-SAFE ENGAGE product catalog better than traditional catalogs?",
+      answer: "Our interactive catalog features real product data, authentic imagery, detailed specifications, and impact ratings. You can filter by industry, application, and impact requirements while viewing live pricing in multiple currencies. Each product includes comprehensive technical details and installation guides."
+    },
+    {
+      category: "app-usage-platform",
+      question: "How do case studies on the platform help me make better decisions?",
+      answer: "Case studies provide real-world examples from your industry with authentic video content from A-SAFE's projects. You can see actual implementations, measurable outcomes, and ROI data from similar facilities. Filter by industry to find relevant applications and proven results that support your business case."
+    },
+    {
+      category: "app-usage-platform",
+      question: "What resources are available in the app to support my projects?",
+      answer: "The Resources section includes installation guides, technical certificates, CAD drawings, BIM objects, and video tutorials. All resources are categorized by product line and downloadable. You also get access to A-SAFE's virtual product space and factory tour for immersive learning."
+    },
+    {
+      category: "app-usage-platform",
+      question: "How does the cart system help me manage multiple projects?",
+      answer: "The intelligent cart system supports multi-currency pricing, automatic discount calculations, and quantity-based pricing tiers. It includes VAT calculations, delivery costs, and installation estimates. You can save carts for different projects and generate detailed quotes with all project specifications."
+    },
+    {
+      category: "app-usage-platform",
+      question: "Can I save and track my calculations for future reference?",
+      answer: "Yes! The Calculations History feature saves all your impact calculations with full details including vehicle specs, recommended products, and safety margins. You can revisit previous calculations, modify parameters, and use them as templates for similar projects, building your personal library of solutions."
+    },
+    {
+      category: "app-usage-platform",
+      question: "How does the quote request feature streamline my procurement process?",
+      answer: "Quote requests automatically pull your user profile data, selected products, and calculation results. The system generates comprehensive technical specifications and submits directly to A-SAFE experts. You get faster, more accurate quotes with all technical details pre-populated, reducing back-and-forth communication."
+    },
+    {
+      category: "app-usage-platform",
+      question: "What advantages does the mobile app experience offer?",
+      answer: "The mobile-optimized platform lets you access calculations, product specs, and resources on-site. Touch-friendly interface allows quick barrier selection during facility walks, instant access to installation guides, and the ability to share technical data with your team immediately."
+    },
+    {
+      category: "app-usage-platform",
+      question: "How does my user profile enhance my experience?",
+      answer: "Your profile stores company information, preferences, and project history. It automatically populates quote forms, personalizes product recommendations, and maintains your discount tier status. The system learns your usage patterns to surface relevant content and streamline repeat processes."
+    },
+    {
+      category: "app-usage-platform",
+      question: "How does the platform save me time compared to traditional methods?",
+      answer: "ENGAGE eliminates multiple steps: instant impact calculations vs. manual engineering, immediate product filtering vs. catalog browsing, one-click quote requests vs. phone calls and emails, downloadable resources vs. requesting documents, and real-time pricing vs. waiting for quotes. Users typically save 60-80% of procurement time."
     }
   ];
 
