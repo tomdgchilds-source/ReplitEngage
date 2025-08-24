@@ -81,7 +81,7 @@ export default function Landing() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <Card className="asafe-card">
               <CardContent className="p-6 text-center">
-                <div className="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
                   <Shield className="h-8 w-8 text-black" />
                 </div>
                 <h3 className="font-bold text-xl mb-2">Protecting People</h3>
@@ -273,16 +273,16 @@ export default function Landing() {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <h3 className="font-bold mb-4 text-yellow-400">A-SAFE Middle East</h3>
+              <h3 className="font-bold mb-4 text-primary">A-SAFE Middle East</h3>
               <div className="space-y-2 text-sm">
                 <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-yellow-400" />
+                  <MapPin className="h-4 w-4 text-primary" />
                   <div>
                     <a 
                       href="https://www.google.com/maps/dir/?api=1&destination=Office+220,+Dubai+South+Business+Park,+Dubai,+UAE"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:text-yellow-300 transition-colors cursor-pointer"
+                      className="hover:text-primary transition-colors cursor-pointer"
                     >
                       <p>Office 220, Dubai South Business Park</p>
                       <p>Dubai, UAE</p>
@@ -290,19 +290,19 @@ export default function Landing() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 text-yellow-400" />
+                  <Phone className="h-4 w-4 text-primary" />
                   <a 
                     href="tel:+97148842422"
-                    className="hover:text-yellow-300 transition-colors cursor-pointer"
+                    className="hover:text-primary transition-colors cursor-pointer"
                   >
                     <p>+971 4884 2422</p>
                   </a>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Mail className="h-4 w-4 text-yellow-400" />
+                  <Mail className="h-4 w-4 text-primary" />
                   <a 
                     href="mailto:support@asafe.ae"
-                    className="hover:text-yellow-300 transition-colors cursor-pointer"
+                    className="hover:text-primary transition-colors cursor-pointer"
                   >
                     <p>support@asafe.ae</p>
                   </a>

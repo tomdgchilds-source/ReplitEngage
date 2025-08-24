@@ -175,7 +175,7 @@ export function Layout({ children }: LayoutProps) {
                   alt="A-SAFE"
                   className="h-6 sm:h-8 w-auto hidden dark:block"
                 />
-                <span className="font-bold text-sm sm:text-base md:text-lg hidden xs:block text-yellow-400">ENGAGE</span>
+                <span className="font-bold text-sm sm:text-base md:text-lg hidden xs:block text-primary">ENGAGE</span>
               </Link>
             </div>
 

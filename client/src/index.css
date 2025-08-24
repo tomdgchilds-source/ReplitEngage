@@ -110,7 +110,7 @@ html, body {
   --card-foreground: hsl(0, 0%, 0%);
   --border: hsl(0, 0%, 92%);
   --input: hsl(0, 0%, 94%);
-  --primary: hsl(60, 100%, 50%);
+  --primary: #FFC72C;
   --primary-foreground: hsl(0, 0%, 0%);
   --secondary: hsl(0, 0%, 97%);
   --secondary-foreground: hsl(0, 0%, 0%);
@@ -118,13 +118,13 @@ html, body {
   --accent-foreground: hsl(0, 0%, 0%);
   --destructive: hsl(0, 84.2%, 60.2%);
   --destructive-foreground: hsl(60, 9.1%, 97.8%);
-  --ring: hsl(60, 100%, 50%);
+  --ring: #FFC72C;
   --radius: 0.375rem;
   
-  /* Official A-SAFE Brand Colors - Iconic Black & Yellow */
-  --asafe-yellow: hsl(60, 100%, 50%);
-  --asafe-yellow-hover: hsl(54, 100%, 45%);
-  --asafe-black: hsl(0, 0%, 0%);
+  /* Official A-SAFE Brand Colors - From Brand Guidelines 2023 */
+  --asafe-yellow: #FFC72C;
+  --asafe-yellow-hover: hsl(51, 100%, 45%);
+  --asafe-black: #000000;
   --asafe-grey-text: hsl(0, 0%, 35%);
   --asafe-light-bg: hsl(0, 0%, 98%);
 }
@@ -140,7 +140,7 @@ html, body {
   --card-foreground: hsl(0, 0%, 98%);
   --border: hsl(0, 0%, 20%);
   --input: hsl(0, 0%, 18%);
-  --primary: hsl(60, 100%, 50%);
+  --primary: #FFC72C;
   --primary-foreground: hsl(0, 0%, 0%);
   --secondary: hsl(0, 0%, 15%);
   --secondary-foreground: hsl(0, 0%, 98%);
@@ -148,7 +148,7 @@ html, body {
   --accent-foreground: hsl(0, 0%, 98%);
   --destructive: hsl(0, 62.8%, 30.6%);
   --destructive-foreground: hsl(0, 0%, 98%);
-  --ring: hsl(60, 100%, 50%);
+  --ring: #FFC72C;
   
   /* A-SAFE Dark Mode - Professional Black Aesthetic */
   --asafe-light-bg: hsl(0, 0%, 12%);
@@ -201,10 +201,14 @@ html, body {
 
 .asafe-heading {
   @apply text-foreground font-bold tracking-tight;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-weight: 600;
 }
 
 .asafe-subheading {
-  @apply text-muted-foreground font-normal leading-relaxed;
+  @apply text-foreground font-normal leading-relaxed;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-weight: 400;
 }
 
 .asafe-cta-primary {
