@@ -330,20 +330,40 @@ export function Cart() {
   };
 
   const handleQuantityInputChange = (id: string, value: string) => {
+    // Allow empty string for clearing the field
+    if (value === '') {
+      setEditingQuantity(prev => ({ ...prev, [id]: '' as any }));
+      return;
+    }
+    
     const numValue = parseFloat(value);
-    if (!isNaN(numValue)) {
+    if (!isNaN(numValue) && numValue >= 0) {
       setEditingQuantity(prev => ({ ...prev, [id]: numValue }));
     }
   };
 
   const handleQuantityInputBlur = (id: string, item: CartItemType) => {
     const newQuantity = editingQuantity[id];
-    if (newQuantity !== undefined && newQuantity !== item.quantity) {
+    
+    // If field is empty or invalid, reset to original value
+    if (newQuantity === undefined || newQuantity === '' || isNaN(newQuantity as number)) {
+      setEditingQuantity(prev => {
+        const { [id]: removed, ...rest } = prev;
+        return rest;
+      });
+      return;
+    }
+    
+    if (newQuantity !== item.quantity) {
       const minQuantity = item.pricingType === "linear_meter" ? 0.2 : 1;
       if (newQuantity >= minQuantity) {
         updateQuantity(id, newQuantity);
+      } else {
+        // Reset to minimum value if below minimum
+        updateQuantity(id, minQuantity);
       }
     }
+    
     setEditingQuantity(prev => {
       const { [id]: removed, ...rest } = prev;
       return rest;

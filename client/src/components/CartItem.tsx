@@ -257,7 +257,7 @@ export function CartItem({
                     value={editingQuantity[item.id] !== undefined ? editingQuantity[item.id] : item.quantity}
                     onChange={(e) => handleQuantityInputChange(item.id, e.target.value)}
                     onBlur={() => handleQuantityInputBlur(item.id, item)}
-                    onKeyPress={(e) => handleQuantityInputKeyPress(e, item.id, item)}
+                    onKeyDown={(e) => handleQuantityInputKeyPress(e, item.id, item)}
                     className="text-center h-7 text-sm font-medium w-16 md:w-20"
                     data-testid={`input-quantity-${item.id}`}
                     disabled={updateItemMutation.isPending}
