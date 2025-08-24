@@ -1,6 +1,8 @@
 import { ReactNode, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "../hooks/useAuth";
+import { useQuery } from "@tanstack/react-query";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { 
   Home, 
@@ -30,6 +32,14 @@ export function Layout({ children }: LayoutProps) {
   const { user, isAuthenticated } = useAuth();
   const [location] = useLocation();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+
+  // Fetch cart data to show item count
+  const { data: cartData } = useQuery({
+    queryKey: ["/api/cart"],
+    enabled: isAuthenticated,
+  });
+
+  const cartItemCount = cartData?.reduce((total: number, item: any) => total + item.quantity, 0) || 0;
 
   const navigation = [
     { name: "Profile", href: "/profile", icon: User },
@@ -123,7 +133,6 @@ export function Layout({ children }: LayoutProps) {
                       alt="A-SAFE Logo - Click to open menu" 
                       className="h-6 sm:h-9 md:h-10 w-auto cursor-pointer hover:opacity-80 transition-opacity flex-shrink-0"
                     />
-                    <h1 className="text-lg sm:text-2xl md:text-3xl font-bold text-gray-600 hidden sm:block" data-testid="brand-title">ENGAGE</h1>
                   </Button>
                 </SheetTrigger>
                 <SheetContent side="left" className="bg-white text-black w-80 max-w-[85vw]">
@@ -143,6 +152,11 @@ export function Layout({ children }: LayoutProps) {
               </Sheet>
             </div>
 
+            {/* Center Section - ENGAGE Title (hidden on mobile) */}
+            <div className="hidden sm:flex justify-center flex-1">
+              <h1 className="text-lg sm:text-2xl md:text-3xl font-bold text-gray-600" data-testid="brand-title-center">ENGAGE</h1>
+            </div>
+
             {/* Mobile ENGAGE Title - Show only on small screens with proper centering */}
             <div className="flex justify-center sm:hidden flex-1 mx-2">
               <h1 className="text-base font-bold text-gray-600" data-testid="brand-title-mobile">ENGAGE</h1>
@@ -150,6 +164,26 @@ export function Layout({ children }: LayoutProps) {
 
             {/* Right Section - User Menu */}
             <div className="flex items-center space-x-1 sm:space-x-4 flex-shrink-0">
+              {/* Cart Icon with Badge */}
+              <Link href="/cart">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="relative text-black hover:text-yellow-400 px-1 sm:px-2 py-1 sm:py-2 flex items-center"
+                  data-testid="cart-icon-button"
+                >
+                  <ShoppingCart className="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0" />
+                  {cartItemCount > 0 && (
+                    <Badge 
+                      className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs bg-yellow-400 text-black hover:bg-yellow-500 border-2 border-white"
+                      data-testid="cart-badge"
+                    >
+                      {cartItemCount > 99 ? '99+' : cartItemCount}
+                    </Badge>
+                  )}
+                </Button>
+              </Link>
+
               {/* Currency Selector */}
               <div className="z-30">
                 <CurrencySelector />
