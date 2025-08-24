@@ -29,7 +29,8 @@ html, body {
 @layer utilities {
   .tooltip-adaptive {
     @apply absolute z-50 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none;
-    max-width: 250px;
+    max-width: 90vw;
+    width: max-content;
     word-wrap: break-word;
     white-space: normal;
     
@@ -42,7 +43,8 @@ html, body {
   /* Alternative positioning for constrained spaces */
   .tooltip-above {
     @apply absolute z-50 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none;
-    max-width: 250px;
+    max-width: 90vw;
+    width: max-content;
     word-wrap: break-word;
     white-space: normal;
     
@@ -53,7 +55,8 @@ html, body {
   
   .tooltip-below {
     @apply absolute z-50 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none;
-    max-width: 250px;
+    max-width: 90vw;
+    width: max-content;
     word-wrap: break-word;
     white-space: normal;
     
@@ -64,7 +67,8 @@ html, body {
   
   .tooltip-left {
     @apply absolute z-50 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none;
-    max-width: 250px;
+    max-width: 90vw;
+    width: max-content;
     word-wrap: break-word;
     white-space: normal;
     

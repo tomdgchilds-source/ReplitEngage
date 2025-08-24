@@ -116,7 +116,7 @@ export default function Resources() {
                 <TooltipTrigger>
                   <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
                 </TooltipTrigger>
-                <TooltipContent className="max-w-sm">
+                <TooltipContent className="max-w-[90vw] w-max">
                   <p>Download installation guides, PAS 13 certifications, safety templates, and technical specifications. All resources are free for A-SAFE customers.</p>
                 </TooltipContent>
               </Tooltip>
@@ -190,7 +190,7 @@ export default function Resources() {
                           <TooltipTrigger>
                             <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
                           </TooltipTrigger>
-                          <TooltipContent className="max-w-sm">
+                          <TooltipContent className="max-w-[90vw] w-max">
                             <p>{category.description}</p>
                           </TooltipContent>
                         </Tooltip>
@@ -282,7 +282,7 @@ export default function Resources() {
                       <TooltipTrigger>
                         <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
                       </TooltipTrigger>
-                      <TooltipContent className="max-w-md">
+                      <TooltipContent className="max-w-[90vw] w-max">
                         <p>Can't find what you're looking for? Our technical support team can provide custom documentation, additional certifications, or specific installation guidance for your project.</p>
                       </TooltipContent>
                     </Tooltip>

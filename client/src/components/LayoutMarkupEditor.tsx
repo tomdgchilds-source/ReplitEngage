@@ -809,7 +809,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 >
                   <Info className="h-4 w-4" />
                 </Button>
-                <div className="absolute top-full right-0 mt-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity pointer-events-none z-50 max-w-xs whitespace-normal">
+                <div className="absolute top-full right-0 mt-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity pointer-events-none z-50 max-w-[90vw] w-max whitespace-normal">
                   <div className="space-y-2">
                     <p className="font-semibold">Drawing Tool Guide:</p>
                     <div className="space-y-1">
@@ -1038,7 +1038,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             <div className="absolute bottom-6 right-4 z-10">
               {isMarkupsExpanded ? (
                 // Expanded View - Full List
-                <div className="bg-white rounded-lg shadow-lg border max-w-sm max-h-48 overflow-y-auto">
+                <div className="bg-white rounded-lg shadow-lg border max-w-[90vw] w-max max-h-48 overflow-y-auto">
                   <div className="flex items-center justify-between p-3 border-b bg-gray-50 rounded-t-lg">
                     <h3 className="text-sm font-medium">Barrier Markings ({markups.length})</h3>
                     <Button 

@@ -83,7 +83,7 @@ export default function CaseStudies() {
                 <TooltipTrigger>
                   <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
                 </TooltipTrigger>
-                <TooltipContent className="max-w-sm">
+                <TooltipContent className="max-w-[90vw] w-max">
                   <p>Discover how A-SAFE solutions transform workplace safety across industries. Learn from real-world implementations and their measurable outcomes.</p>
                 </TooltipContent>
               </Tooltip>
@@ -226,7 +226,7 @@ export default function CaseStudies() {
                   <TooltipTrigger>
                     <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
                   </TooltipTrigger>
-                  <TooltipContent className="max-w-sm">
+                  <TooltipContent className="max-w-[90vw] w-max">
                     <p>See how A-SAFE solutions can deliver similar results in your facility. Contact our team for a personalized consultation and site assessment.</p>
                   </TooltipContent>
                 </Tooltip>

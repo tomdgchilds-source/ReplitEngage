@@ -415,7 +415,7 @@ export function Cart({ className }: CartProps) {
                 >
                   <Info className="h-4 w-4" />
                 </button>
-                <div className="absolute top-full right-0 mt-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 max-w-xs whitespace-normal">
+                <div className="absolute top-full right-0 mt-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 max-w-[90vw] w-max whitespace-normal">
                   Please provide your company name, project location, and description of the application (e.g., pedestrian segregation, racking protection, loading bay protection, etc.)
                 </div>
               </div>
@@ -910,7 +910,7 @@ export function Cart({ className }: CartProps) {
                         </TooltipTrigger>
                         <TooltipContent 
                           side="bottom" 
-                          className="max-w-xs p-3 text-sm whitespace-pre-line"
+                          className="max-w-[90vw] w-max p-3 text-sm whitespace-pre-line"
                         >
                           <div className="space-y-2">
                             <p className="font-semibold">{option.title}</p>

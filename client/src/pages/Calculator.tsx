@@ -21,7 +21,7 @@ export default function Calculator() {
                 <TooltipTrigger>
                   <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
                 </TooltipTrigger>
-                <TooltipContent className="max-w-sm">
+                <TooltipContent className="max-w-[90vw] w-max">
                   <p>Calculate the kinetic energy of vehicle impacts using the PAS 13 methodology. Get instant product recommendations based on your specific requirements.</p>
                 </TooltipContent>
               </Tooltip>
@@ -44,7 +44,7 @@ export default function Calculator() {
                     <TooltipTrigger>
                       <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
                     </TooltipTrigger>
-                    <TooltipContent className="max-w-sm">
+                    <TooltipContent className="max-w-[90vw] w-max">
                       <p>Our calculations follow the globally recognized PAS 13 code of practice for safety barrier testing and certification.</p>
                     </TooltipContent>
                   </Tooltip>
@@ -63,7 +63,7 @@ export default function Calculator() {
                     <TooltipTrigger>
                       <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
                     </TooltipTrigger>
-                    <TooltipContent className="max-w-sm">
+                    <TooltipContent className="max-w-[90vw] w-max">
                       <p>Get immediate kinetic energy calculations and safety barrier recommendations tailored to your specific impact scenarios.</p>
                     </TooltipContent>
                   </Tooltip>
@@ -82,7 +82,7 @@ export default function Calculator() {
                     <TooltipTrigger>
                       <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
                     </TooltipTrigger>
-                    <TooltipContent className="max-w-sm">
+                    <TooltipContent className="max-w-[90vw] w-max">
                       <p>Calculations are based on proven physics principles and validated against real-world testing data.</p>
                     </TooltipContent>
                   </Tooltip>
@@ -102,7 +102,7 @@ export default function Calculator() {
                   <TooltipTrigger>
                     <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
                   </TooltipTrigger>
-                  <TooltipContent className="max-w-sm">
+                  <TooltipContent className="max-w-[90vw] w-max">
                     <p>Follow these 4 simple steps to calculate kinetic energy and get safety barrier recommendations.</p>
                   </TooltipContent>
                 </Tooltip>
@@ -200,7 +200,7 @@ export default function Calculator() {
                     <TooltipTrigger>
                       <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
                     </TooltipTrigger>
-                    <TooltipContent className="max-w-md">
+                    <TooltipContent className="max-w-[90vw] w-max">
                       <p>Always add a safety margin to your calculations. A-SAFE recommends selecting barriers with an impact rating at least 20% higher than your calculated kinetic energy. For critical applications, consider consulting with our safety engineers for a comprehensive site assessment.</p>
                     </TooltipContent>
                   </Tooltip>
