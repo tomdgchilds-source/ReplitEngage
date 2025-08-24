@@ -778,12 +778,30 @@ export class DatabaseStorage implements IStorage {
     }
       
     if (!pricing) {
-      console.error(`No pricing found for product: "${productName}"`);
-      // Return a default pricing instead of throwing error to prevent cart failures
+      console.log(`No pricing found for product: "${productName}", checking base product price...`);
+      
+      // Fallback to base product price from products table
+      const [product] = await db
+        .select()
+        .from(products)
+        .where(and(eq(products.name, productName), eq(products.isActive, true)));
+      
+      if (product && product.price) {
+        const basePrice = parseFloat(product.price);
+        console.log(`Using base product price: ${basePrice} AED for "${productName}"`);
+        return {
+          unitPrice: basePrice,
+          totalPrice: basePrice * quantity,
+          tier: "Base Product Price"
+        };
+      }
+      
+      console.error(`No pricing found for product: "${productName}" in either pricing or products table`);
+      // Last resort fallback
       return {
-        unitPrice: 1000, // Default AED price
-        totalPrice: 1000 * quantity,
-        tier: "Standard"
+        unitPrice: 100, // Conservative fallback instead of 1000
+        totalPrice: 100 * quantity,
+        tier: "Fallback"
       };
     }
 
