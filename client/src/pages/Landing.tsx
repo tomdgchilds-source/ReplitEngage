@@ -51,7 +51,7 @@ export default function Landing() {
             <Button 
               asChild 
               size="lg"
-              className="bg-yellow-400 text-black hover:bg-yellow-500"
+              className="asafe-cta-primary"
               data-testid="get-started-button"
             >
               <a href="/api/login">Get Started</a>
@@ -60,7 +60,7 @@ export default function Landing() {
               asChild 
               variant="outline" 
               size="lg"
-              className="border-yellow-400 text-yellow-400 hover:bg-yellow-400 hover:text-black"
+              className="border-primary text-primary hover:bg-primary hover:text-primary-foreground"
             >
               <a href="#features">Learn More</a>
             </Button>
@@ -69,17 +69,17 @@ export default function Landing() {
       </section>
 
       {/* Features Section */}
-      <section id="features" className="py-16 bg-gray-50">
+      <section id="features" className="py-16 asafe-section-alt">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-black mb-4">Pioneering Workplace Safety</h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+            <h2 className="text-3xl asafe-heading mb-4">Pioneering Workplace Safety</h2>
+            <p className="asafe-subheading text-lg max-w-2xl mx-auto">
               Creating the safest and most advanced workplaces in the world with scientifically engineered safety solutions
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Card className="hover:shadow-lg transition-shadow">
+            <Card className="asafe-card">
               <CardContent className="p-6 text-center">
                 <div className="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Shield className="h-8 w-8 text-black" />
@@ -91,7 +91,7 @@ export default function Landing() {
               </CardContent>
             </Card>
 
-            <Card className="hover:shadow-lg transition-shadow">
+            <Card className="asafe-card">
               <CardContent className="p-6 text-center">
                 <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Calculator className="h-8 w-8 text-white" />
@@ -103,7 +103,7 @@ export default function Landing() {
               </CardContent>
             </Card>
 
-            <Card className="hover:shadow-lg transition-shadow">
+            <Card className="asafe-card">
               <CardContent className="p-6 text-center">
                 <div className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Package className="h-8 w-8 text-white" />
@@ -115,7 +115,7 @@ export default function Landing() {
               </CardContent>
             </Card>
 
-            <Card className="hover:shadow-lg transition-shadow">
+            <Card className="asafe-card">
               <CardContent className="p-6 text-center">
                 <div className="w-16 h-16 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
                   <FileText className="h-8 w-8 text-white" />
@@ -127,7 +127,7 @@ export default function Landing() {
               </CardContent>
             </Card>
 
-            <Card className="hover:shadow-lg transition-shadow">
+            <Card className="asafe-card">
               <CardContent className="p-6 text-center">
                 <div className="w-16 h-16 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Download className="h-8 w-8 text-white" />
@@ -139,7 +139,7 @@ export default function Landing() {
               </CardContent>
             </Card>
 
-            <Card className="hover:shadow-lg transition-shadow">
+            <Card className="asafe-card">
               <CardContent className="p-6 text-center">
                 <div className="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
                   <Users className="h-8 w-8 text-white" />
@@ -155,12 +155,12 @@ export default function Landing() {
       </section>
 
       {/* About A-SAFE Section */}
-      <section className="py-16 bg-white">
+      <section className="py-16 asafe-section">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
             <div>
-              <h2 className="text-3xl font-bold text-black mb-6">About A-SAFE</h2>
-              <p className="text-gray-700 mb-6 text-lg">
+              <h2 className="text-3xl asafe-heading mb-6">About A-SAFE</h2>
+              <p className="asafe-subheading mb-6 text-lg">
                 A-SAFE is the global leader in workplace safety solutions, protecting people, assets, and operations across 65+ countries. Our patented Memaplex™ technology and PAS 13 certified products have set the industry standard for nearly 40 years.
               </p>
               
@@ -252,7 +252,7 @@ export default function Landing() {
             <Button 
               asChild 
               size="lg"
-              className="bg-yellow-400 text-black hover:bg-yellow-500"
+              className="asafe-cta-primary"
             >
               <a href="/api/login">Access Portal</a>
             </Button>
@@ -269,7 +269,7 @@ export default function Landing() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-600 text-white py-8">
+      <footer className="bg-asafe-black text-white py-8">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>

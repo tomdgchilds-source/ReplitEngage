@@ -102,53 +102,56 @@ html, body {
 :root {
   --background: hsl(0, 0%, 100%);
   --foreground: hsl(0, 0%, 0%);
-  --muted: hsl(0, 0%, 96.1%);
-  --muted-foreground: hsl(0, 0%, 25%);
+  --muted: hsl(0, 0%, 97%);
+  --muted-foreground: hsl(0, 0%, 35%);
   --popover: hsl(0, 0%, 100%);
   --popover-foreground: hsl(0, 0%, 0%);
   --card: hsl(0, 0%, 100%);
   --card-foreground: hsl(0, 0%, 0%);
-  --border: hsl(0, 0%, 89.8%);
-  --input: hsl(0, 0%, 89.8%);
+  --border: hsl(0, 0%, 92%);
+  --input: hsl(0, 0%, 94%);
   --primary: hsl(60, 100%, 50%);
   --primary-foreground: hsl(0, 0%, 0%);
-  --secondary: hsl(0, 0%, 96.1%);
+  --secondary: hsl(0, 0%, 97%);
   --secondary-foreground: hsl(0, 0%, 0%);
-  --accent: hsl(0, 0%, 96.1%);
+  --accent: hsl(0, 0%, 97%);
   --accent-foreground: hsl(0, 0%, 0%);
   --destructive: hsl(0, 84.2%, 60.2%);
   --destructive-foreground: hsl(60, 9.1%, 97.8%);
-  --ring: hsl(0, 0%, 0%);
-  --radius: 0.5rem;
+  --ring: hsl(60, 100%, 50%);
+  --radius: 0.375rem;
   
-  /* A-SAFE Brand Colors - Professional Business Palette */
+  /* Official A-SAFE Brand Colors - Iconic Black & Yellow */
   --asafe-yellow: hsl(60, 100%, 50%);
-  --asafe-yellow-dark: hsl(54, 100%, 45%);
+  --asafe-yellow-hover: hsl(54, 100%, 45%);
   --asafe-black: hsl(0, 0%, 0%);
-  --asafe-grey: hsl(0, 0%, 15%);
-  --asafe-grey-light: hsl(0, 0%, 85%);
+  --asafe-grey-text: hsl(0, 0%, 35%);
+  --asafe-light-bg: hsl(0, 0%, 98%);
 }
 
 .dark {
-  --background: hsl(210, 10%, 40%);
+  --background: hsl(0, 0%, 8%);
   --foreground: hsl(0, 0%, 98%);
-  --muted: hsl(210, 8%, 45%);
-  --muted-foreground: hsl(0, 0%, 85%);
-  --popover: hsl(210, 10%, 40%);
+  --muted: hsl(0, 0%, 15%);
+  --muted-foreground: hsl(0, 0%, 75%);
+  --popover: hsl(0, 0%, 8%);
   --popover-foreground: hsl(0, 0%, 98%);
-  --card: hsl(210, 8%, 42%);
+  --card: hsl(0, 0%, 10%);
   --card-foreground: hsl(0, 0%, 98%);
-  --border: hsl(210, 6%, 50%);
-  --input: hsl(210, 6%, 50%);
+  --border: hsl(0, 0%, 20%);
+  --input: hsl(0, 0%, 18%);
   --primary: hsl(60, 100%, 50%);
   --primary-foreground: hsl(0, 0%, 0%);
-  --secondary: hsl(210, 8%, 45%);
+  --secondary: hsl(0, 0%, 15%);
   --secondary-foreground: hsl(0, 0%, 98%);
-  --accent: hsl(210, 8%, 45%);
+  --accent: hsl(0, 0%, 15%);
   --accent-foreground: hsl(0, 0%, 98%);
   --destructive: hsl(0, 62.8%, 30.6%);
   --destructive-foreground: hsl(0, 0%, 98%);
   --ring: hsl(60, 100%, 50%);
+  
+  /* A-SAFE Dark Mode - Professional Black Aesthetic */
+  --asafe-light-bg: hsl(0, 0%, 12%);
 }
 
 
@@ -174,7 +177,7 @@ html, body {
   }
 }
 
-/* A-SAFE Brand Utilities - Professional High-Contrast Text */
+/* Official A-SAFE Brand Utilities - Iconic Black & Yellow */
 .text-asafe-yellow {
   color: var(--asafe-yellow);
 }
@@ -184,20 +187,42 @@ html, body {
 }
 
 .text-asafe-grey {
-  color: var(--asafe-grey);
+  color: var(--asafe-grey-text);
 }
 
-/* Professional Business Text Colors */
-.text-business-primary {
-  @apply text-foreground font-medium;
+/* A-SAFE Professional Design System */
+.asafe-section {
+  @apply bg-white dark:bg-card;
 }
 
-.text-business-secondary {
-  @apply text-muted-foreground font-normal;
+.asafe-section-alt {
+  background-color: var(--asafe-light-bg);
 }
 
-.text-business-accent {
-  @apply text-primary font-semibold;
+.asafe-heading {
+  @apply text-foreground font-bold tracking-tight;
+}
+
+.asafe-subheading {
+  @apply text-muted-foreground font-normal leading-relaxed;
+}
+
+.asafe-cta-primary {
+  @apply bg-primary text-primary-foreground font-semibold;
+  background-color: var(--asafe-yellow);
+  transition: all 0.2s ease;
+}
+
+.asafe-cta-primary:hover {
+  background-color: var(--asafe-yellow-hover);
+}
+
+.asafe-card {
+  @apply bg-card border border-border rounded-lg shadow-sm hover:shadow-md transition-all duration-200;
+}
+
+.asafe-card-elevated {
+  @apply bg-card border border-border rounded-lg shadow-lg hover:shadow-xl transition-all duration-300;
 }
 
 .bg-asafe-yellow {
