@@ -97,6 +97,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   const isHeightRestrictor = product.name.toLowerCase().includes("height restrictor");
   const isTrafficBarrier = product.category === "traffic-barriers" && !product.name.toLowerCase().includes("gate");
   const isVehicleStop = product.category === "vehicle-stops";
+  const isGate = product.category === "gates" || product.name.toLowerCase().includes("gate");
 
   // Helper functions for cost calculations
   const getDeliveryCost = () => {
@@ -259,6 +260,22 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         type: 'length',
         isCommon: commonLengths.includes(length)
       }));
+    }
+    
+    if (isGate) {
+      // For gates, combine variant name with length information
+      return availableVariants.map((variant: any, index: number) => {
+        const variantName = variant.variant || variant.name || `Option ${index + 1}`;
+        const length = variant.length ? `${variant.length}mm` : '';
+        const label = length ? `${variantName} ${length}` : variantName;
+        
+        return {
+          id: variant.id || variant.itemId || `variant-${index}`,
+          label: label,
+          variants: [variant],
+          type: 'gate'
+        };
+      });
     }
     
     // Default variant processing for other products
