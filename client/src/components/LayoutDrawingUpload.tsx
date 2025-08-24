@@ -174,17 +174,6 @@ export function LayoutDrawingUpload({
           <Upload className="h-5 w-5" />
           Layout Drawing (Optional)
           <Badge variant="secondary" className="text-xs">PDF or JPG</Badge>
-          <div className="group relative">
-            <button 
-              className="ml-2 text-purple-600 hover:text-purple-800 transition-colors"
-              title="Click for more information"
-            >
-              <Info className="h-4 w-4" />
-            </button>
-            <div className="tooltip-below">
-              Upload a facility layout drawing to mark product placement locations and add comments.
-            </div>
-          </div>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
