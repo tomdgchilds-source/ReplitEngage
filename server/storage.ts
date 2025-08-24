@@ -20,6 +20,23 @@ import {
   chatConversations,
   chatMessages,
   solutionRequests,
+  // New advanced feature tables
+  notifications,
+  conversations,
+  conversationParticipants,
+  messages,
+  messageReactions,
+  userAnalytics,
+  safetyMetrics,
+  complianceChecks,
+  smartReorders,
+  trainingModules,
+  userTrainingProgress,
+  forumCategories,
+  forumTopics,
+  forumReplies,
+  marketTrends,
+  contracts,
   type User,
   type UpsertUser,
   type InsertUser,
@@ -61,6 +78,34 @@ import {
   type InsertChatMessage,
   type SolutionRequest,
   type InsertSolutionRequest,
+  // New advanced feature types
+  type Notification,
+  type InsertNotification,
+  type Conversation,
+  type InsertConversation,
+  type ConversationParticipant,
+  type Message,
+  type InsertMessage,
+  type MessageReaction,
+  type UserAnalytic,
+  type InsertUserAnalytic,
+  type SafetyMetric,
+  type InsertSafetyMetric,
+  type ComplianceCheck,
+  type InsertComplianceCheck,
+  type SmartReorder,
+  type InsertSmartReorder,
+  type TrainingModule,
+  type InsertTrainingModule,
+  type UserTrainingProgress,
+  type ForumCategory,
+  type ForumTopic,
+  type InsertForumTopic,
+  type ForumReply,
+  type MarketTrend,
+  type InsertMarketTrend,
+  type Contract,
+  type InsertContract,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, or, sql, isNull, isNotNull } from "drizzle-orm";
@@ -201,6 +246,90 @@ export interface IStorage {
   getSolutionRequest(id: string, userId: string): Promise<SolutionRequest | undefined>;
   createSolutionRequest(request: InsertSolutionRequest): Promise<SolutionRequest>;
   updateSolutionRequest(id: string, updates: Partial<InsertSolutionRequest>): Promise<SolutionRequest>;
+
+  // Notification System
+  getUserNotifications(userId: string, limit?: number): Promise<Notification[]>;
+  getUnreadNotifications(userId: string): Promise<Notification[]>;
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  markNotificationAsRead(id: string): Promise<void>;
+  markAllNotificationsAsRead(userId: string): Promise<void>;
+  deleteNotification(id: string): Promise<void>;
+  
+  // Messaging System
+  getUserConversations(userId: string): Promise<Conversation[]>;
+  getConversation(id: string): Promise<Conversation | undefined>;
+  createConversation(conversation: InsertConversation): Promise<Conversation>;
+  updateConversation(id: string, updates: Partial<InsertConversation>): Promise<Conversation>;
+  
+  getConversationParticipants(conversationId: string): Promise<ConversationParticipant[]>;
+  addConversationParticipant(conversationId: string, userId: string, role?: string): Promise<ConversationParticipant>;
+  removeConversationParticipant(conversationId: string, userId: string): Promise<void>;
+  
+  getConversationMessages(conversationId: string, limit?: number, offset?: number): Promise<Message[]>;
+  createMessage(message: InsertMessage): Promise<Message>;
+  updateMessage(id: string, content: string): Promise<Message>;
+  deleteMessage(id: string): Promise<void>;
+  
+  getMessageReactions(messageId: string): Promise<MessageReaction[]>;
+  addMessageReaction(messageId: string, userId: string, emoji: string): Promise<MessageReaction>;
+  removeMessageReaction(messageId: string, userId: string, emoji: string): Promise<void>;
+  
+  // Analytics
+  createUserAnalytic(analytic: InsertUserAnalytic): Promise<UserAnalytic>;
+  getUserAnalytics(userId: string, eventType?: string, startDate?: Date, endDate?: Date): Promise<UserAnalytic[]>;
+  
+  getUserSafetyMetrics(userId: string, metricType?: string): Promise<SafetyMetric[]>;
+  createSafetyMetric(metric: InsertSafetyMetric): Promise<SafetyMetric>;
+  updateSafetyMetric(id: string, updates: Partial<InsertSafetyMetric>): Promise<SafetyMetric>;
+  
+  // Compliance
+  getComplianceChecks(userId: string, region?: string): Promise<ComplianceCheck[]>;
+  createComplianceCheck(check: InsertComplianceCheck): Promise<ComplianceCheck>;
+  updateComplianceStatus(id: string, status: string, findings?: any, recommendations?: any): Promise<ComplianceCheck>;
+  
+  // Smart Reordering
+  getSmartReorders(userId: string, status?: string): Promise<SmartReorder[]>;
+  createSmartReorder(reorder: InsertSmartReorder): Promise<SmartReorder>;
+  updateSmartReorder(id: string, updates: Partial<InsertSmartReorder>): Promise<SmartReorder>;
+  processSmartReorders(): Promise<void>;
+  
+  // Training
+  getTrainingModules(category?: string, difficulty?: string): Promise<TrainingModule[]>;
+  getTrainingModule(id: string): Promise<TrainingModule | undefined>;
+  createTrainingModule(module: InsertTrainingModule): Promise<TrainingModule>;
+  updateTrainingModule(id: string, updates: Partial<InsertTrainingModule>): Promise<TrainingModule>;
+  
+  getUserTrainingProgress(userId: string, moduleId?: string): Promise<UserTrainingProgress[]>;
+  updateTrainingProgress(userId: string, moduleId: string, progressPercentage: number, timeSpent: number): Promise<UserTrainingProgress>;
+  completeTraining(userId: string, moduleId: string, score?: number): Promise<UserTrainingProgress>;
+  
+  // Forum
+  getForumCategories(): Promise<ForumCategory[]>;
+  getForumCategory(id: string): Promise<ForumCategory | undefined>;
+  
+  getForumTopics(categoryId: string, limit?: number, offset?: number): Promise<ForumTopic[]>;
+  getForumTopic(id: string): Promise<ForumTopic | undefined>;
+  createForumTopic(topic: InsertForumTopic): Promise<ForumTopic>;
+  updateForumTopic(id: string, updates: Partial<InsertForumTopic>): Promise<ForumTopic>;
+  incrementTopicViews(id: string): Promise<void>;
+  
+  getForumReplies(topicId: string, limit?: number, offset?: number): Promise<ForumReply[]>;
+  createForumReply(reply: Omit<ForumReply, 'id' | 'createdAt'>): Promise<ForumReply>;
+  updateForumReply(id: string, content: string): Promise<ForumReply>;
+  likeForumReply(id: string): Promise<void>;
+  markReplyAsAnswer(id: string): Promise<void>;
+  
+  // Business Intelligence
+  getMarketTrends(region?: string, industry?: string, isPublic?: boolean): Promise<MarketTrend[]>;
+  getMarketTrend(id: string): Promise<MarketTrend | undefined>;
+  createMarketTrend(trend: InsertMarketTrend): Promise<MarketTrend>;
+  updateMarketTrend(id: string, updates: Partial<InsertMarketTrend>): Promise<MarketTrend>;
+  
+  getUserContracts(userId: string, status?: string): Promise<Contract[]>;
+  getContract(id: string): Promise<Contract | undefined>;
+  createContract(contract: InsertContract): Promise<Contract>;
+  updateContract(id: string, updates: Partial<InsertContract>): Promise<Contract>;
+  getExpiringContracts(daysFromNow: number): Promise<Contract[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1370,6 +1499,570 @@ export class DatabaseStorage implements IStorage {
       .where(eq(solutionRequests.id, id))
       .returning();
     return updatedRequest;
+  }
+  // Notification System implementation
+  async getUserNotifications(userId: string, limit = 50): Promise<Notification[]> {
+    return await db.select()
+      .from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt))
+      .limit(limit);
+  }
+
+  async getUnreadNotifications(userId: string): Promise<Notification[]> {
+    return await db.select()
+      .from(notifications)
+      .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)))
+      .orderBy(desc(notifications.createdAt));
+  }
+
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const [created] = await db.insert(notifications).values(notification).returning();
+    return created;
+  }
+
+  async markNotificationAsRead(id: string): Promise<void> {
+    await db.update(notifications)
+      .set({ isRead: true })
+      .where(eq(notifications.id, id));
+  }
+
+  async markAllNotificationsAsRead(userId: string): Promise<void> {
+    await db.update(notifications)
+      .set({ isRead: true })
+      .where(eq(notifications.userId, userId));
+  }
+
+  async deleteNotification(id: string): Promise<void> {
+    await db.delete(notifications).where(eq(notifications.id, id));
+  }
+
+  // Messaging System implementation
+  async getUserConversations(userId: string): Promise<Conversation[]> {
+    return await db.select({
+      id: conversations.id,
+      type: conversations.type,
+      title: conversations.title,
+      description: conversations.description,
+      metadata: conversations.metadata,
+      isActive: conversations.isActive,
+      createdBy: conversations.createdBy,
+      createdAt: conversations.createdAt,
+      updatedAt: conversations.updatedAt,
+    })
+    .from(conversations)
+    .innerJoin(conversationParticipants, eq(conversations.id, conversationParticipants.conversationId))
+    .where(and(
+      eq(conversationParticipants.userId, userId),
+      eq(conversationParticipants.isActive, true),
+      eq(conversations.isActive, true)
+    ))
+    .orderBy(desc(conversations.updatedAt));
+  }
+
+  async getConversation(id: string): Promise<Conversation | undefined> {
+    const [conversation] = await db.select().from(conversations).where(eq(conversations.id, id));
+    return conversation;
+  }
+
+  async createConversation(conversation: InsertConversation): Promise<Conversation> {
+    const [created] = await db.insert(conversations).values(conversation).returning();
+    return created;
+  }
+
+  async updateConversation(id: string, updates: Partial<InsertConversation>): Promise<Conversation> {
+    const [updated] = await db.update(conversations)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(conversations.id, id))
+      .returning();
+    return updated;
+  }
+
+  async getConversationParticipants(conversationId: string): Promise<ConversationParticipant[]> {
+    return await db.select()
+      .from(conversationParticipants)
+      .where(and(
+        eq(conversationParticipants.conversationId, conversationId),
+        eq(conversationParticipants.isActive, true)
+      ));
+  }
+
+  async addConversationParticipant(conversationId: string, userId: string, role = "participant"): Promise<ConversationParticipant> {
+    const [participant] = await db.insert(conversationParticipants).values({
+      conversationId,
+      userId,
+      role,
+    }).returning();
+    return participant;
+  }
+
+  async removeConversationParticipant(conversationId: string, userId: string): Promise<void> {
+    await db.update(conversationParticipants)
+      .set({ isActive: false })
+      .where(and(
+        eq(conversationParticipants.conversationId, conversationId),
+        eq(conversationParticipants.userId, userId)
+      ));
+  }
+
+  async getConversationMessages(conversationId: string, limit = 50, offset = 0): Promise<Message[]> {
+    return await db.select()
+      .from(messages)
+      .where(and(
+        eq(messages.conversationId, conversationId),
+        eq(messages.isDeleted, false)
+      ))
+      .orderBy(desc(messages.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async createMessage(message: InsertMessage): Promise<Message> {
+    const [created] = await db.insert(messages).values(message).returning();
+    
+    // Update conversation timestamp
+    await db.update(conversations)
+      .set({ updatedAt: new Date() })
+      .where(eq(conversations.id, message.conversationId));
+    
+    return created;
+  }
+
+  async updateMessage(id: string, content: string): Promise<Message> {
+    const [updated] = await db.update(messages)
+      .set({ content, isEdited: true, editedAt: new Date() })
+      .where(eq(messages.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteMessage(id: string): Promise<void> {
+    await db.update(messages)
+      .set({ isDeleted: true, deletedAt: new Date() })
+      .where(eq(messages.id, id));
+  }
+
+  async getMessageReactions(messageId: string): Promise<MessageReaction[]> {
+    return await db.select().from(messageReactions).where(eq(messageReactions.messageId, messageId));
+  }
+
+  async addMessageReaction(messageId: string, userId: string, emoji: string): Promise<MessageReaction> {
+    // Remove existing reaction from this user for this message
+    await db.delete(messageReactions)
+      .where(and(
+        eq(messageReactions.messageId, messageId),
+        eq(messageReactions.userId, userId)
+      ));
+    
+    // Add new reaction
+    const [reaction] = await db.insert(messageReactions).values({
+      messageId,
+      userId,
+      emoji,
+    }).returning();
+    return reaction;
+  }
+
+  async removeMessageReaction(messageId: string, userId: string, emoji: string): Promise<void> {
+    await db.delete(messageReactions)
+      .where(and(
+        eq(messageReactions.messageId, messageId),
+        eq(messageReactions.userId, userId),
+        eq(messageReactions.emoji, emoji)
+      ));
+  }
+
+  // Analytics implementation
+  async createUserAnalytic(analytic: InsertUserAnalytic): Promise<UserAnalytic> {
+    const [created] = await db.insert(userAnalytics).values(analytic).returning();
+    return created;
+  }
+
+  async getUserAnalytics(userId: string, eventType?: string, startDate?: Date, endDate?: Date): Promise<UserAnalytic[]> {
+    let query = db.select().from(userAnalytics).where(eq(userAnalytics.userId, userId));
+    
+    if (eventType) {
+      query = query.where(eq(userAnalytics.eventType, eventType));
+    }
+    
+    if (startDate) {
+      query = query.where(gte(userAnalytics.timestamp, startDate));
+    }
+    
+    if (endDate) {
+      query = query.where(lte(userAnalytics.timestamp, endDate));
+    }
+    
+    return await query.orderBy(desc(userAnalytics.timestamp));
+  }
+
+  async getUserSafetyMetrics(userId: string, metricType?: string): Promise<SafetyMetric[]> {
+    let query = db.select().from(safetyMetrics).where(eq(safetyMetrics.userId, userId));
+    
+    if (metricType) {
+      query = query.where(eq(safetyMetrics.metricType, metricType));
+    }
+    
+    return await query.orderBy(desc(safetyMetrics.createdAt));
+  }
+
+  async createSafetyMetric(metric: InsertSafetyMetric): Promise<SafetyMetric> {
+    const [created] = await db.insert(safetyMetrics).values(metric).returning();
+    return created;
+  }
+
+  async updateSafetyMetric(id: string, updates: Partial<InsertSafetyMetric>): Promise<SafetyMetric> {
+    const [updated] = await db.update(safetyMetrics)
+      .set(updates)
+      .where(eq(safetyMetrics.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Compliance implementation
+  async getComplianceChecks(userId: string, region?: string): Promise<ComplianceCheck[]> {
+    let query = db.select().from(complianceChecks).where(eq(complianceChecks.userId, userId));
+    
+    if (region) {
+      query = query.where(eq(complianceChecks.region, region));
+    }
+    
+    return await query.orderBy(desc(complianceChecks.lastChecked));
+  }
+
+  async createComplianceCheck(check: InsertComplianceCheck): Promise<ComplianceCheck> {
+    const [created] = await db.insert(complianceChecks).values(check).returning();
+    return created;
+  }
+
+  async updateComplianceStatus(id: string, status: string, findings?: any, recommendations?: any): Promise<ComplianceCheck> {
+    const [updated] = await db.update(complianceChecks)
+      .set({ 
+        complianceStatus: status, 
+        findings, 
+        recommendations,
+        lastChecked: new Date()
+      })
+      .where(eq(complianceChecks.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Smart Reordering implementation
+  async getSmartReorders(userId: string, status?: string): Promise<SmartReorder[]> {
+    let query = db.select().from(smartReorders).where(eq(smartReorders.userId, userId));
+    
+    if (status) {
+      query = query.where(eq(smartReorders.status, status));
+    }
+    
+    return await query.orderBy(desc(smartReorders.predictedReorderDate));
+  }
+
+  async createSmartReorder(reorder: InsertSmartReorder): Promise<SmartReorder> {
+    const [created] = await db.insert(smartReorders).values(reorder).returning();
+    return created;
+  }
+
+  async updateSmartReorder(id: string, updates: Partial<InsertSmartReorder>): Promise<SmartReorder> {
+    const [updated] = await db.update(smartReorders)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(smartReorders.id, id))
+      .returning();
+    return updated;
+  }
+
+  async processSmartReorders(): Promise<void> {
+    // Process pending smart reorders and create notifications
+    const pendingReorders = await db.select()
+      .from(smartReorders)
+      .where(and(
+        eq(smartReorders.status, "pending"),
+        lte(smartReorders.predictedReorderDate, new Date()),
+        eq(smartReorders.notificationSent, false)
+      ));
+
+    for (const reorder of pendingReorders) {
+      // Create notification
+      await this.createNotification({
+        userId: reorder.userId,
+        type: "smart_reorder",
+        title: "Smart Reorder Recommendation",
+        message: `Time to reorder ${reorder.recommendedQuantity} units based on your usage patterns`,
+        data: { smartReorderId: reorder.id, productId: reorder.productId },
+        priority: reorder.priority as any,
+      });
+
+      // Mark notification as sent
+      await this.updateSmartReorder(reorder.id, { notificationSent: true });
+    }
+  }
+
+  // Training implementation  
+  async getTrainingModules(category?: string, difficulty?: string): Promise<TrainingModule[]> {
+    let query = db.select().from(trainingModules).where(eq(trainingModules.isPublished, true));
+    
+    if (category) {
+      query = query.where(eq(trainingModules.category, category));
+    }
+    
+    if (difficulty) {
+      query = query.where(eq(trainingModules.difficulty, difficulty));
+    }
+    
+    return await query.orderBy(trainingModules.title);
+  }
+
+  async getTrainingModule(id: string): Promise<TrainingModule | undefined> {
+    const [module] = await db.select().from(trainingModules).where(eq(trainingModules.id, id));
+    return module;
+  }
+
+  async createTrainingModule(module: InsertTrainingModule): Promise<TrainingModule> {
+    const [created] = await db.insert(trainingModules).values(module).returning();
+    return created;
+  }
+
+  async updateTrainingModule(id: string, updates: Partial<InsertTrainingModule>): Promise<TrainingModule> {
+    const [updated] = await db.update(trainingModules)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(trainingModules.id, id))
+      .returning();
+    return updated;
+  }
+
+  async getUserTrainingProgress(userId: string, moduleId?: string): Promise<UserTrainingProgress[]> {
+    let query = db.select().from(userTrainingProgress).where(eq(userTrainingProgress.userId, userId));
+    
+    if (moduleId) {
+      query = query.where(eq(userTrainingProgress.moduleId, moduleId));
+    }
+    
+    return await query.orderBy(desc(userTrainingProgress.updatedAt));
+  }
+
+  async updateTrainingProgress(userId: string, moduleId: string, progressPercentage: number, timeSpent: number): Promise<UserTrainingProgress> {
+    const existing = await db.select()
+      .from(userTrainingProgress)
+      .where(and(
+        eq(userTrainingProgress.userId, userId),
+        eq(userTrainingProgress.moduleId, moduleId)
+      ));
+
+    if (existing.length > 0) {
+      const [updated] = await db.update(userTrainingProgress)
+        .set({ 
+          progressPercentage,
+          timeSpent: existing[0].timeSpent + timeSpent,
+          status: progressPercentage >= 100 ? "completed" : "in_progress",
+          updatedAt: new Date()
+        })
+        .where(eq(userTrainingProgress.id, existing[0].id))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db.insert(userTrainingProgress).values({
+        userId,
+        moduleId,
+        progressPercentage,
+        timeSpent,
+        status: progressPercentage >= 100 ? "completed" : "in_progress",
+      }).returning();
+      return created;
+    }
+  }
+
+  async completeTraining(userId: string, moduleId: string, score?: number): Promise<UserTrainingProgress> {
+    const [updated] = await db.update(userTrainingProgress)
+      .set({ 
+        status: "completed",
+        progressPercentage: 100,
+        score,
+        completedAt: new Date(),
+        updatedAt: new Date()
+      })
+      .where(and(
+        eq(userTrainingProgress.userId, userId),
+        eq(userTrainingProgress.moduleId, moduleId)
+      ))
+      .returning();
+    return updated;
+  }
+
+  // Forum implementation
+  async getForumCategories(): Promise<ForumCategory[]> {
+    return await db.select()
+      .from(forumCategories)
+      .where(eq(forumCategories.isActive, true))
+      .orderBy(forumCategories.sortOrder, forumCategories.name);
+  }
+
+  async getForumCategory(id: string): Promise<ForumCategory | undefined> {
+    const [category] = await db.select().from(forumCategories).where(eq(forumCategories.id, id));
+    return category;
+  }
+
+  async getForumTopics(categoryId: string, limit = 20, offset = 0): Promise<ForumTopic[]> {
+    return await db.select()
+      .from(forumTopics)
+      .where(eq(forumTopics.categoryId, categoryId))
+      .orderBy(desc(forumTopics.isPinned), desc(forumTopics.lastReplyAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async getForumTopic(id: string): Promise<ForumTopic | undefined> {
+    const [topic] = await db.select().from(forumTopics).where(eq(forumTopics.id, id));
+    return topic;
+  }
+
+  async createForumTopic(topic: InsertForumTopic): Promise<ForumTopic> {
+    const [created] = await db.insert(forumTopics).values(topic).returning();
+    return created;
+  }
+
+  async updateForumTopic(id: string, updates: Partial<InsertForumTopic>): Promise<ForumTopic> {
+    const [updated] = await db.update(forumTopics)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(forumTopics.id, id))
+      .returning();
+    return updated;
+  }
+
+  async incrementTopicViews(id: string): Promise<void> {
+    await db.update(forumTopics)
+      .set({ viewCount: sql`${forumTopics.viewCount} + 1` })
+      .where(eq(forumTopics.id, id));
+  }
+
+  async getForumReplies(topicId: string, limit = 20, offset = 0): Promise<ForumReply[]> {
+    return await db.select()
+      .from(forumReplies)
+      .where(eq(forumReplies.topicId, topicId))
+      .orderBy(forumReplies.createdAt)
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async createForumReply(reply: Omit<ForumReply, 'id' | 'createdAt'>): Promise<ForumReply> {
+    const [created] = await db.insert(forumReplies).values(reply).returning();
+    
+    // Update topic reply count and last reply info
+    await db.update(forumTopics)
+      .set({ 
+        replyCount: sql`${forumTopics.replyCount} + 1`,
+        lastReplyAt: new Date(),
+        lastReplyBy: reply.authorId,
+        updatedAt: new Date()
+      })
+      .where(eq(forumTopics.id, reply.topicId));
+    
+    return created;
+  }
+
+  async updateForumReply(id: string, content: string): Promise<ForumReply> {
+    const [updated] = await db.update(forumReplies)
+      .set({ content, isEdited: true, editedAt: new Date() })
+      .where(eq(forumReplies.id, id))
+      .returning();
+    return updated;
+  }
+
+  async likeForumReply(id: string): Promise<void> {
+    await db.update(forumReplies)
+      .set({ likeCount: sql`${forumReplies.likeCount} + 1` })
+      .where(eq(forumReplies.id, id));
+  }
+
+  async markReplyAsAnswer(id: string): Promise<void> {
+    const [reply] = await db.select().from(forumReplies).where(eq(forumReplies.id, id));
+    
+    if (reply) {
+      // First, unmark any existing accepted answers
+      await db.update(forumReplies)
+        .set({ isAcceptedAnswer: false })
+        .where(eq(forumReplies.topicId, reply.topicId));
+      
+      // Mark this reply as the accepted answer
+      await db.update(forumReplies)
+        .set({ isAcceptedAnswer: true })
+        .where(eq(forumReplies.id, id));
+    }
+  }
+
+  // Business Intelligence implementation
+  async getMarketTrends(region?: string, industry?: string, isPublic?: boolean): Promise<MarketTrend[]> {
+    let query = db.select().from(marketTrends);
+    
+    const conditions = [];
+    if (region) conditions.push(eq(marketTrends.region, region));
+    if (industry) conditions.push(eq(marketTrends.industry, industry));
+    if (isPublic !== undefined) conditions.push(eq(marketTrends.isPublic, isPublic));
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return await query.orderBy(desc(marketTrends.publishedAt));
+  }
+
+  async getMarketTrend(id: string): Promise<MarketTrend | undefined> {
+    const [trend] = await db.select().from(marketTrends).where(eq(marketTrends.id, id));
+    return trend;
+  }
+
+  async createMarketTrend(trend: InsertMarketTrend): Promise<MarketTrend> {
+    const [created] = await db.insert(marketTrends).values(trend).returning();
+    return created;
+  }
+
+  async updateMarketTrend(id: string, updates: Partial<InsertMarketTrend>): Promise<MarketTrend> {
+    const [updated] = await db.update(marketTrends)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(marketTrends.id, id))
+      .returning();
+    return updated;
+  }
+
+  async getUserContracts(userId: string, status?: string): Promise<Contract[]> {
+    let query = db.select().from(contracts).where(eq(contracts.userId, userId));
+    
+    if (status) {
+      query = query.where(eq(contracts.status, status));
+    }
+    
+    return await query.orderBy(desc(contracts.createdAt));
+  }
+
+  async getContract(id: string): Promise<Contract | undefined> {
+    const [contract] = await db.select().from(contracts).where(eq(contracts.id, id));
+    return contract;
+  }
+
+  async createContract(contract: InsertContract): Promise<Contract> {
+    const [created] = await db.insert(contracts).values(contract).returning();
+    return created;
+  }
+
+  async updateContract(id: string, updates: Partial<InsertContract>): Promise<Contract> {
+    const [updated] = await db.update(contracts)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(contracts.id, id))
+      .returning();
+    return updated;
+  }
+
+  async getExpiringContracts(daysFromNow: number): Promise<Contract[]> {
+    const futureDate = new Date();
+    futureDate.setDate(futureDate.getDate() + daysFromNow);
+    
+    return await db.select()
+      .from(contracts)
+      .where(and(
+        eq(contracts.status, "active"),
+        lte(contracts.endDate, futureDate)
+      ))
+      .orderBy(contracts.endDate);
   }
 }
 

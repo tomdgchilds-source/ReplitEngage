@@ -91,7 +91,7 @@ export function Cart() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const haptic = useHapticFeedback();
-  const { convertPrice, formatPrice, currency } = useCurrency();
+  const { convertPrice, formatPrice, selectedCurrency } = useCurrency();
 
   // Auto-minimize states for main sections
   const autoMinimize = useAutoMinimize(true);
@@ -112,7 +112,7 @@ export function Cart() {
   const [selectedDiscountType, setSelectedDiscountType] = useState<'commitment' | 'quantity' | 'partnership' | 'seasonal'>('commitment');
 
   // Fetch cart data
-  const { data: cartData, isLoading } = useQuery<CartResponse>({
+  const { data: cartData, isLoading } = useQuery<CartItemType[]>({
     queryKey: ['/api/cart'],
     enabled: !!user
   });
@@ -130,7 +130,7 @@ export function Cart() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
-      haptic.triggerHaptic('light');
+      haptic.light();
     },
     onError: () => {
       toast({
@@ -147,7 +147,7 @@ export function Cart() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
-      haptic.triggerHaptic('medium');
+      haptic.medium();
       toast({
         title: "Item Removed",
         description: "Item has been removed from your cart"
@@ -168,7 +168,7 @@ export function Cart() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
-      haptic.triggerHaptic('heavy');
+      haptic.heavy();
       toast({
         title: "Cart Cleared",
         description: "All items have been removed from your cart"
@@ -184,29 +184,29 @@ export function Cart() {
   });
 
   // Helper functions
-  const cartItems = cartData || [];
-  const totalAmount = cartItems.reduce((sum, item) => sum + (item.totalPrice || 0), 0);
+  const cartItems = Array.isArray(cartData) ? cartData : [];
+  const totalAmount = cartItems.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0);
   // Fetch user's current service selection
-  const { data: userServiceSelectionData } = useQuery({
+  const { data: userServiceSelectionData } = useQuery<{serviceOptionId: string}>({
     queryKey: ["/api/user-service-selection"],
     enabled: !!user,
   });
 
   // Fetch service care options to get details
-  const { data: serviceOptions = [] } = useQuery({
+  const { data: serviceOptions = [] } = useQuery<Array<{id: string, title: string}>>({
     queryKey: ["/api/service-care-options"],
     enabled: !!user,
   });
 
   // Get the selected service details
   const userServiceSelection = userServiceSelectionData?.serviceOptionId 
-    ? serviceOptions.find(opt => opt.id === userServiceSelectionData.serviceOptionId)?.title
+    ? serviceOptions.find((opt: any) => opt.id === userServiceSelectionData.serviceOptionId)?.title
     : null;
-  const userDiscountSelections = [];
+  const userDiscountSelections: any[] = [];
 
   const getProductImage = (productName: string): string | null => {
     const product = products?.find(p => p.name === productName);
-    return product?.image || null;
+    return product?.imageUrl || null;
   };
 
   const getProductDetails = (productName: string) => {

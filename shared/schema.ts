@@ -516,6 +516,303 @@ export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
   createdAt: true,
 });
 
+// Notifications and Messaging System
+export const notifications = pgTable("notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  type: varchar("type").notNull(), // order_update, new_product, case_study, system_alert, message, quote_update
+  title: varchar("title").notNull(),
+  message: text("message").notNull(),
+  data: jsonb("data"), // Additional context data
+  isRead: boolean("is_read").default(false),
+  priority: varchar("priority").default("normal"), // low, normal, high, urgent
+  actionUrl: varchar("action_url"), // Optional deep link
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const conversations = pgTable("conversations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  type: varchar("type").notNull(), // direct, project, support, group
+  title: varchar("title"),
+  description: text("description"),
+  metadata: jsonb("metadata"), // Additional context (order_id, project_id, etc.)
+  isActive: boolean("is_active").default(true),
+  createdBy: varchar("created_by").references(() => users.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const conversationParticipants = pgTable("conversation_participants", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  conversationId: varchar("conversation_id").references(() => conversations.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  role: varchar("role").default("participant"), // participant, moderator, admin
+  joinedAt: timestamp("joined_at").defaultNow(),
+  lastReadAt: timestamp("last_read_at"),
+  isActive: boolean("is_active").default(true),
+});
+
+export const messages = pgTable("messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  conversationId: varchar("conversation_id").references(() => conversations.id).notNull(),
+  senderId: varchar("sender_id").references(() => users.id).notNull(),
+  content: text("content").notNull(),
+  messageType: varchar("message_type").default("text"), // text, image, file, system
+  attachments: jsonb("attachments"), // File attachments
+  replyToId: varchar("reply_to_id").references(() => messages.id),
+  isEdited: boolean("is_edited").default(false),
+  editedAt: timestamp("edited_at"),
+  isDeleted: boolean("is_deleted").default(false),
+  deletedAt: timestamp("deleted_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const messageReactions = pgTable("message_reactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  messageId: varchar("message_id").references(() => messages.id).notNull(),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  emoji: varchar("emoji").notNull(), // 👍, ❤️, 😊, etc.
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Analytics and Usage Tracking
+export const userAnalytics = pgTable("user_analytics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  eventType: varchar("event_type").notNull(), // page_view, product_view, quote_request, order_placed, etc.
+  eventData: jsonb("event_data"), // Additional event context
+  sessionId: varchar("session_id"),
+  userAgent: text("user_agent"),
+  ipAddress: varchar("ip_address"),
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
+export const safetyMetrics = pgTable("safety_metrics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  companyId: varchar("company_id"), // For multi-company users
+  metricType: varchar("metric_type").notNull(), // incident_reduction, cost_savings, compliance_score
+  value: decimal("value", { precision: 15, scale: 2 }).notNull(),
+  unit: varchar("unit"), // percentage, currency, count, etc.
+  periodStart: timestamp("period_start").notNull(),
+  periodEnd: timestamp("period_end").notNull(),
+  metadata: jsonb("metadata"), // Additional context
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Smart Planning and Compliance
+export const complianceChecks = pgTable("compliance_checks", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  region: varchar("region").notNull(), // UAE, Saudi, UK, EU, etc.
+  industryCode: varchar("industry_code"), // NAICS or similar
+  standardsChecked: jsonb("standards_checked"), // Array of standards checked
+  productId: varchar("product_id").references(() => products.id),
+  complianceStatus: varchar("compliance_status").notNull(), // compliant, non_compliant, partial, unknown
+  findings: jsonb("findings"), // Detailed compliance findings
+  recommendations: jsonb("recommendations"),
+  lastChecked: timestamp("last_checked").defaultNow(),
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const smartReorders = pgTable("smart_reorders", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  productId: varchar("product_id").references(() => products.id).notNull(),
+  lastOrderDate: timestamp("last_order_date"),
+  averageOrderInterval: integer("average_order_interval"), // Days
+  predictedReorderDate: timestamp("predicted_reorder_date"),
+  currentStock: integer("current_stock"),
+  reorderThreshold: integer("reorder_threshold"),
+  recommendedQuantity: integer("recommended_quantity"),
+  priority: varchar("priority").default("normal"), // low, normal, high, urgent
+  status: varchar("status").default("pending"), // pending, scheduled, ordered, cancelled
+  notificationSent: boolean("notification_sent").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Knowledge Hub and Training
+export const trainingModules = pgTable("training_modules", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title").notNull(),
+  description: text("description"),
+  category: varchar("category"), // installation, maintenance, safety, compliance
+  difficulty: varchar("difficulty").default("beginner"), // beginner, intermediate, advanced
+  estimatedDuration: integer("estimated_duration"), // Minutes
+  contentType: varchar("content_type").notNull(), // video, interactive, document, quiz
+  contentUrl: varchar("content_url"),
+  contentData: jsonb("content_data"), // Rich content structure
+  prerequisites: jsonb("prerequisites"), // Array of prerequisite module IDs
+  certificationRequired: boolean("certification_required").default(false),
+  isPublished: boolean("is_published").default(true),
+  createdBy: varchar("created_by").references(() => users.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const userTrainingProgress = pgTable("user_training_progress", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  moduleId: varchar("module_id").references(() => trainingModules.id).notNull(),
+  status: varchar("status").default("not_started"), // not_started, in_progress, completed, failed
+  progressPercentage: integer("progress_percentage").default(0),
+  timeSpent: integer("time_spent").default(0), // Minutes
+  score: integer("score"), // For quizzes
+  certificateUrl: varchar("certificate_url"),
+  completedAt: timestamp("completed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const forumCategories = pgTable("forum_categories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  icon: varchar("icon"),
+  color: varchar("color"),
+  parentId: varchar("parent_id").references(() => forumCategories.id),
+  isActive: boolean("is_active").default(true),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const forumTopics = pgTable("forum_topics", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  categoryId: varchar("category_id").references(() => forumCategories.id).notNull(),
+  title: varchar("title").notNull(),
+  content: text("content").notNull(),
+  authorId: varchar("author_id").references(() => users.id).notNull(),
+  isPinned: boolean("is_pinned").default(false),
+  isLocked: boolean("is_locked").default(false),
+  tags: jsonb("tags"), // Array of topic tags
+  viewCount: integer("view_count").default(0),
+  replyCount: integer("reply_count").default(0),
+  lastReplyAt: timestamp("last_reply_at"),
+  lastReplyBy: varchar("last_reply_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const forumReplies = pgTable("forum_replies", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  topicId: varchar("topic_id").references(() => forumTopics.id).notNull(),
+  authorId: varchar("author_id").references(() => users.id).notNull(),
+  content: text("content").notNull(),
+  parentReplyId: varchar("parent_reply_id").references(() => forumReplies.id),
+  isAcceptedAnswer: boolean("is_accepted_answer").default(false),
+  likeCount: integer("like_count").default(0),
+  isEdited: boolean("is_edited").default(false),
+  editedAt: timestamp("edited_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Business Intelligence
+export const marketTrends = pgTable("market_trends", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  region: varchar("region").notNull(),
+  industry: varchar("industry").notNull(),
+  trendType: varchar("trend_type").notNull(), // demand, pricing, regulation, technology
+  title: varchar("title").notNull(),
+  description: text("description"),
+  impact: varchar("impact"), // low, medium, high
+  confidence: varchar("confidence"), // low, medium, high
+  dataPoints: jsonb("data_points"), // Historical data
+  predictions: jsonb("predictions"), // Future projections
+  sources: jsonb("sources"), // Data sources
+  isPublic: boolean("is_public").default(false),
+  publishedAt: timestamp("published_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const contracts = pgTable("contracts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  contractType: varchar("contract_type").notNull(), // service, supply, partnership
+  title: varchar("title").notNull(),
+  contractNumber: varchar("contract_number").unique(),
+  status: varchar("status").default("draft"), // draft, active, expired, terminated, renewed
+  value: decimal("value", { precision: 15, scale: 2 }),
+  currency: varchar("currency").default("AED"),
+  startDate: timestamp("start_date"),
+  endDate: timestamp("end_date"),
+  renewalDate: timestamp("renewal_date"),
+  terms: jsonb("terms"), // Contract terms and conditions
+  documents: jsonb("documents"), // Contract documents
+  notifications: jsonb("notifications"), // Renewal reminders, etc.
+  createdBy: varchar("created_by").references(() => users.id).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Insert schemas for new tables
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertConversationSchema = createInsertSchema(conversations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertMessageSchema = createInsertSchema(messages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertUserAnalyticsSchema = createInsertSchema(userAnalytics).omit({
+  id: true,
+  timestamp: true,
+});
+
+export const insertSafetyMetricsSchema = createInsertSchema(safetyMetrics).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertComplianceCheckSchema = createInsertSchema(complianceChecks).omit({
+  id: true,
+  lastChecked: true,
+  createdAt: true,
+});
+
+export const insertSmartReorderSchema = createInsertSchema(smartReorders).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertTrainingModuleSchema = createInsertSchema(trainingModules).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertForumTopicSchema = createInsertSchema(forumTopics).omit({
+  id: true,
+  viewCount: true,
+  replyCount: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertMarketTrendSchema = createInsertSchema(marketTrends).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertContractSchema = createInsertSchema(contracts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -580,3 +877,32 @@ export type InsertDraftProject = z.infer<typeof insertDraftProjectSchema>;
 export type DraftProject = typeof draftProjects.$inferSelect;
 export type InsertSolutionRequest = z.infer<typeof insertSolutionRequestSchema>;
 export type SolutionRequest = typeof solutionRequests.$inferSelect;
+
+// New type exports for advanced features
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type Conversation = typeof conversations.$inferSelect;
+export type InsertConversation = z.infer<typeof insertConversationSchema>;
+export type ConversationParticipant = typeof conversationParticipants.$inferSelect;
+export type Message = typeof messages.$inferSelect;
+export type InsertMessage = z.infer<typeof insertMessageSchema>;
+export type MessageReaction = typeof messageReactions.$inferSelect;
+export type UserAnalytic = typeof userAnalytics.$inferSelect;
+export type InsertUserAnalytic = z.infer<typeof insertUserAnalyticsSchema>;
+export type SafetyMetric = typeof safetyMetrics.$inferSelect;
+export type InsertSafetyMetric = z.infer<typeof insertSafetyMetricsSchema>;
+export type ComplianceCheck = typeof complianceChecks.$inferSelect;
+export type InsertComplianceCheck = z.infer<typeof insertComplianceCheckSchema>;
+export type SmartReorder = typeof smartReorders.$inferSelect;
+export type InsertSmartReorder = z.infer<typeof insertSmartReorderSchema>;
+export type TrainingModule = typeof trainingModules.$inferSelect;
+export type InsertTrainingModule = z.infer<typeof insertTrainingModuleSchema>;
+export type UserTrainingProgress = typeof userTrainingProgress.$inferSelect;
+export type ForumCategory = typeof forumCategories.$inferSelect;
+export type ForumTopic = typeof forumTopics.$inferSelect;
+export type InsertForumTopic = z.infer<typeof insertForumTopicSchema>;
+export type ForumReply = typeof forumReplies.$inferSelect;
+export type MarketTrend = typeof marketTrends.$inferSelect;
+export type InsertMarketTrend = z.infer<typeof insertMarketTrendSchema>;
+export type Contract = typeof contracts.$inferSelect;
+export type InsertContract = z.infer<typeof insertContractSchema>;

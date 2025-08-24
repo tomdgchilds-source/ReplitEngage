@@ -16,7 +16,19 @@ import {
   insertDraftProjectSchema,
   insertChatConversationSchema,
   insertChatMessageSchema,
-  insertSolutionRequestSchema
+  insertSolutionRequestSchema,
+  // New advanced feature schemas
+  insertNotificationSchema,
+  insertConversationSchema,
+  insertMessageSchema,
+  insertUserAnalyticsSchema,
+  insertSafetyMetricsSchema,
+  insertComplianceCheckSchema,
+  insertSmartReorderSchema,
+  insertTrainingModuleSchema,
+  insertForumTopicSchema,
+  insertMarketTrendSchema,
+  insertContractSchema,
 } from "@shared/schema";
 import {
   ObjectStorageService,
@@ -2133,6 +2145,564 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching solution request:", error);
       res.status(500).json({ message: "Failed to fetch solution request" });
+    }
+  });
+
+  // =============================================
+  // ADVANCED FEATURE ROUTES - NOTIFICATIONS
+  // =============================================
+
+  // Get user notifications
+  app.get('/api/notifications', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const limit = parseInt(req.query.limit as string) || 50;
+      const notifications = await storage.getUserNotifications(userId, limit);
+      res.json(notifications);
+    } catch (error) {
+      console.error('Error fetching notifications:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Get unread notifications
+  app.get('/api/notifications/unread', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const notifications = await storage.getUnreadNotifications(userId);
+      res.json(notifications);
+    } catch (error) {
+      console.error('Error fetching unread notifications:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Mark notification as read
+  app.patch('/api/notifications/:id/read', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.markNotificationAsRead(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error marking notification as read:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Mark all notifications as read
+  app.patch('/api/notifications/read-all', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      await storage.markAllNotificationsAsRead(userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error marking all notifications as read:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // =============================================
+  // ADVANCED FEATURE ROUTES - MESSAGING
+  // =============================================
+
+  // Get user conversations
+  app.get('/api/conversations', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const conversations = await storage.getUserConversations(userId);
+      res.json(conversations);
+    } catch (error) {
+      console.error('Error fetching conversations:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Create new conversation
+  app.post('/api/conversations', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validatedData = insertConversationSchema.parse({
+        ...req.body,
+        createdBy: userId,
+      });
+
+      const conversation = await storage.createConversation(validatedData);
+      
+      // Add creator as participant
+      await storage.addConversationParticipant(conversation.id, userId, 'admin');
+      
+      res.status(201).json(conversation);
+    } catch (error) {
+      console.error('Error creating conversation:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Get conversation messages
+  app.get('/api/conversations/:id/messages', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const limit = parseInt(req.query.limit as string) || 50;
+      const offset = parseInt(req.query.offset as string) || 0;
+
+      const messages = await storage.getConversationMessages(id, limit, offset);
+      res.json(messages);
+    } catch (error) {
+      console.error('Error fetching messages:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Create new message
+  app.post('/api/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { id: conversationId } = req.params;
+      const validatedData = insertMessageSchema.parse({
+        ...req.body,
+        conversationId,
+        senderId: userId,
+      });
+
+      const message = await storage.createMessage(validatedData);
+      res.status(201).json(message);
+    } catch (error) {
+      console.error('Error creating message:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // =============================================
+  // ADVANCED FEATURE ROUTES - ANALYTICS
+  // =============================================
+
+  // Track user analytics
+  app.post('/api/analytics', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validatedData = insertUserAnalyticsSchema.parse({
+        ...req.body,
+        userId,
+        userAgent: req.get('User-Agent'),
+        ipAddress: req.ip,
+      });
+
+      const analytic = await storage.createUserAnalytic(validatedData);
+      res.status(201).json(analytic);
+    } catch (error) {
+      console.error('Error creating analytic:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Get user analytics
+  app.get('/api/analytics', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { eventType, startDate, endDate } = req.query;
+      const analytics = await storage.getUserAnalytics(
+        userId,
+        eventType as string,
+        startDate ? new Date(startDate as string) : undefined,
+        endDate ? new Date(endDate as string) : undefined
+      );
+      res.json(analytics);
+    } catch (error) {
+      console.error('Error fetching analytics:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Safety metrics
+  app.get('/api/safety-metrics', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { metricType } = req.query;
+      const metrics = await storage.getUserSafetyMetrics(userId, metricType as string);
+      res.json(metrics);
+    } catch (error) {
+      console.error('Error fetching safety metrics:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/safety-metrics', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validatedData = insertSafetyMetricsSchema.parse({
+        ...req.body,
+        userId,
+      });
+
+      const metric = await storage.createSafetyMetric(validatedData);
+      res.status(201).json(metric);
+    } catch (error) {
+      console.error('Error creating safety metric:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // =============================================
+  // ADVANCED FEATURE ROUTES - COMPLIANCE
+  // =============================================
+
+  app.get('/api/compliance-checks', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { region } = req.query;
+      const checks = await storage.getComplianceChecks(userId, region as string);
+      res.json(checks);
+    } catch (error) {
+      console.error('Error fetching compliance checks:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/compliance-checks', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validatedData = insertComplianceCheckSchema.parse({
+        ...req.body,
+        userId,
+      });
+
+      const check = await storage.createComplianceCheck(validatedData);
+      res.status(201).json(check);
+    } catch (error) {
+      console.error('Error creating compliance check:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // =============================================
+  // ADVANCED FEATURE ROUTES - SMART REORDERING
+  // =============================================
+
+  app.get('/api/smart-reorders', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { status } = req.query;
+      const reorders = await storage.getSmartReorders(userId, status as string);
+      res.json(reorders);
+    } catch (error) {
+      console.error('Error fetching smart reorders:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/smart-reorders', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validatedData = insertSmartReorderSchema.parse({
+        ...req.body,
+        userId,
+      });
+
+      const reorder = await storage.createSmartReorder(validatedData);
+      res.status(201).json(reorder);
+    } catch (error) {
+      console.error('Error creating smart reorder:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // =============================================
+  // ADVANCED FEATURE ROUTES - TRAINING
+  // =============================================
+
+  app.get('/api/training-modules', isAuthenticated, async (req, res) => {
+    try {
+      const { category, difficulty } = req.query;
+      const modules = await storage.getTrainingModules(category as string, difficulty as string);
+      res.json(modules);
+    } catch (error) {
+      console.error('Error fetching training modules:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/training-modules/:id', isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const module = await storage.getTrainingModule(id);
+      if (!module) {
+        return res.status(404).json({ message: 'Training module not found' });
+      }
+      res.json(module);
+    } catch (error) {
+      console.error('Error fetching training module:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/training-progress', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { moduleId } = req.query;
+      const progress = await storage.getUserTrainingProgress(userId, moduleId as string);
+      res.json(progress);
+    } catch (error) {
+      console.error('Error fetching training progress:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/training-progress/:moduleId', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { moduleId } = req.params;
+      const { progressPercentage, timeSpent } = req.body;
+      
+      const progress = await storage.updateTrainingProgress(userId, moduleId, progressPercentage, timeSpent);
+      res.json(progress);
+    } catch (error) {
+      console.error('Error updating training progress:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // =============================================
+  // ADVANCED FEATURE ROUTES - FORUM
+  // =============================================
+
+  app.get('/api/forum/categories', isAuthenticated, async (req, res) => {
+    try {
+      const categories = await storage.getForumCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error('Error fetching forum categories:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/forum/categories/:categoryId/topics', isAuthenticated, async (req, res) => {
+    try {
+      const { categoryId } = req.params;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const offset = parseInt(req.query.offset as string) || 0;
+
+      const topics = await storage.getForumTopics(categoryId, limit, offset);
+      res.json(topics);
+    } catch (error) {
+      console.error('Error fetching forum topics:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/forum/topics', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validatedData = insertForumTopicSchema.parse({
+        ...req.body,
+        authorId: userId,
+      });
+
+      const topic = await storage.createForumTopic(validatedData);
+      res.status(201).json(topic);
+    } catch (error) {
+      console.error('Error creating forum topic:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/forum/topics/:topicId/replies', isAuthenticated, async (req, res) => {
+    try {
+      const { topicId } = req.params;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const offset = parseInt(req.query.offset as string) || 0;
+
+      const replies = await storage.getForumReplies(topicId, limit, offset);
+      res.json(replies);
+    } catch (error) {
+      console.error('Error fetching forum replies:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // =============================================
+  // ADVANCED FEATURE ROUTES - BUSINESS INTELLIGENCE
+  // =============================================
+
+  app.get('/api/market-trends', isAuthenticated, async (req, res) => {
+    try {
+      const { region, industry, isPublic } = req.query;
+      const trends = await storage.getMarketTrends(
+        region as string,
+        industry as string,
+        isPublic ? isPublic === 'true' : undefined
+      );
+      res.json(trends);
+    } catch (error) {
+      console.error('Error fetching market trends:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/contracts', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { status } = req.query;
+      const contracts = await storage.getUserContracts(userId, status as string);
+      res.json(contracts);
+    } catch (error) {
+      console.error('Error fetching contracts:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/contracts', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validatedData = insertContractSchema.parse({
+        ...req.body,
+        userId,
+        createdBy: userId,
+      });
+
+      const contract = await storage.createContract(validatedData);
+      res.status(201).json(contract);
+    } catch (error) {
+      console.error('Error creating contract:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // =============================================
+  // DEMO DATA SEEDING ROUTE
+  // =============================================
+
+  app.post('/api/demo/seed-data', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Create sample notifications
+      await storage.createNotification({
+        userId,
+        type: 'order_update',
+        title: 'Order Confirmation',
+        message: 'Your order #ORD-2024-001 has been confirmed and is being processed.',
+        data: { orderId: 'ORD-2024-001' },
+        priority: 'normal',
+      });
+
+      await storage.createNotification({
+        userId,
+        type: 'smart_reorder',
+        title: 'Smart Reorder Recommendation',
+        message: 'Based on your usage patterns, you may need to reorder ASafe Barrier in 2 weeks.',
+        data: { productId: 'family-topple-guardrail', quantity: 50 },
+        priority: 'high',
+      });
+
+      await storage.createNotification({
+        userId,
+        type: 'new_product',
+        title: 'New Product Available',
+        message: 'ASafe Flex Barrier Pro is now available with enhanced impact resistance.',
+        data: { productId: 'family-flex-pro' },
+        priority: 'normal',
+      });
+
+      // Create sample safety metrics
+      const currentDate = new Date();
+      const startOfYear = new Date(currentDate.getFullYear(), 0, 1);
+      
+      await storage.createSafetyMetric({
+        userId,
+        metricType: 'incident_reduction',
+        value: '85',
+        unit: 'percentage',
+        periodStart: startOfYear,
+        periodEnd: currentDate,
+        metadata: { industry: 'Manufacturing', site: 'Dubai Facility' }
+      });
+
+      await storage.createSafetyMetric({
+        userId,
+        metricType: 'cost_savings',
+        value: '125000',
+        unit: 'AED',
+        periodStart: startOfYear,
+        periodEnd: currentDate,
+        metadata: { category: 'Insurance Premium Reduction' }
+      });
+
+      await storage.createSafetyMetric({
+        userId,
+        metricType: 'compliance_score',
+        value: '98',
+        unit: 'percentage',
+        periodStart: startOfYear,
+        periodEnd: currentDate,
+        metadata: { region: 'UAE', standard: 'OSHA' }
+      });
+
+      // Create sample analytics data
+      const analyticsEvents = [
+        'page_view', 'product_view', 'quote_request', 'calculator_use', 'resource_download'
+      ];
+      
+      for (let i = 0; i < 20; i++) {
+        const randomDate = new Date();
+        randomDate.setDate(randomDate.getDate() - Math.floor(Math.random() * 30));
+        
+        await storage.createUserAnalytic({
+          userId,
+          eventType: analyticsEvents[Math.floor(Math.random() * analyticsEvents.length)],
+          eventData: { 
+            page: '/products',
+            sessionDuration: Math.floor(Math.random() * 1800),
+            referrer: 'google.com'
+          },
+          sessionId: `session_${Math.random().toString(36).substr(2, 9)}`,
+        });
+      }
+
+      // Create compliance check
+      await storage.createComplianceCheck({
+        userId,
+        region: 'UAE',
+        industryCode: 'NAICS-311',
+        standardsChecked: ['OSHA', 'ISO 45001', 'UAE Fire Code'],
+        complianceStatus: 'compliant',
+        findings: {
+          passed: ['Barrier height requirements', 'Impact resistance', 'Visibility standards'],
+          failed: [],
+          warnings: ['Regular maintenance recommended']
+        },
+        recommendations: [
+          'Schedule quarterly barrier inspections',
+          'Update training materials for new safety protocols'
+        ]
+      });
+
+      // Create smart reorder
+      await storage.createSmartReorder({
+        userId,
+        productId: 'family-topple-guardrail',
+        lastOrderDate: new Date(Date.now() - 60 * 24 * 60 * 60 * 1000), // 60 days ago
+        averageOrderInterval: 90, // 90 days
+        predictedReorderDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
+        currentStock: 25,
+        reorderThreshold: 20,
+        recommendedQuantity: 100,
+        priority: 'normal',
+        status: 'pending'
+      });
+
+      res.json({ 
+        message: 'Demo data seeded successfully',
+        data: {
+          notifications: 3,
+          safetyMetrics: 3,
+          analyticsEvents: 20,
+          complianceChecks: 1,
+          smartReorders: 1
+        }
+      });
+    } catch (error) {
+      console.error('Error seeding demo data:', error);
+      res.status(500).json({ message: 'Failed to seed demo data' });
     }
   });
 

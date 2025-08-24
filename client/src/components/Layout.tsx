@@ -20,11 +20,13 @@ import {
   ShoppingCart,
   Info,
   HelpCircle,
-  Lightbulb
+  Lightbulb,
+  BarChart3
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { CurrencySelector } from "@/components/CurrencySelector";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { NotificationCenter } from "@/components/NotificationCenter";
 
 interface LayoutProps {
   children: ReactNode;
@@ -49,6 +51,7 @@ export function Layout({ children }: LayoutProps) {
     { name: "Profile", href: "/profile", icon: User },
     { name: "Cart", href: "/cart", icon: ShoppingCart },
     { name: "Dashboard", href: "/", icon: Home },
+    { name: "Analytics", href: "/analytics", icon: BarChart3 },
     { name: "Calculator", href: "/calculator", icon: Calculator },
     { name: "Solution Finder", href: "/solution-finder", icon: Lightbulb },
     { name: "Products", href: "/products", icon: Package },
@@ -206,6 +209,9 @@ export function Layout({ children }: LayoutProps) {
                 </span>
                 
                 {/* Cart Icon with Badge - Desktop */}
+                {/* Notification Center */}
+                <NotificationCenter />
+
                 <Link href="/cart" className="relative">
                   <Button variant="ghost" size="sm" className="relative hover:bg-muted hover:text-primary" data-testid="desktop-cart">
                     <ShoppingCart className="h-5 w-5" />
