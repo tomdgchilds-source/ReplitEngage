@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { X, Pen, Save, Trash2, Check, Plus, ShoppingCart, Move, Info } from "lucide-react";
+import { X, Pen, Save, Trash2, Check, Plus, ShoppingCart, Move, Info, Wand2 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Document, Page, pdfjs } from 'react-pdf';
 import { useToast } from "@/hooks/use-toast";
@@ -809,7 +809,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 >
                   <Info className="h-4 w-4" />
                 </Button>
-                <div className="absolute top-full right-0 mt-2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity pointer-events-none z-50 max-w-[90vw] w-max whitespace-normal">
+                <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity pointer-events-none z-50 max-w-[90vw] w-max whitespace-normal">
                   <div className="space-y-2">
                     <p className="font-semibold">Drawing Tool Guide:</p>
                     <div className="space-y-1">
@@ -817,7 +817,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       <p>✏️ <strong>Tap pen button</strong> to start drawing mode</p>
                       <p>🖊️ <strong>Draw naturally</strong> like pen on paper</p>
                       <p>🔗 <strong>Link drawings</strong> to products in cart</p>
-                      <p>📐 <strong>Auto calibrate</strong> for straight lines and corners (optional)</p>
+                      <p><Wand2 className="inline h-3 w-3 mr-1" /> <strong>Auto calibrate</strong> for straight lines and corners (optional)</p>
                     </div>
                   </div>
                 </div>
@@ -1156,7 +1156,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   className="w-full"
                   size="sm"
                 >
-                  <Plus className="h-4 w-4 mr-2" />
+                  <Wand2 className="h-4 w-4 mr-2" />
                   Add New Product
                 </Button>
               </div>
