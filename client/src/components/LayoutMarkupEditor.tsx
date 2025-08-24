@@ -931,12 +931,20 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 </div>
               )}
 
-              {/* SVG Drawing Overlay */}
+              {/* SVG Drawing Overlay - properly anchored to the drawing */}
               <svg
-                className="absolute inset-0 w-full h-full pointer-events-none"
-                style={{ 
-                  transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${isImageFile ? zoomLevel : pdfScale})`,
+                className="absolute pointer-events-none"
+                style={isImageFile ? { 
+                  left: `${imagePosition.x}px`,
+                  top: `${imagePosition.y}px`,
+                  width: `${(imageRef.current?.naturalWidth || imageRef.current?.clientWidth || 0) * zoomLevel}px`,
+                  height: `${(imageRef.current?.naturalHeight || imageRef.current?.clientHeight || 0) * zoomLevel}px`,
                   transformOrigin: '0 0'
+                } : {
+                  transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${pdfScale})`,
+                  transformOrigin: '0 0',
+                  width: '100%',
+                  height: '100%'
                 }}
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
@@ -952,7 +960,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       <path
                         d={pathString}
                         stroke={color}
-                        strokeWidth={2 / (isImageFile ? zoomLevel : pdfScale)}
+                        strokeWidth={isImageFile ? 2 / zoomLevel : 2 / pdfScale}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         fill="none"
@@ -963,10 +971,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                           <circle
                             cx={points[0].x}
                             cy={points[0].y}
-                            r={2 / (isImageFile ? zoomLevel : pdfScale)}
+                            r={isImageFile ? 2 / zoomLevel : 2 / pdfScale}
                             fill={color}
                             stroke="white"
-                            strokeWidth={0.5 / (isImageFile ? zoomLevel : pdfScale)}
+                            strokeWidth={isImageFile ? 0.5 / zoomLevel : 0.5 / pdfScale}
                           />
                           <text
                             x={points[0].x}
@@ -974,7 +982,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                             textAnchor="middle"
                             dominantBaseline="central"
                             fill="white"
-                            fontSize={1.2 / (isImageFile ? zoomLevel : pdfScale)}
+                            fontSize={isImageFile ? 1.2 / zoomLevel : 1.2 / pdfScale}
                             fontWeight="bold"
                           >
                             {markups.length - index}
@@ -990,7 +998,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <path
                     d={generatePathString(currentPath.points)}
                     stroke={currentPath.color}
-                    strokeWidth={2 / (isImageFile ? zoomLevel : pdfScale)}
+                    strokeWidth={isImageFile ? 2 / zoomLevel : 2 / pdfScale}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
@@ -1003,7 +1011,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <path
                     d={generatePathString(pendingPath.points)}
                     stroke="#F59E0B"
-                    strokeWidth={2.5 / (isImageFile ? zoomLevel : pdfScale)}
+                    strokeWidth={isImageFile ? 2.5 / zoomLevel : 2.5 / pdfScale}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
