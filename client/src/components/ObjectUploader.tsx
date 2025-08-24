@@ -76,6 +76,7 @@ export function ObjectUploader({
         allowedFileTypes,
       },
       autoProceed: false,
+      allowMultipleUploadBatches: false,
     })
       .use(Webcam, {
         modes: ['picture'],
@@ -90,16 +91,34 @@ export function ObjectUploader({
         getUploadParameters: onGetUploadParameters,
       })
       .on("complete", (result) => {
+        console.log("Upload completed:", result);
         haptic.upload();
         onComplete?.(result);
         setShowModal(false);
       })
+      .on("upload-success", (file, response) => {
+        console.log("File uploaded successfully:", file?.name);
+        toast({
+          title: "Upload Successful",
+          description: `${file?.name || 'File'} uploaded successfully!`,
+        });
+      })
       .on("restriction-failed", (file, error) => {
         console.warn("Upload restriction failed:", error);
+        toast({
+          title: "Upload Error", 
+          description: `File restriction failed: ${error.message}`,
+          variant: "destructive",
+        });
       })
       .on("error", (error) => {
         console.error("Upload error:", error);
         haptic.error();
+        toast({
+          title: "Upload Failed",
+          description: "There was an error uploading your file. Please try again.",
+          variant: "destructive",
+        });
         // Handle camera-related errors with detailed mobile guidance
         if (error.message && (error.message.includes('camera') || error.message.includes('permission'))) {
           setCameraPermissionDenied(true);
@@ -175,27 +194,29 @@ export function ObjectUploader({
         onRequestClose={() => setShowModal(false)}
         proudlyDisplayPoweredByUppy={false}
         showLinkToFileUploadResult={false}
-        showProgressDetails={false}
+        showProgressDetails={true}
         hideUploadButton={false}
         hideRetryButton={true}
         hidePauseResumeButton={true}
         hideCancelButton={false}
         showRemoveButtonAfterComplete={true}
-        showSelectedFiles={false}
+        showSelectedFiles={true}
         waitForThumbnailsBeforeUpload={false}
         plugins={['Webcam']}
         theme="light"
         autoOpenFileEditor={false}
-        disableStatusBar={true}
-        disableInformer={true}
-        disableThumbnailGenerator={true}
+        disableStatusBar={false}
+        disableInformer={false}
+        disableThumbnailGenerator={false}
         closeModalOnClickOutside={true}
-        animateOpenClose={false}
-        browserBackButtonClose={false}
+        animateOpenClose={true}
+        browserBackButtonClose={true}
         width="100%"
-        height="400px"
-        note=""
+        height="500px"
+        note="Click 'Browse files' to select an image or use your camera to take a photo"
         metaFields={[]}
+        fileManagerSelectionType="files"
+        doneButtonHandler={() => setShowModal(false)}
       />
     </div>
   );
