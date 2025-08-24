@@ -584,15 +584,16 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       <DialogContent 
         className="max-w-[100vw] w-full max-h-[100vh] h-full flex flex-col p-0 overflow-hidden rounded-none sm:rounded-lg sm:max-w-[95vw] sm:max-h-[95vh] sm:p-1" 
         onPointerDownOutside={(e) => e.preventDefault()}
+        hideCloseButton={true}
       >
         {/* Header - Clean and Minimal */}
-        <DialogHeader className="p-3 pb-2 flex-shrink-0 border-b bg-white">
+        <div className="p-3 pb-2 flex-shrink-0 border-b bg-white">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 flex-1 min-w-0">
               <Pen className="h-4 w-4" />
-              <DialogTitle className="text-sm truncate">
+              <h2 className="text-sm truncate font-medium">
                 {drawing.fileName}
-              </DialogTitle>
+              </h2>
             </div>
             <div className="flex items-center gap-2">
               <TooltipProvider>
@@ -621,7 +622,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               </Button>
             </div>
           </div>
-        </DialogHeader>
+        </div>
 
         {/* Main Content - Full Screen Drawing Area */}
         <div className="flex-1 flex flex-col min-h-0">
@@ -784,23 +785,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               >
                 <Pen className="h-5 w-5" />
               </Button>
-              
-              {!isInDrawMode && (
-                <Button
-                  variant="outline"
-                  className="h-12 w-12 rounded-full shadow-lg bg-white"
-                  data-testid="move-mode"
-                >
-                  <Move className="h-5 w-5" />
-                </Button>
-              )}
-            </div>
-
-            {/* Mode indicator */}
-            <div className="absolute top-4 right-4">
-              <Badge variant={isInDrawMode ? "default" : "outline"} className="shadow-lg">
-                {isInDrawMode ? "✏️ Draw Mode" : "👋 Pan Mode"}
-              </Badge>
             </div>
 
             {/* PDF Controls */}
