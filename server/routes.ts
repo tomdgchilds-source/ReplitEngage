@@ -573,15 +573,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const productFamilies = new Map();
       
       for (const product of allProducts) {
-        // Extract family name by removing size/dimension suffixes
+        // More aggressive family name extraction for better grouping
         let familyName = product.name
-          .replace(/\s*\d+\s*mm\s*$/i, '') // Remove "XXX mm" at end
-          .replace(/\s*\d+\.?\d*\s*m\s*$/i, '') // Remove "X.X m" at end  
-          .replace(/\s*\d+\s*x\s*\d+\s*mm\s*$/i, '') // Remove "XXX x XXX mm"
-          .replace(/\s*\(\d+.*?\)\s*$/i, '') // Remove dimensions in parentheses
-          .replace(/\s*-\s*\d+.*$/i, '') // Remove dash followed by numbers
-          .replace(/\s*\d+OD\s*$/i, '') // Remove "190OD" style suffixes
+          // Remove common size patterns at the end
+          .replace(/\s*\d+\s*mm\s*$/i, '') // "XXX mm"
+          .replace(/\s*\d+\.?\d*\s*m\s*$/i, '') // "X.X m"  
+          .replace(/\s*\d+\s*x\s*\d+\s*mm\s*$/i, '') // "XXX x XXX mm"
+          .replace(/\s*\(\d+.*?\)\s*$/i, '') // "(dimensions)"
+          .replace(/\s*-\s*\d+.*$/i, '') // "- XXX..."
+          .replace(/\s*\d+OD\s*$/i, '') // "190OD"
+          // Remove duplicate patterns and clean up
+          .replace(/\s*-\s*(.+)\s*$/i, (match, suffix) => {
+            // If suffix looks like a repeat of the main name, remove it
+            const mainPart = product.name.replace(match, '').trim().toLowerCase();
+            if (suffix.toLowerCase().includes(mainPart.split(' ').slice(-2).join(' '))) {
+              return '';
+            }
+            return match;
+          })
+          .replace(/\s+/g, ' ') // Normalize spaces
           .trim();
+        
+        // Handle special cases where names have redundant parts
+        if (familyName.toLowerCase().includes('flexishield column guard')) {
+          familyName = 'FlexiShield Column Guard';
+        } else if (familyName.toLowerCase().includes('flexishield corner guard')) {
+          familyName = 'FlexiShield Corner Guard';
+        } else if (familyName.toLowerCase().includes('forkguard') && familyName.toLowerCase().includes('kerb')) {
+          familyName = familyName.includes('HD') ? 'HD ForkGuard Kerb Barrier' : 'ForkGuard Kerb Barrier';
+        }
         
         if (!productFamilies.has(familyName)) {
           // Create consolidated product using the first product as template
