@@ -41,6 +41,11 @@ export const users = pgTable("users", {
   city: varchar("city"),
   country: varchar("country"),
   role: varchar("role").default("customer"), // customer, admin
+  // OTP verification fields
+  phoneVerified: boolean("phone_verified").default(false),
+  otpCode: varchar("otp_code", { length: 6 }),
+  otpExpiry: timestamp("otp_expiry"),
+  otpAttempts: integer("otp_attempts").default(0),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

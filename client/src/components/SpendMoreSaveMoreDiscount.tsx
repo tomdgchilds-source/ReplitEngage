@@ -1,10 +1,10 @@
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Percent, DollarSign, TrendingUp } from "lucide-react";
+import { Percent, DollarSign, TrendingUp, ChevronDown, ChevronUp } from "lucide-react";
 
 interface SpendMoreSaveMoreDiscountProps {
   cartItems: any[];
@@ -15,6 +15,8 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
   const [dragPosition, setDragPosition] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [showPercentage, setShowPercentage] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   // Get currency rates for conversion
   const { data: rates = {} } = useQuery<{ [key: string]: number }>({
@@ -175,19 +177,63 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
   const activeDiscountPercent = isDragging ? draggedDiscountPercent : currentDiscountPercent;
   const activeSavings = calculateSavings(activeContractValue, activeDiscountPercent);
 
+  // Auto-minimize on scroll
+  useEffect(() => {
+    const handleScroll = () => {
+      if (isExpanded && cardRef.current) {
+        const rect = cardRef.current.getBoundingClientRect();
+        const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+        
+        // Only minimize when the ENTIRE card is completely out of view
+        const isCompletelyAboveViewport = rect.bottom < 0;
+        const isCompletelyBelowViewport = rect.top > viewportHeight;
+        const isCompletelyOutOfView = isCompletelyAboveViewport || isCompletelyBelowViewport;
+        
+        // If entire card is out of view, minimize it
+        if (isCompletelyOutOfView) {
+          setIsExpanded(false);
+        }
+      }
+    };
+
+    if (isExpanded) {
+      window.addEventListener('scroll', handleScroll, { passive: true });
+      return () => window.removeEventListener('scroll', handleScroll);
+    }
+  }, [isExpanded]);
+
   return (
-    <Card className="w-full">
+    <Card ref={cardRef} className="w-full">
       <CardHeader>
-        <div className="flex items-center gap-2">
-          <TrendingUp className="h-5 w-5 text-green-600" />
-          <CardTitle className="text-lg">Savings Slider</CardTitle>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <TrendingUp className="h-5 w-5 text-green-600" />
+            <CardTitle className="text-lg">Savings Slider</CardTitle>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="h-8 w-8 p-0"
+            data-testid="button-toggle-savings-slider"
+          >
+            {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </Button>
         </div>
-        <p className="text-sm text-gray-600">
-          See how much you can save! Drag the slider to explore savings at different contract values.
-        </p>
+        {!isExpanded && (
+          <p className="text-sm text-gray-600">
+            Current savings: {formatCurrency(activeSavings)} ({activeDiscountPercent.toFixed(1)}%)
+          </p>
+        )}
+        {isExpanded && (
+          <p className="text-sm text-gray-600">
+            See how much you can save! Drag the slider to explore savings at different contract values.
+          </p>
+        )}
       </CardHeader>
 
-      <CardContent className="space-y-6">
+      {isExpanded && (
+        <CardContent className="space-y-6">
         {/* Current Status */}
         <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
           <div>
@@ -311,7 +357,8 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
             </div>
           </div>
         )}
-      </CardContent>
+        </CardContent>
+      )}
     </Card>
   );
 }

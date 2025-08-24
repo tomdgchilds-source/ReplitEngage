@@ -173,6 +173,12 @@ export interface IStorage {
   createDraftProject(draft: InsertDraftProject): Promise<DraftProject>;
   updateDraftProject(id: string, updates: Partial<InsertDraftProject>): Promise<DraftProject>;
   deleteDraftProject(id: string): Promise<void>;
+
+  // OTP operations
+  generateAndStoreOtp(userId: string): Promise<{ otpCode: string; expiryTime: Date }>;
+  verifyOtp(userId: string, otpCode: string): Promise<{ success: boolean; attempts: number; maxAttemptsReached: boolean }>;
+  markPhoneAsVerified(userId: string): Promise<User>;
+  getUserByPhone(phone: string): Promise<User | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1092,6 +1098,119 @@ export class DatabaseStorage implements IStorage {
 
   async deleteDraftProject(id: string): Promise<void> {
     await db.delete(draftProjects).where(eq(draftProjects.id, id));
+  }
+
+  // OTP operations
+  async generateAndStoreOtp(userId: string): Promise<{ otpCode: string; expiryTime: Date }> {
+    // Generate 6-digit OTP
+    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    
+    // Set expiry time (10 minutes from now)
+    const expiryTime = new Date();
+    expiryTime.setMinutes(expiryTime.getMinutes() + 10);
+    
+    // Store OTP in database
+    await db
+      .update(users)
+      .set({
+        otpCode,
+        otpExpiry: expiryTime,
+        otpAttempts: 0,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId));
+    
+    return { otpCode, expiryTime };
+  }
+
+  async verifyOtp(userId: string, otpCode: string): Promise<{ success: boolean; attempts: number; maxAttemptsReached: boolean }> {
+    const [user] = await db.select().from(users).where(eq(users.id, userId));
+    
+    if (!user || !user.otpCode || !user.otpExpiry) {
+      return { success: false, attempts: 0, maxAttemptsReached: false };
+    }
+
+    // Check if OTP has expired
+    if (new Date() > user.otpExpiry) {
+      // Clear expired OTP
+      await db
+        .update(users)
+        .set({
+          otpCode: null,
+          otpExpiry: null,
+          otpAttempts: 0,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, userId));
+      
+      return { success: false, attempts: user.otpAttempts || 0, maxAttemptsReached: false };
+    }
+
+    // Increment attempts
+    const newAttempts = (user.otpAttempts || 0) + 1;
+    const maxAttemptsReached = newAttempts >= 3;
+
+    // Check if max attempts reached
+    if (maxAttemptsReached) {
+      // Clear OTP after max attempts
+      await db
+        .update(users)
+        .set({
+          otpCode: null,
+          otpExpiry: null,
+          otpAttempts: 0,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, userId));
+      
+      return { success: false, attempts: newAttempts, maxAttemptsReached: true };
+    }
+
+    // Check if OTP matches
+    const success = user.otpCode === otpCode;
+    
+    if (success) {
+      // Clear OTP on successful verification
+      await db
+        .update(users)
+        .set({
+          otpCode: null,
+          otpExpiry: null,
+          otpAttempts: 0,
+          phoneVerified: true,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, userId));
+    } else {
+      // Update attempts
+      await db
+        .update(users)
+        .set({
+          otpAttempts: newAttempts,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, userId));
+    }
+
+    return { success, attempts: newAttempts, maxAttemptsReached };
+  }
+
+  async markPhoneAsVerified(userId: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({
+        phoneVerified: true,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    
+    return user;
+  }
+
+  async getUserByPhone(phone: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.phone, phone));
+    return user;
   }
 }
 
