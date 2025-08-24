@@ -276,6 +276,11 @@ export class DatabaseStorage implements IStorage {
       whereConditions.push(eq(products.category, filters.category));
     }
     
+    if (filters?.industry) {
+      // Check if the industries JSON array contains the specified industry
+      whereConditions.push(sql`${products.industries} ? ${filters.industry}`);
+    }
+    
     if (filters?.search) {
       const searchConditions = or(
         ilike(products.name, `%${filters.search}%`),
