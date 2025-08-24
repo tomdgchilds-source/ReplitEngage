@@ -11,10 +11,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
 import { queryClient, apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/hooks/useAuth';
-import { User, Building, Phone, Mail, MapPin, Briefcase, Camera, Upload, Download, FileText, Calendar, ExternalLink, Eye } from 'lucide-react';
+import { User, Building, Phone, Mail, MapPin, Briefcase, Camera, Upload, Download, FileText, Calendar, ExternalLink, Eye, Info } from 'lucide-react';
 import { ProfileImageUpload } from '@/components/ProfileImageUpload';
 
 const profileSchema = z.object({
@@ -59,16 +60,16 @@ export default function Profile() {
   const form = useForm<ProfileFormData>({
     resolver: zodResolver(profileSchema),
     defaultValues: {
-      firstName: profile?.firstName || '',
-      lastName: profile?.lastName || '',
-      email: profile?.email || '',
-      company: profile?.company || '',
-      jobTitle: profile?.jobTitle || '',
-      department: profile?.department || '',
-      phone: profile?.phone || '',
-      address: profile?.address || '',
-      city: profile?.city || '',
-      country: profile?.country || '',
+      firstName: (profile as any)?.firstName || '',
+      lastName: (profile as any)?.lastName || '',
+      email: (profile as any)?.email || '',
+      company: (profile as any)?.company || '',
+      jobTitle: (profile as any)?.jobTitle || '',
+      department: (profile as any)?.department || '',
+      phone: (profile as any)?.phone || '',
+      address: (profile as any)?.address || '',
+      city: (profile as any)?.city || '',
+      country: (profile as any)?.country || '',
     },
   });
 
@@ -76,18 +77,18 @@ export default function Profile() {
   React.useEffect(() => {
     if (profile) {
       form.reset({
-        firstName: profile.firstName || '',
-        lastName: profile.lastName || '',
-        email: profile.email || '',
-        company: profile.company || '',
-        jobTitle: profile.jobTitle || '',
-        department: profile.department || '',
-        phone: profile.phone || '',
-        address: profile.address || '',
-        city: profile.city || '',
-        country: profile.country || '',
+        firstName: (profile as any).firstName || '',
+        lastName: (profile as any).lastName || '',
+        email: (profile as any).email || '',
+        company: (profile as any).company || '',
+        jobTitle: (profile as any).jobTitle || '',
+        department: (profile as any).department || '',
+        phone: (profile as any).phone || '',
+        address: (profile as any).address || '',
+        city: (profile as any).city || '',
+        country: (profile as any).country || '',
       });
-      setProfileImage(profile.profileImageUrl || '');
+      setProfileImage((profile as any).profileImageUrl || '');
     }
   }, [profile, form]);
 
@@ -166,10 +167,17 @@ export default function Profile() {
     <Layout>
       <div className="container mx-auto px-4 py-4 max-w-4xl">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">My Profile</h1>
-          <p className="text-gray-600">
-            Manage your personal information and preferences. These details will automatically populate quote request forms.
-          </p>
+          <div className="flex items-center gap-2 mb-2">
+            <h1 className="text-3xl font-bold text-gray-900">My Profile</h1>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-help" />
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>Manage your personal information and preferences. These details will automatically populate quote request forms.</p>
+              </TooltipContent>
+            </Tooltip>
+          </div>
         </div>
 
           <Card>
