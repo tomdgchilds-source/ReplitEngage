@@ -428,7 +428,7 @@ export default function Products() {
         )}
 
         {/* PAS 13 Information */}
-        <Card className="mt-12 bg-black text-white">
+        <Card className="mt-12 bg-card dark:bg-card text-card-foreground">
           <CardContent className="p-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>

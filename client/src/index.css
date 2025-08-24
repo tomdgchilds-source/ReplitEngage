@@ -124,27 +124,27 @@ html, body {
   /* A-SAFE Brand Colors */
   --asafe-yellow: hsl(60, 100%, 50%);
   --asafe-yellow-dark: hsl(54, 100%, 45%);
-  --asafe-black: hsl(0, 0%, 8%);
-  --asafe-grey: hsl(0, 0%, 20%);
+  --asafe-black: hsl(210, 10%, 40%);
+  --asafe-grey: hsl(210, 8%, 45%);
   --asafe-grey-light: hsl(0, 0%, 85%);
 }
 
 .dark {
-  --background: hsl(0, 0%, 8%);
+  --background: hsl(210, 10%, 40%);
   --foreground: hsl(0, 0%, 98%);
-  --muted: hsl(0, 0%, 15%);
+  --muted: hsl(210, 8%, 45%);
   --muted-foreground: hsl(0, 0%, 63.9%);
-  --popover: hsl(0, 0%, 8%);
+  --popover: hsl(210, 10%, 40%);
   --popover-foreground: hsl(0, 0%, 98%);
-  --card: hsl(0, 0%, 12%);
+  --card: hsl(210, 8%, 42%);
   --card-foreground: hsl(0, 0%, 98%);
-  --border: hsl(0, 0%, 20%);
-  --input: hsl(0, 0%, 20%);
+  --border: hsl(210, 6%, 50%);
+  --input: hsl(210, 6%, 50%);
   --primary: hsl(60, 100%, 50%);
-  --primary-foreground: hsl(0, 0%, 8%);
-  --secondary: hsl(0, 0%, 15%);
+  --primary-foreground: hsl(210, 10%, 40%);
+  --secondary: hsl(210, 8%, 45%);
   --secondary-foreground: hsl(0, 0%, 98%);
-  --accent: hsl(0, 0%, 15%);
+  --accent: hsl(210, 8%, 45%);
   --accent-foreground: hsl(0, 0%, 98%);
   --destructive: hsl(0, 62.8%, 30.6%);
   --destructive-foreground: hsl(0, 0%, 98%);
@@ -224,10 +224,9 @@ html, body {
   @apply shadow-sm hover:shadow-md transition-all duration-200;
 }
 
-/* Ensure button text is always black for consistency */
+/* Ensure button text maintains good contrast */
 @layer components {
-  .btn-text-black,
-  button:not(.text-white):not(.text-gray-300):not(.text-yellow-400) {
+  .btn-text-black {
     color: black !important;
   }
 }

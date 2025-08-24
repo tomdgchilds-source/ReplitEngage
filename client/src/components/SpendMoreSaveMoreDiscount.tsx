@@ -257,7 +257,7 @@ export function SpendMoreSaveMoreDiscount({ cartItems, currency }: SpendMoreSave
               onMouseDown={handleMouseDown}
               onTouchStart={handleTouchStart}
             >
-              <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded whitespace-nowrap">
+              <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 bg-popover text-popover-foreground text-xs px-2 py-1 rounded whitespace-nowrap border border-border">
                 {activeDiscountPercent.toFixed(1)}%
               </div>
             </div>
