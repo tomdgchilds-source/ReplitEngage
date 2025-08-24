@@ -62,8 +62,16 @@ export function CaseStudyCard({ caseStudy, onDownload }: CaseStudyCardProps) {
               }}
             />
             {(caseStudy as any).contentType === 'video' && (
-              <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
-                <div className="bg-white bg-opacity-90 rounded-full p-3">
+              <div 
+                className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center cursor-pointer hover:bg-opacity-50 transition-all duration-200"
+                onClick={() => {
+                  if ((caseStudy as any).videoUrl) {
+                    window.open((caseStudy as any).videoUrl, '_blank');
+                  }
+                }}
+                data-testid={`video-thumbnail-play-${caseStudy.id}`}
+              >
+                <div className="bg-white bg-opacity-90 rounded-full p-3 hover:bg-opacity-100 transition-all duration-200 hover:scale-110">
                   <Play className="h-6 w-6 text-gray-800" />
                 </div>
               </div>
