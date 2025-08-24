@@ -11,10 +11,31 @@ import {
   ArrowRight,
   Target,
   Handshake,
-  Building2
+  Building2,
+  MessageCircle,
+  Mail,
+  Phone
 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useState } from "react";
 
 export default function About() {
+  const [showContactModal, setShowContactModal] = useState(false);
+
+  const handleContactAction = (type: 'whatsapp' | 'email' | 'phone') => {
+    switch (type) {
+      case 'whatsapp':
+        window.open('https://wa.me/971585992500?text=Hello%2C%20I%27m%20interested%20in%20A-SAFE%20safety%20solutions%20and%20would%20like%20to%20speak%20with%20an%20expert.', '_blank');
+        break;
+      case 'email':
+        window.location.href = 'mailto:engage@asafe.ae?subject=Inquiry%20about%20A-SAFE%20Solutions&body=Hello%2C%0A%0AI%27m%20interested%20in%20learning%20more%20about%20A-SAFE%27s%20safety%20solutions%20for%20my%20workplace.%0A%0APlease%20contact%20me%20to%20discuss%20further.%0A%0AThank%20you.';
+        break;
+      case 'phone':
+        window.location.href = 'tel:+971585992500';
+        break;
+    }
+    setShowContactModal(false);
+  };
   const benefits = [
     {
       icon: Shield,
@@ -208,11 +229,18 @@ export default function About() {
                 </div>
 
                 <div className="mt-6 flex flex-col sm:flex-row gap-4">
-                  <Button className="bg-yellow-400 hover:bg-yellow-500 text-black">
+                  <Button 
+                    className="bg-yellow-400 hover:bg-yellow-500 text-black"
+                    onClick={() => setShowContactModal(true)}
+                  >
                     <ArrowRight className="h-4 w-4 mr-2" />
                     Get Started Today
                   </Button>
-                  <Button variant="outline" className="border-yellow-400 text-yellow-600 hover:bg-yellow-50">
+                  <Button 
+                    variant="outline" 
+                    className="border-yellow-400 text-yellow-600 hover:bg-yellow-50"
+                    onClick={() => setShowContactModal(true)}
+                  >
                     Contact Our Team
                   </Button>
                 </div>
@@ -269,11 +297,20 @@ export default function About() {
               Experience the difference that comes from working with the global leader in workplace safety solutions.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="lg" className="bg-yellow-400 hover:bg-yellow-500 text-black">
+              <Button 
+                size="lg" 
+                className="bg-yellow-400 hover:bg-yellow-500 text-black"
+                onClick={() => setShowContactModal(true)}
+              >
                 <Shield className="h-4 w-4 mr-2" />
                 Start Your Safety Journey
               </Button>
-              <Button size="lg" variant="outline" className="border-yellow-400 text-yellow-600 hover:bg-yellow-50">
+              <Button 
+                size="lg" 
+                variant="outline" 
+                className="border-yellow-400 text-yellow-600 hover:bg-yellow-50"
+                onClick={() => setShowContactModal(true)}
+              >
                 <Users className="h-4 w-4 mr-2" />
                 Speak with an Expert
               </Button>
@@ -281,6 +318,64 @@ export default function About() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Contact Modal */}
+      <Dialog open={showContactModal} onOpenChange={setShowContactModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-center text-xl font-bold text-gray-900">
+              Contact A-SAFE
+            </DialogTitle>
+            <DialogDescription className="text-center text-gray-600">
+              Choose your preferred method to get in touch with our safety experts
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 mt-6">
+            {/* WhatsApp Option */}
+            <Button
+              onClick={() => handleContactAction('whatsapp')}
+              className="w-full flex items-center justify-start gap-4 h-16 bg-green-500 hover:bg-green-600 text-white"
+            >
+              <MessageCircle className="h-6 w-6" />
+              <div className="text-left">
+                <div className="font-semibold">WhatsApp</div>
+                <div className="text-sm opacity-90">Chat with our team instantly</div>
+              </div>
+            </Button>
+
+            {/* Email Option */}
+            <Button
+              onClick={() => handleContactAction('email')}
+              variant="outline"
+              className="w-full flex items-center justify-start gap-4 h-16 border-2 border-blue-500 text-blue-600 hover:bg-blue-50"
+            >
+              <Mail className="h-6 w-6" />
+              <div className="text-left">
+                <div className="font-semibold">Email</div>
+                <div className="text-sm opacity-75">Send us a detailed inquiry</div>
+              </div>
+            </Button>
+
+            {/* Phone Option */}
+            <Button
+              onClick={() => handleContactAction('phone')}
+              variant="outline"
+              className="w-full flex items-center justify-start gap-4 h-16 border-2 border-yellow-400 text-yellow-600 hover:bg-yellow-50"
+            >
+              <Phone className="h-6 w-6" />
+              <div className="text-left">
+                <div className="font-semibold">Call Us</div>
+                <div className="text-sm opacity-75">Speak directly with an expert</div>
+              </div>
+            </Button>
+          </div>
+
+          <div className="mt-6 text-center text-sm text-gray-500">
+            Available Monday - Friday, 8:00 AM - 6:00 PM (UAE Time)
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
