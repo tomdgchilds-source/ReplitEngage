@@ -582,8 +582,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent 
-        className="max-w-[100vw] w-full max-h-[100vh] h-full flex flex-col p-0 overflow-hidden rounded-none sm:rounded-lg sm:max-w-[95vw] sm:max-h-[95vh] sm:p-1" 
+        className="max-w-[100vw] w-full max-h-[100vh] h-full flex flex-col p-0 overflow-hidden rounded-none sm:rounded-lg sm:max-w-[95vw] sm:max-h-[95vh] sm:p-1 [&>button]:hidden" 
         onPointerDownOutside={(e) => e.preventDefault()}
+        onEscapeKeyDown={(e) => e.preventDefault()}
+        onInteractOutside={(e) => e.preventDefault()}
       >
         {/* Header - Clean and Minimal */}
         <div className="p-3 pb-2 flex-shrink-0 border-b bg-white">
@@ -833,23 +835,32 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <div className="p-2 space-y-2">
                     {markups.map((markup, index) => {
                       const cartItem = markup.cartItemId ? getCartItemWithMarkings(markup.cartItemId) : null;
+                      const color = markup.cartItemId ? getProductColor(markup.cartItemId) : '#6B7280';
                       return (
                         <div key={markup.id} className="flex items-center justify-between p-2 bg-gray-50 rounded text-xs">
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2">
-                              <p className="font-medium truncate">{markup.productName}</p>
-                              {cartItem && (
-                                <Badge 
-                                  variant={cartItem.isOverMarked ? "destructive" : cartItem.isFullyMarked ? "default" : "secondary"}
-                                  className="text-xs px-1 py-0"
-                                >
-                                  {cartItem.markedCount}/{cartItem.quantity}
-                                </Badge>
+                          <div className="flex items-center gap-2 flex-1 min-w-0">
+                            <div 
+                              className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
+                              style={{ backgroundColor: color }}
+                            >
+                              {index + 1}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2">
+                                <p className="font-medium truncate">{markup.productName}</p>
+                                {cartItem && (
+                                  <Badge 
+                                    variant={cartItem.isOverMarked ? "destructive" : cartItem.isFullyMarked ? "default" : "secondary"}
+                                    className="text-xs px-1 py-0"
+                                  >
+                                    {cartItem.markedCount}/{cartItem.quantity}
+                                  </Badge>
+                                )}
+                              </div>
+                              {markup.comment && (
+                                <p className="text-gray-600 truncate">{markup.comment}</p>
                               )}
                             </div>
-                            {markup.comment && (
-                              <p className="text-gray-600 truncate">{markup.comment}</p>
-                            )}
                           </div>
                           <Button
                             variant="ghost"
