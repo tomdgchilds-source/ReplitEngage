@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Calculator, ChevronDown, ChevronUp, Edit } from "lucide-react";
 import { useAutoMinimize } from "@/hooks/useAutoMinimize";
 import { Link } from "wouter";
+import { AddToCartModal } from "@/components/AddToCartModal";
 
 interface CartItemProps {
   item: any;
@@ -36,10 +37,17 @@ export function CartItem({
   removeItemMutation
 }: CartItemProps) {
   const itemAutoMinimize = useAutoMinimize(true);
+  const [showAddToCartModal, setShowAddToCartModal] = useState(false);
   
   // Get product details to find the product ID
   const productDetails = getProductDetails(item.productName);
   const productId = productDetails?.id;
+
+  const handleProductClick = () => {
+    if (productDetails) {
+      setShowAddToCartModal(true);
+    }
+  };
 
   return (
     <div
@@ -64,12 +72,14 @@ export function CartItem({
             )}
           </div>
           <div className="flex-1 min-w-0">
-            {productId ? (
-              <Link href={`/products/${productId}`}>
-                <h4 className="font-medium text-gray-900 text-sm truncate hover:text-primary transition-colors cursor-pointer" title={`${item.productName} - Click to modify`}>
-                  {item.productName}
-                </h4>
-              </Link>
+            {productDetails ? (
+              <h4 
+                className="font-medium text-gray-900 text-sm truncate hover:text-primary transition-colors cursor-pointer" 
+                title={`${item.productName} - Click to modify`}
+                onClick={handleProductClick}
+              >
+                {item.productName}
+              </h4>
             ) : (
               <h4 className="font-medium text-gray-900 text-sm truncate" title={item.productName}>
                 {item.productName}
@@ -83,18 +93,17 @@ export function CartItem({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {productId && (
-            <Link href={`/products/${productId}`}>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 h-7 w-7 p-0"
-                data-testid={`button-edit-${item.id}`}
-                title="Modify item"
-              >
-                <Edit className="h-3 w-3" />
-              </Button>
-            </Link>
+          {productDetails && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleProductClick}
+              className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 h-7 w-7 p-0"
+              data-testid={`button-edit-${item.id}`}
+              title="Modify item"
+            >
+              <Edit className="h-3 w-3" />
+            </Button>
           )}
           <Button
             variant="ghost"
@@ -144,14 +153,15 @@ export function CartItem({
               </div>
 
               <div className="flex-1 min-w-0">
-                {productId ? (
-                  <Link href={`/products/${productId}`}>
-                    <h4 className="font-semibold text-gray-900 leading-tight mb-2 text-sm sm:text-base break-words line-clamp-2 hover:text-primary transition-colors cursor-pointer" 
-                        data-testid={`text-product-name-${item.id}`}
-                        title={`${item.productName} - Click to modify`}>
-                      {item.productName}
-                    </h4>
-                  </Link>
+                {productDetails ? (
+                  <h4 
+                    className="font-semibold text-gray-900 leading-tight mb-2 text-sm sm:text-base break-words line-clamp-2 hover:text-primary transition-colors cursor-pointer" 
+                    data-testid={`text-product-name-${item.id}`}
+                    title={`${item.productName} - Click to modify`}
+                    onClick={handleProductClick}
+                  >
+                    {item.productName}
+                  </h4>
                 ) : (
                   <h4 className="font-semibold text-gray-900 leading-tight mb-2 text-sm sm:text-base break-words line-clamp-2" 
                       data-testid={`text-product-name-${item.id}`}
@@ -324,6 +334,19 @@ export function CartItem({
             </div>
           )}
         </div>
+      )}
+      
+      {/* Add to Cart Modal */}
+      {productDetails && (
+        <AddToCartModal
+          isOpen={showAddToCartModal}
+          onClose={() => setShowAddToCartModal(false)}
+          product={productDetails}
+          initialQuantity={item.quantity}
+          initialPricingType={item.pricingType}
+          isEditMode={true}
+          editItemId={item.id}
+        />
       )}
     </div>
   );
