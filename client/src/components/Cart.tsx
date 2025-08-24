@@ -971,7 +971,10 @@ export function Cart({ className }: CartProps) {
                   })}
                 </div>
               </TooltipProvider>
+              )}
 
+              {serviceCareSection.isExpanded && (
+              <>
               {/* Feature Comparison Table */}
               <div className="mt-4">
                 <div className="text-sm font-medium text-gray-900 mb-3 text-center">
@@ -1156,6 +1159,7 @@ export function Cart({ className }: CartProps) {
                   </div>
                 </div>
               </div>
+              </>
               )}
             </div>
 
