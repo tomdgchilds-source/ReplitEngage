@@ -123,13 +123,19 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     enabled: !!drawing?.id && isOpen,
   });
 
+  // Track if help guide has been shown for this drawing session
+  const [hasShownHelpGuide, setHasShownHelpGuide] = useState<boolean>(false);
+
   useEffect(() => {
     if (isOpen && drawing?.id) {
       setMarkups(existingMarkups);
-      // Auto-show help guide when drawing tool first loads
-      setShowHelpGuide(true);
+      // Only auto-show help guide when drawing tool first loads, not after saving markups
+      if (!hasShownHelpGuide) {
+        setShowHelpGuide(true);
+        setHasShownHelpGuide(true);
+      }
     }
-  }, [existingMarkups, isOpen, drawing?.id]);
+  }, [existingMarkups, isOpen, drawing?.id, hasShownHelpGuide]);
 
   // Reset loading states when drawing changes
   useEffect(() => {
@@ -189,6 +195,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       setComment("");
       setShowProductSelector(false);
       setIsInDrawMode(false);
+      // Reset help guide state so it doesn't show again after completing actions
+      setHasShownHelpGuide(true);
       
       toast({
         title: "Drawing Saved!",
@@ -1172,16 +1180,19 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   );
                 })}
 
-                {/* Current drawing path */}
+                {/* Current drawing path - real-time feedback */}
                 {currentPath && currentPath.points.length > 1 && (
                   <path
                     d={generatePathString(currentPath.points)}
                     stroke={currentPath.color || '#3B82F6'}
-                    strokeWidth="0.6"
+                    strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
-                    style={{ filter: 'drop-shadow(0 0 1px rgba(0,0,0,0.5))' }}
+                    style={{ 
+                      filter: 'drop-shadow(0 0 2px rgba(59,130,246,0.8))',
+                      opacity: 0.9
+                    }}
                   />
                 )}
 
@@ -1190,11 +1201,14 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <circle
                     cx={currentPath.points[0].x}
                     cy={currentPath.points[0].y}
-                    r="1"
+                    r="3"
                     fill={currentPath.color || '#3B82F6'}
                     stroke="white"
-                    strokeWidth="0.2"
-                    style={{ filter: 'drop-shadow(0 0 1px rgba(0,0,0,0.5))' }}
+                    strokeWidth="1"
+                    style={{ 
+                      filter: 'drop-shadow(0 0 2px rgba(59,130,246,0.8))',
+                      opacity: 0.9
+                    }}
                   />
                 )}
 
@@ -1203,11 +1217,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <path
                     d={generatePathString(pendingPath.points)}
                     stroke="#F59E0B"
-                    strokeWidth="0.7"
+                    strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
-                    style={{ filter: 'drop-shadow(0 0 1px rgba(0,0,0,0.6))' }}
+                    style={{ filter: 'drop-shadow(0 0 2px rgba(245,158,11,0.8))' }}
                   />
                 )}
               </svg>
