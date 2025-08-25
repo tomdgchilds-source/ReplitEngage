@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import { Calculator, Package, PenTool, CheckCircle, ArrowRight, ArrowLeft, FileText, Lightbulb, Target, MapPin } from "lucide-react";
+import { Calculator, Package, PenTool, CheckCircle, ArrowRight, ArrowLeft, FileText, Lightbulb, Target, MapPin, Plus } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
@@ -118,25 +118,75 @@ export default function StartNewProject() {
         </p>
       </div>
 
-      {/* Progress Overview */}
+      {/* Current Project Status */}
+      {(hasRecentCalculations || hasItemsInCart || hasLayoutDrawingsData) && (
+        <Card className="mb-8 border-blue-200 bg-blue-50 dark:bg-blue-900/10">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2">
+                <Target className="h-5 w-5 text-blue-600" />
+                Current Project in Progress
+              </CardTitle>
+              <Badge variant="outline" className="border-blue-300 text-blue-700">
+                {completedSteps} of {steps.length} completed
+              </Badge>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Progress value={progressPercentage} className="mb-4" />
+            <div className="space-y-3">
+              <p className="text-sm text-blue-800 dark:text-blue-300">
+                {completedSteps === steps.length 
+                  ? "🎉 Your current project is complete and ready for quote submission."
+                  : `You have work in progress. Complete ${steps.length - completedSteps} more step${steps.length - completedSteps !== 1 ? 's' : ''} to finish.`
+                }
+              </p>
+              <div className="flex flex-wrap gap-2 pt-2">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => {
+                    // TODO: Add save current project as draft functionality
+                    alert('Save as draft functionality coming soon!');
+                  }}
+                  className="flex items-center gap-2"
+                >
+                  <FileText className="h-4 w-4" />
+                  Save Current as Draft
+                </Button>
+                <Button 
+                  variant="default"
+                  size="sm"
+                  onClick={() => {
+                    // TODO: Add clear and start fresh functionality
+                    if (confirm('This will clear your current project progress. Continue?')) {
+                      alert('Clear project functionality coming soon!');
+                    }
+                  }}
+                  className="flex items-center gap-2"
+                >
+                  <Plus className="h-4 w-4" />
+                  Start Fresh Project
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* New Project Guide */}
       <Card className="mb-8">
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="flex items-center gap-2">
-              <Target className="h-5 w-5 text-primary" />
-              Project Progress
-            </CardTitle>
-            <Badge variant={completedSteps === steps.length ? "default" : "secondary"}>
-              {completedSteps} of {steps.length} completed
-            </Badge>
-          </div>
+          <CardTitle className="flex items-center gap-2">
+            <Target className="h-5 w-5 text-primary" />
+            Project Setup Guide
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <Progress value={progressPercentage} className="mb-4" />
           <p className="text-sm text-gray-600 dark:text-gray-300">
-            {completedSteps === steps.length 
-              ? "🎉 All steps completed! Your project is ready for quote submission."
-              : `Complete the remaining ${steps.length - completedSteps} step${steps.length - completedSteps !== 1 ? 's' : ''} to finish your project setup.`
+            {(hasRecentCalculations || hasItemsInCart || hasLayoutDrawingsData) 
+              ? "Continue with your current project or start a fresh one using the workflow below."
+              : "Follow these steps to create your complete safety barrier solution."
             }
           </p>
         </CardContent>
@@ -345,26 +395,32 @@ export default function StartNewProject() {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Link href="/solution-finder">
-              <Button variant="outline" className="w-full h-auto p-4 text-left">
-                <div>
-                  <div className="font-medium">Solution Finder</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-300">Get AI-powered product recommendations</div>
+              <Button variant="outline" className="w-full h-auto p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800">
+                <div className="space-y-2">
+                  <div className="font-medium text-gray-900 dark:text-white">Solution Finder</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                    Get AI-powered product recommendations
+                  </div>
                 </div>
               </Button>
             </Link>
             <Link href="/calculations-history">
-              <Button variant="outline" className="w-full h-auto p-4 text-left">
-                <div>
-                  <div className="font-medium">View All Calculations</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-300">Access your impact calculation history</div>
+              <Button variant="outline" className="w-full h-auto p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800">
+                <div className="space-y-2">
+                  <div className="font-medium text-gray-900 dark:text-white">View All Calculations</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                    Access your impact calculation history
+                  </div>
                 </div>
               </Button>
             </Link>
             <Link href="/case-studies">
-              <Button variant="outline" className="w-full h-auto p-4 text-left">
-                <div>
-                  <div className="font-medium">Case Studies</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-300">Learn from real-world implementations</div>
+              <Button variant="outline" className="w-full h-auto p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800">
+                <div className="space-y-2">
+                  <div className="font-medium text-gray-900 dark:text-white">Case Studies</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                    Learn from real-world implementations
+                  </div>
                 </div>
               </Button>
             </Link>
