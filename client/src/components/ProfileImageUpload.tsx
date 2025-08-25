@@ -47,8 +47,15 @@ export function ProfileImageUpload({ currentImage, onImageUpdate }: ProfileImage
 
   const onImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
     const { width, height } = e.currentTarget;
-    const cropWidthInPercent = (150 / width) * 100;
-    const cropHeightInPercent = (150 / height) * 100;
+    
+    // Calculate optimal crop size - use smaller dimension to ensure crop fits
+    const minDimension = Math.min(width, height);
+    const cropSize = Math.min(minDimension * 0.8, 300); // 80% of smaller dimension, max 300px
+    
+    const cropWidthInPercent = (cropSize / width) * 100;
+    const cropHeightInPercent = (cropSize / height) * 100;
+    
+    // Center the crop area perfectly
     const crop = {
       unit: '%' as const,
       width: cropWidthInPercent,
@@ -82,36 +89,37 @@ export function ProfileImageUpload({ currentImage, onImageUpdate }: ProfileImage
 
     // Use high resolution canvas for crisp quality
     const pixelRatio = window.devicePixelRatio || 1;
-    const targetSize = 400; // Much higher base resolution
-    canvas.width = targetSize * pixelRatio;
-    canvas.height = targetSize * pixelRatio;
-    canvas.style.width = targetSize + 'px';
-    canvas.style.height = targetSize + 'px';
+    const targetSize = 400;
+    canvas.width = targetSize;
+    canvas.height = targetSize;
     
-    // Scale context for high-DPI displays
-    ctx.scale(pixelRatio, pixelRatio);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    const centerX = canvas.width / 2;
-    const centerY = canvas.height / 2;
+    // Clear canvas with transparent background
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Calculate centered positioning
+    const canvasCenter = targetSize / 2;
 
     ctx.save();
-    ctx.translate(centerX, centerY);
+    
+    // Apply transformations from center
+    ctx.translate(canvasCenter, canvasCenter);
     ctx.rotate((rotate * Math.PI) / 180);
     ctx.scale(scale, scale);
-    ctx.translate(-centerX, -centerY);
-
+    
+    // Draw image centered
     ctx.drawImage(
       image,
       cropX,
       cropY,
       cropWidth,
       cropHeight,
-      0,
-      0,
-      canvas.width,
-      canvas.height
+      -targetSize / 2,
+      -targetSize / 2,
+      targetSize,
+      targetSize
     );
 
     ctx.restore();
