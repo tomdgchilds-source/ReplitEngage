@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -934,39 +934,43 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const isImageFile = drawing.fileType === 'image' || 
     drawing.fileName.toLowerCase().match(/\.(jpg|jpeg|png|gif|webp)$/);
 
+  // Stable keyboard event handlers using useCallback
+  const handleKeyDown = useCallback((event: KeyboardEvent) => {
+    if (event.key === 'Shift') setIsShiftHeld(true);
+    if (event.key === 'Control' || event.key === 'Meta') setIsCtrlHeld(true);
+    if (event.key === ' ') {
+      event.preventDefault();
+      setIsPanMode(true);
+    }
+    if (event.key === 'Escape') {
+      setIsInDrawMode(false);
+      setCurrentPath(null);
+      setIsDrawing(false);
+    }
+    if ((event.ctrlKey || event.metaKey) && event.key === 'z') {
+      event.preventDefault();
+      // Undo last markup if available - use current markups state
+      setMarkups(currentMarkups => {
+        if (currentMarkups.length > 0) {
+          const lastMarkup = currentMarkups[currentMarkups.length - 1];
+          deleteMarkupMutation.mutate(lastMarkup.id);
+        }
+        return currentMarkups;
+      });
+    }
+  }, [deleteMarkupMutation]);
+
+  const handleKeyUp = useCallback((event: KeyboardEvent) => {
+    if (event.key === 'Shift') setIsShiftHeld(false);
+    if (event.key === 'Control' || event.key === 'Meta') setIsCtrlHeld(false);
+    if (event.key === ' ') {
+      event.preventDefault();
+      setIsPanMode(false);
+    }
+  }, []);
+
   // Keyboard event handlers for desktop
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Shift') setIsShiftHeld(true);
-      if (event.key === 'Control' || event.key === 'Meta') setIsCtrlHeld(true);
-      if (event.key === ' ') {
-        event.preventDefault();
-        setIsPanMode(true);
-      }
-      if (event.key === 'Escape') {
-        setIsInDrawMode(false);
-        setCurrentPath(null);
-        setIsDrawing(false);
-      }
-      if ((event.ctrlKey || event.metaKey) && event.key === 'z') {
-        event.preventDefault();
-        // Undo last markup if available
-        if (markups.length > 0) {
-          const lastMarkup = markups[markups.length - 1];
-          handleDeleteClick(lastMarkup.id);
-        }
-      }
-    };
-
-    const handleKeyUp = (event: KeyboardEvent) => {
-      if (event.key === 'Shift') setIsShiftHeld(false);
-      if (event.key === 'Control' || event.key === 'Meta') setIsCtrlHeld(false);
-      if (event.key === ' ') {
-        event.preventDefault();
-        setIsPanMode(false);
-      }
-    };
-
     if (isOpen) {
       window.addEventListener('keydown', handleKeyDown);
       window.addEventListener('keyup', handleKeyUp);
@@ -976,7 +980,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
     };
-  }, [isOpen, markups]);
+  }, [isOpen, handleKeyDown, handleKeyUp]);
 
   // Calculate marked quantities for each cart item
   const getMarkedQuantity = (cartItemId: string) => {
