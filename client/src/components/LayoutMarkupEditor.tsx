@@ -108,6 +108,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [isPanMode, setIsPanMode] = useState<boolean>(false);
   const [isShiftHeld, setIsShiftHeld] = useState<boolean>(false);
   const [isCtrlHeld, setIsCtrlHeld] = useState<boolean>(false);
+  const [showHelpGuide, setShowHelpGuide] = useState<boolean>(false);
 
   // New product form states
   const [newProductName, setNewProductName] = useState("");
@@ -1021,28 +1022,15 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               </h2>
             </div>
             <div className="flex items-center gap-2">
-              <div className="group relative">
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  className="h-8 w-8 p-0"
-                  data-testid="button-drawing-help"
-                >
-                  <Info className="h-4 w-4" />
-                </Button>
-                <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 px-3 py-2 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity pointer-events-none z-50 max-w-[90vw] w-max whitespace-normal">
-                  <div className="space-y-2">
-                    <p className="font-semibold">Drawing Tool Guide:</p>
-                    <div className="space-y-1">
-                      <p>👋 <strong>Pan & zoom</strong> to navigate layout</p>
-                      <p>✏️ <strong>Tap pen button</strong> to start drawing mode</p>
-                      <p>🖊️ <strong>Draw naturally</strong> like pen on paper</p>
-                      <p>🔗 <strong>Link drawings</strong> to products in cart</p>
-                      <p><Wand2 className="inline h-3 w-3 mr-1" /> <strong>Auto calibrate</strong> for straight lines and corners (optional)</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="h-8 w-8 p-0"
+                onClick={() => setShowHelpGuide(true)}
+                data-testid="button-drawing-help"
+              >
+                <Info className="h-4 w-4" />
+              </Button>
               <Button variant="ghost" size="sm" onClick={handleClose} className="h-8 w-8 p-0">
                 <X className="h-4 w-4" />
               </Button>
@@ -1267,20 +1255,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               </div>
             )}
 
-            {/* Desktop Help Panel */}
-            <div className="absolute top-4 right-4 bg-white/90 backdrop-blur rounded-lg shadow-lg p-3 text-xs text-gray-600 max-w-64">
-              <h4 className="font-semibold text-gray-800 mb-2">Desktop Controls</h4>
-              <div className="space-y-1">
-                <div>• <span className="font-mono bg-gray-100 px-1 rounded">Mouse Wheel</span> - Zoom in/out</div>
-                <div>• <span className="font-mono bg-gray-100 px-1 rounded">Left Click + Drag</span> - Draw/Pan</div>
-                <div>• <span className="font-mono bg-gray-100 px-1 rounded">Right Click</span> - Pan mode</div>
-                <div>• <span className="font-mono bg-gray-100 px-1 rounded">Middle Click</span> - Pan mode</div>
-                <div>• <span className="font-mono bg-gray-100 px-1 rounded">Shift + Drag</span> - Force pan</div>
-                <div>• <span className="font-mono bg-gray-100 px-1 rounded">Space + Drag</span> - Pan mode</div>
-                <div>• <span className="font-mono bg-gray-100 px-1 rounded">Escape</span> - Exit draw mode</div>
-                <div>• <span className="font-mono bg-gray-100 px-1 rounded">Ctrl+Z</span> - Undo last markup</div>
-              </div>
-            </div>
 
           </div>
 
@@ -1560,6 +1534,72 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       onConfirm={handleDeleteConfirm}
       variant="destructive"
     />
+
+    {/* Comprehensive Help Guide Dialog */}
+    <Dialog open={showHelpGuide} onOpenChange={setShowHelpGuide}>
+      <DialogContent className="max-w-md w-full bg-gray-800 text-white border-gray-700">
+        <DialogHeader>
+          <DialogTitle className="text-white">Drawing Tool Guide</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-6 text-sm">
+          
+          {/* Mobile/Touch Instructions */}
+          <div>
+            <h4 className="font-semibold mb-3 text-yellow-400 flex items-center gap-2">
+              📱 Mobile & Touch Device Controls
+            </h4>
+            <div className="space-y-2 pl-4">
+              <div>• <strong>Pinch & spread</strong> - Zoom in/out</div>
+              <div>• <strong>Two fingers drag</strong> - Pan around layout</div>
+              <div>• <strong>Tap pen button</strong> - Start drawing mode</div>
+              <div>• <strong>Touch & drag</strong> - Draw naturally</div>
+              <div>• <strong>Single tap</strong> - Place point marker</div>
+              <div>• <strong>One finger drag</strong> - Pan when not drawing</div>
+            </div>
+          </div>
+
+          {/* Desktop Instructions */}
+          <div>
+            <h4 className="font-semibold mb-3 text-blue-400 flex items-center gap-2">
+              🖥️ Desktop & Laptop Controls
+            </h4>
+            <div className="space-y-2 pl-4">
+              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Mouse Wheel</span> - Zoom in/out</div>
+              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Left Click + Drag</span> - Draw/Pan</div>
+              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Right Click</span> - Pan mode</div>
+              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Middle Click</span> - Pan mode</div>
+              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Shift + Drag</span> - Force pan</div>
+              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Space + Drag</span> - Pan mode</div>
+              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Escape</span> - Exit draw mode</div>
+              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Ctrl+Z</span> - Undo last markup</div>
+            </div>
+          </div>
+
+          {/* General Instructions */}
+          <div>
+            <h4 className="font-semibold mb-3 text-green-400 flex items-center gap-2">
+              ⚡ General Workflow
+            </h4>
+            <div className="space-y-2 pl-4">
+              <div>1. <strong>Navigate</strong> - Pan & zoom to explore your layout</div>
+              <div>2. <strong>Draw</strong> - Tap pen button, then draw barrier locations</div>
+              <div>3. <strong>Link</strong> - Connect drawings to products in your cart</div>
+              <div>4. <strong>Comment</strong> - Add notes for installation details</div>
+              <div>5. <strong className="text-yellow-300">Auto calibrate</strong> - Straighten lines & perfect corners (optional)</div>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-gray-700">
+            <Button 
+              onClick={() => setShowHelpGuide(false)} 
+              className="w-full bg-yellow-600 hover:bg-yellow-700 text-black font-medium"
+            >
+              Got it! Start Drawing
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
     </>
   );
 }
