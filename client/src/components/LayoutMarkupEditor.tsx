@@ -272,14 +272,44 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     },
   });
 
-  // Convert coordinates relative to the image/PDF container
+  // Convert screen coordinates to SVG coordinates that match the actual content position
   const getRelativeCoordinates = (clientX: number, clientY: number) => {
-    const rect = (imageRef.current || pdfContainerRef.current)?.getBoundingClientRect();
-    if (!rect) return { x: 0, y: 0 };
+    const containerRect = containerRef.current?.getBoundingClientRect();
+    if (!containerRect) return { x: 0, y: 0 };
 
-    const x = ((clientX - rect.left) / rect.width) * 100;
-    const y = ((clientY - rect.top) / rect.height) * 100;
-    return { x, y };
+    // Get screen coordinates relative to the main container
+    const screenX = clientX - containerRect.left;
+    const screenY = clientY - containerRect.top;
+    
+    if (isImageFile && imageRef.current) {
+      // For images: account for zoom level and image position
+      const imageWidth = (imageRef.current.naturalWidth || imageRef.current.clientWidth || 800) * zoomLevel;
+      const imageHeight = (imageRef.current.naturalHeight || imageRef.current.clientHeight || 600) * zoomLevel;
+      
+      // Convert to relative coordinates within the actual image bounds
+      const relativeX = (screenX - imagePosition.x) / imageWidth;
+      const relativeY = (screenY - imagePosition.y) / imageHeight;
+      
+      // Convert to SVG viewBox coordinates (0-100)
+      return {
+        x: Math.max(0, Math.min(100, relativeX * 100)),
+        y: Math.max(0, Math.min(100, relativeY * 100))
+      };
+    } else {
+      // For PDFs: account for PDF scale and position
+      const pdfWidth = (containerRef.current?.offsetWidth || 800);
+      const pdfHeight = (containerRef.current?.offsetHeight || 600);
+      
+      // Convert to relative coordinates within the actual PDF bounds
+      const relativeX = (screenX - imagePosition.x) / (pdfWidth * pdfScale);
+      const relativeY = (screenY - imagePosition.y) / (pdfHeight * pdfScale);
+      
+      // Convert to SVG viewBox coordinates (0-100)
+      return {
+        x: Math.max(0, Math.min(100, relativeX * 100)),
+        y: Math.max(0, Math.min(100, relativeY * 100))
+      };
+    }
   };
 
   // Touch and drawing handlers with pinch-to-zoom
@@ -302,11 +332,15 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         // Start drawing
         haptic.draw();
         const coords = getRelativeCoordinates(touch.clientX, touch.clientY);
-        setIsDrawing(true);
-        setCurrentPath({
-          points: [coords],
-          color: '#FF0000'  // Bright red for maximum visibility
-        });
+        
+        // Ensure coordinates are valid before starting drawing
+        if (coords.x >= 0 && coords.x <= 100 && coords.y >= 0 && coords.y <= 100) {
+          setIsDrawing(true);
+          setCurrentPath({
+            points: [coords],
+            color: '#FF0000'  // Bright red for maximum visibility
+          });
+        }
       } else {
         // Start panning
         setIsDragging(true);
@@ -371,16 +405,20 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       if (isDrawing && currentPath) {
         // Continue drawing
         const coords = getRelativeCoordinates(touch.clientX, touch.clientY);
-        const lastPoint = currentPath.points[currentPath.points.length - 1];
-        const distance = Math.sqrt(
-          Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
-        );
         
-        if (distance > 0.1) { // Lower threshold for smoother real-time drawing
-          setCurrentPath(prev => prev ? {
-            ...prev,
-            points: [...prev.points, coords]
-          } : null);
+        // Only add valid coordinates within bounds
+        if (coords.x >= 0 && coords.x <= 100 && coords.y >= 0 && coords.y <= 100) {
+          const lastPoint = currentPath.points[currentPath.points.length - 1];
+          const distance = Math.sqrt(
+            Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
+          );
+          
+          if (distance > 0.1) { // Lower threshold for smoother real-time drawing
+            setCurrentPath(prev => prev ? {
+              ...prev,
+              points: [...prev.points, coords]
+            } : null);
+          }
         }
       } else if (isDragging && !isDrawing) {
         // Pan the image
@@ -471,11 +509,15 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       if (isInDrawMode && !isPanMode && !isShiftHeld) {
         haptic.draw();
         const coords = getRelativeCoordinates(event.clientX, event.clientY);
-        setIsDrawing(true);
-        setCurrentPath({
-          points: [coords],
-          color: '#FF0000'  // Bright red for maximum visibility
-        });
+        
+        // Ensure coordinates are valid before starting drawing
+        if (coords.x >= 0 && coords.x <= 100 && coords.y >= 0 && coords.y <= 100) {
+          setIsDrawing(true);
+          setCurrentPath({
+            points: [coords],
+            color: '#FF0000'  // Bright red for maximum visibility
+          });
+        }
       } else if (isPanMode || isShiftHeld || (!isInDrawMode)) {
         setIsDragging(true);
         setDragStart({
@@ -503,16 +545,20 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     if (isDrawing && currentPath) {
       // Real-time drawing feedback - add points as user draws
       const coords = getRelativeCoordinates(event.clientX, event.clientY);
-      const lastPoint = currentPath.points[currentPath.points.length - 1];
-      const distance = Math.sqrt(
-        Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
-      );
       
-      if (distance > 0.1) { // Lower threshold for smoother drawing
-        setCurrentPath(prev => prev ? {
-          ...prev,
-          points: [...prev.points, coords]
-        } : null);
+      // Only add valid coordinates within bounds
+      if (coords.x >= 0 && coords.x <= 100 && coords.y >= 0 && coords.y <= 100) {
+        const lastPoint = currentPath.points[currentPath.points.length - 1];
+        const distance = Math.sqrt(
+          Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
+        );
+        
+        if (distance > 0.1) { // Lower threshold for smoother drawing
+          setCurrentPath(prev => prev ? {
+            ...prev,
+            points: [...prev.points, coords]
+          } : null);
+        }
       }
     } else if (isDragging && !isDrawing) {
       const newPosition = {
@@ -1120,7 +1166,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 </div>
               )}
 
-              {/* SVG Drawing Overlay - anchored to PDF/image position */}
+              {/* SVG Drawing Overlay - perfectly aligned with content */}
               <svg
                 className="absolute pointer-events-none"
                 style={isImageFile ? {
@@ -1131,10 +1177,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   transformOrigin: '0 0',
                   zIndex: 5000
                 } : {
-                  transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${pdfScale})`,
+                  left: `${imagePosition.x}px`,
+                  top: `${imagePosition.y}px`,
+                  width: `${(containerRef.current?.offsetWidth || 800) * pdfScale}px`,
+                  height: `${(containerRef.current?.offsetHeight || 600) * pdfScale}px`,
                   transformOrigin: '0 0',
-                  width: `${(containerRef.current?.offsetWidth || 800)}px`,
-                  height: `${(containerRef.current?.offsetHeight || 600)}px`,
                   zIndex: 5000
                 }}
                 viewBox="0 0 100 100"
@@ -1151,11 +1198,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       <path
                         d={pathString}
                         stroke={color}
-                        strokeWidth="0.5"
+                        strokeWidth="1.5"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         fill="none"
-                        style={{ filter: 'drop-shadow(0 0 1px rgba(0,0,0,0.5))' }}
+                        style={{ filter: 'drop-shadow(0 0 2px rgba(0,0,0,0.8))' }}
                       />
                       {points.length > 0 && (
                         <g>
@@ -1189,12 +1236,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <path
                     d={generatePathString(currentPath.points)}
                     stroke={currentPath.color || '#FF0000'}
-                    strokeWidth="3"
+                    strokeWidth="4"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
                     style={{ 
-                      filter: 'drop-shadow(0 0 3px rgba(255,0,0,1))',
+                      filter: 'drop-shadow(0 0 4px rgba(255,0,0,1))',
                       opacity: 1
                     }}
                   />
