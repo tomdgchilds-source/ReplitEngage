@@ -110,6 +110,19 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [isCtrlHeld, setIsCtrlHeld] = useState<boolean>(false);
   const [showHelpGuide, setShowHelpGuide] = useState<boolean>(false);
 
+  // Dynamic stroke width calculation based on zoom level
+  const getStrokeWidth = useCallback((baseWidth: number) => {
+    // Ensure minimum stroke width for visibility and maximum for usability
+    const dynamicWidth = baseWidth / zoomLevel;
+    return Math.max(0.1, Math.min(dynamicWidth, 2.0));
+  }, [zoomLevel]);
+
+  const getPointRadius = useCallback((baseRadius: number) => {
+    // Points should also scale with zoom level
+    const dynamicRadius = baseRadius / zoomLevel;
+    return Math.max(0.2, Math.min(dynamicRadius, 1.5));
+  }, [zoomLevel]);
+
   // New product form states
   const [newProductName, setNewProductName] = useState("");
   const [newProductQuantity, setNewProductQuantity] = useState("1");
@@ -1198,7 +1211,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       <path
                         d={pathString}
                         stroke={color}
-                        strokeWidth="0.3"
+                        strokeWidth={getStrokeWidth(1.2)}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         fill="none"
@@ -1209,10 +1222,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                           <circle
                             cx={points[0].x}
                             cy={points[0].y}
-                            r="0.8"
+                            r={getPointRadius(3.2)}
                             fill={color}
                             stroke="white"
-                            strokeWidth="0.1"
+                            strokeWidth={getStrokeWidth(0.4)}
                           />
                           <text
                             x={points[0].x}
@@ -1220,7 +1233,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                             textAnchor="middle"
                             dominantBaseline="central"
                             fill="white"
-                            fontSize="0.8"
+                            fontSize={getStrokeWidth(3.2)}
                             fontWeight="bold"
                           >
                             {markups.length - index}
@@ -1236,7 +1249,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <path
                     d={generatePathString(currentPath.points)}
                     stroke={currentPath.color || '#FF0000'}
-                    strokeWidth="0.3"
+                    strokeWidth={getStrokeWidth(1.2)}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
@@ -1252,10 +1265,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <circle
                     cx={currentPath.points[0].x}
                     cy={currentPath.points[0].y}
-                    r="0.5"
+                    r={getPointRadius(2.0)}
                     fill={currentPath.color || '#FF0000'}
                     stroke="white"
-                    strokeWidth="0.2"
+                    strokeWidth={getStrokeWidth(0.8)}
                     style={{ 
                       filter: 'drop-shadow(0 0 1px rgba(255,0,0,0.8))',
                       opacity: 1
@@ -1268,7 +1281,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <path
                     d={generatePathString(pendingPath.points)}
                     stroke="#F59E0B"
-                    strokeWidth="0.4"
+                    strokeWidth={getStrokeWidth(1.6)}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
