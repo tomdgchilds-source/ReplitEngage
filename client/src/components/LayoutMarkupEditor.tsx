@@ -1198,21 +1198,21 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       <path
                         d={pathString}
                         stroke={color}
-                        strokeWidth="1.5"
+                        strokeWidth="0.3"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         fill="none"
-                        style={{ filter: 'drop-shadow(0 0 2px rgba(0,0,0,0.8))' }}
+                        style={{ filter: 'drop-shadow(0 0 1px rgba(0,0,0,0.6))' }}
                       />
                       {points.length > 0 && (
                         <g>
                           <circle
                             cx={points[0].x}
                             cy={points[0].y}
-                            r="1"
+                            r="0.8"
                             fill={color}
                             stroke="white"
-                            strokeWidth="0.2"
+                            strokeWidth="0.1"
                           />
                           <text
                             x={points[0].x}
@@ -1231,33 +1231,33 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   );
                 })}
 
-                {/* Current drawing path - real-time feedback with enhanced visibility */}
+                {/* Current drawing path - real-time feedback with thin precise lines */}
                 {currentPath && currentPath.points.length > 1 && (
                   <path
                     d={generatePathString(currentPath.points)}
                     stroke={currentPath.color || '#FF0000'}
-                    strokeWidth="4"
+                    strokeWidth="0.3"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
                     style={{ 
-                      filter: 'drop-shadow(0 0 4px rgba(255,0,0,1))',
+                      filter: 'drop-shadow(0 0 1px rgba(255,0,0,0.8))',
                       opacity: 1
                     }}
                   />
                 )}
 
-                {/* Current drawing path - single point with enhanced visibility */}
+                {/* Current drawing path - single point with thin precise marker */}
                 {currentPath && currentPath.points.length === 1 && (
                   <circle
                     cx={currentPath.points[0].x}
                     cy={currentPath.points[0].y}
-                    r="4"
+                    r="0.5"
                     fill={currentPath.color || '#FF0000'}
                     stroke="white"
-                    strokeWidth="2"
+                    strokeWidth="0.2"
                     style={{ 
-                      filter: 'drop-shadow(0 0 3px rgba(255,0,0,1))',
+                      filter: 'drop-shadow(0 0 1px rgba(255,0,0,0.8))',
                       opacity: 1
                     }}
                   />
@@ -1268,11 +1268,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <path
                     d={generatePathString(pendingPath.points)}
                     stroke="#F59E0B"
-                    strokeWidth="2.5"
+                    strokeWidth="0.4"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
-                    style={{ filter: 'drop-shadow(0 0 2px rgba(245,158,11,0.8))' }}
+                    style={{ filter: 'drop-shadow(0 0 1px rgba(245,158,11,0.8))' }}
                   />
                 )}
               </svg>
@@ -1300,15 +1300,16 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 <Pen className="h-5 w-5" />
               </Button>
               
-              {markups && markups.length > 0 && (
+              {(markups && markups.length > 0) || pendingPath || currentPath ? (
                 <Button
                   onClick={handleAutoAlign}
                   className="h-12 w-12 rounded-full shadow-lg bg-green-600 hover:bg-green-700 text-white"
                   data-testid="auto-align"
+                  disabled={!markups || markups.length === 0}
                 >
                   <Wand2 className="h-5 w-5" />
                 </Button>
-              )}
+              ) : null}
             </div>
 
             {/* PDF Controls - Must be above drawing layer */}
