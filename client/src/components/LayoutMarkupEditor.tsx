@@ -912,29 +912,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     },
   });
 
-  const handleClose = () => {
-    setCurrentPath(null);
-    setPendingPath(null);
-    setSelectedCartItem("");
-    setComment("");
-    setBarrierRunLengths([]);
-    setIsInDrawMode(false);
-    setIsDrawing(false);
-    setShowProductSelector(false);
-    setShowAddProductModal(false);
-    setIsMarkupsExpanded(false);
-    if (autoCollapseTimer) {
-      clearTimeout(autoCollapseTimer);
-    }
-    onClose();
-  };
-
-  if (!drawing) return null;
-
-  const isImageFile = drawing.fileType === 'image' || 
-    drawing.fileName.toLowerCase().match(/\.(jpg|jpeg|png|gif|webp)$/);
-
-  // Stable keyboard event handlers using useCallback
+  // Stable keyboard event handlers using useCallback - MUST be called before any conditional return
   const handleKeyDown = useCallback((event: KeyboardEvent) => {
     if (event.key === 'Shift') setIsShiftHeld(true);
     if (event.key === 'Control' || event.key === 'Meta') setIsCtrlHeld(true);
@@ -981,6 +959,29 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       window.removeEventListener('keyup', handleKeyUp);
     };
   }, [isOpen, handleKeyDown, handleKeyUp]);
+
+  const handleClose = () => {
+    setCurrentPath(null);
+    setPendingPath(null);
+    setSelectedCartItem("");
+    setComment("");
+    setBarrierRunLengths([]);
+    setIsInDrawMode(false);
+    setIsDrawing(false);
+    setShowProductSelector(false);
+    setShowAddProductModal(false);
+    setIsMarkupsExpanded(false);
+    if (autoCollapseTimer) {
+      clearTimeout(autoCollapseTimer);
+    }
+    onClose();
+  };
+
+  // Early return AFTER all hooks are called
+  if (!drawing) return null;
+
+  const isImageFile = drawing.fileType === 'image' || 
+    drawing.fileName.toLowerCase().match(/\.(jpg|jpeg|png|gif|webp)$/);
 
   // Calculate marked quantities for each cart item
   const getMarkedQuantity = (cartItemId: string) => {
