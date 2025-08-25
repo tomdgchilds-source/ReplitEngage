@@ -110,17 +110,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [isCtrlHeld, setIsCtrlHeld] = useState<boolean>(false);
   const [showHelpGuide, setShowHelpGuide] = useState<boolean>(false);
 
-  // Dynamic stroke width calculation based on zoom level
+  // Dynamic stroke width calculation based on zoom level - ultra-thin lines for precision
   const getStrokeWidth = useCallback((baseWidth: number) => {
-    // Ensure minimum stroke width for visibility and maximum for usability
-    const dynamicWidth = baseWidth / zoomLevel;
-    return Math.max(0.1, Math.min(dynamicWidth, 2.0));
+    // Make lines much thinner - reduce base width dramatically
+    const dynamicWidth = (baseWidth * 0.15) / zoomLevel;
+    return Math.max(0.05, Math.min(dynamicWidth, 0.5));
   }, [zoomLevel]);
 
   const getPointRadius = useCallback((baseRadius: number) => {
-    // Points should also scale with zoom level
-    const dynamicRadius = baseRadius / zoomLevel;
-    return Math.max(0.2, Math.min(dynamicRadius, 1.5));
+    // Points should also scale with zoom level - much smaller
+    const dynamicRadius = (baseRadius * 0.2) / zoomLevel;
+    return Math.max(0.1, Math.min(dynamicRadius, 0.8));
   }, [zoomLevel]);
 
   // New product form states
@@ -1118,10 +1118,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               ref={containerRef}
               className="w-full h-full relative overflow-hidden select-none"
               onTouchStart={handleTouchStart}
-              onTouchMove={handleTouchMove}
+              onTouchMove={useCallback(handleTouchMove, [isInDrawMode, isDrawing, currentPath])}
               onTouchEnd={handleTouchEnd}
               onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
+              onPointerMove={useCallback(handlePointerMove, [isInDrawMode, isDrawing, currentPath])}
               onPointerUp={handlePointerUp}
               onWheel={handleWheel}
               onContextMenu={(e) => e.preventDefault()}
@@ -1188,14 +1188,14 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   width: `${(imageRef.current?.naturalWidth || imageRef.current?.clientWidth || 800) * zoomLevel}px`,
                   height: `${(imageRef.current?.naturalHeight || imageRef.current?.clientHeight || 600) * zoomLevel}px`,
                   transformOrigin: '0 0',
-                  zIndex: 5000
+                  zIndex: 50000
                 } : {
                   left: `${imagePosition.x}px`,
                   top: `${imagePosition.y}px`,
                   width: `${(containerRef.current?.offsetWidth || 800) * pdfScale}px`,
                   height: `${(containerRef.current?.offsetHeight || 600) * pdfScale}px`,
                   transformOrigin: '0 0',
-                  zIndex: 5000
+                  zIndex: 50000
                 }}
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
@@ -1211,7 +1211,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       <path
                         d={pathString}
                         stroke={color}
-                        strokeWidth={getStrokeWidth(1.2)}
+                        strokeWidth={getStrokeWidth(2.0)}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         fill="none"
@@ -1222,10 +1222,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                           <circle
                             cx={points[0].x}
                             cy={points[0].y}
-                            r={getPointRadius(3.2)}
+                            r={getPointRadius(8.0)}
                             fill={color}
                             stroke="white"
-                            strokeWidth={getStrokeWidth(0.4)}
+                            strokeWidth={getStrokeWidth(1.0)}
                           />
                           <text
                             x={points[0].x}
@@ -1233,7 +1233,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                             textAnchor="middle"
                             dominantBaseline="central"
                             fill="white"
-                            fontSize={getStrokeWidth(3.2)}
+                            fontSize={getStrokeWidth(8.0)}
                             fontWeight="bold"
                           >
                             {markups.length - index}
@@ -1249,7 +1249,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <path
                     d={generatePathString(currentPath.points)}
                     stroke={currentPath.color || '#FF0000'}
-                    strokeWidth={getStrokeWidth(1.2)}
+                    strokeWidth={getStrokeWidth(2.0)}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
@@ -1265,10 +1265,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <circle
                     cx={currentPath.points[0].x}
                     cy={currentPath.points[0].y}
-                    r={getPointRadius(2.0)}
+                    r={getPointRadius(5.0)}
                     fill={currentPath.color || '#FF0000'}
                     stroke="white"
-                    strokeWidth={getStrokeWidth(0.8)}
+                    strokeWidth={getStrokeWidth(1.5)}
                     style={{ 
                       filter: 'drop-shadow(0 0 1px rgba(255,0,0,0.8))',
                       opacity: 1
@@ -1281,7 +1281,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <path
                     d={generatePathString(pendingPath.points)}
                     stroke="#F59E0B"
-                    strokeWidth={getStrokeWidth(1.6)}
+                    strokeWidth={getStrokeWidth(2.5)}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
