@@ -21,7 +21,6 @@ import {
   insertNotificationSchema,
   insertConversationSchema,
   insertMessageSchema,
-  insertUserAnalyticsSchema,
   insertSafetyMetricsSchema,
   insertComplianceCheckSchema,
   insertSmartReorderSchema,
@@ -2373,46 +2372,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // =============================================
-  // ADVANCED FEATURE ROUTES - ANALYTICS
-  // =============================================
-
-  // Track user analytics
-  app.post('/api/analytics', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const validatedData = insertUserAnalyticsSchema.parse({
-        ...req.body,
-        userId,
-        userAgent: req.get('User-Agent'),
-        ipAddress: req.ip,
-      });
-
-      const analytic = await storage.createUserAnalytic(validatedData);
-      res.status(201).json(analytic);
-    } catch (error) {
-      console.error('Error creating analytic:', error);
-      res.status(500).json({ message: 'Internal server error' });
-    }
-  });
-
-  // Get user analytics
-  app.get('/api/analytics', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const { eventType, startDate, endDate } = req.query;
-      const analytics = await storage.getUserAnalytics(
-        userId,
-        eventType as string,
-        startDate ? new Date(startDate as string) : undefined,
-        endDate ? new Date(endDate as string) : undefined
-      );
-      res.json(analytics);
-    } catch (error) {
-      console.error('Error fetching analytics:', error);
-      res.status(500).json({ message: 'Internal server error' });
-    }
-  });
 
   // Safety metrics
   app.get('/api/safety-metrics', isAuthenticated, async (req: any, res) => {
@@ -2738,26 +2697,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         metadata: { region: 'UAE', standard: 'OSHA' }
       });
 
-      // Create sample analytics data
-      const analyticsEvents = [
-        'page_view', 'product_view', 'quote_request', 'calculator_use', 'resource_download'
-      ];
-      
-      for (let i = 0; i < 20; i++) {
-        const randomDate = new Date();
-        randomDate.setDate(randomDate.getDate() - Math.floor(Math.random() * 30));
-        
-        await storage.createUserAnalytic({
-          userId,
-          eventType: analyticsEvents[Math.floor(Math.random() * analyticsEvents.length)],
-          eventData: { 
-            page: '/products',
-            sessionDuration: Math.floor(Math.random() * 1800),
-            referrer: 'google.com'
-          },
-          sessionId: `session_${Math.random().toString(36).substr(2, 9)}`,
-        });
-      }
 
       // Create compliance check
       await storage.createComplianceCheck({
@@ -2796,8 +2735,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         data: {
           notifications: 3,
           safetyMetrics: 3,
-          analyticsEvents: 20,
-          complianceChecks: 1,
+            complianceChecks: 1,
           smartReorders: 1
         }
       });

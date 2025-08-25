@@ -28,7 +28,6 @@ import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import TermsOfService from "@/pages/TermsOfService";
 import IndustryCaseStudies from "@/pages/IndustryCaseStudies";
 import { SolutionFinder } from "@/pages/SolutionFinder";
-import { Analytics } from "@/pages/Analytics";
 import StartNewProject from "@/pages/StartNewProject";
 import NotFound from "@/pages/not-found";
 
@@ -56,7 +55,6 @@ function Router() {
           <Route path="/calculations-history" component={CalculationsHistory} />
           <Route path="/solution-finder" component={SolutionFinder} />
           <Route path="/start-new-project" component={StartNewProject} />
-          <Route path="/analytics" component={Analytics} />
           <Route path="/case-studies" component={CaseStudies} />
           <Route path="/resources" component={Resources} />
           <Route path="/faqs" component={FAQs} />

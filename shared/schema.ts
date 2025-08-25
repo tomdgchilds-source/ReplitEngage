@@ -605,17 +605,6 @@ export const messageReactions = pgTable("message_reactions", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Analytics and Usage Tracking
-export const userAnalytics = pgTable("user_analytics", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").references(() => users.id).notNull(),
-  eventType: varchar("event_type").notNull(), // page_view, product_view, quote_request, order_placed, etc.
-  eventData: jsonb("event_data"), // Additional event context
-  sessionId: varchar("session_id"),
-  userAgent: text("user_agent"),
-  ipAddress: varchar("ip_address"),
-  timestamp: timestamp("timestamp").defaultNow(),
-});
 
 export const safetyMetrics = pgTable("safety_metrics", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -794,10 +783,6 @@ export const insertMessageSchema = createInsertSchema(messages).omit({
   createdAt: true,
 });
 
-export const insertUserAnalyticsSchema = createInsertSchema(userAnalytics).omit({
-  id: true,
-  timestamp: true,
-});
 
 export const insertSafetyMetricsSchema = createInsertSchema(safetyMetrics).omit({
   id: true,
@@ -918,8 +903,6 @@ export type ConversationParticipant = typeof conversationParticipants.$inferSele
 export type Message = typeof messages.$inferSelect;
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
 export type MessageReaction = typeof messageReactions.$inferSelect;
-export type UserAnalytic = typeof userAnalytics.$inferSelect;
-export type InsertUserAnalytic = z.infer<typeof insertUserAnalyticsSchema>;
 export type SafetyMetric = typeof safetyMetrics.$inferSelect;
 export type InsertSafetyMetric = z.infer<typeof insertSafetyMetricsSchema>;
 export type ComplianceCheck = typeof complianceChecks.$inferSelect;

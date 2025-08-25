@@ -27,7 +27,6 @@ import {
   conversationParticipants,
   messages,
   messageReactions,
-  userAnalytics,
   safetyMetrics,
   complianceChecks,
   smartReorders,
@@ -90,8 +89,6 @@ import {
   type Message,
   type InsertMessage,
   type MessageReaction,
-  type UserAnalytic,
-  type InsertUserAnalytic,
   type SafetyMetric,
   type InsertSafetyMetric,
   type ComplianceCheck,
@@ -277,9 +274,6 @@ export interface IStorage {
   addMessageReaction(messageId: string, userId: string, emoji: string): Promise<MessageReaction>;
   removeMessageReaction(messageId: string, userId: string, emoji: string): Promise<void>;
   
-  // Analytics
-  createUserAnalytic(analytic: InsertUserAnalytic): Promise<UserAnalytic>;
-  getUserAnalytics(userId: string, eventType?: string, startDate?: Date, endDate?: Date): Promise<UserAnalytic[]>;
   
   getUserSafetyMetrics(userId: string, metricType?: string): Promise<SafetyMetric[]>;
   createSafetyMetric(metric: InsertSafetyMetric): Promise<SafetyMetric>;
@@ -1712,29 +1706,6 @@ export class DatabaseStorage implements IStorage {
       ));
   }
 
-  // Analytics implementation
-  async createUserAnalytic(analytic: InsertUserAnalytic): Promise<UserAnalytic> {
-    const [created] = await db.insert(userAnalytics).values(analytic).returning();
-    return created;
-  }
-
-  async getUserAnalytics(userId: string, eventType?: string, startDate?: Date, endDate?: Date): Promise<UserAnalytic[]> {
-    let query = db.select().from(userAnalytics).where(eq(userAnalytics.userId, userId));
-    
-    if (eventType) {
-      query = query.where(eq(userAnalytics.eventType, eventType));
-    }
-    
-    if (startDate) {
-      query = query.where(gte(userAnalytics.timestamp, startDate));
-    }
-    
-    if (endDate) {
-      query = query.where(lte(userAnalytics.timestamp, endDate));
-    }
-    
-    return await query.orderBy(desc(userAnalytics.timestamp));
-  }
 
   async getUserSafetyMetrics(userId: string, metricType?: string): Promise<SafetyMetric[]> {
     let query = db.select().from(safetyMetrics).where(eq(safetyMetrics.userId, userId));

@@ -53,7 +53,6 @@ export function Layout({ children }: LayoutProps) {
     { name: "Cart", href: "/cart", icon: ShoppingCart },
     { name: "Dashboard", href: "/", icon: Home },
     { name: "Start New Project", href: "/start-new-project", icon: Target },
-    { name: "Analytics", href: "/analytics", icon: BarChart3 },
     { name: "Calculator", href: "/calculator", icon: Calculator },
     { name: "Solution Finder", href: "/solution-finder", icon: Lightbulb },
     { name: "Products", href: "/products", icon: Package },
