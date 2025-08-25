@@ -202,9 +202,15 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   const unit = config.unit;
   const quantityLabel = config.quantityLabel;
 
-  // Get available variants from product specifications
+  // Get available variants from product specifications or productVariants array
   const getAvailableVariants = () => {
     try {
+      // First check for productVariants from our new grouping system
+      if ((product as any).productVariants && Array.isArray((product as any).productVariants)) {
+        return (product as any).productVariants;
+      }
+      
+      // Fallback to existing variant logic
       const specs = typeof product.specifications === 'string' 
         ? JSON.parse(product.specifications) 
         : product.specifications || {};
@@ -317,7 +323,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       }
       
       const response = await apiRequest("/api/product-pricing/calculate", "POST", {
-        productName: product.name,
+        productName: selectedVariant ? selectedVariant.name : product.name,
         quantity: qty,
       });
       setIsLoadingPrice(false);
@@ -355,7 +361,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       const finalDeliveryAddress = deliveryLocation?.address || manualAddress.trim() || null;
       
       const response = await apiRequest("/api/cart", "POST", {
-        productName: product.name,
+        productName: selectedVariant ? selectedVariant.name : product.name,
         quantity,
         pricingType: isLinearMeter ? "linear_meter" : "single_item",
         unitPrice: pricingData.unitPrice,
@@ -395,7 +401,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
       toast({
         title: "Success",
-        description: `${product.name} added to cart`,
+        description: `${selectedVariant ? selectedVariant.name : product.name} added to cart`,
       });
       setOpen(false);
       setQuantity(minQuantity);
@@ -473,6 +479,49 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         </DialogHeader>
 
         <div className="space-y-4">
+          {/* Product Variant Selection - Show when product has variants from grouping */}
+          {(product as any).hasVariants && (product as any).productVariants && (
+            <div className="space-y-3 border border-yellow-200 bg-yellow-50 p-4 rounded-lg">
+              <div className="flex items-center gap-2">
+                <Package className="h-4 w-4 text-yellow-600" />
+                <Label className="text-base font-medium text-yellow-800">Select Product Variant</Label>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="variant-select" className="text-sm">
+                  Choose specific model ({(product as any).productVariants?.length} available)
+                </Label>
+                <Select 
+                  value={selectedVariant?.id || ""} 
+                  onValueChange={(variantId) => {
+                    const variant = (product as any).productVariants?.find((v: any) => v.id === variantId);
+                    setSelectedVariant(variant);
+                    if (variant) {
+                      // Recalculate price for the selected variant
+                      calculatePriceMutation.mutate(quantity);
+                    }
+                  }}
+                  data-testid="variant-selector"
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choose a variant..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(product as any).productVariants?.map((variant: any) => (
+                      <SelectItem key={variant.id} value={variant.id}>
+                        <div className="flex justify-between items-center w-full">
+                          <span>{variant.name}</span>
+                          <span className="text-yellow-600 font-medium ml-4">
+                            {formatPrice(variant.price)}
+                          </span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+
           {/* Impact Calculation Context - Display when available */}
           {calculationContext && (
             <div className="space-y-3 border border-green-200 bg-green-50 p-4 rounded-lg">

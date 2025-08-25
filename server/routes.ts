@@ -830,7 +830,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Product routes
   app.get('/api/products', async (req, res) => {
     try {
-      const { category, industry, search } = req.query;
+      const { category, industry, search, grouped = 'true' } = req.query;
       const allProducts = await storage.getProducts({
         category: category === 'all' ? undefined : category as string,
         industry: industry === 'all' ? undefined : industry as string,
@@ -939,7 +939,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const sortedProducts = productsWithVariants
         .sort((a, b) => (a.impactRating || 0) - (b.impactRating || 0));
 
-      res.json(sortedProducts);
+      // If grouped=false, return individual products (existing functionality)
+      if (grouped === 'false') {
+        res.json(sortedProducts);
+        return;
+      }
+
+      // Group products by base name for consolidated view
+      const grouped_products = {};
+      
+      sortedProducts.forEach(product => {
+        let groupKey = product.name;
+        
+        // Define grouping patterns based on product names
+        if (product.name.includes('Bollard, Grey')) groupKey = 'Bollard, Grey';
+        else if (product.name.includes('Bollard, Yellow')) groupKey = 'Bollard, Yellow';
+        else if (product.name.includes('Heavy Duty Bollard')) groupKey = 'Heavy Duty Bollard';
+        else if (product.name.includes('Monoplex Bollard')) groupKey = 'Monoplex Bollard';
+        else if (product.name.includes('Traffic Gate')) groupKey = 'Traffic Gate';
+        else if (product.name.includes('Hydraulic Swing Gate')) groupKey = 'Hydraulic Swing Gate';
+        else if (product.name.includes('eFlex Single Rack End Barrier')) groupKey = 'eFlex Single Rack End Barrier';
+        else if (product.name.includes('eFlex Double Rack End Barrier')) groupKey = 'eFlex Double Rack End Barrier';
+        else if (product.name.includes('ForkGuard Kerb Barrier') && !product.name.includes('HD')) groupKey = 'ForkGuard Kerb Barrier';
+        else if (product.name.includes('HD ForkGuard Kerb Barrier')) groupKey = 'HD ForkGuard Kerb Barrier';
+        else if (product.name.includes('FlexiShield Column Guard') && !product.name.includes('Spacer')) groupKey = 'FlexiShield Column Guard';
+        else if (product.name.includes('FlexiShield Corner Guard')) groupKey = 'FlexiShield Corner Guard';
+        else if (product.name.includes('Step Guard')) groupKey = 'Step Guard';
+        else if (product.name.includes('iFlex RackGuard')) groupKey = 'iFlex RackGuard';
+        else if (product.name.includes('Slider Plate')) groupKey = 'Slider Plate';
+        
+        if (!grouped_products[groupKey]) {
+          grouped_products[groupKey] = {
+            ...product,
+            name: groupKey,
+            productVariants: [],
+            minPrice: product.price,
+            maxPrice: product.price,
+            hasVariants: false
+          };
+        }
+        
+        // Add this product as a variant
+        grouped_products[groupKey].productVariants.push(product);
+        grouped_products[groupKey].minPrice = Math.min(grouped_products[groupKey].minPrice, product.price);
+        grouped_products[groupKey].maxPrice = Math.max(grouped_products[groupKey].maxPrice, product.price);
+        grouped_products[groupKey].hasVariants = grouped_products[groupKey].productVariants.length > 1;
+        
+        // Use the lowest priced variant's data as the base
+        if (product.price === grouped_products[groupKey].minPrice) {
+          grouped_products[groupKey] = {
+            ...grouped_products[groupKey],
+            ...product,
+            name: groupKey,
+            productVariants: grouped_products[groupKey].productVariants,
+            minPrice: grouped_products[groupKey].minPrice,
+            maxPrice: grouped_products[groupKey].maxPrice,
+            hasVariants: grouped_products[groupKey].hasVariants
+          };
+        }
+      });
+
+      res.json(Object.values(grouped_products));
     } catch (error) {
       console.error("Error fetching products:", error);
       res.status(500).json({ message: "Failed to fetch products" });

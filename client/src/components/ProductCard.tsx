@@ -161,9 +161,18 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
             product.price && Number(product.price) > 0 ? (
               <div className="text-center">
                 <span className="text-yellow-600 font-bold text-lg" data-testid={`product-price-${product.id}`}>
-                  {formatPrice(Number(product.price))}
+                  {(product as any).hasVariants ? (
+                    `${formatPrice((product as any).minPrice)} - ${formatPrice((product as any).maxPrice)}`
+                  ) : (
+                    formatPrice(Number(product.price))
+                  )}
                   {product.specifications?.pricing_model === 'linear_meter' ? '/m' : ''}
                 </span>
+                {(product as any).hasVariants && (
+                  <div className="text-xs text-gray-600 mt-1">
+                    {(product as any).productVariants?.length} variants available
+                  </div>
+                )}
               </div>
             ) : (
               <div className="text-sm text-gray-500 text-center">Contact for pricing</div>
