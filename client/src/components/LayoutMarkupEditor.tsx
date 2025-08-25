@@ -950,21 +950,29 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           }
         }
 
-        // Ensure we close the shape if it was originally closed
-        const isClosedShape = points.length > 3 && 
-          Math.abs(points[0].x - points[points.length - 1].x) < 5 &&
-          Math.abs(points[0].y - points[points.length - 1].y) < 5;
+        // Only close the shape if it was originally a truly closed shape (like a rectangle)
+        // Don't close U-shapes or other open shapes
+        const isActuallyClosedShape = points.length > 4 && 
+          Math.abs(points[0].x - points[points.length - 1].x) < 2 &&
+          Math.abs(points[0].y - points[points.length - 1].y) < 2;
           
-        if (isClosedShape && alignedPoints.length > 2) {
-          // Close the shape by connecting back to start with 90-degree corners
+        if (isActuallyClosedShape && alignedPoints.length > 3) {
+          // Only close if it's clearly meant to be a closed rectangle/square
           const lastPoint = alignedPoints[alignedPoints.length - 1];
           const firstPoint = alignedPoints[0];
           
-          // Add intermediate point to create 90-degree corner back to start
-          if (Math.abs(lastPoint.x - firstPoint.x) > Math.abs(lastPoint.y - firstPoint.y)) {
-            alignedPoints.push({ x: firstPoint.x, y: lastPoint.y });
-          } else {
-            alignedPoints.push({ x: lastPoint.x, y: firstPoint.y });
+          // Check if we need an intermediate point to maintain 90-degree corners
+          const needsIntermediatePoint = 
+            Math.abs(lastPoint.x - firstPoint.x) > 2 && 
+            Math.abs(lastPoint.y - firstPoint.y) > 2;
+            
+          if (needsIntermediatePoint) {
+            // Add intermediate point to create 90-degree corner back to start
+            if (Math.abs(lastPoint.x - firstPoint.x) > Math.abs(lastPoint.y - firstPoint.y)) {
+              alignedPoints.push({ x: firstPoint.x, y: lastPoint.y });
+            } else {
+              alignedPoints.push({ x: lastPoint.x, y: firstPoint.y });
+            }
           }
           
           // Close the shape
@@ -1468,7 +1476,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         </div>
 
         {/* Product Selector Modal - Simplified */}
-        <Dialog open={showProductSelector} onOpenChange={setShowProductSelector}>
+        <Dialog open={showProductSelector} onOpenChange={(open) => {
+          setShowProductSelector(open);
+          // Clear pending path if modal is closed without saving
+          if (!open) {
+            setPendingPath(null);
+            setCurrentPath(null);
+            setSelectedCartItem("");
+            setComment("");
+            setBarrierRunLengths([]);
+          }
+        }}>
           <DialogContent className="max-w-sm">
             <DialogHeader>
               <DialogTitle>Link Drawing to Product</DialogTitle>
