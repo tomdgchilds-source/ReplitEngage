@@ -393,32 +393,47 @@ export default function StartNewProject() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Link href="/solution-finder">
-              <Button variant="outline" className="w-full h-auto p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800">
-                <div className="space-y-2">
-                  <div className="font-medium text-gray-900 dark:text-white">Solution Finder</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <Link href="/solution-finder" className="block">
+              <Button 
+                variant="outline" 
+                className="w-full h-24 p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800 flex flex-col justify-center items-start overflow-hidden"
+              >
+                <div className="w-full space-y-1.5">
+                  <div className="font-medium text-gray-900 dark:text-white text-sm leading-tight truncate">
+                    Solution Finder
+                  </div>
+                  <div className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed line-clamp-2">
                     Get AI-powered product recommendations
                   </div>
                 </div>
               </Button>
             </Link>
-            <Link href="/calculations-history">
-              <Button variant="outline" className="w-full h-auto p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800">
-                <div className="space-y-2">
-                  <div className="font-medium text-gray-900 dark:text-white">View All Calculations</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+            <Link href="/calculations-history" className="block">
+              <Button 
+                variant="outline" 
+                className="w-full h-24 p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800 flex flex-col justify-center items-start overflow-hidden"
+              >
+                <div className="w-full space-y-1.5">
+                  <div className="font-medium text-gray-900 dark:text-white text-sm leading-tight truncate">
+                    View All Calculations
+                  </div>
+                  <div className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed line-clamp-2">
                     Access your impact calculation history
                   </div>
                 </div>
               </Button>
             </Link>
-            <Link href="/case-studies">
-              <Button variant="outline" className="w-full h-auto p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800">
-                <div className="space-y-2">
-                  <div className="font-medium text-gray-900 dark:text-white">Case Studies</div>
-                  <div className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+            <Link href="/case-studies" className="block">
+              <Button 
+                variant="outline" 
+                className="w-full h-24 p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-800 flex flex-col justify-center items-start overflow-hidden"
+              >
+                <div className="w-full space-y-1.5">
+                  <div className="font-medium text-gray-900 dark:text-white text-sm leading-tight truncate">
+                    Case Studies
+                  </div>
+                  <div className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed line-clamp-2">
                     Learn from real-world implementations
                   </div>
                 </div>
