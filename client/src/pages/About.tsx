@@ -100,33 +100,36 @@ export default function About() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-8">
               {/* A-SAFE Team Collaboration */}
               <div className="text-center">
-                <img
-                  src="https://webcdn.asafe.com/media/bqtnakwi/case-study_cs-unilever-port-sunlight_header_1156x556.jpg"
-                  alt="A-SAFE team collaborating with Unilever on safety solutions"
-                  className="rounded-lg shadow-lg w-full h-48 object-cover mb-4"
-                />
+                <div className="rounded-lg shadow-lg w-full h-48 mb-4 bg-gradient-to-br from-yellow-100 to-yellow-200 flex items-center justify-center border-2 border-yellow-300">
+                  <div className="text-center">
+                    <Users className="h-12 w-12 text-yellow-600 mx-auto mb-2" />
+                    <div className="text-sm font-medium text-yellow-800">Industry Partnership</div>
+                  </div>
+                </div>
                 <h3 className="font-semibold text-lg">Working with Industry Leaders</h3>
                 <p className="text-muted-foreground">Collaborating with global companies like Unilever to create safer work environments.</p>
               </div>
               
               {/* Engineering Team */}
               <div className="text-center">
-                <img
-                  src="https://webcdn.asafe.com/media/vgghaahs/safety_innovation_1156x556.jpg"
-                  alt="A-SAFE engineering team developing safety innovations"
-                  className="rounded-lg shadow-lg w-full h-48 object-cover mb-4"
-                />
+                <div className="rounded-lg shadow-lg w-full h-48 mb-4 bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center border-2 border-blue-300">
+                  <div className="text-center">
+                    <Building2 className="h-12 w-12 text-blue-600 mx-auto mb-2" />
+                    <div className="text-sm font-medium text-blue-800">Engineering Innovation</div>
+                  </div>
+                </div>
                 <h3 className="font-semibold text-lg">Innovation Through Teamwork</h3>
                 <p className="text-muted-foreground">Our engineering teams work collaboratively to develop cutting-edge safety solutions.</p>
               </div>
               
               {/* Customer Partnership */}
               <div className="text-center">
-                <img
-                  src="https://webcdn.asafe.com/media/zedpuqik/case-study_cs-katoen-natie_header_1156x556.jpg"
-                  alt="A-SAFE partnering with Katoen Natie for warehouse safety"
-                  className="rounded-lg shadow-lg w-full h-48 object-cover mb-4"
-                />
+                <div className="rounded-lg shadow-lg w-full h-48 mb-4 bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center border-2 border-green-300">
+                  <div className="text-center">
+                    <Handshake className="h-12 w-12 text-green-600 mx-auto mb-2" />
+                    <div className="text-sm font-medium text-green-800">Customer Success</div>
+                  </div>
+                </div>
                 <h3 className="font-semibold text-lg">Customer Success Stories</h3>
                 <p className="text-muted-foreground">Building lasting partnerships that deliver measurable safety improvements and ROI.</p>
               </div>
