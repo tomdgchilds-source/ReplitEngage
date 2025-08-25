@@ -170,8 +170,9 @@ export default function Profile() {
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-4 max-w-4xl">
-        <div className="mb-8">
+      <div className="min-h-screen flex justify-center">
+        <div className="w-full max-w-4xl px-4 py-4">
+          <div className="mb-8">
           <div className="flex items-center gap-2 mb-2">
             <h1 className="text-3xl font-bold text-gray-900">My Profile</h1>
             <Tooltip>
@@ -576,6 +577,7 @@ export default function Profile() {
             </CardContent>
           </Card>
         </div>
+      </div>
       </Layout>
     );
   }
