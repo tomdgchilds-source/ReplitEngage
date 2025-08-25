@@ -111,6 +111,8 @@ export function Cart() {
   const [isMarkupEditorOpen, setIsMarkupEditorOpen] = useState(false);
   const [termsModalOpen, setTermsModalOpen] = useState(false);
   const [selectedDiscountType, setSelectedDiscountType] = useState<'commitment' | 'quantity' | 'partnership' | 'seasonal'>('commitment');
+  const [saveDraftModalOpen, setSaveDraftModalOpen] = useState(false);
+  const [draftNameInput, setDraftNameInput] = useState('');
 
   // Fetch cart data
   const { data: cartData, isLoading } = useQuery<CartItemType[]>({
@@ -163,6 +165,30 @@ export function Cart() {
       saveProjectInfoMutation.mutate(data);
     }, 500);
   };
+
+  // Draft project mutation
+  const saveDraftMutation = useMutation({
+    mutationFn: async (data: { projectName: string; description?: string }) => {
+      return apiRequest('/api/draft-projects', 'POST', data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/draft-projects'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
+      toast({
+        title: "Draft Saved",
+        description: "Your cart has been saved as a draft project and cleared"
+      });
+      setSaveDraftModalOpen(false);
+      setDraftNameInput('');
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to save draft project",
+        variant: "destructive"
+      });
+    }
+  });
 
 
   // Cart mutations
@@ -339,17 +365,30 @@ export function Cart() {
               Project Cart ({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})
             </CardTitle>
             {cartItems.length > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => clearCartMutation.mutate()}
-                disabled={clearCartMutation.isPending}
-                className="text-red-600 hover:text-red-700"
-                data-testid="button-clear-cart"
-              >
-                <Trash2 className="h-4 w-4 mr-1" />
-                Clear Cart
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSaveDraftModalOpen(true)}
+                  disabled={saveDraftMutation.isPending}
+                  className="flex items-center gap-2 bg-yellow-50 border-yellow-500 text-yellow-700 hover:bg-yellow-100"
+                  data-testid="button-save-draft"
+                >
+                  <Save className="h-4 w-4" />
+                  Save as Draft
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => clearCartMutation.mutate()}
+                  disabled={clearCartMutation.isPending}
+                  className="text-red-600 hover:text-red-700"
+                  data-testid="button-clear-cart"
+                >
+                  <Trash2 className="h-4 w-4 mr-1" />
+                  Clear Cart
+                </Button>
+              </div>
             )}
           </div>
         </CardHeader>
@@ -615,6 +654,57 @@ export function Cart() {
         onClose={() => setTermsModalOpen(false)}
         discountType={selectedDiscountType}
       />
+
+      {/* Save Draft Modal */}
+      {saveDraftModalOpen && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
+              <Save className="h-5 w-5 text-yellow-500" />
+              Save Cart as Draft Project
+            </h3>
+            <p className="text-sm text-gray-600 mb-4">
+              Save your current cart ({cartItems.length} items) as a draft project. Your cart will be cleared after saving.
+            </p>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="draftName">Project Name</Label>
+                <Input
+                  id="draftName"
+                  value={draftNameInput}
+                  onChange={(e) => setDraftNameInput(e.target.value)}
+                  placeholder={`Draft Project ${new Date().toLocaleDateString()}`}
+                  className="mt-1"
+                  data-testid="input-draft-name"
+                />
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  onClick={() => saveDraftMutation.mutate({ 
+                    projectName: draftNameInput || `Draft Project ${new Date().toLocaleDateString()}`,
+                    description: projectDescription 
+                  })}
+                  disabled={saveDraftMutation.isPending}
+                  className="flex-1"
+                  data-testid="button-confirm-save-draft"
+                >
+                  {saveDraftMutation.isPending ? 'Saving...' : 'Save Draft'}
+                </Button>
+                <Button
+                  onClick={() => {
+                    setSaveDraftModalOpen(false);
+                    setDraftNameInput('');
+                  }}
+                  variant="outline"
+                  data-testid="button-cancel-save-draft"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
     </>
   );
