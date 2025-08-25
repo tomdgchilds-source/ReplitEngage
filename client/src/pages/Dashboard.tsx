@@ -21,6 +21,7 @@ import {
 import { Link, useLocation } from "wouter";
 import { isUnauthorizedError } from "../lib/authUtils";
 import { Cart } from "@/components/Cart";
+import { DraftProjects } from "@/components/DraftProjects";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import { QuoteListModal } from "@/components/QuoteListModal";
 import { OrderListModal } from "@/components/OrderListModal";
@@ -161,12 +162,15 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* 1. Shopping Cart - At the top */}
+        {/* 1. Draft Projects - Separate from cart */}
+        <DraftProjects />
+
+        {/* 2. Project Cart */}
         <div className="mb-6">
           <Cart />
         </div>
 
-        {/* 2. Quick Actions - Useful links boxes */}
+        {/* 3. Quick Actions - Useful links boxes */}
         <Card className="mb-6">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -213,7 +217,7 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* 3. Submitted Order Form Requests */}
+        {/* 4. Submitted Order Form Requests */}
         {Array.isArray(orders) && orders.length > 0 && (
           <Card className="mb-6">
             <CardHeader>

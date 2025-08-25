@@ -111,9 +111,6 @@ export function Cart() {
   const [isMarkupEditorOpen, setIsMarkupEditorOpen] = useState(false);
   const [termsModalOpen, setTermsModalOpen] = useState(false);
   const [selectedDiscountType, setSelectedDiscountType] = useState<'commitment' | 'quantity' | 'partnership' | 'seasonal'>('commitment');
-  const [draftNameInput, setDraftNameInput] = useState('');
-  const [saveDraftModalOpen, setSaveDraftModalOpen] = useState(false);
-  const [draftsExpanded, setDraftsExpanded] = useState(false);
 
   // Fetch cart data
   const { data: cartData, isLoading } = useQuery<CartItemType[]>({
@@ -128,16 +125,11 @@ export function Cart() {
   });
 
   // Fetch cart project information
-  const { data: projectInfo } = useQuery({
+  const { data: projectInfo } = useQuery<{company?: string; location?: string; projectDescription?: string}>({
     queryKey: ['/api/cart-project-info'],
     enabled: !!user
   });
 
-  // Fetch draft projects
-  const { data: draftProjects, refetch: refetchDrafts } = useQuery({
-    queryKey: ['/api/draft-projects'],
-    enabled: !!user
-  });
 
   // Load saved project information when data is available
   useEffect(() => {
@@ -172,68 +164,6 @@ export function Cart() {
     }, 500);
   };
 
-  // Draft project mutations
-  const saveDraftMutation = useMutation({
-    mutationFn: async (data: { projectName: string; description?: string }) => {
-      return apiRequest('/api/draft-projects', 'POST', data);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/draft-projects'] });
-      toast({
-        title: "Draft Saved",
-        description: "Your cart has been saved as a draft project"
-      });
-      setSaveDraftModalOpen(false);
-      setDraftNameInput('');
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to save draft project",
-        variant: "destructive"
-      });
-    }
-  });
-
-  const loadDraftMutation = useMutation({
-    mutationFn: async (draftId: string) => {
-      return apiRequest(`/api/draft-projects/${draftId}/load`, 'POST');
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
-      toast({
-        title: "Draft Loaded",
-        description: "Draft project has been loaded into your cart"
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to load draft project",
-        variant: "destructive"
-      });
-    }
-  });
-
-  const deleteDraftMutation = useMutation({
-    mutationFn: async (draftId: string) => {
-      return apiRequest(`/api/draft-projects/${draftId}`, 'DELETE');
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/draft-projects'] });
-      toast({
-        title: "Draft Deleted",
-        description: "Draft project has been deleted"
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to delete draft project",
-        variant: "destructive"
-      });
-    }
-  });
 
   // Cart mutations
   const updateItemMutation = useMutation({
@@ -346,7 +276,7 @@ export function Cart() {
     const newQuantity = editingQuantity[id];
     
     // If field is empty or invalid, reset to original value
-    if (newQuantity === undefined || newQuantity === '' || isNaN(newQuantity as number)) {
+    if (newQuantity === undefined || newQuantity === '' || isNaN(Number(newQuantity))) {
       setEditingQuantity(prev => {
         const { [id]: removed, ...rest } = prev;
         return rest;
@@ -390,7 +320,7 @@ export function Cart() {
     return (
       <Card className="w-full max-w-4xl mx-auto">
         <CardHeader>
-          <CardTitle>Your Cart</CardTitle>
+          <CardTitle>Project Cart</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="text-center py-8">Loading cart...</div>
@@ -406,7 +336,7 @@ export function Cart() {
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
               <ShoppingCart className="h-5 w-5" />
-              Your Cart ({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})
+              Project Cart ({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})
             </CardTitle>
             {cartItems.length > 0 && (
               <Button
@@ -425,82 +355,6 @@ export function Cart() {
         </CardHeader>
 
         <CardContent className="space-y-6">
-          {/* Draft Projects Management */}
-          <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-semibold text-green-900 flex items-center gap-2">
-                <FolderOpen className="h-5 w-5" />
-                Draft Projects
-              </h3>
-              <div className="flex items-center gap-2">
-                {cartItems.length > 0 && (
-                  <Button
-                    onClick={() => setSaveDraftModalOpen(true)}
-                    size="sm"
-                    className="bg-green-600 hover:bg-green-700"
-                    data-testid="button-save-draft"
-                  >
-                    <Save className="h-4 w-4 mr-1" />
-                    Save Draft
-                  </Button>
-                )}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setDraftsExpanded(!draftsExpanded)}
-                  className="h-8 w-8 p-0"
-                  data-testid="button-toggle-drafts"
-                >
-                  {draftsExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                </Button>
-              </div>
-            </div>
-
-            {!draftsExpanded && draftProjects && draftProjects.length > 0 && (
-              <p className="text-sm text-green-700">
-                {draftProjects.length} saved {draftProjects.length === 1 ? 'draft' : 'drafts'}
-              </p>
-            )}
-
-            {draftsExpanded && (
-              <div className="space-y-2">
-                {draftProjects && draftProjects.length > 0 ? (
-                  draftProjects.map((draft: any) => (
-                    <div key={draft.id} className="flex items-center justify-between bg-white rounded p-3 border">
-                      <div className="flex-1">
-                        <h4 className="font-medium text-sm">{draft.projectName}</h4>
-                        <p className="text-xs text-gray-500">
-                          {formatPrice(parseFloat(draft.totalAmount))} • {new Date(draft.createdAt).toLocaleDateString()}
-                        </p>
-                      </div>
-                      <div className="flex gap-1">
-                        <Button
-                          onClick={() => loadDraftMutation.mutate(draft.id)}
-                          size="sm"
-                          variant="ghost"
-                          className="h-8 w-8 p-0 text-blue-600 hover:bg-blue-50"
-                          data-testid={`button-load-draft-${draft.id}`}
-                        >
-                          <Download className="h-3 w-3" />
-                        </Button>
-                        <Button
-                          onClick={() => deleteDraftMutation.mutate(draft.id)}
-                          size="sm"
-                          variant="ghost"
-                          className="h-8 w-8 p-0 text-red-600 hover:bg-red-50"
-                          data-testid={`button-delete-draft-${draft.id}`}
-                        >
-                          <X className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-sm text-gray-500 text-center py-4">No draft projects saved</p>
-                )}
-              </div>
-            )}
-          </div>
 
           {/* Project Information Input */}
           {cartItems.length > 0 && (
@@ -762,50 +616,6 @@ export function Cart() {
         discountType={selectedDiscountType}
       />
 
-      {/* Save Draft Modal */}
-      {saveDraftModalOpen && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
-            <h3 className="text-lg font-semibold mb-4">Save Cart as Draft Project</h3>
-            <div className="space-y-4">
-              <div>
-                <Label htmlFor="draftName">Project Name</Label>
-                <Input
-                  id="draftName"
-                  value={draftNameInput}
-                  onChange={(e) => setDraftNameInput(e.target.value)}
-                  placeholder={`Draft Project ${new Date().toLocaleDateString()}`}
-                  className="mt-1"
-                  data-testid="input-draft-name"
-                />
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  onClick={() => saveDraftMutation.mutate({ 
-                    projectName: draftNameInput || `Draft Project ${new Date().toLocaleDateString()}`,
-                    description: projectDescription 
-                  })}
-                  disabled={saveDraftMutation.isPending}
-                  className="flex-1"
-                  data-testid="button-confirm-save-draft"
-                >
-                  {saveDraftMutation.isPending ? 'Saving...' : 'Save Draft'}
-                </Button>
-                <Button
-                  onClick={() => {
-                    setSaveDraftModalOpen(false);
-                    setDraftNameInput('');
-                  }}
-                  variant="outline"
-                  data-testid="button-cancel-save-draft"
-                >
-                  Cancel
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }
