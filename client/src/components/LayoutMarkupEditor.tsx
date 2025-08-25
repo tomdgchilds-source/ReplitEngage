@@ -144,6 +144,18 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
   }, [drawing?.id, drawing?.fileType, drawing?.fileName, isOpen]);
 
+  // Fix the barrier run lengths initialization to comply with Rules of Hooks
+  useEffect(() => {
+    if (pendingPath) {
+      const corners = detectCorners(pendingPath.points);
+      const segments = Math.max(1, corners + 1);
+      
+      if (barrierRunLengths.length !== segments) {
+        setBarrierRunLengths(new Array(segments).fill(''));
+      }
+    }
+  }, [pendingPath, barrierRunLengths.length]);
+
   const createMarkupMutation = useMutation({
     mutationFn: async (markupData: {
       cartItemId?: string;
@@ -1406,48 +1418,32 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               )}
 
               {/* Barrier Run Lengths */}
-              {pendingPath && (() => {
-                // Calculate meaningful segments: corners + 1
-                const corners = detectCorners(pendingPath.points);
-                const segments = Math.max(1, corners + 1);
-                const runInputs = [];
-                
-                // Initialize barrier run lengths if needed
-                if (barrierRunLengths.length !== segments) {
-                  setBarrierRunLengths(new Array(segments).fill(''));
-                }
-                
-                for (let i = 0; i < segments; i++) {
-                  runInputs.push(
-                    <div key={i} className="flex items-center gap-2">
-                      <Label className="text-sm min-w-0 flex-shrink-0">Run {i + 1}:</Label>
-                      <Input
-                        type="number"
-                        step="0.1"
-                        min="0"
-                        placeholder="0.0"
-                        value={barrierRunLengths[i] || ''}
-                        onChange={(e) => {
-                          const newLengths = [...barrierRunLengths];
-                          newLengths[i] = e.target.value;
-                          setBarrierRunLengths(newLengths);
-                        }}
-                        className="flex-1"
-                      />
-                      <span className="text-sm text-gray-500 flex-shrink-0">m</span>
-                    </div>
-                  );
-                }
-                
-                return (
+              {pendingPath && (
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Barrier Run Lengths</Label>
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium">Barrier Run Lengths</Label>
-                    <div className="space-y-2">
-                      {runInputs}
-                    </div>
+                    {barrierRunLengths.map((length, i) => (
+                      <div key={i} className="flex items-center gap-2">
+                        <Label className="text-sm min-w-0 flex-shrink-0">Run {i + 1}:</Label>
+                        <Input
+                          type="number"
+                          step="0.1"
+                          min="0"
+                          placeholder="0.0"
+                          value={length || ''}
+                          onChange={(e) => {
+                            const newLengths = [...barrierRunLengths];
+                            newLengths[i] = e.target.value;
+                            setBarrierRunLengths(newLengths);
+                          }}
+                          className="flex-1"
+                        />
+                        <span className="text-sm text-gray-500 flex-shrink-0">m</span>
+                      </div>
+                    ))}
                   </div>
-                );
-              })()}
+                </div>
+              )}
 
               <div>
                 <Label htmlFor="comment">Notes (Optional)</Label>
