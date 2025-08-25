@@ -126,6 +126,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   useEffect(() => {
     if (isOpen && drawing?.id) {
       setMarkups(existingMarkups);
+      // Auto-show help guide when drawing tool first loads
+      setShowHelpGuide(true);
     }
   }, [existingMarkups, isOpen, drawing?.id]);
 
@@ -1134,21 +1136,21 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       <path
                         d={pathString}
                         stroke={color}
-                        strokeWidth={isImageFile ? 2 / zoomLevel : 2 / pdfScale}
+                        strokeWidth="0.5"
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         fill="none"
-                        style={{ filter: 'drop-shadow(0 0 3px rgba(0,0,0,0.3))' }}
+                        style={{ filter: 'drop-shadow(0 0 1px rgba(0,0,0,0.5))' }}
                       />
                       {points.length > 0 && (
                         <g>
                           <circle
                             cx={points[0].x}
                             cy={points[0].y}
-                            r={isImageFile ? 2 / zoomLevel : 2 / pdfScale}
+                            r="1"
                             fill={color}
                             stroke="white"
-                            strokeWidth={isImageFile ? 0.5 / zoomLevel : 0.5 / pdfScale}
+                            strokeWidth="0.2"
                           />
                           <text
                             x={points[0].x}
@@ -1156,7 +1158,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                             textAnchor="middle"
                             dominantBaseline="central"
                             fill="white"
-                            fontSize={isImageFile ? 1.2 / zoomLevel : 1.2 / pdfScale}
+                            fontSize="0.8"
                             fontWeight="bold"
                           >
                             {markups.length - index}
@@ -1171,12 +1173,25 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 {currentPath && currentPath.points.length > 1 && (
                   <path
                     d={generatePathString(currentPath.points)}
-                    stroke={currentPath.color}
-                    strokeWidth={isImageFile ? 2 / zoomLevel : 2 / pdfScale}
+                    stroke={currentPath.color || '#3B82F6'}
+                    strokeWidth="0.6"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
-                    style={{ filter: 'drop-shadow(0 0 3px rgba(0,0,0,0.3))' }}
+                    style={{ filter: 'drop-shadow(0 0 1px rgba(0,0,0,0.5))' }}
+                  />
+                )}
+
+                {/* Current drawing path - single point */}
+                {currentPath && currentPath.points.length === 1 && (
+                  <circle
+                    cx={currentPath.points[0].x}
+                    cy={currentPath.points[0].y}
+                    r="1"
+                    fill={currentPath.color || '#3B82F6'}
+                    stroke="white"
+                    strokeWidth="0.2"
+                    style={{ filter: 'drop-shadow(0 0 1px rgba(0,0,0,0.5))' }}
                   />
                 )}
 
@@ -1185,11 +1200,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <path
                     d={generatePathString(pendingPath.points)}
                     stroke="#F59E0B"
-                    strokeWidth={isImageFile ? 2.5 / zoomLevel : 2.5 / pdfScale}
+                    strokeWidth="0.7"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
-                    style={{ filter: 'drop-shadow(0 0 3px rgba(0,0,0,0.4))' }}
+                    style={{ filter: 'drop-shadow(0 0 1px rgba(0,0,0,0.6))' }}
                   />
                 )}
               </svg>
@@ -1589,12 +1604,19 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             </div>
           </div>
 
-          <div className="pt-4 border-t border-gray-700">
+          <div className="pt-4 border-t border-gray-700 flex gap-3">
             <Button 
               onClick={() => setShowHelpGuide(false)} 
-              className="w-full bg-yellow-600 hover:bg-yellow-700 text-black font-medium"
+              className="flex-1 bg-yellow-600 hover:bg-yellow-700 text-black font-medium"
             >
-              Got it! Start Drawing
+              ✏️ Start Drawing
+            </Button>
+            <Button 
+              onClick={() => setShowHelpGuide(false)} 
+              variant="outline"
+              className="border-gray-600 text-gray-300 hover:bg-gray-700"
+            >
+              Close Guide
             </Button>
           </div>
         </div>
