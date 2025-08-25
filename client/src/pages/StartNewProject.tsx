@@ -107,7 +107,7 @@ export default function StartNewProject() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-4xl">
+    <div className="container mx-auto px-4 py-6 max-w-6xl">
       {/* Header */}
       <div className="text-center mb-8">
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
@@ -141,7 +141,7 @@ export default function StartNewProject() {
                   : `You have work in progress. Complete ${steps.length - completedSteps} more step${steps.length - completedSteps !== 1 ? 's' : ''} to finish.`
                 }
               </p>
-              <div className="flex flex-wrap gap-2 pt-2">
+              <div className="flex flex-col sm:flex-row gap-2 pt-2">
                 <Button 
                   variant="outline" 
                   size="sm"

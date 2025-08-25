@@ -49,16 +49,16 @@ export default function CartPage() {
   return (
     <Layout>
       <div className="min-h-screen bg-gray-50 py-8">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto px-4 max-w-7xl">
           <div className="mb-8">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div>
                 <h1 className="text-3xl font-bold text-black mb-2">Project Cart</h1>
                 <p className="text-gray-600">Review your selected safety barrier solutions</p>
               </div>
               
               {user ? (
-                <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
                   <Link href="/calculator">
                     <Button 
                       variant="outline" 

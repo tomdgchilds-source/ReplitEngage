@@ -344,7 +344,7 @@ export function Cart() {
 
   if (isLoading) {
     return (
-      <Card className="w-full max-w-4xl mx-auto">
+      <Card className="w-full max-w-full mx-auto">
         <CardHeader>
           <CardTitle>Project Cart</CardTitle>
         </CardHeader>
@@ -357,7 +357,7 @@ export function Cart() {
 
   return (
     <>
-      <Card className="w-full max-w-4xl mx-auto">
+      <Card className="w-full max-w-full mx-auto">
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
@@ -365,7 +365,7 @@ export function Cart() {
               Project Cart ({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})
             </CardTitle>
             {cartItems.length > 0 && (
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <Button
                   variant="outline"
                   size="sm"
@@ -405,7 +405,7 @@ export function Cart() {
                 </h3>
               </div>
               
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                 <div>
                   <Label htmlFor="company" className="text-sm font-medium text-blue-800">
                     Company Name

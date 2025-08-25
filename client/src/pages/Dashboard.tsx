@@ -142,7 +142,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto px-4 max-w-7xl">
         {/* Welcome Section */}
         <div className="mb-8">
           <div className="flex items-center gap-2 mb-2">
@@ -179,7 +179,7 @@ export default function Dashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <Button asChild className="h-20 flex-col bg-yellow-400 text-black hover:bg-yellow-500 w-full p-3">
                 <Link href="/calculator">
                   <Calculator className="h-5 w-5 mb-2" />
@@ -239,7 +239,7 @@ export default function Dashboard() {
             <CardContent>
               <div className="max-h-64 overflow-y-auto space-y-3">
                 {(Array.isArray(orders) ? orders : []).slice(0, 3).map((order: any) => (
-                  <div key={order.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0 p-3 border rounded-lg">
+                  <div key={order.id} className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-0 p-3 border rounded-lg">
                     <div className="flex-1">
                       <p className="font-semibold text-gray-900 dark:text-white">
                         Order #{order.orderNumber}

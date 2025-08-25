@@ -102,7 +102,7 @@ export default function Products() {
     if (isLoadingProduct) {
       return (
         <div className="min-h-screen bg-gray-50 py-8">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto px-4 max-w-7xl">
             <div className="text-center py-12">
               <div className="animate-spin h-8 w-8 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto mb-4"></div>
               <p className="text-gray-500">Loading product details...</p>
@@ -115,7 +115,7 @@ export default function Products() {
     if (productError || !individualProduct) {
       return (
         <div className="min-h-screen bg-gray-50 py-8">
-          <div className="container mx-auto px-4">
+          <div className="container mx-auto px-4 max-w-7xl">
             <Card className="max-w-md mx-auto">
               <CardContent className="p-6 text-center">
                 <Package className="h-12 w-12 text-red-500 mx-auto mb-4" />
@@ -137,7 +137,7 @@ export default function Products() {
     // Individual Product Detail View
     return (
       <div className="min-h-screen bg-gray-50 py-8">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto px-4 max-w-7xl">
           <div className="mb-6">
             <Link href="/products">
               <Button variant="outline" className="mb-4">
@@ -147,7 +147,7 @@ export default function Products() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
             {/* Product Image */}
             <div className="space-y-4">
               <Card>
@@ -175,7 +175,7 @@ export default function Products() {
                   <CardTitle>Specifications</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <p className="font-semibold">Height (Impact Zone):</p>
                       <p className="text-blue-600 font-bold">
@@ -250,7 +250,7 @@ export default function Products() {
   if (error) {
     return (
       <div className="min-h-screen bg-gray-50 py-8">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto px-4 max-w-7xl">
           <Card className="max-w-md mx-auto">
             <CardContent className="p-6 text-center">
               <Package className="h-12 w-12 text-red-500 mx-auto mb-4" />

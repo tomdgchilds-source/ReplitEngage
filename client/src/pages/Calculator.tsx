@@ -6,7 +6,7 @@ import { Calculator as CalculatorIcon, Shield, Zap, Info } from "lucide-react";
 export default function Calculator() {
   return (
     <div className="min-h-screen bg-gray-50 py-4 sm:py-8">
-      <div className="container mx-auto px-3 sm:px-4">
+      <div className="container mx-auto px-3 sm:px-4 max-w-7xl">
         {/* Hero Section */}
         <div className="text-center mb-6 sm:mb-12">
           <div className="w-16 h-16 sm:w-20 sm:h-20 bg-yellow-400 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">

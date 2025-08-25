@@ -87,7 +87,7 @@ export default function Resources() {
   if (error) {
     return (
       <div className="min-h-screen bg-gray-50 py-8">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto px-4 max-w-7xl">
           <Card className="max-w-md mx-auto">
             <CardContent className="p-6 text-center">
               <Download className="h-12 w-12 text-red-500 mx-auto mb-4" />
@@ -104,7 +104,7 @@ export default function Resources() {
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
-      <div className="container mx-auto px-4">
+      <div className="container mx-auto px-4 max-w-7xl">
         {/* Header */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-4">
@@ -133,7 +133,7 @@ export default function Resources() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex flex-col sm:flex-row gap-4">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 h-4 w-4" />
                 <Input
@@ -160,7 +160,7 @@ export default function Resources() {
 
         {/* Resource Categories - Only show when no category is selected */}
         {!selectedCategory && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             {categories.map((category) => {
               const Icon = category.icon;
               const categoryResources = resources?.filter((r: Resource) => r.category === category.value) || [];

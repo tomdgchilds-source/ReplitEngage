@@ -170,8 +170,8 @@ export default function Profile() {
 
   return (
     <Layout>
-      <div className="min-h-screen flex justify-center">
-        <div className="w-full max-w-4xl px-4 py-4">
+      <div className="min-h-screen">
+        <div className="container mx-auto px-4 py-4 max-w-6xl">
           <div className="mb-8">
           <div className="flex items-center gap-2 mb-2">
             <h1 className="text-3xl font-bold text-gray-900">My Profile</h1>
@@ -260,7 +260,7 @@ export default function Profile() {
                       // Expanded Edit View - Show all fields
                       <>
                         {/* Personal Details */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <FormField
                             control={form.control}
                             name="firstName"
@@ -345,7 +345,7 @@ export default function Profile() {
                               )}
                             />
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                               <FormField
                                 control={form.control}
                                 name="jobTitle"
@@ -406,7 +406,7 @@ export default function Profile() {
                               )}
                             />
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                               <FormField
                                 control={form.control}
                                 name="city"
@@ -498,7 +498,7 @@ export default function Profile() {
                 <div className="space-y-3">
                   {userOrders.map((order: any) => (
                     <div key={order.id} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors">
-                      <div className="flex flex-col lg:flex-row lg:items-center gap-4">
+                      <div className="flex flex-col xl:flex-row xl:items-center gap-4">
                         <div className="flex-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2 mb-2">
                             <FileText className="h-4 w-4 text-blue-600 flex-shrink-0" />
