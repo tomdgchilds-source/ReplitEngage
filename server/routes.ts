@@ -39,180 +39,667 @@ import multer from "multer";
 import fs from "fs";
 
 // =============================================
-// INTELLIGENT MATCHING ALGORITHM
+// INTELLIGENT SAFETY ENGINEERING MATCHING
 // =============================================
+
+// Vehicle impact characteristics database
+const VEHICLE_CHARACTERISTICS = {
+  forklift: { typicalSpeed: 8, mass: 4000, impactEnergy: 8000, riskLevel: 'high' },
+  truck: { typicalSpeed: 15, mass: 15000, impactEnergy: 25000, riskLevel: 'very-high' },
+  van: { typicalSpeed: 12, mass: 3000, impactEnergy: 6000, riskLevel: 'medium' },
+  car: { typicalSpeed: 10, mass: 1500, impactEnergy: 3000, riskLevel: 'medium' },
+  pallet_jack: { typicalSpeed: 5, mass: 500, impactEnergy: 1000, riskLevel: 'low' },
+  cart: { typicalSpeed: 3, mass: 200, impactEnergy: 300, riskLevel: 'very-low' },
+  scooter: { typicalSpeed: 6, mass: 150, impactEnergy: 400, riskLevel: 'low' },
+  bicycle: { typicalSpeed: 8, mass: 100, impactEnergy: 500, riskLevel: 'low' }
+};
+
+// Workplace hazard patterns
+const WORKPLACE_HAZARDS = {
+  warehouse: {
+    primaryHazards: ['vehicle-collision', 'rack-damage', 'pedestrian-safety'],
+    commonVehicles: ['forklift', 'pallet_jack', 'truck'],
+    riskAreas: ['loading-docks', 'aisles', 'intersections']
+  },
+  manufacturing: {
+    primaryHazards: ['production-interference', 'equipment-damage', 'worker-safety'],
+    commonVehicles: ['forklift', 'cart', 'truck'],
+    riskAreas: ['production-lines', 'material-flow', 'maintenance-areas']
+  },
+  'loading-dock': {
+    primaryHazards: ['truck-collision', 'edge-protection', 'fall-prevention'],
+    commonVehicles: ['truck', 'van', 'forklift'],
+    riskAreas: ['dock-edges', 'truck-paths', 'loading-areas']
+  },
+  parking: {
+    primaryHazards: ['vehicle-collision', 'building-protection', 'pedestrian-safety'],
+    commonVehicles: ['car', 'van', 'truck'],
+    riskAreas: ['entrances', 'columns', 'walkways']
+  },
+  office: {
+    primaryHazards: ['pedestrian-safety', 'area-separation', 'asset-protection'],
+    commonVehicles: ['cart', 'scooter'],
+    riskAreas: ['corridors', 'entrances', 'equipment-areas']
+  }
+};
 
 async function performIntelligentMatching(problemData: any) {
   try {
-    // Extract keywords from problem description and title
-    const extractedKeywords = extractKeywords(problemData.problemTitle + " " + problemData.problemDescription);
+    console.log('🧠 Starting intelligent safety analysis for problem:', problemData.problemTitle);
     
-    // Get all products and case studies for matching
-    const [allProducts, allCaseStudies] = await Promise.all([
+    // Advanced semantic analysis
+    const safetyContext = analyzeSafetyContext(problemData);
+    const vehicleAnalysis = analyzeVehicleThreats(problemData);
+    const workplaceRisks = analyzeWorkplaceRisks(problemData);
+    
+    // Extract enhanced keywords with safety terminology
+    const extractedKeywords = extractEnhancedKeywords(
+      problemData.problemTitle + " " + problemData.problemDescription,
+      safetyContext
+    );
+    
+    console.log('🔍 Extracted keywords:', extractedKeywords);
+    console.log('⚠️ Safety context:', safetyContext);
+    console.log('🚗 Vehicle analysis:', vehicleAnalysis);
+    
+    // Get all data for intelligent matching
+    const [allProducts, allCaseStudies, allResources] = await Promise.all([
       storage.getProducts(),
-      storage.getCaseStudies()
+      storage.getCaseStudies(),
+      storage.getResources()
     ]);
 
-    // Match products based on multiple criteria
-    const productMatches = matchProducts(problemData, allProducts, extractedKeywords);
+    // Enhanced intelligent product matching
+    const productMatches = await matchProductsIntelligently(
+      problemData, 
+      allProducts, 
+      extractedKeywords,
+      safetyContext,
+      vehicleAnalysis,
+      workplaceRisks
+    );
     
-    // Match case studies based on industry and problem type
-    const caseStudyMatches = matchCaseStudies(problemData, allCaseStudies, extractedKeywords);
+    // Enhanced case study matching
+    const caseStudyMatches = matchCaseStudiesIntelligently(
+      problemData, 
+      allCaseStudies, 
+      extractedKeywords,
+      safetyContext
+    );
     
-    // Calculate overall match score
-    const matchScore = calculateMatchScore(productMatches, caseStudyMatches);
+    // Match relevant resources
+    const resourceMatches = matchRelevantResources(
+      allResources,
+      productMatches,
+      safetyContext,
+      extractedKeywords
+    );
+    
+    // Calculate sophisticated match score
+    const matchScore = calculateIntelligentMatchScore(
+      productMatches, 
+      caseStudyMatches, 
+      safetyContext
+    );
+    
+    console.log(`✅ Analysis complete! Found ${productMatches.length} product matches, ${caseStudyMatches.length} case studies, score: ${matchScore}%`);
     
     return {
-      recommendedProducts: productMatches.slice(0, 6), // Top 6 product recommendations
+      recommendedProducts: productMatches.slice(0, 8), // Top 8 products
       recommendedCaseStudies: caseStudyMatches.slice(0, 4), // Top 4 case studies
+      recommendedResources: resourceMatches.slice(0, 6), // Top 6 resources
       extractedKeywords,
-      matchScore
+      matchScore,
+      safetyContext,
+      vehicleAnalysis,
+      workplaceRisks,
+      implementationGuidance: generateImplementationGuidance(productMatches, safetyContext)
     };
   } catch (error) {
-    console.error("Error in intelligent matching:", error);
+    console.error("❌ Error in intelligent matching:", error);
     return {
       recommendedProducts: [],
       recommendedCaseStudies: [],
+      recommendedResources: [],
       extractedKeywords: [],
-      matchScore: 0
+      matchScore: 0,
+      safetyContext: {},
+      implementationGuidance: []
     };
   }
 }
 
-function extractKeywords(text: string): string[] {
+function extractEnhancedKeywords(text: string, safetyContext: any): string[] {
   const commonWords = ['the', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'is', 'are', 'was', 'were', 'will', 'would', 'could', 'should', 'have', 'has', 'had', 'a', 'an'];
   
-  return text
+  // Safety-specific keywords to prioritize
+  const safetyKeywords = [
+    'collision', 'impact', 'damage', 'protection', 'barrier', 'safety', 'guard', 'secure',
+    'accident', 'incident', 'crash', 'hit', 'protect', 'prevent', 'block', 'stop',
+    'forklift', 'truck', 'vehicle', 'pedestrian', 'worker', 'staff', 'employee',
+    'warehouse', 'loading', 'dock', 'aisle', 'rack', 'column', 'pillar', 'structure',
+    'manufacturing', 'production', 'facility', 'plant', 'site', 'area', 'zone'
+  ];
+  
+  const words = text
     .toLowerCase()
     .replace(/[^\w\s]/g, ' ')
     .split(/\s+/)
     .filter(word => word.length > 2 && !commonWords.includes(word))
-    .filter((word, index, arr) => arr.indexOf(word) === index) // Remove duplicates
-    .slice(0, 20); // Limit to top 20 keywords
+    .filter((word, index, arr) => arr.indexOf(word) === index);
+    
+  // Prioritize safety-related keywords
+  const prioritizedWords = [
+    ...words.filter(word => safetyKeywords.includes(word)),
+    ...words.filter(word => !safetyKeywords.includes(word))
+  ];
+  
+  return prioritizedWords.slice(0, 25); // More keywords for better matching
 }
 
-function matchProducts(problemData: any, products: any[], keywords: string[]) {
+function analyzeSafetyContext(problemData: any): any {
+  const context: any = {
+    urgencyLevel: problemData.urgency || 'medium',
+    industrySpecific: problemData.industry || 'general',
+    workplaceType: problemData.workplaceType || 'general',
+    hasImpactRequirement: !!problemData.impactRequirement,
+    estimatedImpactEnergy: problemData.impactRequirement || 0,
+    riskLevel: 'medium'
+  };
+  
+  // Analyze problem text for severity indicators
+  const problemText = (problemData.problemTitle + " " + problemData.problemDescription).toLowerCase();
+  
+  // High-risk keywords
+  const highRiskIndicators = ['collision', 'crash', 'accident', 'injury', 'damage', 'destroyed', 'frequent', 'daily', 'critical'];
+  const mediumRiskIndicators = ['hit', 'bump', 'scrape', 'occasional', 'sometimes', 'concern'];
+  const structuralIndicators = ['column', 'pillar', 'wall', 'structure', 'building', 'rack', 'equipment'];
+  
+  if (highRiskIndicators.some(word => problemText.includes(word))) {
+    context.riskLevel = 'high';
+  } else if (mediumRiskIndicators.some(word => problemText.includes(word))) {
+    context.riskLevel = 'medium';
+  }
+  
+  context.requiresStructuralProtection = structuralIndicators.some(word => problemText.includes(word));
+  context.hasPedestrianRisk = problemText.includes('pedestrian') || problemText.includes('worker') || problemText.includes('people');
+  context.hasVehicleTraffic = problemText.includes('vehicle') || problemText.includes('traffic') || problemText.includes('forklift');
+  
+  return context;
+}
+
+function analyzeVehicleThreats(problemData: any): any {
+  const vehicleTypes = problemData.vehicleTypes || [];
+  const analysis: any = {
+    vehicles: [],
+    maxThreatLevel: 'low',
+    estimatedMaxImpact: 0,
+    recommendations: []
+  };
+  
+  vehicleTypes.forEach((vehicleType: string) => {
+    if (VEHICLE_CHARACTERISTICS[vehicleType]) {
+      const vehicle = VEHICLE_CHARACTERISTICS[vehicleType];
+      analysis.vehicles.push({
+        type: vehicleType,
+        ...vehicle
+      });
+      
+      if (vehicle.impactEnergy > analysis.estimatedMaxImpact) {
+        analysis.estimatedMaxImpact = vehicle.impactEnergy;
+        analysis.maxThreatLevel = vehicle.riskLevel;
+      }
+    }
+  });
+  
+  // Generate recommendations based on vehicle analysis
+  if (analysis.estimatedMaxImpact > 20000) {
+    analysis.recommendations.push('High-impact barriers required for heavy vehicle protection');
+  }
+  if (analysis.vehicles.some(v => v.type === 'forklift')) {
+    analysis.recommendations.push('Consider rack protection and pedestrian separation');
+  }
+  
+  return analysis;
+}
+
+function analyzeWorkplaceRisks(problemData: any): any {
+  const workplaceType = problemData.workplaceType;
+  const risks = WORKPLACE_HAZARDS[workplaceType] || {
+    primaryHazards: ['general-collision'],
+    commonVehicles: ['vehicle'],
+    riskAreas: ['general-area']
+  };
+  
+  return {
+    ...risks,
+    specificRecommendations: generateWorkplaceSpecificRecommendations(workplaceType, problemData)
+  };
+}
+
+function generateWorkplaceSpecificRecommendations(workplaceType: string, problemData: any): string[] {
+  const recommendations = [];
+  
+  switch (workplaceType) {
+    case 'warehouse':
+      recommendations.push('Consider rack end protection for storage areas');
+      recommendations.push('Implement pedestrian walkway separation');
+      if (problemData.vehicleTypes?.includes('forklift')) {
+        recommendations.push('Install forklift impact barriers in high-traffic areas');
+      }
+      break;
+    case 'loading-dock':
+      recommendations.push('Install dock edge protection barriers');
+      recommendations.push('Consider truck restraint systems');
+      break;
+    case 'manufacturing':
+      recommendations.push('Protect critical production equipment');
+      recommendations.push('Separate material flow from personnel areas');
+      break;
+    case 'parking':
+      recommendations.push('Install perimeter bollards for building protection');
+      recommendations.push('Consider column guards in parking structures');
+      break;
+  }
+  
+  return recommendations;
+}
+
+async function matchProductsIntelligently(
+  problemData: any, 
+  products: any[], 
+  keywords: string[],
+  safetyContext: any,
+  vehicleAnalysis: any,
+  workplaceRisks: any
+) {
+  console.log('🔧 Analyzing products intelligently...');
+  
   const matches = products.map(product => {
     let score = 0;
+    const reasons = [];
     
-    // Industry matching (high weight)
-    if (problemData.industry && product.industries) {
-      const productIndustries = Array.isArray(product.industries) ? product.industries : [];
-      if (productIndustries.includes(problemData.industry)) {
-        score += 40;
-      }
+    // Safety Engineering: Category relevance based on workplace hazards
+    const categoryRelevance = assessCategoryRelevance(product.category, workplaceRisks, safetyContext);
+    score += categoryRelevance.score;
+    if (categoryRelevance.reason) reasons.push(categoryRelevance.reason);
+    
+    // Impact Engineering: Advanced impact requirement matching
+    const impactMatch = assessImpactRequirement(product, problemData, vehicleAnalysis, safetyContext);
+    score += impactMatch.score;
+    if (impactMatch.reason) reasons.push(impactMatch.reason);
+    
+    // Contextual Analysis: Product name and description analysis
+    const contextualScore = analyzeProductContext(product, keywords, safetyContext);
+    score += contextualScore.score;
+    if (contextualScore.reason) reasons.push(contextualScore.reason);
+    
+    // Industry Intelligence: Smart industry matching
+    const industryMatch = assessIndustryMatch(product, problemData, workplaceRisks);
+    score += industryMatch.score;
+    if (industryMatch.reason) reasons.push(industryMatch.reason);
+    
+    // Vehicle-Product Compatibility
+    const vehicleCompatibility = assessVehicleCompatibility(product, vehicleAnalysis, safetyContext);
+    score += vehicleCompatibility.score;
+    if (vehicleCompatibility.reason) reasons.push(vehicleCompatibility.reason);
+    
+    // Safety Priority Boost
+    if (safetyContext.urgencyLevel === 'high') {
+      score *= 1.2;
+      reasons.push('Priority recommendation for urgent safety concern');
     }
-    
-    // Application matching (high weight)
-    if (product.applications) {
-      const productApplications = Array.isArray(product.applications) ? product.applications : [];
-      const matchingApps = productApplications.filter((app: string) => 
-        keywords.some(keyword => app.toLowerCase().includes(keyword))
-      );
-      score += matchingApps.length * 15;
-    }
-    
-    // Features matching (medium weight)
-    if (product.features) {
-      const productFeatures = Array.isArray(product.features) ? product.features : [];
-      const matchingFeatures = productFeatures.filter((feature: string) => 
-        keywords.some(keyword => feature.toLowerCase().includes(keyword))
-      );
-      score += matchingFeatures.length * 10;
-    }
-    
-    // Category matching (medium weight)
-    if (problemData.workplaceType) {
-      const categoryMapping: { [key: string]: string[] } = {
-        'warehouse': ['traffic-barriers', 'pedestrian-barriers'],
-        'manufacturing': ['traffic-barriers', 'pedestrian-barriers', 'bollards'],
-        'office': ['pedestrian-barriers'],
-        'outdoor': ['traffic-barriers', 'bollards']
-      };
-      
-      const relevantCategories = categoryMapping[problemData.workplaceType] || [];
-      if (relevantCategories.includes(product.category)) {
-        score += 25;
-      }
-    }
-    
-    // Impact requirement matching (medium weight)
-    if (problemData.impactRequirement && product.impactRating) {
-      const ratingDiff = Math.abs(product.impactRating - problemData.impactRequirement);
-      if (ratingDiff <= 5000) { // Within 5,000 Joules is good match
-        score += 30 - (ratingDiff / 1000) * 5; // Closer = higher score
-      }
-    }
-    
-    // Vehicle type matching (medium weight)
-    if (problemData.vehicleTypes && product.applications) {
-      const productApplications = Array.isArray(product.applications) ? product.applications : [];
-      const vehicleTypes = Array.isArray(problemData.vehicleTypes) ? problemData.vehicleTypes : [];
-      
-      vehicleTypes.forEach((vehicleType: string) => {
-        if (productApplications.some((app: string) => 
-          app.toLowerCase().includes(vehicleType.toLowerCase())
-        )) {
-          score += 20;
-        }
-      });
-    }
-    
-    // Keyword matching in name and description (low weight)
-    const productText = (product.name + " " + product.description).toLowerCase();
-    const matchingKeywords = keywords.filter(keyword => productText.includes(keyword));
-    score += matchingKeywords.length * 5;
     
     return {
       product,
-      score,
-      matchingReasons: generateMatchingReasons(product, problemData, keywords)
+      score: Math.round(score),
+      matchingReasons: reasons.slice(0, 4) // Top 4 reasons
     };
   });
   
-  return matches
+  const validMatches = matches
     .filter(match => match.score > 0)
     .sort((a, b) => b.score - a.score);
+    
+  console.log(`Found ${validMatches.length} intelligent product matches`);
+  return validMatches;
 }
 
-function matchCaseStudies(problemData: any, caseStudies: any[], keywords: string[]) {
+// Advanced Assessment Functions for Product Intelligence
+function assessCategoryRelevance(category: string, workplaceRisks: any, safetyContext: any) {
+  let score = 0;
+  let reason = '';
+  
+  // Match product categories to workplace hazards
+  const categoryHazardMapping = {
+    'traffic-barriers': ['vehicle-collision', 'traffic-control'],
+    'pedestrian-barriers': ['pedestrian-safety', 'area-separation'],
+    'rack-protection': ['rack-damage', 'forklift-collision'],
+    'column-protection': ['structural-protection', 'building-damage'],
+    'bollards': ['perimeter-security', 'vehicle-stopping']
+  };
+  
+  const relevantHazards = categoryHazardMapping[category] || [];
+  const matchingHazards = workplaceRisks.primaryHazards.filter(hazard => 
+    relevantHazards.some(relevant => hazard.includes(relevant.split('-')[0]))
+  );
+  
+  if (matchingHazards.length > 0) {
+    score = 50 + (matchingHazards.length * 15);
+    reason = `Perfect for ${matchingHazards[0]} protection`;
+  }
+  
+  // Context-based boost
+  if (safetyContext.requiresStructuralProtection && category.includes('column')) {
+    score += 25;
+    reason = 'Essential for structural protection';
+  }
+  
+  return { score, reason };
+}
+
+function assessImpactRequirement(product: any, problemData: any, vehicleAnalysis: any, safetyContext: any) {
+  let score = 0;
+  let reason = '';
+  
+  const productImpact = product.impactRating || 0;
+  const requiredImpact = Math.max(
+    problemData.impactRequirement || 0,
+    vehicleAnalysis.estimatedMaxImpact || 0
+  );
+  
+  if (productImpact && requiredImpact) {
+    const safetyMargin = productImpact - requiredImpact;
+    
+    if (safetyMargin >= 5000) {
+      score = 60;
+      reason = `Exceeds impact requirement with ${Math.round(safetyMargin/1000)}kJ safety margin`;
+    } else if (safetyMargin >= 0) {
+      score = 40;
+      reason = `Meets impact requirement (${Math.round(productImpact/1000)}kJ capacity)`;
+    } else if (safetyMargin >= -2000) {
+      score = 20;
+      reason = `Close to impact requirement - consider safety factors`;
+    }
+  } else if (productImpact > 10000) {
+    score = 30;
+    reason = `High-impact barrier (${Math.round(productImpact/1000)}kJ capacity)`;
+  }
+  
+  return { score, reason };
+}
+
+function analyzeProductContext(product: any, keywords: string[], safetyContext: any) {
+  let score = 0;
+  let reason = '';
+  
+  const productText = (product.name + " " + product.description).toLowerCase();
+  
+  // Count keyword matches
+  const matchingKeywords = keywords.filter(keyword => productText.includes(keyword));
+  score += matchingKeywords.length * 8;
+  
+  // Safety-specific keyword boost
+  const safetyTerms = ['protection', 'barrier', 'guard', 'safety', 'secure'];
+  const safetyMatches = safetyTerms.filter(term => productText.includes(term));
+  
+  if (safetyMatches.length > 0) {
+    score += safetyMatches.length * 10;
+    reason = `Safety-focused design with ${safetyMatches.join(', ')} features`;
+  }
+  
+  if (matchingKeywords.length > 3) {
+    reason = `Strong keyword match (${matchingKeywords.length} relevant terms)`;
+  }
+  
+  return { score, reason };
+}
+
+function assessIndustryMatch(product: any, problemData: any, workplaceRisks: any) {
+  let score = 0;
+  let reason = '';
+  
+  // Since products have limited industry data, use workplace-type inference
+  const workplaceIndustryMapping = {
+    'warehouse': ['logistics', 'retail', 'manufacturing'],
+    'manufacturing': ['automotive', 'manufacturing', 'aerospace'],
+    'loading-dock': ['logistics', 'retail', 'food-beverage'],
+    'parking': ['retail', 'office', 'healthcare'],
+    'office': ['public-sector', 'healthcare', 'education']
+  };
+  
+  const relevantIndustries = workplaceIndustryMapping[problemData.workplaceType] || [];
+  
+  if (problemData.industry && relevantIndustries.includes(problemData.industry)) {
+    score = 35;
+    reason = `Optimized for ${problemData.industry} operations`;
+  } else if (problemData.workplaceType) {
+    score = 20;
+    reason = `Suitable for ${problemData.workplaceType} environments`;
+  }
+  
+  return { score, reason };
+}
+
+function assessVehicleCompatibility(product: any, vehicleAnalysis: any, safetyContext: any) {
+  let score = 0;
+  let reason = '';
+  
+  if (vehicleAnalysis.vehicles && vehicleAnalysis.vehicles.length > 0) {
+    const highestRiskVehicle = vehicleAnalysis.vehicles
+      .sort((a, b) => b.impactEnergy - a.impactEnergy)[0];
+    
+    // Match product category to vehicle type
+    const vehicleCategoryMapping = {
+      'forklift': ['rack-protection', 'traffic-barriers'],
+      'truck': ['traffic-barriers', 'bollards'],
+      'car': ['traffic-barriers', 'column-protection'],
+      'pallet_jack': ['pedestrian-barriers', 'rack-protection']
+    };
+    
+    const suitableCategories = vehicleCategoryMapping[highestRiskVehicle.type] || [];
+    
+    if (suitableCategories.includes(product.category)) {
+      score = 45;
+      reason = `Designed for ${highestRiskVehicle.type} protection`;
+    } else if (product.impactRating >= highestRiskVehicle.impactEnergy) {
+      score = 30;
+      reason = `Can withstand ${highestRiskVehicle.type} impact`;
+    }
+  }
+  
+  return { score, reason };
+}
+
+function matchCaseStudiesIntelligently(
+  problemData: any, 
+  caseStudies: any[], 
+  keywords: string[],
+  safetyContext: any
+) {
+  console.log('📚 Analyzing case studies intelligently...');
+  
   const matches = caseStudies.map(caseStudy => {
     let score = 0;
+    const reasons = [];
     
-    // Industry matching (highest weight for case studies)
+    // Industry matching with contextual boost
     if (problemData.industry && caseStudy.industry === problemData.industry) {
-      score += 50;
+      score += 60;
+      reasons.push(`Same industry: ${problemData.industry}`);
     }
     
-    // Challenge/problem description matching (high weight)
+    // Challenge similarity analysis
     if (caseStudy.challenge) {
       const challengeText = caseStudy.challenge.toLowerCase();
-      const matchingKeywords = keywords.filter(keyword => challengeText.includes(keyword));
-      score += matchingKeywords.length * 15;
+      const semanticMatch = analyzeSemanticSimilarity(challengeText, keywords, safetyContext);
+      score += semanticMatch.score;
+      if (semanticMatch.reason) reasons.push(semanticMatch.reason);
     }
     
-    // Solution matching (medium weight)
+    // Solution relevance analysis
     if (caseStudy.solution) {
       const solutionText = caseStudy.solution.toLowerCase();
-      const matchingKeywords = keywords.filter(keyword => solutionText.includes(keyword));
-      score += matchingKeywords.length * 10;
+      const solutionMatch = analyzeSolutionRelevance(solutionText, keywords, safetyContext);
+      score += solutionMatch.score;
+      if (solutionMatch.reason) reasons.push(solutionMatch.reason);
     }
     
-    // Title and description matching (low weight)
-    const caseStudyText = (caseStudy.title + " " + caseStudy.description).toLowerCase();
-    const matchingKeywords = keywords.filter(keyword => caseStudyText.includes(keyword));
-    score += matchingKeywords.length * 5;
+    // Workplace context matching
+    const workplaceMatch = analyzeWorkplaceContextMatch(caseStudy, problemData, safetyContext);
+    score += workplaceMatch.score;
+    if (workplaceMatch.reason) reasons.push(workplaceMatch.reason);
+    
+    // Urgency relevance
+    if (safetyContext.urgencyLevel === 'high') {
+      score *= 1.1;
+    }
     
     return {
       caseStudy,
-      score,
-      matchingReasons: generateCaseStudyMatchingReasons(caseStudy, problemData, keywords)
+      score: Math.round(score),
+      matchingReasons: reasons.slice(0, 3)
     };
   });
   
-  return matches
+  const validMatches = matches
     .filter(match => match.score > 0)
     .sort((a, b) => b.score - a.score);
+    
+  console.log(`Found ${validMatches.length} relevant case studies`);
+  return validMatches;
+}
+
+// Case Study Analysis Functions
+function analyzeSemanticSimilarity(challengeText: string, keywords: string[], safetyContext: any) {
+  let score = 0;
+  let reason = '';
+  
+  const matchingKeywords = keywords.filter(keyword => challengeText.includes(keyword));
+  score += matchingKeywords.length * 12;
+  
+  // Contextual analysis for safety terms
+  const safetyIndicators = ['accident', 'collision', 'damage', 'injury', 'incident', 'hazard'];
+  const safetyMatches = safetyIndicators.filter(indicator => challengeText.includes(indicator));
+  
+  if (safetyMatches.length > 0) {
+    score += safetyMatches.length * 15;
+    reason = `Similar safety challenge involving ${safetyMatches[0]}`;
+  } else if (matchingKeywords.length > 2) {
+    reason = `Similar problem context (${matchingKeywords.length} matching terms)`;
+  }
+  
+  return { score, reason };
+}
+
+function analyzeSolutionRelevance(solutionText: string, keywords: string[], safetyContext: any) {
+  let score = 0;
+  let reason = '';
+  
+  const solutionKeywords = keywords.filter(keyword => solutionText.includes(keyword));
+  score += solutionKeywords.length * 8;
+  
+  // Look for implementation terms
+  const implementationTerms = ['installed', 'implemented', 'deployed', 'protection', 'barrier'];
+  const implementationMatches = implementationTerms.filter(term => solutionText.includes(term));
+  
+  if (implementationMatches.length > 0) {
+    score += implementationMatches.length * 10;
+    reason = `Proven solution with ${implementationMatches[0]} approach`;
+  }
+  
+  return { score, reason };
+}
+
+function analyzeWorkplaceContextMatch(caseStudy: any, problemData: any, safetyContext: any) {
+  let score = 0;
+  let reason = '';
+  
+  const caseStudyText = (caseStudy.title + " " + caseStudy.description + " " + (caseStudy.challenge || '')).toLowerCase();
+  
+  // Workplace type matching
+  const workplaceTerms = {
+    'warehouse': ['warehouse', 'storage', 'logistics', 'distribution'],
+    'manufacturing': ['manufacturing', 'production', 'factory', 'plant'],
+    'loading-dock': ['loading', 'dock', 'shipping', 'receiving'],
+    'parking': ['parking', 'garage', 'vehicle', 'car park'],
+    'office': ['office', 'building', 'corporate', 'workplace']
+  };
+  
+  const relevantTerms = workplaceTerms[problemData.workplaceType] || [];
+  const matchingTerms = relevantTerms.filter(term => caseStudyText.includes(term));
+  
+  if (matchingTerms.length > 0) {
+    score += matchingTerms.length * 20;
+    reason = `Similar ${problemData.workplaceType} environment`;
+  }
+  
+  return { score, reason };
+}
+
+// Resource Matching Function
+function matchRelevantResources(
+  resources: any[],
+  productMatches: any[],
+  safetyContext: any,
+  keywords: string[]
+) {
+  console.log('📋 Finding relevant resources...');
+  
+  const matches = resources.map(resource => {
+    let score = 0;
+    const reasons = [];
+    
+    const resourceText = (resource.title + " " + resource.description).toLowerCase();
+    
+    // Match to recommended products
+    const topProducts = productMatches.slice(0, 3);
+    topProducts.forEach(productMatch => {
+      const productName = productMatch.product.name.toLowerCase();
+      const productWords = productName.split(' ');
+      
+      if (productWords.some(word => resourceText.includes(word) && word.length > 3)) {
+        score += 40;
+        reasons.push(`Related to recommended ${productMatch.product.name}`);
+      }
+    });
+    
+    // Keyword matching
+    const keywordMatches = keywords.filter(keyword => resourceText.includes(keyword));
+    score += keywordMatches.length * 8;
+    
+    // Category-based relevance
+    const categoryRelevance = {
+      'Installation Guides': 35,
+      'Certificates': 25,
+      'Technical Specifications': 30,
+      'Video Guides': 20
+    };
+    
+    if (categoryRelevance[resource.category]) {
+      score += categoryRelevance[resource.category];
+      reasons.push(`Essential ${resource.category.toLowerCase()}`);
+    }
+    
+    // Urgent safety context boost
+    if (safetyContext.urgencyLevel === 'high' && resource.category === 'Installation Guides') {
+      score += 20;
+      reasons.push('Priority resource for urgent implementation');
+    }
+    
+    return {
+      resource,
+      score,
+      matchingReasons: reasons.slice(0, 2)
+    };
+  });
+  
+  const validMatches = matches
+    .filter(match => match.score > 0)
+    .sort((a, b) => b.score - a.score);
+    
+  console.log(`Found ${validMatches.length} relevant resources`);
+  return validMatches;
 }
 
 function generateMatchingReasons(product: any, problemData: any, keywords: string[]): string[] {
@@ -259,13 +746,81 @@ function generateCaseStudyMatchingReasons(caseStudy: any, problemData: any, keyw
   return reasons.slice(0, 2); // Top 2 reasons
 }
 
-function calculateMatchScore(productMatches: any[], caseStudyMatches: any[]): number {
-  const avgProductScore = productMatches.length > 0 ? 
-    productMatches.reduce((sum, match) => sum + match.score, 0) / productMatches.length : 0;
-  const avgCaseStudyScore = caseStudyMatches.length > 0 ? 
-    caseStudyMatches.reduce((sum, match) => sum + match.score, 0) / caseStudyMatches.length : 0;
+function calculateIntelligentMatchScore(
+  productMatches: any[], 
+  caseStudyMatches: any[], 
+  safetyContext: any
+): number {
+  let totalScore = 0;
+  let weightSum = 0;
   
-  return Math.round((avgProductScore + avgCaseStudyScore) / 2);
+  // Product score (weighted heavily)
+  if (productMatches.length > 0) {
+    const avgProductScore = productMatches.reduce((sum, match) => sum + match.score, 0) / productMatches.length;
+    totalScore += avgProductScore * 0.6; // 60% weight
+    weightSum += 0.6;
+  }
+  
+  // Case study score (medium weight)
+  if (caseStudyMatches.length > 0) {
+    const avgCaseStudyScore = caseStudyMatches.reduce((sum, match) => sum + match.score, 0) / caseStudyMatches.length;
+    totalScore += avgCaseStudyScore * 0.3; // 30% weight
+    weightSum += 0.3;
+  }
+  
+  // Context quality bonus (10% weight)
+  let contextBonus = 0;
+  if (safetyContext.hasImpactRequirement) contextBonus += 20;
+  if (safetyContext.urgencyLevel === 'high') contextBonus += 15;
+  if (safetyContext.riskLevel === 'high') contextBonus += 10;
+  
+  totalScore += contextBonus * 0.1;
+  weightSum += 0.1;
+  
+  const finalScore = weightSum > 0 ? Math.round(totalScore / weightSum) : 0;
+  
+  // Cap at 95% to indicate there's always room for human expertise
+  return Math.min(finalScore, 95);
+}
+
+function generateImplementationGuidance(productMatches: any[], safetyContext: any): string[] {
+  const guidance = [];
+  
+  if (productMatches.length === 0) {
+    guidance.push('Contact A-SAFE experts for customized safety solution analysis');
+    return guidance;
+  }
+  
+  const topProduct = productMatches[0];
+  
+  // Implementation priority guidance
+  if (safetyContext.urgencyLevel === 'high') {
+    guidance.push('🚨 URGENT: Implement temporary safety measures immediately while procuring barriers');
+    guidance.push('📞 Contact A-SAFE emergency response team for expedited delivery');
+  } else {
+    guidance.push('📋 Plan barrier installation during planned maintenance or low-activity periods');
+  }
+  
+  // Technical implementation advice
+  if (safetyContext.requiresStructuralProtection) {
+    guidance.push('🔧 Structural assessment recommended before installation');
+    guidance.push('📐 Professional site survey required for optimal placement');
+  }
+  
+  // Safety compliance guidance
+  guidance.push('📜 Verify barriers meet local workplace safety regulations');
+  guidance.push('🎓 Provide safety training to staff on new barrier systems');
+  
+  // Cost optimization tips
+  if (productMatches.length > 3) {
+    guidance.push('💰 Consider bulk ordering for multi-zone protection cost savings');
+  }
+  
+  // Follow-up recommendations
+  guidance.push('📊 Schedule quarterly safety audits to assess barrier effectiveness');
+  guidance.push('📞 Book consultation with A-SAFE specialists for implementation planning');
+  
+  return guidance.slice(0, 6); // Limit to 6 actionable items
 }
 
 async function getDetailedRecommendations(solutionRequest: any) {

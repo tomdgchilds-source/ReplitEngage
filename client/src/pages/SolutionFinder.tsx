@@ -15,7 +15,11 @@ import {
   Shield,
   Zap,
   FileText,
-  ExternalLink
+  ExternalLink,
+  BookOpen,
+  ClipboardList,
+  Video,
+  Download
 } from "lucide-react";
 
 import { Layout } from "@/components/Layout";
@@ -455,8 +459,8 @@ export function SolutionFinder() {
         {recommendations && (
           <div className="mt-12">
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-gray-900 mb-4">Your Personalized Recommendations</h2>
-              <div className="flex items-center justify-center space-x-6">
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">Your Intelligent Safety Analysis</h2>
+              <div className="flex items-center justify-center flex-wrap gap-6">
                 <div className="text-center">
                   <div className="text-2xl font-bold text-primary">{recommendations.matchScore}%</div>
                   <div className="text-sm text-gray-600">Match Score</div>
@@ -469,8 +473,90 @@ export function SolutionFinder() {
                   <div className="text-2xl font-bold text-primary">{recommendations.recommendedCaseStudies?.length || 0}</div>
                   <div className="text-sm text-gray-600">Case Studies</div>
                 </div>
+                {recommendations.recommendedResources && (
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-primary">{recommendations.recommendedResources.length}</div>
+                    <div className="text-sm text-gray-600">Resources</div>
+                  </div>
+                )}
+                {recommendations.implementationGuidance && (
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-primary">{recommendations.implementationGuidance.length}</div>
+                    <div className="text-sm text-gray-600">Action Items</div>
+                  </div>
+                )}
               </div>
             </div>
+
+            {/* Safety Context Analysis */}
+            {recommendations.safetyContext && (
+              <div className="mb-8">
+                <Card className="border-l-4 border-l-primary">
+                  <CardHeader>
+                    <CardTitle className="flex items-center">
+                      <Zap className="h-5 w-5 mr-2 text-primary" />
+                      Safety Analysis Summary
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="text-center p-3 bg-gray-50 rounded-lg">
+                        <div className="font-bold text-lg capitalize text-gray-900">
+                          {recommendations.safetyContext.riskLevel}
+                        </div>
+                        <div className="text-sm text-gray-600">Risk Level</div>
+                      </div>
+                      <div className="text-center p-3 bg-gray-50 rounded-lg">
+                        <div className="font-bold text-lg capitalize text-gray-900">
+                          {recommendations.safetyContext.urgencyLevel}
+                        </div>
+                        <div className="text-sm text-gray-600">Urgency</div>
+                      </div>
+                      <div className="text-center p-3 bg-gray-50 rounded-lg">
+                        <div className="font-bold text-lg capitalize text-gray-900">
+                          {recommendations.safetyContext.industrySpecific}
+                        </div>
+                        <div className="text-sm text-gray-600">Industry</div>
+                      </div>
+                    </div>
+                    
+                    {recommendations.vehicleAnalysis && recommendations.vehicleAnalysis.vehicles?.length > 0 && (
+                      <div className="mt-4 p-4 bg-blue-50 rounded-lg">
+                        <h4 className="font-semibold mb-2 text-blue-900">Vehicle Threat Analysis</h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <p className="text-sm text-blue-800">
+                              <strong>Max Impact Energy:</strong> {Math.round(recommendations.vehicleAnalysis.estimatedMaxImpact / 1000)}kJ
+                            </p>
+                            <p className="text-sm text-blue-800">
+                              <strong>Threat Level:</strong> {recommendations.vehicleAnalysis.maxThreatLevel}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-blue-800">
+                              <strong>Vehicles Analyzed:</strong> {recommendations.vehicleAnalysis.vehicles.map(v => v.type).join(', ')}
+                            </p>
+                          </div>
+                        </div>
+                        {recommendations.vehicleAnalysis.recommendations?.length > 0 && (
+                          <div className="mt-2">
+                            <p className="text-xs text-blue-700 font-medium">Key Recommendations:</p>
+                            <ul className="text-xs text-blue-700 mt-1 space-y-1">
+                              {recommendations.vehicleAnalysis.recommendations.slice(0, 2).map((rec: string, idx: number) => (
+                                <li key={idx} className="flex items-center">
+                                  <CheckCircle className="h-3 w-3 text-blue-600 mr-2 flex-shrink-0" />
+                                  {rec}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            )}
 
             {/* Product Recommendations */}
             {recommendations.recommendedProducts && Array.isArray(recommendations.recommendedProducts) && recommendations.recommendedProducts.length > 0 && (
@@ -580,12 +666,128 @@ export function SolutionFinder() {
               </div>
             )}
 
+            {/* Resources Section */}
+            {recommendations.recommendedResources && Array.isArray(recommendations.recommendedResources) && recommendations.recommendedResources.length > 0 && (
+              <div className="mb-12">
+                <h3 className="text-2xl font-bold mb-6 flex items-center">
+                  <BookOpen className="h-6 w-6 mr-2 text-primary" />
+                  Relevant Resources
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {recommendations.recommendedResources.map((rec: any, index: number) => {
+                    const getResourceIcon = (category: string) => {
+                      switch (category.toLowerCase()) {
+                        case 'video guides': return <Video className="h-4 w-4" />;
+                        case 'installation guides': return <ClipboardList className="h-4 w-4" />;
+                        default: return <Download className="h-4 w-4" />;
+                      }
+                    };
+
+                    return (
+                      <Card key={rec.resource.id} className="hover:shadow-lg transition-shadow">
+                        <CardHeader className="pb-3">
+                          <div className="flex items-start justify-between">
+                            <div>
+                              <CardTitle className="text-lg flex items-center">
+                                {getResourceIcon(rec.resource.category)}
+                                <span className="ml-2">{rec.resource.title}</span>
+                              </CardTitle>
+                              <Badge variant="outline" className="mt-2 text-xs">
+                                {rec.resource.category}
+                              </Badge>
+                            </div>
+                            <Badge variant="secondary">{index + 1}</Badge>
+                          </div>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-sm text-gray-600 mb-4 line-clamp-3">{rec.resource.description}</p>
+                          
+                          {rec.matchingReasons && rec.matchingReasons.length > 0 && (
+                            <div className="mb-4">
+                              <h5 className="font-medium text-sm mb-2">Why this helps:</h5>
+                              <ul className="space-y-1">
+                                {rec.matchingReasons.map((reason: string, idx: number) => (
+                                  <li key={idx} className="flex items-center text-xs">
+                                    <CheckCircle className="h-3 w-3 text-green-500 mr-2 flex-shrink-0" />
+                                    {reason}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+
+                          <div className="flex items-center justify-between mt-4">
+                            <div className="text-sm">
+                              <span className="font-medium">Match Score: </span>
+                              <span className="text-primary font-bold">{rec.score}</span>
+                            </div>
+                            <Link href={`/resources/${rec.resource.id}`}>
+                              <Button size="sm" variant="outline" data-testid={`button-view-resource-${rec.resource.id}`}>
+                                View Resource
+                                <ExternalLink className="h-3 w-3 ml-1" />
+                              </Button>
+                            </Link>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Implementation Guidance */}
+            {recommendations.implementationGuidance && Array.isArray(recommendations.implementationGuidance) && recommendations.implementationGuidance.length > 0 && (
+              <div className="mb-12">
+                <Card className="border-l-4 border-l-green-500">
+                  <CardHeader>
+                    <CardTitle className="flex items-center">
+                      <ClipboardList className="h-5 w-5 mr-2 text-green-600" />
+                      Implementation Guidance
+                    </CardTitle>
+                    <CardDescription>
+                      Professional recommendations for implementing your safety solution
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {recommendations.implementationGuidance.map((guidance: string, index: number) => (
+                        <div key={index} className="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
+                          <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0 mt-0.5">
+                            {index + 1}
+                          </div>
+                          <p className="text-sm text-green-800">{guidance}</p>
+                        </div>
+                      ))}
+                    </div>
+                    
+                    <div className="mt-4 p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                      <div className="flex items-center mb-2">
+                        <Zap className="h-4 w-4 text-yellow-600 mr-2" />
+                        <h4 className="font-semibold text-yellow-800">Next Steps</h4>
+                      </div>
+                      <p className="text-sm text-yellow-700">
+                        Ready to implement your safety solution? Contact our A-SAFE specialists for personalized consultation 
+                        and detailed implementation planning tailored to your specific requirements.
+                      </p>
+                      <div className="mt-3">
+                        <Button size="sm" className="bg-yellow-600 hover:bg-yellow-700 text-white">
+                          Book Consultation
+                          <ArrowRight className="h-3 w-3 ml-1" />
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+
             {/* Keywords Extracted */}
-            {recommendations.keywords && Array.isArray(recommendations.keywords) && recommendations.keywords.length > 0 && (
+            {recommendations.extractedKeywords && Array.isArray(recommendations.extractedKeywords) && recommendations.extractedKeywords.length > 0 && (
               <div className="mt-8 p-4 bg-gray-50 rounded-lg">
                 <h4 className="font-medium mb-2">Analysis Keywords:</h4>
                 <div className="flex flex-wrap gap-2">
-                  {(recommendations.keywords as string[]).map((keyword: string, index: number) => (
+                  {(recommendations.extractedKeywords as string[]).map((keyword: string, index: number) => (
                     <Badge key={index} variant="secondary" className="text-xs">
                       {keyword}
                     </Badge>
