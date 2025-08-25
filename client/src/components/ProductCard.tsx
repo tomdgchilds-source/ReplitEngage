@@ -162,7 +162,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
               <div className="text-center">
                 <span className="text-yellow-600 font-bold text-lg" data-testid={`product-price-${product.id}`}>
                   {formatPrice(Number(product.price))}
-                  {product.category === 'column-protection' || product.category === 'wall-guards' ? '/unit' : '/m'}
+                  {product.specifications?.pricing_model === 'linear_meter' ? '/m' : ''}
                 </span>
               </div>
             ) : (
