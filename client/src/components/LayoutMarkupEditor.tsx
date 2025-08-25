@@ -579,7 +579,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     const zoomFactor = event.deltaY > 0 ? 0.95 : 1.05;
     
     if (isImageFile) {
-      const newZoom = Math.min(Math.max(zoomLevel * zoomFactor, 0.5), 20);
+      const newZoom = Math.min(Math.max(zoomLevel * zoomFactor, 0.1), 50);
       if (newZoom !== zoomLevel) {
         // Zoom towards mouse cursor
         const unscaledX = (mouseX - imagePosition.x) / zoomLevel;
@@ -594,7 +594,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         setZoomLevel(newZoom);
       }
     } else {
-      const newScale = Math.min(Math.max(pdfScale * zoomFactor, 0.5), 20);
+      const newScale = Math.min(Math.max(pdfScale * zoomFactor, 0.1), 50);
       if (newScale !== pdfScale) {
         // Zoom towards mouse cursor
         const unscaledX = (mouseX - imagePosition.x) / pdfScale;
@@ -1120,20 +1120,26 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 </div>
               )}
 
-              {/* SVG Drawing Overlay - positioned on top with proper z-index */}
-              <div className="absolute top-0 left-0 w-full h-full pointer-events-none" style={{ zIndex: 9999 }}>
-                <svg
-                  className="w-full h-full"
-                  viewBox="0 0 100 100"
-                  preserveAspectRatio="none"
-                  style={{ 
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    height: '100%'
-                  }}
-                >
+              {/* SVG Drawing Overlay - anchored to PDF/image position */}
+              <svg
+                className="absolute pointer-events-none"
+                style={isImageFile ? {
+                  left: `${imagePosition.x}px`,
+                  top: `${imagePosition.y}px`,
+                  width: `${(imageRef.current?.naturalWidth || imageRef.current?.clientWidth || 800) * zoomLevel}px`,
+                  height: `${(imageRef.current?.naturalHeight || imageRef.current?.clientHeight || 600) * zoomLevel}px`,
+                  transformOrigin: '0 0',
+                  zIndex: 5000
+                } : {
+                  transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${pdfScale})`,
+                  transformOrigin: '0 0',
+                  width: `${(containerRef.current?.offsetWidth || 800)}px`,
+                  height: `${(containerRef.current?.offsetHeight || 600)}px`,
+                  zIndex: 5000
+                }}
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+              >
                 {/* Existing markup paths */}
                 {markups.map((markup, index) => {
                   const points = parsePathData(markup);
@@ -1222,12 +1228,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     style={{ filter: 'drop-shadow(0 0 2px rgba(245,158,11,0.8))' }}
                   />
                 )}
-                </svg>
-              </div>
+              </svg>
 
-              {/* Loading states */}
+              {/* Loading states - Must be above everything */}
               {(isImageLoading || isPdfLoading) && (
-                <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
+                <div className="absolute inset-0 flex items-center justify-center bg-gray-100" style={{ zIndex: 15000 }}>
                   <div className="text-center">
                     <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
                     <p className="text-sm text-gray-600">Loading...</p>
@@ -1236,8 +1241,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               )}
             </div>
 
-            {/* Floating Action Buttons */}
-            <div className="absolute top-4 left-4 flex flex-col gap-2">
+            {/* Floating Action Buttons - Must be above drawing layer */}
+            <div className="absolute top-4 left-4 flex flex-col gap-2" style={{ zIndex: 10000 }}>
               <Button
                 onClick={() => setIsInDrawMode(!isInDrawMode)}
                 className={`h-12 w-12 rounded-full shadow-lg ${
@@ -1259,9 +1264,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               )}
             </div>
 
-            {/* PDF Controls */}
+            {/* PDF Controls - Must be above drawing layer */}
             {!isImageFile && (
-              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex items-center gap-2 bg-white rounded-full shadow-lg px-3 py-2">
+              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex items-center gap-2 bg-white rounded-full shadow-lg px-3 py-2" style={{ zIndex: 10000 }}>
                 <Button
                   variant="outline"
                   size="sm"
@@ -1289,9 +1294,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
           </div>
 
-          {/* Minimizable Markups List */}
+          {/* Minimizable Markups List - Must be above drawing layer */}
           {markups && markups.length > 0 && (
-            <div className="absolute bottom-6 right-4 z-10">
+            <div className="absolute bottom-6 right-4" style={{ zIndex: 10000 }}>
               {isMarkupsExpanded ? (
                 // Expanded View - Full List
                 <div className="bg-white rounded-lg shadow-lg border max-w-[90vw] w-max max-h-48 overflow-y-auto">
