@@ -252,7 +252,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       // Show common racking lengths prominently
       const commonLengths = ['2500', '1100', '900', '600'];
       const lengthGroups = availableVariants.reduce((groups: any, variant: any) => {
-        const length = variant.length || variant.variant?.replace(/[^\d]/g, '') || 'Other';
+        const length = variant.length || variant.Length_mm || variant.variant?.replace(/[^\d]/g, '') || variant.Variant?.replace(/[^\d]/g, '') || 'Other';
         if (!groups[length]) {
           groups[length] = [];
         }
@@ -757,10 +757,10 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                               ? 'border-yellow-500 bg-yellow-100' 
                               : 'border-gray-200 hover:border-yellow-300'
                           }`}
-                          data-testid={`button-size-${variant.variant?.replace(/[^a-zA-Z0-9]/g, '-')}`}
+                          data-testid={`button-size-${(variant.variant || variant.Variant || variant.name || 'size')?.replace(/[^a-zA-Z0-9]/g, '-')}`}
                         >
-                          <div className="font-medium">{variant.variant}</div>
-                          <div className="text-sm text-muted-foreground">{formatPrice(variant.price)}</div>
+                          <div className="font-medium">{variant.variant || variant.Variant || variant.name || 'Size Option'}</div>
+                          <div className="text-sm text-muted-foreground">{formatPrice(variant.price || variant.Price_AED || 0)}</div>
                           {variant.length && variant.width && (
                             <div className="text-xs text-gray-600 mt-1">
                               Dimensions: {variant.length}mm x {variant.width}mm
@@ -801,9 +801,9 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                             value={variant.id || variant.itemId || `variant-${index}`}
                           >
                             <div className="flex justify-between items-center w-full">
-                              <span>{variant.variant || 'Unknown Variant'}</span>
+                              <span>{variant.variant || variant.Variant || variant.name || `${variant.length || variant.width || variant.height}mm` || 'Standard Size'}</span>
                               <span className="text-sm text-muted-foreground ml-4">
-                                {formatPrice(variant.price || 0)}
+                                {formatPrice(variant.price || variant.Price_AED || 0)}
                               </span>
                             </div>
                           </SelectItem>
@@ -815,10 +815,10 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                 
               {selectedVariant && (
                 <div className="text-sm text-yellow-700 bg-yellow-100 p-2 rounded">
-                  <strong>Selected:</strong> {selectedVariant.variant} - {formatPrice(selectedVariant.price)}
+                  <strong>Selected:</strong> {selectedVariant.variant || selectedVariant.Variant || selectedVariant.name || 'Selected Size'} - {formatPrice(selectedVariant.price || selectedVariant.Price_AED || 0)}
                   {selectedVariant.length && <div>Length: {selectedVariant.length}mm</div>}
                   {selectedVariant.height && <div>Height: {selectedVariant.height}mm</div>}
-                  {selectedVariant.code && <div>Product Code: {selectedVariant.code}</div>}
+                  {(selectedVariant.code || selectedVariant.Code) && <div>Product Code: {selectedVariant.code || selectedVariant.Code}</div>}
                 </div>
               )}
             </div>
