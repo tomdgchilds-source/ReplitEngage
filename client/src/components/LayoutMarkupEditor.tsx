@@ -319,13 +319,15 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       // Pinch zoom
       const distance = getDistance(event.touches[0], event.touches[1]);
       if (lastPinchDistance > 0) {
-        const scale = distance / lastPinchDistance;
+        const rawScale = distance / lastPinchDistance;
+        // Smooth the scale factor to prevent jumpy zooming
+        const scale = 1 + (rawScale - 1) * 0.5;
         const containerRect = containerRef.current.getBoundingClientRect();
         const pinchCenterX = (event.touches[0].clientX + event.touches[1].clientX) / 2 - containerRect.left;
         const pinchCenterY = (event.touches[0].clientY + event.touches[1].clientY) / 2 - containerRect.top;
         
         if (isImageFile) {
-          const newZoom = Math.min(Math.max(zoomLevel * scale, 1.0), 20); // Minimum 1x zoom for quality
+          const newZoom = Math.min(Math.max(zoomLevel * scale, 0.5), 20); // Allow more zoom out
           if (newZoom !== zoomLevel) {
             const unscaledX = (pinchCenterX - imagePosition.x) / zoomLevel;
             const unscaledY = (pinchCenterY - imagePosition.y) / zoomLevel;
@@ -339,7 +341,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             setZoomLevel(newZoom);
           }
         } else {
-          const newScale = Math.min(Math.max(pdfScale * scale, 1.0), 20); // Minimum 1x scale for quality
+          const newScale = Math.min(Math.max(pdfScale * scale, 0.5), 20); // Allow more zoom out
           if (newScale !== pdfScale) {
             const unscaledX = (pinchCenterX - imagePosition.x) / pdfScale;
             const unscaledY = (pinchCenterY - imagePosition.y) / pdfScale;
@@ -366,7 +368,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
         );
         
-        if (distance > 0.5) {
+        if (distance > 0.1) { // Lower threshold for smoother real-time drawing
           setCurrentPath(prev => prev ? {
             ...prev,
             points: [...prev.points, coords]
@@ -490,20 +492,21 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     // If we've moved more than 5 pixels, it's a drag, not a click
     const isDragGesture = moveDistance > 5;
     
-    if (isDrawing && currentPath && !isDragGesture) {
+    if (isDrawing && currentPath) {
+      // Real-time drawing feedback - add points as user draws
       const coords = getRelativeCoordinates(event.clientX, event.clientY);
       const lastPoint = currentPath.points[currentPath.points.length - 1];
       const distance = Math.sqrt(
         Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
       );
       
-      if (distance > 0.3) {
+      if (distance > 0.1) { // Lower threshold for smoother drawing
         setCurrentPath(prev => prev ? {
           ...prev,
           points: [...prev.points, coords]
         } : null);
       }
-    } else if (isDragging && (!isDrawing || isDragGesture)) {
+    } else if (isDragging && !isDrawing) {
       const newPosition = {
         x: event.clientX - dragStart.x,
         y: event.clientY - dragStart.y,
@@ -564,8 +567,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     const mouseX = event.clientX - containerRect.left;
     const mouseY = event.clientY - containerRect.top;
     
-    // Determine zoom direction and amount
-    const zoomFactor = event.deltaY > 0 ? 0.9 : 1.1;
+    // Determine zoom direction and amount - much smaller steps for smooth zoom
+    const zoomFactor = event.deltaY > 0 ? 0.95 : 1.05;
     
     if (isImageFile) {
       const newZoom = Math.min(Math.max(zoomLevel * zoomFactor, 0.5), 20);
