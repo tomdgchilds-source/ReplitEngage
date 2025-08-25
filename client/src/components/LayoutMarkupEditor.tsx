@@ -305,7 +305,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         setIsDrawing(true);
         setCurrentPath({
           points: [coords],
-          color: '#3B82F6'
+          color: '#FF0000'  // Bright red for maximum visibility
         });
       } else {
         // Start panning
@@ -328,8 +328,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       const distance = getDistance(event.touches[0], event.touches[1]);
       if (lastPinchDistance > 0) {
         const rawScale = distance / lastPinchDistance;
-        // Smooth the scale factor to prevent jumpy zooming
-        const scale = 1 + (rawScale - 1) * 0.5;
+        // More responsive zoom with minimal smoothing
+        const scale = 1 + (rawScale - 1) * 0.9;
         const containerRect = containerRef.current.getBoundingClientRect();
         const pinchCenterX = (event.touches[0].clientX + event.touches[1].clientX) / 2 - containerRect.left;
         const pinchCenterY = (event.touches[0].clientY + event.touches[1].clientY) / 2 - containerRect.top;
@@ -474,7 +474,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         setIsDrawing(true);
         setCurrentPath({
           points: [coords],
-          color: '#3B82F6'
+          color: '#FF0000'  // Bright red for maximum visibility
         });
       } else if (isPanMode || isShiftHeld || (!isInDrawMode)) {
         setIsDragging(true);
@@ -1069,7 +1069,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               style={{ 
                 cursor: isInDrawMode && !isPanMode && !isShiftHeld ? 'crosshair' : 
                         isDragging || isPanMode || isShiftHeld || isMiddleMouseDown ? 'grabbing' : 'grab',
-                touchAction: 'none'
+                touchAction: 'none',
+                position: 'relative',
+                zIndex: 1
               }}
             >
               {/* Image/PDF Display */}
@@ -1119,25 +1121,19 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               )}
 
               {/* SVG Drawing Overlay - positioned on top with proper z-index */}
-              <svg
-                className="absolute pointer-events-none"
-                style={isImageFile ? { 
-                  left: `${imagePosition.x}px`,
-                  top: `${imagePosition.y}px`,
-                  width: `${(imageRef.current?.naturalWidth || imageRef.current?.clientWidth || 0) * zoomLevel}px`,
-                  height: `${(imageRef.current?.naturalHeight || imageRef.current?.clientHeight || 0) * zoomLevel}px`,
-                  transformOrigin: '0 0',
-                  zIndex: 1000
-                } : {
-                  transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${pdfScale})`,
-                  transformOrigin: '0 0',
-                  width: '100%',
-                  height: '100%',
-                  zIndex: 1000
-                }}
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-              >
+              <div className="absolute top-0 left-0 w-full h-full pointer-events-none" style={{ zIndex: 9999 }}>
+                <svg
+                  className="w-full h-full"
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  style={{ 
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    height: '100%'
+                  }}
+                >
                 {/* Existing markup paths */}
                 {markups.map((markup, index) => {
                   const points = parsePathData(markup);
@@ -1226,7 +1222,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     style={{ filter: 'drop-shadow(0 0 2px rgba(245,158,11,0.8))' }}
                   />
                 )}
-              </svg>
+                </svg>
+              </div>
 
               {/* Loading states */}
               {(isImageLoading || isPdfLoading) && (
