@@ -335,7 +335,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         const pinchCenterY = (event.touches[0].clientY + event.touches[1].clientY) / 2 - containerRect.top;
         
         if (isImageFile) {
-          const newZoom = Math.min(Math.max(zoomLevel * scale, 0.5), 20); // Allow more zoom out
+          const newZoom = Math.min(Math.max(zoomLevel * scale, 0.1), 50); // Much wider zoom range
           if (newZoom !== zoomLevel) {
             const unscaledX = (pinchCenterX - imagePosition.x) / zoomLevel;
             const unscaledY = (pinchCenterY - imagePosition.y) / zoomLevel;
@@ -349,7 +349,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             setZoomLevel(newZoom);
           }
         } else {
-          const newScale = Math.min(Math.max(pdfScale * scale, 0.5), 20); // Allow more zoom out
+          const newScale = Math.min(Math.max(pdfScale * scale, 0.1), 50); // Much wider zoom range
           if (newScale !== pdfScale) {
             const unscaledX = (pinchCenterX - imagePosition.x) / pdfScale;
             const unscaledY = (pinchCenterY - imagePosition.y) / pdfScale;
@@ -1118,7 +1118,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 </div>
               )}
 
-              {/* SVG Drawing Overlay - properly anchored to the drawing */}
+              {/* SVG Drawing Overlay - positioned on top with proper z-index */}
               <svg
                 className="absolute pointer-events-none"
                 style={isImageFile ? { 
@@ -1126,12 +1126,14 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   top: `${imagePosition.y}px`,
                   width: `${(imageRef.current?.naturalWidth || imageRef.current?.clientWidth || 0) * zoomLevel}px`,
                   height: `${(imageRef.current?.naturalHeight || imageRef.current?.clientHeight || 0) * zoomLevel}px`,
-                  transformOrigin: '0 0'
+                  transformOrigin: '0 0',
+                  zIndex: 1000
                 } : {
                   transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${pdfScale})`,
                   transformOrigin: '0 0',
                   width: '100%',
-                  height: '100%'
+                  height: '100%',
+                  zIndex: 1000
                 }}
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
@@ -1180,34 +1182,34 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   );
                 })}
 
-                {/* Current drawing path - real-time feedback */}
+                {/* Current drawing path - real-time feedback with enhanced visibility */}
                 {currentPath && currentPath.points.length > 1 && (
                   <path
                     d={generatePathString(currentPath.points)}
-                    stroke={currentPath.color || '#3B82F6'}
-                    strokeWidth="2"
+                    stroke={currentPath.color || '#FF0000'}
+                    strokeWidth="3"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
                     style={{ 
-                      filter: 'drop-shadow(0 0 2px rgba(59,130,246,0.8))',
-                      opacity: 0.9
+                      filter: 'drop-shadow(0 0 3px rgba(255,0,0,1))',
+                      opacity: 1
                     }}
                   />
                 )}
 
-                {/* Current drawing path - single point */}
+                {/* Current drawing path - single point with enhanced visibility */}
                 {currentPath && currentPath.points.length === 1 && (
                   <circle
                     cx={currentPath.points[0].x}
                     cy={currentPath.points[0].y}
-                    r="3"
-                    fill={currentPath.color || '#3B82F6'}
+                    r="4"
+                    fill={currentPath.color || '#FF0000'}
                     stroke="white"
-                    strokeWidth="1"
+                    strokeWidth="2"
                     style={{ 
-                      filter: 'drop-shadow(0 0 2px rgba(59,130,246,0.8))',
-                      opacity: 0.9
+                      filter: 'drop-shadow(0 0 3px rgba(255,0,0,1))',
+                      opacity: 1
                     }}
                   />
                 )}
