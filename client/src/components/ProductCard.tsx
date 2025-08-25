@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ExternalLink, Download, ShoppingCart } from "lucide-react";
 import { AddToCartModal } from "@/components/AddToCartModal";
-import { DynamicPriceCalculator } from "./DynamicPriceCalculator";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import type { Product } from "@shared/schema";
 import { useState } from "react";
@@ -16,16 +15,7 @@ interface ProductCardProps {
 
 export function ProductCard({ product, onViewDetails }: ProductCardProps) {
   const [imageError, setImageError] = useState(false);
-  const [dynamicPrice, setDynamicPrice] = useState<number>(0);
-  const [selectedMeasurement, setSelectedMeasurement] = useState<string>('');
   const { formatPrice } = useCurrency();
-  
-  // Check if product has size variations
-  const hasVariations = product.specifications && 
-    typeof product.specifications === 'object' && 
-    'variations' in product.specifications && 
-    Array.isArray(product.specifications.variations) && 
-    product.specifications.variations.length > 0;
   
   const handleViewDetails = () => {
     if (onViewDetails) {
@@ -130,53 +120,26 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
           </div>
         )}
 
-        {/* Dynamic Price Calculator for products with variations */}
-        {hasVariations && (
-          <DynamicPriceCalculator 
-            product={product as any}
-            onPriceChange={(price, measurement) => {
-              setDynamicPrice(price);
-              setSelectedMeasurement(measurement);
-            }}
-          />
-        )}
-
         <div className="space-y-2 sm:space-y-3 pt-3 sm:pt-4 border-t">
-          {hasVariations ? (
-            // Show calculated price for products with variations
-            dynamicPrice > 0 ? (
-              <div className="text-center">
-                <span className="text-yellow-600 font-bold text-lg" data-testid={`product-price-${product.id}`}>
-                  {formatPrice(dynamicPrice)}
-                </span>
-                <div className="text-xs text-gray-600 mt-1">
-                  for {selectedMeasurement}
-                </div>
-              </div>
-            ) : (
-              <div className="text-sm text-gray-500 text-center">Select size for pricing</div>
-            )
-          ) : (
-            // Show standard price for single-size products
-            product.price && Number(product.price) > 0 ? (
-              <div className="text-center">
-                <span className="text-yellow-600 font-bold text-lg" data-testid={`product-price-${product.id}`}>
-                  {(product as any).hasVariants ? (
-                    `${formatPrice((product as any).minPrice)} - ${formatPrice((product as any).maxPrice)}`
-                  ) : (
-                    formatPrice(Number(product.price))
-                  )}
-                  {product.specifications?.pricing_model === 'linear_meter' ? '/m' : ''}
-                </span>
-                {(product as any).hasVariants && (
-                  <div className="text-xs text-gray-600 mt-1">
-                    {(product as any).productVariants?.length} variants available
-                  </div>
+          {/* Show pricing for all products - no calculator needed */}
+          {product.price && Number(product.price) > 0 ? (
+            <div className="text-center">
+              <span className="text-yellow-600 font-bold text-lg" data-testid={`product-price-${product.id}`}>
+                {(product as any).hasVariants ? (
+                  `${formatPrice((product as any).minPrice)} - ${formatPrice((product as any).maxPrice)}`
+                ) : (
+                  formatPrice(Number(product.price))
                 )}
-              </div>
-            ) : (
-              <div className="text-sm text-gray-500 text-center">Contact for pricing</div>
-            )
+                {product.specifications?.pricing_model === 'linear_meter' ? '/m' : ''}
+              </span>
+              {(product as any).hasVariants && (
+                <div className="text-xs text-gray-600 mt-1">
+                  {(product as any).productVariants?.length} variants available
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="text-sm text-gray-500 text-center">Contact for pricing</div>
           )}
           
           <Button
