@@ -839,11 +839,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       // Products are already consolidated by family during import
-      // Just parse variants from specifications and format response
-      const productsWithVariants = allProducts.map(product => {
+      // Fetch pricing tier data and add variations based on pricing tiers
+      const productsWithVariants = await Promise.all(allProducts.map(async product => {
         let variants = [];
+        let specifications = product.specifications;
         
-        // Parse variants from specifications JSON if available
+        // Parse existing variants from specifications JSON if available
         if (product.specifications) {
           try {
             const specs = typeof product.specifications === 'string' 
@@ -853,17 +854,87 @@ export async function registerRoutes(app: Express): Promise<Server> {
             if (specs.variants && Array.isArray(specs.variants)) {
               variants = specs.variants;
             }
+            specifications = specs;
           } catch (parseError) {
             console.warn(`Failed to parse specifications for product ${product.id}:`, parseError);
           }
         }
         
+        // Fetch pricing tier data for this product
+        try {
+          const allPricingData = await storage.getProductPricing();
+          const pricingData = allPricingData.find(p => p.productName === product.name);
+          
+          if (pricingData) {
+            // Create variations based on pricing tiers
+            const pricingVariations = [];
+            
+            // Add tier-based variations
+            if (pricingData.tier1Price && pricingData.tier1Min && pricingData.tier1Max) {
+              pricingVariations.push({
+                measurement: `${pricingData.tier1Min}-${pricingData.tier1Max} ${pricingData.pricingType === 'linear_meter' ? 'meters' : pricingData.pricingType === 'per_meter' ? 'meters' : 'units'}`,
+                price: parseFloat(pricingData.tier1Price),
+                minQuantity: parseFloat(pricingData.tier1Min),
+                maxQuantity: parseFloat(pricingData.tier1Max),
+                tier: 1
+              });
+            }
+            
+            if (pricingData.tier2Price && pricingData.tier2Min && pricingData.tier2Max) {
+              pricingVariations.push({
+                measurement: `${pricingData.tier2Min}-${pricingData.tier2Max} ${pricingData.pricingType === 'linear_meter' ? 'meters' : pricingData.pricingType === 'per_meter' ? 'meters' : 'units'}`,
+                price: parseFloat(pricingData.tier2Price),
+                minQuantity: parseFloat(pricingData.tier2Min),
+                maxQuantity: parseFloat(pricingData.tier2Max),
+                tier: 2
+              });
+            }
+            
+            if (pricingData.tier3Price && pricingData.tier3Min && pricingData.tier3Max) {
+              pricingVariations.push({
+                measurement: `${pricingData.tier3Min}-${pricingData.tier3Max} ${pricingData.pricingType === 'linear_meter' ? 'meters' : pricingData.pricingType === 'per_meter' ? 'meters' : 'units'}`,
+                price: parseFloat(pricingData.tier3Price),
+                minQuantity: parseFloat(pricingData.tier3Min),
+                maxQuantity: parseFloat(pricingData.tier3Max),
+                tier: 3
+              });
+            }
+            
+            if (pricingData.tier4Price && pricingData.tier4Min && pricingData.tier4Max) {
+              pricingVariations.push({
+                measurement: `${pricingData.tier4Min}-${pricingData.tier4Max} ${pricingData.pricingType === 'linear_meter' ? 'meters' : pricingData.pricingType === 'per_meter' ? 'meters' : 'units'}`,
+                price: parseFloat(pricingData.tier4Price),
+                minQuantity: parseFloat(pricingData.tier4Min),
+                maxQuantity: parseFloat(pricingData.tier4Max),
+                tier: 4
+              });
+            }
+            
+            // If we have pricing variations, use them instead of existing variants
+            if (pricingVariations.length > 0) {
+              variants = pricingVariations;
+              
+              // Update specifications to include pricing-based variations
+              specifications = {
+                ...(specifications || {}),
+                measurementType: pricingData.pricingType === 'linear_meter' || pricingData.pricingType === 'per_meter' ? 'Length' : 'Quantity',
+                measurementUnit: pricingData.pricingType === 'linear_meter' || pricingData.pricingType === 'per_meter' ? 'meters' : 'units',
+                priceCalculation: pricingData.pricingType,
+                variations: pricingVariations
+              };
+            }
+          }
+        } catch (pricingError) {
+          console.warn(`Failed to fetch pricing for product ${product.name}:`, pricingError);
+        }
+        
         return {
           ...product,
           id: `family-${product.name.replace(/\s+/g, '-').toLowerCase()}`,
+          specifications: specifications,
           variants: variants
         };
-      });
+      }));
 
       // Sort by impact rating (ascending order)
       const sortedProducts = productsWithVariants
