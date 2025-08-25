@@ -103,9 +103,21 @@ RESPONSE GUIDELINES:
       });
 
       return response.choices[0]?.message?.content || "I'm sorry, I couldn't generate a response. Please try again.";
-    } catch (error) {
+    } catch (error: any) {
       console.error("OpenAI API error:", error);
-      throw new Error("Failed to generate AI response");
+      
+      // Provide more specific error messages based on the error type
+      if (error?.status === 429) {
+        throw new Error("AI Assistant is currently unavailable due to high demand. Please try again later or contact support for assistance.");
+      } else if (error?.status === 401) {
+        throw new Error("AI Assistant authentication issue. Please contact support.");
+      } else if (error?.status >= 500) {
+        throw new Error("AI Assistant service is temporarily unavailable. Please try again in a few minutes.");
+      } else if (error?.message?.includes('quota')) {
+        throw new Error("AI Assistant is currently unavailable due to service limits. Please try again later or contact support.");
+      } else {
+        throw new Error("AI Assistant is temporarily unavailable. Please try again or contact support if the issue persists.");
+      }
     }
   }
 

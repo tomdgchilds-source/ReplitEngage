@@ -110,11 +110,12 @@ export function AIChat({ children, className }: AIChatProps) {
       setMessage('');
       haptic.success();
     },
-    onError: () => {
+    onError: (error: any) => {
       haptic.error();
+      const errorMessage = error?.response?.data?.message || error?.message || 'Failed to send message';
       toast({
         title: 'Error',
-        description: 'Failed to send message',
+        description: errorMessage,
         variant: 'destructive',
       });
     },

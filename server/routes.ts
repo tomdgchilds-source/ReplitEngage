@@ -2208,9 +2208,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       res.json({ success: true });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error sending message:', error);
-      res.status(500).json({ message: 'Failed to send message' });
+      
+      // Pass through more specific error messages from OpenAI service
+      const errorMessage = error?.message || 'Failed to send message';
+      res.status(500).json({ message: errorMessage });
     }
   });
 
