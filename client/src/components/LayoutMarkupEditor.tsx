@@ -1118,10 +1118,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               ref={containerRef}
               className="w-full h-full relative overflow-hidden select-none"
               onTouchStart={handleTouchStart}
-              onTouchMove={useCallback(handleTouchMove, [isInDrawMode, isDrawing, currentPath])}
+              onTouchMove={handleTouchMove}
               onTouchEnd={handleTouchEnd}
               onPointerDown={handlePointerDown}
-              onPointerMove={useCallback(handlePointerMove, [isInDrawMode, isDrawing, currentPath])}
+              onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onWheel={handleWheel}
               onContextMenu={(e) => e.preventDefault()}
