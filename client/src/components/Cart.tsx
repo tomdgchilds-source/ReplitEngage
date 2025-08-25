@@ -276,7 +276,7 @@ export function Cart() {
     const newQuantity = editingQuantity[id];
     
     // If field is empty or invalid, reset to original value
-    if (newQuantity === undefined || newQuantity === '' || isNaN(Number(newQuantity))) {
+    if (newQuantity === undefined || String(newQuantity) === '' || isNaN(Number(newQuantity))) {
       setEditingQuantity(prev => {
         const { [id]: removed, ...rest } = prev;
         return rest;
