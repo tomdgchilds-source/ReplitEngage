@@ -729,17 +729,40 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     setIsPdfLoading(false);
   };
 
-  // Corner detection function to count 90-degree corners
+  // Enhanced corner detection function to count 90-degree corners
   const detectCorners = (points: { x: number; y: number }[]): number => {
     if (points.length < 3) return 0;
     
     let cornerCount = 0;
-    const angleThreshold = 20; // degrees tolerance for 90-degree detection
+    const angleThreshold = 30; // Increased tolerance for better detection
+    const minSegmentLength = 0.5; // Minimum segment length to consider
     
-    for (let i = 1; i < points.length - 1; i++) {
-      const prevPoint = points[i - 1];
+    // Simplify path by removing very close points for better corner detection
+    const simplifiedPoints = [];
+    simplifiedPoints.push(points[0]);
+    
+    for (let i = 1; i < points.length; i++) {
+      const lastPoint = simplifiedPoints[simplifiedPoints.length - 1];
       const currentPoint = points[i];
-      const nextPoint = points[i + 1];
+      const distance = Math.sqrt(
+        Math.pow(currentPoint.x - lastPoint.x, 2) + 
+        Math.pow(currentPoint.y - lastPoint.y, 2)
+      );
+      
+      // Only add points that are far enough apart
+      if (distance >= minSegmentLength) {
+        simplifiedPoints.push(currentPoint);
+      }
+    }
+    
+    if (simplifiedPoints.length < 3) return 0;
+    
+    console.log(`Corner detection: ${simplifiedPoints.length} simplified points from ${points.length} original points`);
+    
+    for (let i = 1; i < simplifiedPoints.length - 1; i++) {
+      const prevPoint = simplifiedPoints[i - 1];
+      const currentPoint = simplifiedPoints[i];
+      const nextPoint = simplifiedPoints[i + 1];
       
       // Calculate vectors
       const vec1 = {
@@ -761,12 +784,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       const cosAngle = dotProduct / (magnitude1 * magnitude2);
       const angle = Math.acos(Math.max(-1, Math.min(1, cosAngle))) * (180 / Math.PI);
       
-      // Check if angle is approximately 90 degrees
+      console.log(`Point ${i}: angle = ${angle.toFixed(1)}°`);
+      
+      // Check if angle is approximately 90 degrees (corner) or 180 degrees (straight continuation)
+      // We want to detect significant direction changes
       if (Math.abs(angle - 90) <= angleThreshold) {
         cornerCount++;
+        console.log(`Corner detected at point ${i}: ${angle.toFixed(1)}°`);
       }
     }
     
+    console.log(`Total corners detected: ${cornerCount}`);
     return cornerCount;
   };
 
@@ -805,8 +833,13 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       });
       
       toast({
-        title: "Corner Posts Added",
-        description: `${cornerCount} corner posts automatically added to cart`,
+        title: "🔧 Corner Posts Added",
+        description: `${cornerCount} corner posts automatically added to cart for your ${cartItem.productName}`,
+      });
+    } else {
+      toast({
+        title: "✅ Markup Saved",
+        description: "No corners detected - straight barrier layout saved",
       });
     }
 
@@ -1485,10 +1518,16 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
               {/* Corner Count Display */}
               {pendingPath && (
-                <div className="bg-gray-50 p-3 rounded-lg">
-                  <Label className="text-sm font-medium">Detected Corners</Label>
-                  <div className="text-2xl font-bold text-blue-600">
+                <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-lg border-2 border-blue-200">
+                  <Label className="text-sm font-medium text-blue-800">🔍 Detected Corners</Label>
+                  <div className="text-3xl font-bold text-blue-600 mb-2">
                     {detectCorners(pendingPath.points)} corners
+                  </div>
+                  <div className="text-xs text-blue-600">
+                    {detectCorners(pendingPath.points) > 0 
+                      ? `Corner posts will be automatically added to cart`
+                      : `Draw 90° angles to detect corners`
+                    }
                   </div>
                 </div>
               )}
