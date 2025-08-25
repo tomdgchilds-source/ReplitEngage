@@ -315,20 +315,8 @@ export default function Dashboard() {
           </Card>
         )}
 
-        {/* AI Chat Assistant */}
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Bot className="h-5 w-5" />
-              AI Assistant
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="h-96">
-              <AIChat />
-            </div>
-          </CardContent>
-        </Card>
+        {/* AI Chat Assistant - Minimized due to current service issues */}
+        <AIChat />
         
       </div>
       
