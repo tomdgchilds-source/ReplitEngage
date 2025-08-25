@@ -38,9 +38,10 @@ export function DynamicPriceCalculator({ product, onPriceChange }: DynamicPriceC
   }
 
   const handleMeasurementChange = (measurement: string) => {
+    if (!measurement) return; // Prevent undefined measurement processing
     setSelectedMeasurement(measurement);
     const variation = specifications.variations?.find(v => v.measurement === measurement);
-    if (variation) {
+    if (variation && typeof variation.price === 'number') {
       const totalPrice = variation.price * customQuantity;
       setCalculatedPrice(totalPrice);
       onPriceChange?.(totalPrice, measurement);
@@ -80,16 +81,21 @@ export function DynamicPriceCalculator({ product, onPriceChange }: DynamicPriceC
                 <SelectValue placeholder={`Choose ${specifications.measurementType}...`} />
               </SelectTrigger>
               <SelectContent>
-                {specifications.variations.map((variation, index) => (
-                  <SelectItem key={`${variation.measurement}-${index}`} value={variation.measurement}>
-                    <div className="flex justify-between items-center w-full">
-                      <span>{variation.measurement}</span>
-                      <Badge variant="outline" className="ml-2">
-                        {formatPrice(variation.price)}
-                      </Badge>
-                    </div>
-                  </SelectItem>
-                ))}
+                {specifications.variations
+                  .filter(variation => variation?.measurement) // Filter out invalid variations
+                  .map((variation, index) => (
+                    <SelectItem 
+                      key={`${variation.measurement}-${index}`} 
+                      value={variation.measurement || `variation-${index}`}
+                    >
+                      <div className="flex justify-between items-center w-full">
+                        <span>{variation.measurement || 'Unknown Size'}</span>
+                        <Badge variant="outline" className="ml-2">
+                          {formatPrice(variation.price || 0)}
+                        </Badge>
+                      </div>
+                    </SelectItem>
+                  ))}
               </SelectContent>
             </Select>
           </div>

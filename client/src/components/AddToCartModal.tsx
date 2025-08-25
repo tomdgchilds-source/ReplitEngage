@@ -732,9 +732,10 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                   <Select 
                     value={selectedVariant?.id || selectedVariant?.itemId || ""}
                     onValueChange={(value) => {
+                      if (!value) return; // Prevent undefined value processing
                       const variant = availableVariants.find((v: any) => (v.id || v.itemId) === value);
-                      setSelectedVariant(variant);
                       if (variant) {
+                        setSelectedVariant(variant);
                         calculatePriceMutation.mutate(quantity);
                       }
                     }}
@@ -743,16 +744,21 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                       <SelectValue placeholder="Select size..." />
                     </SelectTrigger>
                     <SelectContent>
-                      {availableVariants.map((variant: any) => (
-                        <SelectItem key={variant.id || variant.itemId} value={variant.id || variant.itemId}>
-                          <div className="flex justify-between items-center w-full">
-                            <span>{variant.variant}</span>
-                            <span className="text-sm text-muted-foreground ml-4">
-                              {formatPrice(variant.price)}
-                            </span>
-                          </div>
-                        </SelectItem>
-                      ))}
+                      {availableVariants
+                        .filter((variant: any) => variant && (variant.id || variant.itemId)) // Filter out invalid variants
+                        .map((variant: any, index: number) => (
+                          <SelectItem 
+                            key={variant.id || variant.itemId || `variant-${index}`} 
+                            value={variant.id || variant.itemId || `variant-${index}`}
+                          >
+                            <div className="flex justify-between items-center w-full">
+                              <span>{variant.variant || 'Unknown Variant'}</span>
+                              <span className="text-sm text-muted-foreground ml-4">
+                                {formatPrice(variant.price || 0)}
+                              </span>
+                            </div>
+                          </SelectItem>
+                        ))}
                     </SelectContent>
                   </Select>
                 </div>
