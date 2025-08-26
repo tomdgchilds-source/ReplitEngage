@@ -1507,7 +1507,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         let groupKey = product.name;
         
         // Define grouping patterns based on product names
-        if (product.name.includes('Bollard, Grey')) groupKey = 'Bollard, Grey';
+        // Products that should NOT be grouped (individual products):
+        if (product.name === 'Car Stop' || product.name === 'Coach Stop' || product.name === 'Truck Stop' ||
+            product.name === 'Sign Cap' || product.name === 'Sign Post' ||
+            product.name.startsWith('Slide Gate')) {
+          // Keep these as individual products - don't group them
+          groupKey = product.name;
+        }
+        else if (product.name.includes('Bollard, Grey')) groupKey = 'Bollard, Grey';
         else if (product.name.includes('Bollard, Yellow')) groupKey = 'Bollard, Yellow';
         else if (product.name.includes('Heavy Duty Bollard')) groupKey = 'Heavy Duty Bollard';
         else if (product.name.includes('Monoplex Bollard')) groupKey = 'Monoplex Bollard';
