@@ -126,7 +126,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         isLinearMeter: false,
         step: 1,
         minQuantity: 1,
-        maxQuantity: 50, // Reasonable limit for bollards
+        maxQuantity: undefined, // No limit for bollards
         unit: "units",
         quantityLabel: "Quantity (Individual Units)"
       };
@@ -137,7 +137,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         isLinearMeter: false,
         step: 1,
         minQuantity: 1,
-        maxQuantity: 100, // Higher quantities for racking projects
+        maxQuantity: undefined, // No limit for racking projects
         unit: "sets",
         quantityLabel: "Quantity (Sets)"
       };
@@ -148,7 +148,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         isLinearMeter: false,
         step: 1,
         minQuantity: 1,
-        maxQuantity: 20,
+        maxQuantity: undefined, // No limit for height restrictors
         unit: "units",
         quantityLabel: "Quantity (Units)"
       };
@@ -159,7 +159,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         isLinearMeter: true,
         step: 0.1, // 100mm increments
         minQuantity: 0.5, // Minimum 500mm
-        maxQuantity: 50,
+        maxQuantity: undefined, // No limit for traffic barriers
         unit: "meters",
         quantityLabel: "Length (Meters, to nearest 100mm)"
       };
@@ -170,7 +170,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         isLinearMeter: false,
         step: 1,
         minQuantity: 1,
-        maxQuantity: 20,
+        maxQuantity: undefined, // No limit for vehicle stops
         unit: "units",
         quantityLabel: "Quantity (Units)"
       };
@@ -181,7 +181,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         isLinearMeter: false,
         step: 1,
         minQuantity: 1,
-        maxQuantity: 50,
+        maxQuantity: undefined, // No limit for FlexiShield Column Guards
         unit: "units", 
         quantityLabel: "Quantity (Units)"
       };
@@ -192,7 +192,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       isLinearMeter: false,
       step: 1,
       minQuantity: 1,
-      maxQuantity: 100,
+      maxQuantity: undefined, // No limit for default products
       unit: "items",
       quantityLabel: "Quantity"
     };
@@ -450,7 +450,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   });
 
   const updateQuantity = (newQuantity: number) => {
-    if (newQuantity < minQuantity || newQuantity > maxQuantity) return;
+    if (newQuantity < minQuantity || (maxQuantity !== undefined && newQuantity > maxQuantity)) return;
     
     // Round to nearest step increment for linear meters
     if (isLinearMeter) {
