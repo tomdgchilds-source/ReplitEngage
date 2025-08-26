@@ -65,6 +65,13 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
           <h3 className="font-bold text-gray-900 dark:text-white text-base sm:text-lg leading-tight" data-testid={`product-name-${product.id}`}>
             {product.name}
           </h3>
+          {(product as any).hasVariants && (product as any).productVariants && (
+            <div className="flex items-center gap-2 mt-1">
+              <Badge className="bg-blue-500 text-white text-xs">
+                {(product as any).productVariants.length} variants available
+              </Badge>
+            </div>
+          )}
           <div className="flex gap-1 sm:gap-2 flex-wrap items-center">
             {product.impactRating && product.impactRating > 0 && (
               <Badge className="bg-yellow-400 text-black hover:bg-yellow-500 shrink-0 text-xs px-2 py-1">
@@ -124,17 +131,18 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
           {/* Show pricing for all products - no calculator needed */}
           {product.price && Number(product.price) > 0 ? (
             <div className="text-center">
-              <span className="text-yellow-600 font-bold text-lg" data-testid={`product-price-${product.id}`}>
+              <div className="text-sm font-medium text-gray-600 mb-1">Price:</div>
+              <div className="text-lg font-bold text-green-600" data-testid={`product-price-${product.id}`}>
                 {(product as any).hasVariants ? (
                   `${formatPrice((product as any).minPrice)} - ${formatPrice((product as any).maxPrice)}`
                 ) : (
                   formatPrice(Number(product.price))
                 )}
                 {(product.specifications as any)?.pricing_model === 'linear_meter' ? '/m' : ''}
-              </span>
-              {(product as any).hasVariants && (
-                <div className="text-xs text-gray-600 mt-1">
-                  {(product as any).productVariants?.length} variants available
+              </div>
+              {(product as any).hasVariants && (product as any).productVariants && (
+                <div className="text-xs text-gray-500 mt-1">
+                  {(product as any).productVariants.length} variants available
                 </div>
               )}
             </div>

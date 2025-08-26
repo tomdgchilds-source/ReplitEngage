@@ -91,6 +91,111 @@ export default function Products() {
     const grouped: { product: Product; variants?: Product[] }[] = [];
     const processedIds = new Set<string>();
 
+    // Helper function to extract base name from product name
+    const getBaseName = (name: string): string => {
+      // Handle specific cases first
+      if (['Car Stop', 'Coach Stop', 'Truck Stop'].includes(name)) {
+        return 'Vehicle Stops';
+      }
+      if (name.includes('Slide Gate')) {
+        return 'Slide Gates';
+      }
+      
+      // Generic pattern matching for variants (remove size specifications)
+      return name
+        .replace(/ – \d+.*$/, '') // Remove " – 123 x 456 mm" type suffixes
+        .replace(/ \d+mm.*$/, '') // Remove "123mm" type suffixes
+        .replace(/ \d+x\d+.*$/, '') // Remove "123x456" type suffixes
+        .replace(/ \d+ OD.*$/, '') // Remove "190 OD x 123mm" type suffixes
+        .replace(/, (Grey|Yellow|Black).*$/, '') // Remove color specifications
+        .trim();
+    };
+
+    // Group products by base name
+    const productGroups = new Map<string, Product[]>();
+    
+    for (const product of products) {
+      const baseName = getBaseName(product.name);
+      if (!productGroups.has(baseName)) {
+        productGroups.set(baseName, []);
+      }
+      productGroups.get(baseName)!.push(product);
+    }
+
+    // Process each group
+    for (const [baseName, groupProducts] of productGroups) {
+      if (groupProducts.length === 1) {
+        // Single product - add as-is
+        grouped.push({ product: groupProducts[0] });
+      } else {
+        // Multiple variants - create grouped card
+        const sortedVariants = groupProducts.sort((a, b) => {
+          // Special sorting for known groups
+          if (baseName === 'Vehicle Stops') {
+            const order = ['Car Stop', 'Coach Stop', 'Truck Stop'];
+            return order.indexOf(a.name) - order.indexOf(b.name);
+          }
+          if (baseName === 'Slide Gates') {
+            const getWidth = (name: string) => {
+              const match = name.match(/(\d+)mm/);
+              return match ? parseInt(match[1]) : 0;
+            };
+            return getWidth(a.name) - getWidth(b.name);
+          }
+          
+          // Generic sorting by price or name
+          const priceA = parseFloat(String(a.price || '0'));
+          const priceB = parseFloat(String(b.price || '0'));
+          if (priceA !== priceB) return priceA - priceB;
+          return a.name.localeCompare(b.name);
+        });
+        
+        // Create main product using first variant as base
+        const mainProduct = {
+          ...sortedVariants[0],
+          name: baseName,
+          description: groupProducts[0].description || `${baseName} available in multiple configurations.`,
+          price: Math.min(...groupProducts.map(p => parseFloat(String(p.price || '0'))))
+        };
+        
+        grouped.push({
+          product: mainProduct,
+          variants: sortedVariants
+        });
+      }
+    }
+
+    return grouped.sort((a, b) => {
+      // Sort by category first, then by name
+      const categoryOrder = [
+        'traffic-barriers',
+        'pedestrian-barriers', 
+        'car-park-barriers',
+        'rack-protection',
+        'column-protection',
+        'bollards',
+        'gates',
+        'wall-protection',
+        'vehicle-stops',
+        'signage'
+      ];
+      
+      const catA = categoryOrder.indexOf(a.product.category);
+      const catB = categoryOrder.indexOf(b.product.category);
+      
+      if (catA !== catB) {
+        return catA - catB;
+      }
+      
+      return a.product.name.localeCompare(b.product.name);
+    });
+  };
+
+  // Legacy grouping function - keeping for compatibility but simplified
+  const legacyGroupProducts = (products: Product[]) => {
+    const grouped: { product: Product; variants?: Product[] }[] = [];
+    const processedIds = new Set<string>();
+
     for (const product of products) {
       if (processedIds.has(product.id)) continue;
 

@@ -78,12 +78,14 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
         <div className="space-y-1 sm:space-y-2">
           <h3 className="font-bold text-gray-900 dark:text-white text-base sm:text-lg leading-tight" data-testid={`product-name-${product.id}`}>
             {product.name}
-            {variants && variants.length > 1 && (
-              <Badge className="ml-2 bg-blue-500 text-white text-xs">
-                {variants.length} variants
-              </Badge>
-            )}
           </h3>
+          {variants && variants.length > 1 && (
+            <div className="flex items-center gap-2 mt-1">
+              <Badge className="bg-blue-500 text-white text-xs">
+                {variants.length} variants available
+              </Badge>
+            </div>
+          )}
           <div className="flex gap-1 sm:gap-2 flex-wrap items-center">
             {product.impactRating && product.impactRating > 0 && (
               <Badge className="bg-yellow-400 text-black hover:bg-yellow-500 shrink-0 text-xs px-2 py-1">
@@ -157,11 +159,16 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
 
         <div className="space-y-2 sm:space-y-3 pt-3 sm:pt-4 border-t">
           {/* Show pricing for all products - price range for variants */}
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Price:</span>
-            <span className="text-lg font-bold text-green-600" data-testid={`product-price-${product.id}`}>
+          <div className="text-center">
+            <div className="text-sm font-medium text-gray-600 mb-1">Price:</div>
+            <div className="text-lg font-bold text-green-600" data-testid={`product-price-${product.id}`}>
               {getPriceRange()}
-            </span>
+            </div>
+            {variants && variants.length > 1 && (
+              <div className="text-xs text-gray-500 mt-1">
+                {variants.length} variants available
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2">
