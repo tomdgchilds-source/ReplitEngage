@@ -81,6 +81,10 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   const [columnWidth, setColumnWidth] = useState("");
   const [sidesToProtect, setSidesToProtect] = useState<number>(4);
   
+  // Height restrictor specific options
+  const [restrictorHeight, setRestrictorHeight] = useState("");
+  const [restrictorWidth, setRestrictorWidth] = useState("");
+  
   // FlexiShield spacer options (added in pairs)
   const [lengthSpacers, setLengthSpacers] = useState(0);
   const [widthSpacers, setWidthSpacers] = useState(0);
@@ -93,6 +97,28 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   const queryClient = useQueryClient();
   const { formatPrice } = useCurrency();
 
+  // Calculate Height Restrictor pricing based on custom height and width
+  const calculateHeightRestrictorPricing = () => {
+    const height = parseFloat(restrictorHeight) || 2000; // Default 2000mm
+    const width = parseFloat(restrictorWidth) || 4000; // Default 4000mm
+    
+    // Base price for standard 2000mm H x 4000mm W restrictor
+    const basePrice = 5426.30; // AED
+    
+    // Calculate area multiplier
+    const standardArea = 2000 * 4000; // Standard area in mm²
+    const customArea = height * width;
+    const areaMultiplier = customArea / standardArea;
+    
+    // Apply area-based pricing with minimum charge (50% of base price)
+    const unitPrice = Math.max(basePrice * areaMultiplier, basePrice * 0.5);
+    
+    return {
+      unitPrice: Math.round(unitPrice * 100) / 100,
+      tier: `Custom ${height}mm H x ${width}mm W`
+    };
+  };
+  
   // Calculate iFlex Rail Column Guard pricing based on dimensions and sides
   const calculateIFlexRailPricing = () => {
     const length = parseFloat(columnLength) || 0;
@@ -780,8 +806,17 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     
     setQuantity(newQuantity);
     
+    // For Height Restrictor, update pricing based on custom dimensions
+    if (isHeightRestrictor) {
+      const pricing = calculateHeightRestrictorPricing();
+      setPricingData({
+        unitPrice: pricing.unitPrice,
+        totalPrice: pricing.unitPrice * newQuantity,
+        tier: pricing.tier
+      });
+    }
     // For iFlex Rail Column Guard, update pricing based on dimensions
-    if (isIFlexRailColumnGuard) {
+    else if (isIFlexRailColumnGuard) {
       const pricing = calculateIFlexRailPricing();
       setPricingData({
         unitPrice: pricing.unitPrice,
@@ -800,8 +835,17 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       const initialQuantity = minQuantity;
       setQuantity(initialQuantity);
       
+      // For Height Restrictor, set initial pricing
+      if (isHeightRestrictor) {
+        const pricing = calculateHeightRestrictorPricing();
+        setPricingData({
+          unitPrice: pricing.unitPrice,
+          totalPrice: pricing.unitPrice * initialQuantity,
+          tier: pricing.tier
+        });
+      }
       // For iFlex Rail Column Guard, set initial pricing
-      if (isIFlexRailColumnGuard) {
+      else if (isIFlexRailColumnGuard) {
         const pricing = calculateIFlexRailPricing();
         setPricingData({
           unitPrice: pricing.unitPrice,
@@ -809,13 +853,25 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
           tier: pricing.tier
         });
       }
-      // Only calculate price if not FlexiShield (FlexiShield has custom logic)
-      else if (!isFlexiShieldColumnGuard) {
+      // Only calculate price if not FlexiShield or Height Restrictor (they have custom logic)
+      else if (!isFlexiShieldColumnGuard && !isHeightRestrictor) {
         calculatePriceMutation.mutate(initialQuantity);
       }
     }
   };
 
+  // Recalculate Height Restrictor pricing when dimensions change
+  useEffect(() => {
+    if (isHeightRestrictor && open && (restrictorHeight || restrictorWidth)) {
+      const pricing = calculateHeightRestrictorPricing();
+      setPricingData({
+        unitPrice: pricing.unitPrice,
+        totalPrice: pricing.unitPrice * quantity,
+        tier: pricing.tier
+      });
+    }
+  }, [restrictorHeight, restrictorWidth, quantity, isHeightRestrictor, open]);
+  
   // Recalculate iFlex Rail Column Guard pricing when dimensions or sides change
   useEffect(() => {
     if (isIFlexRailColumnGuard && open && (columnLength || columnWidth || sidesToProtect)) {
@@ -1223,6 +1279,80 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                     )}
                   </div>
                 )}
+              </div>
+            </div>
+          )}
+
+          {/* Height Restrictor Custom Dimensions Configuration */}
+          {isHeightRestrictor && (
+            <div className="space-y-3 border border-purple-200 bg-purple-50 p-4 rounded-lg">
+              <div className="flex items-center gap-2">
+                <Ruler className="h-4 w-4 text-purple-600" />
+                <Label className="text-base font-medium text-purple-800">Custom Height Restrictor Dimensions</Label>
+              </div>
+              
+              <div className="space-y-4">
+                <p className="text-sm text-gray-600">
+                  Configure your custom height restrictor dimensions. Standard size is 2000mm H x 4000mm W. 
+                  Pricing is calculated based on total area.
+                </p>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col">
+                    <Label htmlFor="restrictor-height" className="mb-2 text-xs font-medium">
+                      Height (mm)
+                    </Label>
+                    <Input
+                      id="restrictor-height"
+                      type="number"
+                      value={restrictorHeight}
+                      onChange={(e) => setRestrictorHeight(e.target.value)}
+                      placeholder="2000"
+                      min="1000"
+                      max="5000"
+                      data-testid="input-restrictor-height"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Min: 1000mm, Max: 5000mm
+                    </p>
+                  </div>
+                  <div className="flex flex-col">
+                    <Label htmlFor="restrictor-width" className="mb-2 text-xs font-medium">
+                      Width (mm)
+                    </Label>
+                    <Input
+                      id="restrictor-width"
+                      type="number"
+                      value={restrictorWidth}
+                      onChange={(e) => setRestrictorWidth(e.target.value)}
+                      placeholder="4000"
+                      min="2000"
+                      max="8000"
+                      data-testid="input-restrictor-width"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Min: 2000mm, Max: 8000mm
+                    </p>
+                  </div>
+                </div>
+                
+                {(restrictorHeight || restrictorWidth) && (
+                  <div className="bg-purple-100 border border-purple-200 rounded-lg p-3">
+                    <div className="flex items-center gap-2 mb-2">
+                      <CheckCircle className="h-4 w-4 text-purple-600" />
+                      <span className="font-medium text-purple-800">Configuration Summary</span>
+                    </div>
+                    <div className="text-sm text-purple-700">
+                      <div>Height: {restrictorHeight || '2000'}mm</div>
+                      <div>Width: {restrictorWidth || '4000'}mm</div>
+                      <div>Total Area: {((parseFloat(restrictorHeight) || 2000) * (parseFloat(restrictorWidth) || 4000) / 1000000).toFixed(2)} m²</div>
+                    </div>
+                  </div>
+                )}
+                
+                <div className="text-sm text-purple-700 bg-purple-100 p-3 rounded">
+                  <p><strong>Note:</strong> Height restrictors are custom manufactured to your exact specifications. Lead time may vary based on dimensions.</p>
+                </div>
               </div>
             </div>
           )}
