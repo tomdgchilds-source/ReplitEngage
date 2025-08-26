@@ -130,7 +130,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
                 ) : (
                   formatPrice(Number(product.price))
                 )}
-                {product.specifications?.pricing_model === 'linear_meter' ? '/m' : ''}
+                {(product.specifications as any)?.pricing_model === 'linear_meter' ? '/m' : ''}
               </span>
               {(product as any).hasVariants && (
                 <div className="text-xs text-gray-600 mt-1">
