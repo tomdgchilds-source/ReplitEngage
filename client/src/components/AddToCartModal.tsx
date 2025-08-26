@@ -251,27 +251,46 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     enabled: isFlexiShieldColumnGuard,
     select: (data: any[]) => {
       console.log('All products for FlexiShield filtering:', data.length);
+      console.log('Sample products:', data.slice(0, 5).map(p => ({ name: p.name, id: p.id })));
+      
       const flexiProducts = data
         .filter((p: any) => {
-          const isFlexiShield = p.name && p.name.toLowerCase().includes('flexishield column guard');
-          if (isFlexiShield) console.log('Found FlexiShield product:', p.name, p.price);
+          // More flexible matching for FlexiShield Column Guard
+          const isFlexiShield = p.name && (
+            p.name.toLowerCase().includes('flexishield column guard') ||
+            p.name.toLowerCase().includes('flexishield') && p.name.toLowerCase().includes('column')
+          );
+          if (isFlexiShield) {
+            console.log('Found FlexiShield product:', p.name, p.price, p.id);
+          }
           return isFlexiShield;
         })
         .map((p: any) => {
           // Parse specifications to get dimensions
           const specs = typeof p.specifications === 'string' ? JSON.parse(p.specifications) : p.specifications || {};
-          return {
+          const variant = p.name
+            .replace('FlexiShield Column Guard – ', '')
+            .replace('FlexiShield Column Guard ', '')
+            .replace(' mm', 'mm');
+          
+          const result = {
             id: p.id,
             name: p.name,
-            price: p.price || 0,
-            variant: p.name.replace('FlexiShield Column Guard – ', '').replace('FlexiShield Column Guard ', ''),
-            length: specs.length_mm || specs.Length_mm || 0,
-            width: specs.width_mm || specs.Width_mm || 0,
+            price: parseFloat(p.price) || 0,
+            variant: variant,
+            length: parseInt(specs.length_mm || specs.Length_mm || 0),
+            width: parseInt(specs.width_mm || specs.Width_mm || 0),
             itemId: p.id
           };
+          
+          console.log('Mapped FlexiShield product:', result);
+          return result;
         })
+        .filter(p => p.length > 0 && p.width > 0) // Only include products with valid dimensions
         .sort((a, b) => (a.length * a.width) - (b.length * b.width)); // Sort by area
-      console.log('Processed FlexiShield products:', flexiProducts.length, flexiProducts);
+      
+      console.log('Final processed FlexiShield products:', flexiProducts.length);
+      console.log('Products details:', flexiProducts);
       return flexiProducts;
     }
   });
