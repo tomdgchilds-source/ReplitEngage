@@ -634,8 +634,8 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* Product Variant Selection - Show when product has variants from grouping */}
-          {(product as any).hasVariants && (product as any).productVariants && (
+          {/* Product Variant Selection - Show when product has variants from grouping (NOT for FlexiShield) */}
+          {(product as any).hasVariants && (product as any).productVariants && !isFlexiShieldColumnGuard && (
             <div className="space-y-3 border border-yellow-200 bg-yellow-50 p-4 rounded-lg">
               <div className="flex items-center gap-2">
                 <Package className="h-4 w-4 text-yellow-600" />
@@ -718,8 +718,8 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
             </div>
           )}
 
-          {/* Column Guard Specific Options - At Top */}
-          {isColumnGuard && (
+          {/* Column Guard Specific Options - Only for NON-FlexiShield column guards */}
+          {isColumnGuard && !isFlexiShieldColumnGuard && (
             <div className="space-y-4 border border-blue-200 bg-blue-50 p-4 rounded-lg">
               <div className="flex items-center gap-2">
                 <Package className="h-4 w-4 text-blue-600" />
@@ -740,14 +740,6 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                       onChange={(e) => {
                         const value = e.target.value;
                         setColumnLength(value);
-                        // Clear variant selection when custom dimensions entered
-                        if (value && columnWidth) {
-                          setSelectedVariant(null);
-                        }
-                        // Trigger immediate auto-suggestion and pricing for FlexiShield
-                        if (isFlexiShieldColumnGuard) {
-                          handleColumnDimensionChange(value, columnWidth);
-                        }
                       }}
                       placeholder="e.g., 150"
                       min="1"
@@ -765,14 +757,6 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                       onChange={(e) => {
                         const value = e.target.value;
                         setColumnWidth(value);
-                        // Clear variant selection when custom dimensions entered
-                        if (columnLength && value) {
-                          setSelectedVariant(null);
-                        }
-                        // Trigger immediate auto-suggestion and pricing for FlexiShield
-                        if (isFlexiShieldColumnGuard) {
-                          handleColumnDimensionChange(columnLength, value);
-                        }
                       }}
                       placeholder="e.g., 150"
                       min="1"
@@ -781,34 +765,6 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                   </div>
                 </div>
                 
-                {/* Auto-suggestion display for FlexiShield Column Guard */}
-                {isFlexiShieldColumnGuard && recommendedVariant && autoCalculatedSpacers && (
-                  <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                    <div className="flex items-center gap-2 mb-2">
-                      <AlertCircle className="h-4 w-4 text-green-600" />
-                      <span className="font-medium text-green-800">Recommended Configuration</span>
-                    </div>
-                    <div className="text-sm text-green-700 space-y-1">
-                      <p><strong>Selected Guard:</strong> {recommendedVariant.variant || recommendedVariant.name}</p>
-                      <p><strong>Base Size:</strong> Covers {columnLength}mm × {columnWidth}mm column</p>
-                      {autoCalculatedSpacers.length > 0 && (
-                        <p><strong>Length Spacers:</strong> {autoCalculatedSpacers.length} pairs (+{autoCalculatedSpacers.length * 100}mm)</p>
-                      )}
-                      {autoCalculatedSpacers.width > 0 && (
-                        <p><strong>Width Spacers:</strong> {autoCalculatedSpacers.width} pairs (+{autoCalculatedSpacers.width * 100}mm)</p>
-                      )}
-                      <p className="font-medium mt-2 text-green-800">
-                        <strong>Final Coverage:</strong> {(parseInt(columnLength) || 0) + (autoCalculatedSpacers.length * 100)}mm × {(parseInt(columnWidth) || 0) + (autoCalculatedSpacers.width * 100)}mm
-                      </p>
-                    </div>
-                  </div>
-                )}
-                
-                {isFlexiShieldColumnGuard && (
-                  <div className="text-sm text-green-700 bg-green-100 p-3 rounded">
-                    <p><strong>Smart Sizing:</strong> Enter your column dimensions above and we'll automatically select the best guard size and calculate any spacers needed for perfect fit.</p>
-                  </div>
-                )}
               </div>
 
               {/* Sides to Protect (not for FlexiShield Column Guard) */}
@@ -976,7 +932,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                           .filter((variant: any) => !variant.variant?.toLowerCase().includes('spacer'))
                           .map((variant: any) => (
                             <button
-                              key={variant.id || variant.itemId}
+                              key={`standard-${variant.id || variant.itemId}`}
                               onClick={() => {
                                 setSelectedVariant(variant);
                                 setRecommendedVariant(null);
