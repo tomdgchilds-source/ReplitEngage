@@ -37,8 +37,14 @@ import {
   forumReplies,
   marketTrends,
   contracts,
+  siteSurveys,
+  siteSurveyAreas,
   type User,
   type UpsertUser,
+  type SiteSurvey,
+  type InsertSiteSurvey,
+  type SiteSurveyArea,
+  type InsertSiteSurveyArea,
   type InsertUser,
   type Order,
   type InsertOrder,
@@ -108,7 +114,7 @@ import {
   type InsertContract,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, ilike, or, sql, isNull, isNotNull } from "drizzle-orm";
+import { eq, desc, and, ilike, or, sql, isNull, isNotNull, lte, gte, asc, like, inArray } from "drizzle-orm";
 
 export interface IStorage {
   // User operations (required for Replit Auth)
@@ -327,6 +333,21 @@ export interface IStorage {
   createContract(contract: InsertContract): Promise<Contract>;
   updateContract(id: string, updates: Partial<InsertContract>): Promise<Contract>;
   getExpiringContracts(daysFromNow: number): Promise<Contract[]>;
+  
+  // Site Survey operations
+  getUserSiteSurveys(userId: string): Promise<SiteSurvey[]>;
+  getSiteSurvey(id: string): Promise<SiteSurvey | undefined>;
+  createSiteSurvey(survey: InsertSiteSurvey): Promise<SiteSurvey>;
+  updateSiteSurvey(id: string, updates: Partial<InsertSiteSurvey>): Promise<SiteSurvey>;
+  deleteSiteSurvey(id: string): Promise<void>;
+  completeSiteSurvey(id: string): Promise<SiteSurvey>;
+  
+  // Site Survey Area operations
+  getSiteSurveyAreas(siteSurveyId: string): Promise<SiteSurveyArea[]>;
+  getSiteSurveyArea(id: string): Promise<SiteSurveyArea | undefined>;
+  createSiteSurveyArea(area: InsertSiteSurveyArea): Promise<SiteSurveyArea>;
+  updateSiteSurveyArea(id: string, updates: Partial<InsertSiteSurveyArea>): Promise<SiteSurveyArea>;
+  deleteSiteSurveyArea(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1708,13 +1729,16 @@ export class DatabaseStorage implements IStorage {
 
 
   async getUserSafetyMetrics(userId: string, metricType?: string): Promise<SafetyMetric[]> {
-    let query = db.select().from(safetyMetrics).where(eq(safetyMetrics.userId, userId));
+    const whereConditions = [eq(safetyMetrics.userId, userId)];
     
     if (metricType) {
-      query = query.where(eq(safetyMetrics.metricType, metricType));
+      whereConditions.push(eq(safetyMetrics.metricType, metricType));
     }
     
-    return await query.orderBy(desc(safetyMetrics.createdAt));
+    return await db.select()
+      .from(safetyMetrics)
+      .where(and(...whereConditions))
+      .orderBy(desc(safetyMetrics.createdAt));
   }
 
   async createSafetyMetric(metric: InsertSafetyMetric): Promise<SafetyMetric> {
@@ -1732,13 +1756,16 @@ export class DatabaseStorage implements IStorage {
 
   // Compliance implementation
   async getComplianceChecks(userId: string, region?: string): Promise<ComplianceCheck[]> {
-    let query = db.select().from(complianceChecks).where(eq(complianceChecks.userId, userId));
+    const whereConditions = [eq(complianceChecks.userId, userId)];
     
     if (region) {
-      query = query.where(eq(complianceChecks.region, region));
+      whereConditions.push(eq(complianceChecks.region, region));
     }
     
-    return await query.orderBy(desc(complianceChecks.lastChecked));
+    return await db.select()
+      .from(complianceChecks)
+      .where(and(...whereConditions))
+      .orderBy(desc(complianceChecks.lastChecked));
   }
 
   async createComplianceCheck(check: InsertComplianceCheck): Promise<ComplianceCheck> {
@@ -1761,13 +1788,16 @@ export class DatabaseStorage implements IStorage {
 
   // Smart Reordering implementation
   async getSmartReorders(userId: string, status?: string): Promise<SmartReorder[]> {
-    let query = db.select().from(smartReorders).where(eq(smartReorders.userId, userId));
+    const whereConditions = [eq(smartReorders.userId, userId)];
     
     if (status) {
-      query = query.where(eq(smartReorders.status, status));
+      whereConditions.push(eq(smartReorders.status, status));
     }
     
-    return await query.orderBy(desc(smartReorders.predictedReorderDate));
+    return await db.select()
+      .from(smartReorders)
+      .where(and(...whereConditions))
+      .orderBy(desc(smartReorders.predictedReorderDate));
   }
 
   async createSmartReorder(reorder: InsertSmartReorder): Promise<SmartReorder> {
@@ -1811,17 +1841,20 @@ export class DatabaseStorage implements IStorage {
 
   // Training implementation  
   async getTrainingModules(category?: string, difficulty?: string): Promise<TrainingModule[]> {
-    let query = db.select().from(trainingModules).where(eq(trainingModules.isPublished, true));
+    const whereConditions = [eq(trainingModules.isPublished, true)];
     
     if (category) {
-      query = query.where(eq(trainingModules.category, category));
+      whereConditions.push(eq(trainingModules.category, category));
     }
     
     if (difficulty) {
-      query = query.where(eq(trainingModules.difficulty, difficulty));
+      whereConditions.push(eq(trainingModules.difficulty, difficulty));
     }
     
-    return await query.orderBy(trainingModules.title);
+    return await db.select()
+      .from(trainingModules)
+      .where(and(...whereConditions))
+      .orderBy(trainingModules.title);
   }
 
   async getTrainingModule(id: string): Promise<TrainingModule | undefined> {
@@ -1843,13 +1876,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserTrainingProgress(userId: string, moduleId?: string): Promise<UserTrainingProgress[]> {
-    let query = db.select().from(userTrainingProgress).where(eq(userTrainingProgress.userId, userId));
+    const whereConditions = [eq(userTrainingProgress.userId, userId)];
     
     if (moduleId) {
-      query = query.where(eq(userTrainingProgress.moduleId, moduleId));
+      whereConditions.push(eq(userTrainingProgress.moduleId, moduleId));
     }
     
-    return await query.orderBy(desc(userTrainingProgress.updatedAt));
+    return await db.select()
+      .from(userTrainingProgress)
+      .where(and(...whereConditions))
+      .orderBy(desc(userTrainingProgress.updatedAt));
   }
 
   async updateTrainingProgress(userId: string, moduleId: string, progressPercentage: number, timeSpent: number): Promise<UserTrainingProgress> {
@@ -2036,13 +2072,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserContracts(userId: string, status?: string): Promise<Contract[]> {
-    let query = db.select().from(contracts).where(eq(contracts.userId, userId));
+    const whereConditions = [eq(contracts.userId, userId)];
     
     if (status) {
-      query = query.where(eq(contracts.status, status));
+      whereConditions.push(eq(contracts.status, status));
     }
     
-    return await query.orderBy(desc(contracts.createdAt));
+    return await db.select()
+      .from(contracts)
+      .where(and(...whereConditions))
+      .orderBy(desc(contracts.createdAt));
   }
 
   async getContract(id: string): Promise<Contract | undefined> {
@@ -2074,6 +2113,109 @@ export class DatabaseStorage implements IStorage {
         lte(contracts.endDate, futureDate)
       ))
       .orderBy(contracts.endDate);
+  }
+  
+  // Site Survey operations
+  async getUserSiteSurveys(userId: string): Promise<SiteSurvey[]> {
+    return await db
+      .select()
+      .from(siteSurveys)
+      .where(eq(siteSurveys.userId, userId))
+      .orderBy(desc(siteSurveys.createdAt));
+  }
+
+  async getSiteSurvey(id: string): Promise<SiteSurvey | undefined> {
+    const [survey] = await db.select().from(siteSurveys).where(eq(siteSurveys.id, id));
+    return survey;
+  }
+
+  async createSiteSurvey(survey: InsertSiteSurvey): Promise<SiteSurvey> {
+    const [newSurvey] = await db.insert(siteSurveys).values(survey).returning();
+    return newSurvey;
+  }
+
+  async updateSiteSurvey(id: string, updates: Partial<InsertSiteSurvey>): Promise<SiteSurvey> {
+    const [updatedSurvey] = await db
+      .update(siteSurveys)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(siteSurveys.id, id))
+      .returning();
+    return updatedSurvey;
+  }
+
+  async deleteSiteSurvey(id: string): Promise<void> {
+    // First delete all areas associated with this survey
+    await db.delete(siteSurveyAreas).where(eq(siteSurveyAreas.siteSurveyId, id));
+    // Then delete the survey
+    await db.delete(siteSurveys).where(eq(siteSurveys.id, id));
+  }
+
+  async completeSiteSurvey(id: string): Promise<SiteSurvey> {
+    // Get survey areas to calculate statistics
+    const areas = await this.getSiteSurveyAreas(id);
+    const totalAreasReviewed = areas.length;
+    const totalIssuesIdentified = areas.filter(area => area.currentCondition !== 'good').length;
+    
+    // Calculate risk levels
+    const criticalAreas = areas.filter(area => area.riskLevel === 'critical').length;
+    const highAreas = areas.filter(area => area.riskLevel === 'high').length;
+    
+    let overallRiskLevel = 'low';
+    if (criticalAreas > 0) overallRiskLevel = 'critical';
+    else if (highAreas > 0) overallRiskLevel = 'high';
+    else if (areas.some(area => area.riskLevel === 'medium')) overallRiskLevel = 'medium';
+    
+    // Calculate estimated budget
+    const estimatedBudgetRequired = areas.reduce((sum, area) => {
+      return sum + (parseFloat(area.estimatedCost || '0'));
+    }, 0);
+
+    const [updatedSurvey] = await db
+      .update(siteSurveys)
+      .set({
+        status: 'completed',
+        totalAreasReviewed,
+        totalIssuesIdentified,
+        overallRiskLevel,
+        estimatedBudgetRequired: estimatedBudgetRequired.toString(),
+        updatedAt: new Date()
+      })
+      .where(eq(siteSurveys.id, id))
+      .returning();
+    
+    return updatedSurvey;
+  }
+
+  // Site Survey Area operations
+  async getSiteSurveyAreas(siteSurveyId: string): Promise<SiteSurveyArea[]> {
+    return await db
+      .select()
+      .from(siteSurveyAreas)
+      .where(eq(siteSurveyAreas.siteSurveyId, siteSurveyId))
+      .orderBy(desc(siteSurveyAreas.createdAt));
+  }
+
+  async getSiteSurveyArea(id: string): Promise<SiteSurveyArea | undefined> {
+    const [area] = await db.select().from(siteSurveyAreas).where(eq(siteSurveyAreas.id, id));
+    return area;
+  }
+
+  async createSiteSurveyArea(area: InsertSiteSurveyArea): Promise<SiteSurveyArea> {
+    const [newArea] = await db.insert(siteSurveyAreas).values(area).returning();
+    return newArea;
+  }
+
+  async updateSiteSurveyArea(id: string, updates: Partial<InsertSiteSurveyArea>): Promise<SiteSurveyArea> {
+    const [updatedArea] = await db
+      .update(siteSurveyAreas)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(siteSurveyAreas.id, id))
+      .returning();
+    return updatedArea;
+  }
+
+  async deleteSiteSurveyArea(id: string): Promise<void> {
+    await db.delete(siteSurveyAreas).where(eq(siteSurveyAreas.id, id));
   }
 }
 

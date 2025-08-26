@@ -284,6 +284,60 @@ export const productPricing = pgTable("product_pricing", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Site Surveys table
+export const siteSurveys = pgTable("site_surveys", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  title: varchar("title").notNull(),
+  facilityName: varchar("facility_name").notNull(),
+  facilityLocation: text("facility_location"),
+  surveyDate: timestamp("survey_date").defaultNow(),
+  status: varchar("status").notNull().default("draft"), // draft, completed, shared
+  description: text("description"),
+  // Overall facility assessment
+  overallRiskLevel: varchar("overall_risk_level"), // low, medium, high, critical
+  totalAreasReviewed: integer("total_areas_reviewed").default(0),
+  totalIssuesIdentified: integer("total_issues_identified").default(0),
+  estimatedBudgetRequired: decimal("estimated_budget_required", { precision: 12, scale: 2 }),
+  // Solution finding results
+  recommendedProducts: jsonb("recommended_products"), // Array of product recommendations
+  recommendedCaseStudies: jsonb("recommended_case_studies"), // Array of relevant case studies
+  solutionSummary: text("solution_summary"), // AI-generated solution summary
+  // Report generation
+  pdfReportUrl: varchar("pdf_report_url"),
+  htmlReportUrl: varchar("html_report_url"),
+  sharedWithManagement: boolean("shared_with_management").default(false),
+  sharedAt: timestamp("shared_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Site Survey Areas table - Individual areas of concern
+export const siteSurveyAreas = pgTable("site_survey_areas", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  siteSurveyId: varchar("site_survey_id").notNull().references(() => siteSurveys.id),
+  areaType: varchar("area_type").notNull(), // From applicationAreaData
+  areaName: varchar("area_name").notNull(), // Custom name for this specific area
+  description: text("description"),
+  currentCondition: varchar("current_condition").notNull(), // good, damaged, critical, unprotected
+  riskLevel: varchar("risk_level").notNull(), // low, medium, high, critical
+  issueDescription: text("issue_description").notNull(),
+  recommendedAction: text("recommended_action"),
+  // Priority and costing
+  priority: varchar("priority").notNull().default("medium"), // low, medium, high, urgent
+  estimatedCost: decimal("estimated_cost", { precision: 10, scale: 2 }),
+  // Location data
+  locationDescription: text("location_description"),
+  coordinates: jsonb("coordinates"), // {lat, lng} if GPS available
+  // Photos and documentation
+  photosUrls: jsonb("photos_urls"), // Array of photo URLs
+  // Solution matching results
+  recommendedProducts: jsonb("recommended_products"), // Specific products for this area
+  justification: text("justification"), // Why these products were recommended
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Create insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -316,6 +370,18 @@ export const insertResourceSchema = createInsertSchema(resources).omit({
 });
 
 export const insertFaqSchema = createInsertSchema(faqs).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertSiteSurveySchema = createInsertSchema(siteSurveys).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertSiteSurveyAreaSchema = createInsertSchema(siteSurveyAreas).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
@@ -920,3 +986,9 @@ export type MarketTrend = typeof marketTrends.$inferSelect;
 export type InsertMarketTrend = z.infer<typeof insertMarketTrendSchema>;
 export type Contract = typeof contracts.$inferSelect;
 export type InsertContract = z.infer<typeof insertContractSchema>;
+
+// Site Survey types
+export type SiteSurvey = typeof siteSurveys.$inferSelect;
+export type InsertSiteSurvey = z.infer<typeof insertSiteSurveySchema>;
+export type SiteSurveyArea = typeof siteSurveyAreas.$inferSelect;
+export type InsertSiteSurveyArea = z.infer<typeof insertSiteSurveyAreaSchema>;
