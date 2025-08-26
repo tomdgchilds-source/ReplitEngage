@@ -21,7 +21,6 @@ export default function Products() {
   const [searchTerm, setSearchTerm] = useState("");
   const [tempSearchTerm, setTempSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedIndustry, setSelectedIndustry] = useState("all");
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   
@@ -31,7 +30,7 @@ export default function Products() {
 
   // If we have a product ID, fetch individual product, otherwise fetch all products
   const { data: products, isLoading, error } = useQuery({
-    queryKey: productId ? ["/api/products", productId] : ["/api/products", selectedCategory, selectedIndustry, searchTerm],
+    queryKey: productId ? ["/api/products", productId] : ["/api/products", selectedCategory, searchTerm],
     queryFn: async () => {
       if (productId) {
         const response = await fetch(`/api/products/${productId}`);
@@ -40,7 +39,6 @@ export default function Products() {
       } else {
         const params = new URLSearchParams();
         if (selectedCategory !== 'all') params.append('category', selectedCategory);
-        if (selectedIndustry !== 'all') params.append('industry', selectedIndustry);
         if (searchTerm) params.append('search', searchTerm);
         
         const response = await fetch(`/api/products?${params.toString()}`);
@@ -71,16 +69,6 @@ export default function Products() {
     { value: "wall-protection", label: "Wall Protection" },
   ];
 
-  const industries = [
-    { value: "warehousing", label: "Warehousing & Distribution" },
-    { value: "manufacturing", label: "Manufacturing" },
-    { value: "automotive", label: "Automotive" },
-    { value: "airports", label: "Airports" },
-    { value: "chemical", label: "Chemical & Power" },
-    { value: "food-beverage", label: "Food & Beverage" },
-    { value: "cold storage", label: "Cold Storage" },
-    { value: "parking", label: "Parking Lots" },
-  ];
 
   const handleProductDetails = (product: Product) => {
     window.location.href = `/products/${product.id}`;
@@ -450,7 +438,7 @@ export default function Products() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                 <Input
@@ -486,19 +474,6 @@ export default function Products() {
                 </SelectContent>
               </Select>
 
-              <Select value={selectedIndustry} onValueChange={setSelectedIndustry}>
-                <SelectTrigger data-testid="filter-industry">
-                  <SelectValue placeholder="All Industries" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Industries</SelectItem>
-                  {industries.map((industry) => (
-                    <SelectItem key={industry.value} value={industry.value}>
-                      {industry.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
 
               <Button
                 variant="outline"
@@ -506,7 +481,6 @@ export default function Products() {
                   setSearchTerm("");
                   setTempSearchTerm("");
                   setSelectedCategory("all");
-                  setSelectedIndustry("all");
                 }}
                 data-testid="clear-filters"
                 className="w-full sm:w-auto"
@@ -536,7 +510,7 @@ export default function Products() {
                       <h2 className="text-lg sm:text-xl font-bold text-black">
                         Products ({groupedProducts.length})
                       </h2>
-                      {(searchTerm || selectedCategory || selectedIndustry) && (
+                      {(searchTerm || selectedCategory) && (
                         <div className="flex flex-wrap gap-2">
                           {searchTerm && (
                             <Badge variant="secondary" className="text-xs">
@@ -546,11 +520,6 @@ export default function Products() {
                           {selectedCategory && (
                             <Badge variant="secondary" className="text-xs">
                               Category: {categories.find(c => c.value === selectedCategory)?.label}
-                            </Badge>
-                          )}
-                          {selectedIndustry && (
-                            <Badge variant="secondary" className="text-xs">
-                              Industry: {industries.find(i => i.value === selectedIndustry)?.label}
                             </Badge>
                           )}
                         </div>
@@ -578,18 +547,17 @@ export default function Products() {
               <Package className="h-16 w-16 text-gray-300 mx-auto mb-4" />
               <h3 className="text-xl font-bold text-black mb-2">No Products Found</h3>
               <p className="text-gray-600 mb-4">
-                {searchTerm || selectedCategory || selectedIndustry
+                {searchTerm || selectedCategory
                   ? "No products match your current filters. Try adjusting your search criteria."
                   : "No products are currently available. Please check back later."
                 }
               </p>
-              {(searchTerm || selectedCategory || selectedIndustry) && (
+              {(searchTerm || selectedCategory) && (
                 <Button
                   variant="outline"
                   onClick={() => {
                     setSearchTerm("");
                     setSelectedCategory("");
-                    setSelectedIndustry("");
                   }}
                 >
                   Clear All Filters
