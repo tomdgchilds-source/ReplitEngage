@@ -208,6 +208,42 @@ export default function Products() {
       );
     }
 
+    // Check if this is a grouped product and get all variants
+    const getProductVariants = () => {
+      if (!products || !products.length) return [];
+      
+      // Check if this product is part of Vehicle Stops group
+      if (['Car Stop', 'Coach Stop', 'Truck Stop'].includes(individualProduct.name)) {
+        return products.filter(p => ['Car Stop', 'Coach Stop', 'Truck Stop'].includes(p.name))
+          .sort((a, b) => {
+            const order = ['Car Stop', 'Coach Stop', 'Truck Stop'];
+            return order.indexOf(a.name) - order.indexOf(b.name);
+          });
+      }
+      
+      // Check if this product is part of Slide Gates group
+      if (individualProduct.name.includes('Slide Gate')) {
+        return products.filter(p => p.name.includes('Slide Gate'))
+          .sort((a, b) => {
+            const getWidth = (name: string) => {
+              const match = name.match(/(\d+)mm/);
+              return match ? parseInt(match[1]) : 0;
+            };
+            return getWidth(a.name) - getWidth(b.name);
+          });
+      }
+      
+      return [];
+    };
+
+    const variants = getProductVariants();
+    const isGroupedProduct = variants.length > 1;
+    const displayName = isGroupedProduct ? 
+      (individualProduct.name.includes('Slide Gate') ? 'Slide Gates' : 
+       ['Car Stop', 'Coach Stop', 'Truck Stop'].includes(individualProduct.name) ? 'Vehicle Stops' : 
+       individualProduct.name) : 
+      individualProduct.name;
+
     // Individual Product Detail View
     return (
       <div className="min-h-screen bg-gray-50 py-8">
@@ -239,7 +275,7 @@ export default function Products() {
             <div className="space-y-6">
               <div>
                 <Badge className="bg-yellow-400 text-black mb-2">{individualProduct.category.replace('-', ' ').toUpperCase()}</Badge>
-                <h1 className="text-3xl font-bold text-black mb-4">{individualProduct.name}</h1>
+                <h1 className="text-3xl font-bold text-black mb-4">{displayName}</h1>
                 <p className="text-gray-600 text-lg mb-6">{individualProduct.description}</p>
               </div>
 
@@ -276,6 +312,41 @@ export default function Products() {
                   </div>
                 </CardContent>
               </Card>
+
+              {/* Available Variants */}
+              {isGroupedProduct && variants.length > 0 && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Available Variants</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {variants.map((variant, index) => (
+                        <div key={variant.id} className="p-3 border rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
+                          <div className="flex justify-between items-start">
+                            <div className="flex-1">
+                              <h4 className="font-semibold text-sm text-black">{variant.name}</h4>
+                              {variant.price && (
+                                <p className="text-yellow-600 font-bold text-sm mt-1">
+                                  {formatPrice(parseFloat(String(variant.price)))}
+                                </p>
+                              )}
+                            </div>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => window.location.href = `/products/${variant.id}`}
+                              className="ml-2 text-xs"
+                            >
+                              View
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Features */}
               {individualProduct.features && Array.isArray(individualProduct.features) && (
