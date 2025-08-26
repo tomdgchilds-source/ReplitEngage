@@ -1530,6 +1530,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         else if (product.name.includes('FlexiShield Corner Guard')) groupKey = 'FlexiShield Corner Guard';
         else if (product.name.includes('Step Guard')) groupKey = 'Step Guard';
         else if (product.name.includes('iFlex RackGuard')) groupKey = 'iFlex RackGuard';
+        else if (product.name.includes('iFlex Rail Column Guard+')) groupKey = 'iFlex Rail Column Guard+';
         else if (product.name.includes('iFlex Rail Column Guard')) groupKey = 'iFlex Rail Column Guard';
         else if (product.name.includes('Slider Plate')) groupKey = 'Slider Plate';
         
