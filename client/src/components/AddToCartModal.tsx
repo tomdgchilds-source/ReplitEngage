@@ -19,7 +19,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp, Package, Calculator, Ruler, AlertCircle } from "lucide-react";
+import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp, Package, Calculator, Ruler, AlertCircle, CheckCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 import { useCurrency } from "@/contexts/CurrencyContext";
@@ -86,6 +86,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   const [widthSpacers, setWidthSpacers] = useState(0);
   const [recommendedVariant, setRecommendedVariant] = useState<any>(null);
   const [autoCalculatedSpacers, setAutoCalculatedSpacers] = useState<{length: number; width: number} | null>(null);
+  const [configurationMode, setConfigurationMode] = useState<'standard' | 'custom'>('standard');
   
   const { toast } = useToast();
   const haptic = useHapticFeedback();
@@ -354,17 +355,23 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   const suggestColumnGuardConfiguration = (length: number, width: number) => {
     if (!isFlexiShieldColumnGuard || !availableVariants.length) return null;
     
-    // Available standard sizes (based on typical FlexiShield sizes)
+    // All 11 available standard sizes for FlexiShield Column Guards
     const standardSizes = [
       { length: 150, width: 150, name: '150x150mm' },
       { length: 200, width: 200, name: '200x200mm' },
       { length: 250, width: 250, name: '250x250mm' },
       { length: 300, width: 300, name: '300x300mm' },
+      { length: 350, width: 350, name: '350x350mm' },
       { length: 400, width: 400, name: '400x400mm' },
-      { length: 500, width: 500, name: '500x500mm' }
+      { length: 450, width: 450, name: '450x450mm' },
+      { length: 500, width: 500, name: '500x500mm' },
+      { length: 550, width: 550, name: '550x550mm' },
+      { length: 600, width: 600, name: '600x600mm' },
+      { length: 800, width: 800, name: '800x800mm' }
     ];
     
-    // Find the smallest standard size that can accommodate the column
+    // Find the smallest standard size that can accommodate the column dimensions
+    // The base size should be the smallest standard size where both length and width are >= column dimensions
     const suitableSize = standardSizes.find(size => size.length >= length && size.width >= width);
     
     if (suitableSize) {
@@ -379,6 +386,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       
       if (matchingVariant) {
         // Calculate spacers needed for rectangular columns
+        // Only add spacers if the column dimension exceeds the base size
         const lengthSpacersNeeded = Math.max(0, Math.ceil((length - suitableSize.length) / 100));
         const widthSpacersNeeded = Math.max(0, Math.ceil((width - suitableSize.width) / 100));
         
@@ -914,165 +922,181 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                 </div>
               )}
 
-              {/* Hide FlexiShield variant selection when custom dimensions are entered */}
-              {isFlexiShieldColumnGuard && (!columnLength || !columnWidth || !recommendedVariant) && (
-                <div className="space-y-3">
-                  <Label>Select Column Size Configuration</Label>
-                  <p className="text-sm text-yellow-700">Choose the size that matches your column dimensions or enter custom dimensions below:</p>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {availableVariants
-                      .filter((variant: any) => !variant.variant?.toLowerCase().includes('spacer')) // Filter out spacer accessories
-                      .map((variant: any) => (
-                        <button
-                          key={variant.id || variant.itemId}
-                          onClick={() => {
-                            setSelectedVariant(variant);
-                            // Clear custom dimensions when variant is selected
-                            setColumnLength('');
-                            setColumnWidth('');
-                            setRecommendedVariant(null);
-                            setAutoCalculatedSpacers(null);
-                            calculatePriceMutation.mutate(quantity);
-                          }}
-                          className={`p-3 border rounded-lg text-left transition-colors ${
-                            selectedVariant?.id === variant.id || selectedVariant?.itemId === variant.itemId
-                              ? 'border-yellow-500 bg-yellow-100' 
-                              : 'border-gray-200 hover:border-yellow-300'
-                          }`}
-                          data-testid={`button-size-${(variant.variant || variant.Variant || variant.name || 'size')?.replace(/[^a-zA-Z0-9]/g, '-')}`}
-                        >
-                          <div className="font-medium">{variant.variant || variant.Variant || variant.name || 'Size Option'}</div>
-                          <div className="text-sm text-muted-foreground">{formatPrice(variant.price || variant.Price_AED || 0)}</div>
-                          {variant.length && variant.width && (
-                            <div className="text-xs text-gray-600 mt-1">
-                              Dimensions: {variant.length}mm x {variant.width}mm
-                            </div>
-                          )}
-                        </button>
-                      ))}
+              {/* FlexiShield Column Guard Configuration Choice */}
+              {isFlexiShieldColumnGuard && (
+                <div className="space-y-4">
+                  <div className="flex items-center justify-center">
+                    <div className="flex bg-gray-100 rounded-lg p-1">
+                      <button
+                        onClick={() => {
+                          setConfigurationMode('standard');
+                          setColumnLength('');
+                          setColumnWidth('');
+                          setRecommendedVariant(null);
+                          setAutoCalculatedSpacers(null);
+                          setLengthSpacers(0);
+                          setWidthSpacers(0);
+                          setPricingData(null);
+                        }}
+                        className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                          configurationMode === 'standard'
+                            ? 'bg-yellow-500 text-white shadow-sm'
+                            : 'text-gray-600 hover:text-gray-900'
+                        }`}
+                        data-testid="button-standard-sizes"
+                      >
+                        Standard Sizes
+                      </button>
+                      <button
+                        onClick={() => {
+                          setConfigurationMode('custom');
+                          setSelectedVariant(null);
+                          setLengthSpacers(0);
+                          setWidthSpacers(0);
+                          setPricingData(null);
+                        }}
+                        className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                          configurationMode === 'custom'
+                            ? 'bg-yellow-500 text-white shadow-sm'
+                            : 'text-gray-600 hover:text-gray-900'
+                        }`}
+                        data-testid="button-custom-dimensions"
+                      >
+                        Custom Dimensions
+                      </button>
+                    </div>
                   </div>
-                  
-                  {/* Spacer Configuration */}
-                  {selectedVariant && (
-                    <div className="mt-4 p-4 border border-blue-200 bg-blue-50 rounded-lg">
-                      <Label className="text-base font-medium text-blue-800 mb-3 block">
-                        100mm Spacer Configuration (Optional)
-                      </Label>
-                      <p className="text-sm text-blue-700 mb-3">
-                        Add 100mm spacers to create rectangular or larger square configurations. Spacers are added in pairs.
+
+                  {configurationMode === 'standard' && (
+                    <div className="space-y-3">
+                      <Label>Select Standard Column Guard Size</Label>
+                      <p className="text-sm text-gray-600">Choose from our 11 standard sizes. Perfect if your column matches these dimensions.</p>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {availableVariants
+                          .filter((variant: any) => !variant.variant?.toLowerCase().includes('spacer'))
+                          .map((variant: any) => (
+                            <button
+                              key={variant.id || variant.itemId}
+                              onClick={() => {
+                                setSelectedVariant(variant);
+                                setRecommendedVariant(null);
+                                setAutoCalculatedSpacers(null);
+                                setLengthSpacers(0);
+                                setWidthSpacers(0);
+                                calculatePriceMutation.mutate(quantity);
+                              }}
+                              className={`p-3 border rounded-lg text-left transition-colors ${
+                                selectedVariant?.id === variant.id || selectedVariant?.itemId === variant.itemId
+                                  ? 'border-yellow-500 bg-yellow-100' 
+                                  : 'border-gray-200 hover:border-yellow-300'
+                              }`}
+                              data-testid={`button-standard-size-${(variant.variant || variant.name || 'size')?.replace(/[^a-zA-Z0-9]/g, '-')}`}
+                            >
+                              <div className="font-medium text-sm">{variant.variant || variant.name || 'Size Option'}</div>
+                              <div className="text-sm text-yellow-600 font-semibold">{formatPrice(variant.price || 0)}</div>
+                              {variant.length && variant.width && (
+                                <div className="text-xs text-gray-500 mt-1">
+                                  {variant.length}mm × {variant.width}mm
+                                </div>
+                              )}
+                            </button>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {configurationMode === 'custom' && (
+                    <div className="space-y-4">
+                      <Label>Enter Custom Column Dimensions</Label>
+                      <p className="text-sm text-gray-600">
+                        We'll find the best base size and calculate spacers needed. For example, a 300×500mm column uses a 300×300mm base guard + 2 pairs of 100mm spacers.
                       </p>
                       
                       <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label htmlFor="length-spacers" className="text-sm">
-                            Length Direction Spacers (pairs)
-                          </Label>
-                          <div className="flex items-center gap-2">
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                if (lengthSpacers > 0) {
-                                  setLengthSpacers(lengthSpacers - 1);
-                                  calculatePriceMutation.mutate(quantity);
-                                }
-                              }}
-                              disabled={lengthSpacers === 0}
-                              data-testid="button-decrease-length-spacers"
-                            >
-                              -
-                            </Button>
-                            <div className="text-center min-w-[40px] font-medium">
-                              {lengthSpacers}
-                            </div>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                if (lengthSpacers < 5) { // Max 5 pairs for safety
-                                  setLengthSpacers(lengthSpacers + 1);
-                                  calculatePriceMutation.mutate(quantity);
-                                }
-                              }}
-                              disabled={lengthSpacers >= 5}
-                              data-testid="button-increase-length-spacers"
-                            >
-                              +
-                            </Button>
-                          </div>
-                          <div className="text-xs text-gray-600">
-                            +{lengthSpacers * 100}mm to length
-                          </div>
+                        <div>
+                          <Label htmlFor="custom-column-length" className="text-sm">Column Length (mm)</Label>
+                          <Input
+                            id="custom-column-length"
+                            type="number"
+                            value={columnLength}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              setColumnLength(value);
+                              if (value && columnWidth) {
+                                handleColumnDimensionChange(value, columnWidth);
+                              }
+                            }}
+                            placeholder="e.g., 300"
+                            min="50"
+                            max="1200"
+                            data-testid="input-custom-column-length"
+                          />
                         </div>
-                        
-                        <div className="space-y-2">
-                          <Label htmlFor="width-spacers" className="text-sm">
-                            Width Direction Spacers (pairs)
-                          </Label>
-                          <div className="flex items-center gap-2">
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                if (widthSpacers > 0) {
-                                  setWidthSpacers(widthSpacers - 1);
-                                  calculatePriceMutation.mutate(quantity);
-                                }
-                              }}
-                              disabled={widthSpacers === 0}
-                              data-testid="button-decrease-width-spacers"
-                            >
-                              -
-                            </Button>
-                            <div className="text-center min-w-[40px] font-medium">
-                              {widthSpacers}
-                            </div>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                if (widthSpacers < 5) { // Max 5 pairs for safety
-                                  setWidthSpacers(widthSpacers + 1);
-                                  calculatePriceMutation.mutate(quantity);
-                                }
-                              }}
-                              disabled={widthSpacers >= 5}
-                              data-testid="button-increase-width-spacers"
-                            >
-                              +
-                            </Button>
-                          </div>
-                          <div className="text-xs text-gray-600">
-                            +{widthSpacers * 100}mm to width
-                          </div>
+                        <div>
+                          <Label htmlFor="custom-column-width" className="text-sm">Column Width (mm)</Label>
+                          <Input
+                            id="custom-column-width"
+                            type="number"
+                            value={columnWidth}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              setColumnWidth(value);
+                              if (columnLength && value) {
+                                handleColumnDimensionChange(columnLength, value);
+                              }
+                            }}
+                            placeholder="e.g., 500"
+                            min="50"
+                            max="1200"
+                            data-testid="input-custom-column-width"
+                          />
                         </div>
                       </div>
-                      
-                      {(lengthSpacers > 0 || widthSpacers > 0) && (
-                        <div className="mt-3 p-3 bg-blue-100 rounded">
-                          <div className="text-sm font-medium text-blue-800">Configuration Summary:</div>
-                          <div className="text-sm text-blue-700">
-                            Base size: {selectedVariant.variant || selectedVariant.name}
-                            {lengthSpacers > 0 && <div>+ {lengthSpacers} pairs length spacers ({lengthSpacers * 100}mm)</div>}
-                            {widthSpacers > 0 && <div>+ {widthSpacers} pairs width spacers ({widthSpacers * 100}mm)</div>}
-                            <div className="font-medium mt-1">
-                              Spacer cost: {formatPrice((lengthSpacers + widthSpacers) * 150)}
+
+                      {/* Custom configuration result */}
+                      {recommendedVariant && autoCalculatedSpacers && columnLength && columnWidth && (
+                        <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                          <div className="flex items-center gap-2 mb-3">
+                            <CheckCircle className="h-4 w-4 text-green-600" />
+                            <span className="font-medium text-green-800">Custom Configuration Calculated</span>
+                          </div>
+                          <div className="text-sm space-y-2">
+                            <div className="grid grid-cols-2 gap-4">
+                              <div>
+                                <span className="text-gray-600">Base Guard:</span>
+                                <div className="font-medium">{recommendedVariant.variant || recommendedVariant.name}</div>
+                                <div className="text-green-600 font-semibold">{formatPrice(recommendedVariant.price || 0)}</div>
+                              </div>
+                              <div>
+                                <span className="text-gray-600">Spacers Needed:</span>
+                                <div>Length: {autoCalculatedSpacers.length} pairs (+{autoCalculatedSpacers.length * 100}mm)</div>
+                                <div>Width: {autoCalculatedSpacers.width} pairs (+{autoCalculatedSpacers.width * 100}mm)</div>
+                                {(autoCalculatedSpacers.length + autoCalculatedSpacers.width) > 0 && (
+                                  <div className="text-green-600 font-semibold">
+                                    Spacer cost: {formatPrice((autoCalculatedSpacers.length + autoCalculatedSpacers.width) * 150)}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            <div className="pt-2 border-t border-green-200">
+                              <div className="flex justify-between items-center">
+                                <span className="font-medium">Total Unit Price:</span>
+                                <span className="text-lg font-bold text-green-600">
+                                  {formatPrice((recommendedVariant.price || 0) + ((autoCalculatedSpacers.length + autoCalculatedSpacers.width) * 150))}
+                                </span>
+                              </div>
+                              <div className="text-xs text-gray-600 mt-1">
+                                Final coverage: {parseInt(columnLength) + (autoCalculatedSpacers.length * 100)}mm × {parseInt(columnWidth) + (autoCalculatedSpacers.width * 100)}mm
+                              </div>
                             </div>
                           </div>
                         </div>
                       )}
                     </div>
                   )}
-                  
-                  <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded">
-                    <strong>Tip:</strong> If you entered custom dimensions above, select the size that is equal to or larger than your column dimensions for proper protection.
-                  </div>
                 </div>
               )}
+
 
               {!isBollard && !isRackEndBarrier && !isFlexiShieldColumnGuard && (
                 <div className="space-y-2">
@@ -1460,7 +1484,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
             </Button>
             <Button
               onClick={() => addToCartMutation.mutate()}
-              disabled={!pricingData || addToCartMutation.isPending || (isColumnGuard && (!columnLength || !columnWidth)) || (hasVariants && !selectedVariant)}
+              disabled={!pricingData || addToCartMutation.isPending || (isColumnGuard && configurationMode === 'custom' && (!columnLength || !columnWidth)) || (hasVariants && !selectedVariant)}
               className="flex-1"
               data-testid="button-confirm-add-to-cart"
             >
