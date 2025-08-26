@@ -81,10 +81,7 @@ export default function SiteSurvey() {
   // Create survey mutation
   const createSurveyMutation = useMutation({
     mutationFn: async (surveyData: any) => {
-      return await apiRequest('/api/site-surveys', {
-        method: 'POST',
-        body: JSON.stringify(surveyData)
-      });
+      return await apiRequest('/api/site-surveys', 'POST', surveyData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/site-surveys'] });
@@ -107,10 +104,7 @@ export default function SiteSurvey() {
   // Create area mutation
   const createAreaMutation = useMutation({
     mutationFn: async (areaData: any) => {
-      return await apiRequest(`/api/site-surveys/${selectedSurvey.id}/areas`, {
-        method: 'POST',
-        body: JSON.stringify(areaData)
-      });
+      return await apiRequest(`/api/site-surveys/${selectedSurvey.id}/areas`, 'POST', areaData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/site-surveys', selectedSurvey?.id, 'areas'] });
@@ -143,10 +137,7 @@ export default function SiteSurvey() {
   // Calculate impact mutation
   const calculateImpactMutation = useMutation({
     mutationFn: async ({ areaId, vehicleWeight, vehicleSpeed }: any) => {
-      return await apiRequest(`/api/site-survey-areas/${areaId}/calculate-impact`, {
-        method: 'POST',
-        body: JSON.stringify({ vehicleWeight, vehicleSpeed })
-      });
+      return await apiRequest(`/api/site-survey-areas/${areaId}/calculate-impact`, 'POST', { vehicleWeight, vehicleSpeed });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/site-surveys', selectedSurvey?.id, 'areas'] });
