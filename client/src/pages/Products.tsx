@@ -301,12 +301,30 @@ export default function Products() {
                     </div>
                     <div>
                       <p className="font-semibold">Price:</p>
-                      <p className="text-green-600 font-bold">{individualProduct.price ? formatPrice(parseFloat(String(individualProduct.price))) : 'Contact for pricing'}</p>
+                      <p className="text-green-600 font-bold">
+                        {(() => {
+                          // Handle price display for variants
+                          if (isGroupedProduct && variants.length > 1) {
+                            const prices = variants
+                              .map(v => parseFloat(String(v.price || '0')))
+                              .filter(p => p > 0)
+                              .sort((a, b) => a - b);
+                            
+                            if (prices.length === 0) return 'Contact for pricing';
+                            if (prices.length === 1) return formatPrice(prices[0]);
+                            return `${formatPrice(prices[0])} - ${formatPrice(prices[prices.length - 1])}`;
+                          }
+                          
+                          return individualProduct.price ? formatPrice(parseFloat(String(individualProduct.price))) : 'Contact for pricing';
+                        })()}
+                      </p>
                     </div>
-                    {individualProduct.specifications && typeof individualProduct.specifications === 'object' && Object.entries(individualProduct.specifications as Record<string, any>).map(([key, value]) => (
+                    {individualProduct.specifications && typeof individualProduct.specifications === 'object' && Object.entries(individualProduct.specifications as Record<string, any>)
+                      .filter(([key, value]) => !['minPrice', 'maxPrice', 'min_price', 'max_price'].includes(key.toLowerCase()) && value !== null && value !== undefined && String(value).trim() !== '')
+                      .map(([key, value]) => (
                       <div key={key}>
                         <p className="font-semibold">{key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}:</p>
-                        <p>{String(value)}</p>
+                        <p>{Array.isArray(value) ? value.join(', ') : String(value)}</p>
                       </div>
                     ))}
                   </div>
