@@ -416,7 +416,18 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       const result = suggestColumnGuardConfiguration(length, width);
       // Force immediate price calculation if configuration was found
       if (result) {
-        setTimeout(() => calculatePriceMutation.mutate(quantity || 1), 100);
+        // Calculate pricing immediately with spacers included
+        const basePrice = result.variant.price || 0;
+        const spacerCostPer100mm = 150; // AED per 100mm spacer pair
+        const totalSpacerPairs = result.lengthSpacers + result.widthSpacers;
+        const spacerCost = totalSpacerPairs * spacerCostPer100mm;
+        const finalUnitPrice = basePrice + spacerCost;
+        
+        setPricingData({
+          unitPrice: finalUnitPrice,
+          totalPrice: finalUnitPrice * (quantity || 1),
+          tier: totalSpacerPairs > 0 ? "Custom Configuration with Spacers" : "Base Guard"
+        });
       }
     } else {
       // Reset to defaults when invalid input
@@ -719,10 +730,15 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                       type="number"
                       value={columnLength}
                       onChange={(e) => {
-                        setColumnLength(e.target.value);
-                        // Trigger immediate auto-suggestion for FlexiShield
+                        const value = e.target.value;
+                        setColumnLength(value);
+                        // Clear variant selection when custom dimensions entered
+                        if (value && columnWidth) {
+                          setSelectedVariant(null);
+                        }
+                        // Trigger immediate auto-suggestion and pricing for FlexiShield
                         if (isFlexiShieldColumnGuard) {
-                          handleColumnDimensionChange(e.target.value, columnWidth);
+                          handleColumnDimensionChange(value, columnWidth);
                         }
                       }}
                       placeholder="e.g., 150"
@@ -739,10 +755,15 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                       type="number"
                       value={columnWidth}
                       onChange={(e) => {
-                        setColumnWidth(e.target.value);
-                        // Trigger immediate auto-suggestion for FlexiShield
+                        const value = e.target.value;
+                        setColumnWidth(value);
+                        // Clear variant selection when custom dimensions entered
+                        if (columnLength && value) {
+                          setSelectedVariant(null);
+                        }
+                        // Trigger immediate auto-suggestion and pricing for FlexiShield
                         if (isFlexiShieldColumnGuard) {
-                          handleColumnDimensionChange(columnLength, e.target.value);
+                          handleColumnDimensionChange(columnLength, value);
                         }
                       }}
                       placeholder="e.g., 150"
@@ -893,10 +914,11 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                 </div>
               )}
 
-              {isFlexiShieldColumnGuard && (
+              {/* Hide FlexiShield variant selection when custom dimensions are entered */}
+              {isFlexiShieldColumnGuard && (!columnLength || !columnWidth || !recommendedVariant) && (
                 <div className="space-y-3">
                   <Label>Select Column Size Configuration</Label>
-                  <p className="text-sm text-yellow-700">Choose the size that matches your column dimensions:</p>
+                  <p className="text-sm text-yellow-700">Choose the size that matches your column dimensions or enter custom dimensions below:</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {availableVariants
                       .filter((variant: any) => !variant.variant?.toLowerCase().includes('spacer')) // Filter out spacer accessories
@@ -905,6 +927,11 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                           key={variant.id || variant.itemId}
                           onClick={() => {
                             setSelectedVariant(variant);
+                            // Clear custom dimensions when variant is selected
+                            setColumnLength('');
+                            setColumnWidth('');
+                            setRecommendedVariant(null);
+                            setAutoCalculatedSpacers(null);
                             calculatePriceMutation.mutate(quantity);
                           }}
                           className={`p-3 border rounded-lg text-left transition-colors ${
@@ -1222,6 +1249,9 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                 <span className="text-sm sm:text-base">Unit Price:</span>
                 <span className="font-medium text-sm sm:text-base" data-testid="text-unit-price">
                   {formatPrice(pricingData.unitPrice)}/{isLinearMeter ? "m" : "item"}
+                  {pricingData.tier?.includes('Spacers') && (
+                    <div className="text-xs text-green-600 mt-1">Includes spacers</div>
+                  )}
                 </span>
               </div>
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 sm:gap-0">
