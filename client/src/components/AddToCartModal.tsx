@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import {
@@ -92,6 +92,39 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   const haptic = useHapticFeedback();
   const queryClient = useQueryClient();
   const { formatPrice } = useCurrency();
+
+  // Calculate iFlex Rail Column Guard pricing based on dimensions and sides
+  const calculateIFlexRailPricing = () => {
+    const length = parseFloat(columnLength) || 0;
+    const width = parseFloat(columnWidth) || 0;
+    
+    if (length <= 0 || width <= 0) {
+      return {
+        unitPrice: 0,
+        totalPrice: 0,
+        tier: "Requires Dimensions"
+      };
+    }
+    
+    // Calculate perimeter in meters (inputs are in mm)
+    const perimeterMeters = ((length + width) * 2) / 1000;
+    
+    // Apply sides multiplier
+    let sidesMultiplier = 1;
+    if (sidesToProtect >= 3) {
+      sidesMultiplier = 2; // 3-4 sides = double the perimeter calculation
+    }
+    
+    // Base price per meter (AED 3,475)
+    const basePerMeter = product.price;
+    const unitPrice = perimeterMeters * basePerMeter * sidesMultiplier;
+    
+    return {
+      unitPrice,
+      totalPrice: unitPrice * quantity,
+      tier: `${sidesToProtect} Side${sidesToProtect !== 1 ? 's' : ''} (${perimeterMeters.toFixed(2)}m perimeter)`
+    };
+  };
 
   // Helper functions to determine product types
   const isColumnGuard = product.category === "column-protection" || 
@@ -696,12 +729,13 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     
     setQuantity(newQuantity);
     
-    // For iFlex Rail Column Guard, update pricing directly
+    // For iFlex Rail Column Guard, update pricing based on dimensions
     if (isIFlexRailColumnGuard) {
+      const pricing = calculateIFlexRailPricing();
       setPricingData({
-        unitPrice: product.price,
-        totalPrice: product.price * newQuantity,
-        tier: "Standard"
+        unitPrice: pricing.unitPrice,
+        totalPrice: pricing.unitPrice * newQuantity,
+        tier: pricing.tier
       });
     } else {
       calculatePriceMutation.mutate(newQuantity);
@@ -715,12 +749,13 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       const initialQuantity = minQuantity;
       setQuantity(initialQuantity);
       
-      // For iFlex Rail Column Guard, set fixed pricing
+      // For iFlex Rail Column Guard, set initial pricing
       if (isIFlexRailColumnGuard) {
+        const pricing = calculateIFlexRailPricing();
         setPricingData({
-          unitPrice: product.price,
-          totalPrice: product.price * initialQuantity,
-          tier: "Standard"
+          unitPrice: pricing.unitPrice,
+          totalPrice: pricing.unitPrice * initialQuantity,
+          tier: pricing.tier
         });
       }
       // Only calculate price if not FlexiShield (FlexiShield has custom logic)
@@ -729,6 +764,18 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       }
     }
   };
+
+  // Recalculate iFlex Rail Column Guard pricing when dimensions or sides change
+  useEffect(() => {
+    if (isIFlexRailColumnGuard && open && (columnLength || columnWidth || sidesToProtect)) {
+      const pricing = calculateIFlexRailPricing();
+      setPricingData({
+        unitPrice: pricing.unitPrice,
+        totalPrice: pricing.unitPrice * quantity,
+        tier: pricing.tier
+      });
+    }
+  }, [columnLength, columnWidth, sidesToProtect, quantity, isIFlexRailColumnGuard, open]);
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
