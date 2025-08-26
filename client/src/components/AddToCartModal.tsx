@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import {
   Dialog,
@@ -214,6 +214,12 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   // Get available variants from product specifications or variants array
   const getAvailableVariants = () => {
     try {
+      // For FlexiShield Column Guard, we need to fetch all FlexiShield products as "variants"
+      if (isFlexiShieldColumnGuard) {
+        // Return empty for now, we'll use a different approach
+        return [];
+      }
+      
       // First check for the new variants structure from grouped products
       if (product.variants && Array.isArray(product.variants)) {
         return product.variants;
@@ -238,6 +244,30 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
 
   const availableVariants = getAvailableVariants();
   const hasVariants = availableVariants.length > 0;
+
+  // For FlexiShield Column Guard - fetch all FlexiShield products as standard options
+  const { data: allFlexiShieldProducts = [] } = useQuery({
+    queryKey: ['/api/products', 'flexishield-column-guard'],
+    enabled: isFlexiShieldColumnGuard,
+    select: (data: any[]) => {
+      return data
+        .filter((p: any) => p.name && p.name.includes('FlexiShield Column Guard'))
+        .map((p: any) => {
+          // Parse specifications to get dimensions
+          const specs = typeof p.specifications === 'string' ? JSON.parse(p.specifications) : p.specifications || {};
+          return {
+            id: p.id,
+            name: p.name,
+            price: p.price,
+            variant: p.name.replace('FlexiShield Column Guard – ', ''),
+            length: specs.length_mm || 0,
+            width: specs.width_mm || 0,
+            itemId: p.id
+          };
+        })
+        .sort((a, b) => (a.length * a.width) - (b.length * b.width)); // Sort by area
+    }
+  });
 
   // Get processed variants for specific product types
   const getProcessedVariants = () => {
@@ -354,63 +384,39 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
 
   // Auto-suggest FlexiShield Column Guard size and spacers
   const suggestColumnGuardConfiguration = (length: number, width: number) => {
-    if (!isFlexiShieldColumnGuard || !availableVariants.length) return null;
+    if (!isFlexiShieldColumnGuard || !allFlexiShieldProducts.length) return null;
     
-    // All 11 available standard sizes for FlexiShield Column Guards
-    const standardSizes = [
-      { length: 150, width: 150, name: '150x150mm' },
-      { length: 200, width: 200, name: '200x200mm' },
-      { length: 250, width: 250, name: '250x250mm' },
-      { length: 300, width: 300, name: '300x300mm' },
-      { length: 350, width: 350, name: '350x350mm' },
-      { length: 400, width: 400, name: '400x400mm' },
-      { length: 450, width: 450, name: '450x450mm' },
-      { length: 500, width: 500, name: '500x500mm' },
-      { length: 550, width: 550, name: '550x550mm' },
-      { length: 600, width: 600, name: '600x600mm' },
-      { length: 800, width: 800, name: '800x800mm' }
-    ];
+    // Find the smallest standard product that can accommodate the column dimensions
+    const suitableProduct = allFlexiShieldProducts.find((product: any) => 
+      product.length >= length && product.width >= width
+    );
     
-    // Find the smallest standard size that can accommodate the column dimensions
-    // The base size should be the smallest standard size where both length and width are >= column dimensions
-    const suitableSize = standardSizes.find(size => size.length >= length && size.width >= width);
-    
-    if (suitableSize) {
-      // Check if we have this variant available - be more flexible with matching
-      const matchingVariant = availableVariants.find((v: any) => {
-        const variantName = (v.variant || v.name || '').toLowerCase();
-        return variantName.includes(`${suitableSize.length}x${suitableSize.width}`) ||
-               variantName.includes(`${suitableSize.length} x ${suitableSize.width}`) ||
-               (v.length === suitableSize.length && v.width === suitableSize.width) ||
-               variantName.includes(suitableSize.name.toLowerCase());
-      }) || availableVariants[0]; // Fallback to first variant if no exact match
+    if (suitableProduct) {
       
-      if (matchingVariant) {
-        // Calculate spacers needed for rectangular columns
-        // Only add spacers if the column dimension exceeds the base size
-        const lengthSpacersNeeded = Math.max(0, Math.ceil((length - suitableSize.length) / 100));
-        const widthSpacersNeeded = Math.max(0, Math.ceil((width - suitableSize.width) / 100));
-        
-        // Ensure quantity is set
-        if (quantity === 0) {
-          setQuantity(1);
-        }
-        
-        setRecommendedVariant(matchingVariant);
-        setSelectedVariant(matchingVariant);
-        setAutoCalculatedSpacers({ length: lengthSpacersNeeded, width: widthSpacersNeeded });
-        setLengthSpacers(lengthSpacersNeeded);
-        setWidthSpacers(widthSpacersNeeded);
-        
-        return {
-          variant: matchingVariant,
-          lengthSpacers: lengthSpacersNeeded,
-          widthSpacers: widthSpacersNeeded,
-          baseSize: suitableSize,
-          finalLength: suitableSize.length + (lengthSpacersNeeded * 100),
-          finalWidth: suitableSize.width + (widthSpacersNeeded * 100)
-        };
+      // Calculate spacers needed for rectangular columns
+      // Only add spacers if the column dimension exceeds the base size
+      const lengthSpacersNeeded = Math.max(0, Math.ceil((length - suitableProduct.length) / 100));
+      const widthSpacersNeeded = Math.max(0, Math.ceil((width - suitableProduct.width) / 100));
+      
+      // Ensure quantity is set
+      if (quantity === 0) {
+        setQuantity(1);
       }
+      
+      setRecommendedVariant(suitableProduct);
+      setSelectedVariant(suitableProduct);
+      setAutoCalculatedSpacers({ length: lengthSpacersNeeded, width: widthSpacersNeeded });
+      setLengthSpacers(lengthSpacersNeeded);
+      setWidthSpacers(widthSpacersNeeded);
+      
+      return {
+        variant: suitableProduct,
+        lengthSpacers: lengthSpacersNeeded,
+        widthSpacers: widthSpacersNeeded,
+        baseSize: { length: suitableProduct.length, width: suitableProduct.width },
+        finalLength: suitableProduct.length + (lengthSpacersNeeded * 100),
+        finalWidth: suitableProduct.width + (widthSpacersNeeded * 100)
+      };
     }
     
     return null;
@@ -856,35 +862,41 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                     <Label>Select Standard Column Guard Size</Label>
                     <p className="text-sm text-gray-600">Choose from our 11 standard sizes. Perfect if your column matches these dimensions.</p>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      {availableVariants
-                        .filter((variant: any) => !variant.variant?.toLowerCase().includes('spacer'))
-                        .map((variant: any) => (
-                          <button
-                            key={`standard-${variant.id || variant.itemId}`}
-                            onClick={() => {
-                              setSelectedVariant(variant);
-                              setRecommendedVariant(null);
-                              setAutoCalculatedSpacers(null);
-                              setLengthSpacers(0);
-                              setWidthSpacers(0);
-                              calculatePriceMutation.mutate(quantity);
-                            }}
-                            className={`p-3 border rounded-lg text-left transition-colors ${
-                              selectedVariant?.id === variant.id || selectedVariant?.itemId === variant.itemId
-                                ? 'border-yellow-500 bg-yellow-100' 
-                                : 'border-gray-200 hover:border-yellow-300'
-                            }`}
-                            data-testid={`button-standard-size-${(variant.variant || variant.name || 'size')?.replace(/[^a-zA-Z0-9]/g, '-')}`}
-                          >
-                            <div className="font-medium text-sm">{variant.variant || variant.name || 'Size Option'}</div>
-                            <div className="text-sm text-yellow-600 font-semibold">{formatPrice(variant.price || 0)}</div>
-                            {variant.length && variant.width && (
-                              <div className="text-xs text-gray-500 mt-1">
-                                {variant.length}mm × {variant.width}mm
-                              </div>
-                            )}
-                          </button>
-                        ))}
+                      {allFlexiShieldProducts.length > 0 ? allFlexiShieldProducts.map((variant: any) => (
+                        <button
+                          key={`standard-${variant.id || variant.itemId}`}
+                          onClick={() => {
+                            setSelectedVariant(variant);
+                            setRecommendedVariant(null);
+                            setAutoCalculatedSpacers(null);
+                            setLengthSpacers(0);
+                            setWidthSpacers(0);
+                            setPricingData({
+                              unitPrice: variant.price || 0,
+                              totalPrice: (variant.price || 0) * quantity,
+                              tier: "Standard Size"
+                            });
+                          }}
+                          className={`p-3 border rounded-lg text-left transition-colors ${
+                            selectedVariant?.id === variant.id || selectedVariant?.itemId === variant.itemId
+                              ? 'border-yellow-500 bg-yellow-100' 
+                              : 'border-gray-200 hover:border-yellow-300'
+                          }`}
+                          data-testid={`button-standard-size-${(variant.variant || variant.name || 'size')?.replace(/[^a-zA-Z0-9]/g, '-')}`}
+                        >
+                          <div className="font-medium text-sm">{variant.variant || 'Size Option'}</div>
+                          <div className="text-sm text-yellow-600 font-semibold">{formatPrice(variant.price || 0)}</div>
+                          {variant.length && variant.width && (
+                            <div className="text-xs text-gray-500 mt-1">
+                              {variant.length}mm × {variant.width}mm
+                            </div>
+                          )}
+                        </button>
+                      )) : (
+                        <div className="col-span-full text-center py-4 text-gray-500">
+                          Loading standard sizes...
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
