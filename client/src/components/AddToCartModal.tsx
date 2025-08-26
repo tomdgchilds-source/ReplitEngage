@@ -404,21 +404,32 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
             .replace('FlexiShield Column Guard ', '')
             .replace(' mm', 'mm');
           
+          // Extract dimensions from the variant name if specs don't have them
+          let length = parseInt(specs.length_mm || specs.Length_mm || 0);
+          let width = parseInt(specs.width_mm || specs.Width_mm || 0);
+          
+          // If dimensions not found in specs, extract from name (e.g., "150x150 mm")
+          if (!length || !width) {
+            const dimensionMatch = variantName.match(/(\d+)x(\d+)/);
+            if (dimensionMatch) {
+              length = parseInt(dimensionMatch[1]);
+              width = parseInt(dimensionMatch[2]);
+            }
+          }
+          
           const result = {
             id: variant.id,
             name: variant.name,
             price: parseFloat(variant.price) || 0,
             variant: variantName,
-            length: parseInt(specs.length_mm || specs.Length_mm || 0),
-            width: parseInt(specs.width_mm || specs.Width_mm || 0),
+            length: length,
+            width: width,
             itemId: variant.id
           };
           
           console.log('Mapped FlexiShield variant:', result);
           return result;
-        })
-        .filter((p: any) => p.length > 0 && p.width > 0) // Only include products with valid dimensions
-        .sort((a, b) => (a.length * a.width) - (b.length * b.width)); // Sort by area
+        }); // Keep all FlexiShield variants without complex sorting
       
       console.log('Final processed FlexiShield products:', flexiProducts.length);
       console.log('Products details:', flexiProducts);
