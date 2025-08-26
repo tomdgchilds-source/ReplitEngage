@@ -1129,15 +1129,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                           Loading standard sizes...
                         </div>
                       ) : allFlexiShieldProducts.length > 0 ? (
-                        allFlexiShieldProducts.sort((a: any, b: any) => {
-                          // Sort FlexiShield variants by dimensions
-                          const extractDimension = (variant: any) => {
-                            const name = variant.variant || variant.name || '';
-                            const match = name.match(/(\d+)x(\d+)/);
-                            return match ? parseInt(match[1]) : 0;
-                          };
-                          return extractDimension(a) - extractDimension(b);
-                        }).map((variant: any) => (
+                        allFlexiShieldProducts.map((variant: any) => (
                           <button
                             key={`standard-${variant.id || variant.itemId}`}
                             onClick={() => {
