@@ -15,17 +15,21 @@ export default function CaseStudies() {
   const [contentType, setContentType] = useState(""); // "document", "video", or ""
 
   const { data: caseStudies, isLoading, error } = useQuery<CaseStudy[]>({
-    queryKey: ["/api/case-studies", selectedIndustry, contentType],
+    queryKey: ["/api/case-studies", selectedIndustry || null, contentType || null],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (selectedIndustry) params.append('industry', selectedIndustry);
       if (contentType) params.append('contentType', contentType);
       const url = `/api/case-studies${params.toString() ? '?' + params.toString() : ''}`;
+      console.log('Fetching case studies from:', url);
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) {
+        console.error('API request failed:', res.status, res.statusText);
         throw new Error(`${res.status}: ${res.statusText}`);
       }
-      return res.json();
+      const data = await res.json();
+      console.log('Received case studies:', data.length);
+      return data;
     },
   });
 
