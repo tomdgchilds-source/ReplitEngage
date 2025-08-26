@@ -352,7 +352,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
 
   // Auto-suggest FlexiShield Column Guard size and spacers
   const suggestColumnGuardConfiguration = (length: number, width: number) => {
-    if (!isFlexiShieldColumnGuard || !availableVariants.length) return;
+    if (!isFlexiShieldColumnGuard || !availableVariants.length) return null;
     
     // Available standard sizes (based on typical FlexiShield sizes)
     const standardSizes = [
@@ -368,26 +368,30 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     const suitableSize = standardSizes.find(size => size.length >= length && size.width >= width);
     
     if (suitableSize) {
-      // Check if we have this variant available
-      const matchingVariant = availableVariants.find((v: any) => 
-        v.variant?.includes(`${suitableSize.length}x${suitableSize.width}`) ||
-        v.name?.includes(`${suitableSize.length}x${suitableSize.width}`) ||
-        (v.length === suitableSize.length && v.width === suitableSize.width)
-      );
+      // Check if we have this variant available - be more flexible with matching
+      const matchingVariant = availableVariants.find((v: any) => {
+        const variantName = (v.variant || v.name || '').toLowerCase();
+        return variantName.includes(`${suitableSize.length}x${suitableSize.width}`) ||
+               variantName.includes(`${suitableSize.length} x ${suitableSize.width}`) ||
+               (v.length === suitableSize.length && v.width === suitableSize.width) ||
+               variantName.includes(suitableSize.name.toLowerCase());
+      }) || availableVariants[0]; // Fallback to first variant if no exact match
       
       if (matchingVariant) {
         // Calculate spacers needed for rectangular columns
         const lengthSpacersNeeded = Math.max(0, Math.ceil((length - suitableSize.length) / 100));
         const widthSpacersNeeded = Math.max(0, Math.ceil((width - suitableSize.width) / 100));
         
+        // Ensure quantity is set
+        if (quantity === 0) {
+          setQuantity(1);
+        }
+        
         setRecommendedVariant(matchingVariant);
         setSelectedVariant(matchingVariant);
         setAutoCalculatedSpacers({ length: lengthSpacersNeeded, width: widthSpacersNeeded });
         setLengthSpacers(lengthSpacersNeeded);
         setWidthSpacers(widthSpacersNeeded);
-        
-        // Trigger pricing calculation
-        calculatePriceMutation.mutate(quantity || 1);
         
         return {
           variant: matchingVariant,
@@ -403,18 +407,24 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     return null;
   };
   
-  // Handle column dimension input changes
-  const handleColumnDimensionChange = () => {
-    const length = parseFloat(columnLength);
-    const width = parseFloat(columnWidth);
+  // Handle column dimension input changes with immediate pricing update
+  const handleColumnDimensionChange = (lengthValue?: string, widthValue?: string) => {
+    const length = parseFloat(lengthValue || columnLength);
+    const width = parseFloat(widthValue || columnWidth);
     
     if (!isNaN(length) && !isNaN(width) && length > 0 && width > 0) {
-      suggestColumnGuardConfiguration(length, width);
+      const result = suggestColumnGuardConfiguration(length, width);
+      // Force immediate price calculation if configuration was found
+      if (result) {
+        setTimeout(() => calculatePriceMutation.mutate(quantity || 1), 100);
+      }
     } else {
+      // Reset to defaults when invalid input
       setRecommendedVariant(null);
       setAutoCalculatedSpacers(null);
       setLengthSpacers(0);
       setWidthSpacers(0);
+      setPricingData(null);
     }
   };
 
@@ -710,9 +720,9 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                       value={columnLength}
                       onChange={(e) => {
                         setColumnLength(e.target.value);
-                        // Trigger auto-suggestion for FlexiShield after user stops typing
+                        // Trigger immediate auto-suggestion for FlexiShield
                         if (isFlexiShieldColumnGuard) {
-                          setTimeout(() => handleColumnDimensionChange(), 300);
+                          handleColumnDimensionChange(e.target.value, columnWidth);
                         }
                       }}
                       placeholder="e.g., 150"
@@ -730,9 +740,9 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                       value={columnWidth}
                       onChange={(e) => {
                         setColumnWidth(e.target.value);
-                        // Trigger auto-suggestion for FlexiShield after user stops typing
+                        // Trigger immediate auto-suggestion for FlexiShield
                         if (isFlexiShieldColumnGuard) {
-                          setTimeout(() => handleColumnDimensionChange(), 300);
+                          handleColumnDimensionChange(columnLength, e.target.value);
                         }
                       }}
                       placeholder="e.g., 150"
