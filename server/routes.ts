@@ -1574,7 +1574,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/products/:id', async (req, res) => {
     try {
-      const product = await storage.getProduct(req.params.id);
+      // URL decode the product ID to handle special characters like em-dashes
+      const productId = decodeURIComponent(req.params.id);
+      console.log('Fetching product with ID:', productId);
+      
+      const product = await storage.getProduct(productId);
       if (!product) {
         return res.status(404).json({ message: "Product not found" });
       }
