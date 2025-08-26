@@ -371,34 +371,61 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     }
     
     if (isRackEndBarrier) {
-      // Show common racking lengths prominently
-      const commonLengths = ['2500', '1100', '900', '600'];
-      const lengthGroups = availableVariants.reduce((groups: any, variant: any) => {
-        const length = variant.length || variant.Length_mm || variant.variant?.replace(/[^\d]/g, '') || variant.Variant?.replace(/[^\d]/g, '') || 'Other';
-        if (!groups[length]) {
-          groups[length] = [];
+      // Extract length from variant name/specifications and sort by ascending length
+      const extractLength = (variant: any): number => {
+        // Try multiple ways to extract length
+        if (variant.length) return parseInt(variant.length);
+        if (variant.Length_mm) return parseInt(variant.Length_mm);
+        
+        // Extract from variant name - look for pattern like "1500 mm", "– 1500 mm", etc.
+        const name = variant.name || variant.variant || '';
+        const lengthMatch = name.match(/(\d{3,4})\s*mm/);
+        if (lengthMatch) return parseInt(lengthMatch[1]);
+        
+        // Extract from specifications if it's a string
+        if (typeof variant.specifications === 'string') {
+          try {
+            const specs = JSON.parse(variant.specifications);
+            if (specs.length_mm) return parseInt(specs.length_mm);
+            if (specs.Length_mm) return parseInt(specs.Length_mm);
+          } catch (e) {}
+        } else if (variant.specifications) {
+          if (variant.specifications.length_mm) return parseInt(variant.specifications.length_mm);
+          if (variant.specifications.Length_mm) return parseInt(variant.specifications.Length_mm);
         }
-        groups[length].push(variant);
-        return groups;
-      }, {});
+        
+        return 9999; // Unknown lengths go to end
+      };
       
-      // Sort by common lengths first, then others
-      const sortedLengths = Object.keys(lengthGroups).sort((a, b) => {
-        const aIndex = commonLengths.indexOf(a);
-        const bIndex = commonLengths.indexOf(b);
-        if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
-        if (aIndex !== -1) return -1;
-        if (bIndex !== -1) return 1;
-        return parseInt(a) - parseInt(b);
+      // Sort variants by length (ascending order)
+      const sortedVariants = [...availableVariants].sort((a, b) => {
+        return extractLength(a) - extractLength(b);
       });
       
-      return sortedLengths.map(length => ({
-        id: `length-${length}`,
-        label: length === 'Other' ? 'Other Length' : `${length}mm Length`,
-        variants: lengthGroups[length],
-        type: 'length',
-        isCommon: commonLengths.includes(length)
-      }));
+      // Group by length but maintain sorted order
+      const lengthGroups: { [key: string]: any[] } = {};
+      sortedVariants.forEach(variant => {
+        const length = extractLength(variant);
+        const lengthKey = length === 9999 ? 'Other' : length.toString();
+        if (!lengthGroups[lengthKey]) {
+          lengthGroups[lengthKey] = [];
+        }
+        lengthGroups[lengthKey].push(variant);
+      });
+      
+      // Return groups in ascending length order
+      return Object.keys(lengthGroups)
+        .sort((a, b) => {
+          if (a === 'Other') return 1;
+          if (b === 'Other') return -1;
+          return parseInt(a) - parseInt(b);
+        })
+        .map(length => ({
+          id: `length-${length}`,
+          label: length === 'Other' ? 'Other Length' : `${length}mm Length`,
+          variants: lengthGroups[length],
+          type: 'length'
+        }));
     }
     
     if (isVehicleStop && product.name === "Vehicle Stops") {
@@ -449,8 +476,32 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       });
     }
     
-    // Default variant processing for other products
-    return availableVariants.map((variant: any, index: number) => ({
+    // Default variant processing for other products - sort by extracted dimensions
+    const extractDimension = (variant: any): number => {
+      // Try to extract numeric dimensions from name/variant
+      const name = variant.name || variant.variant || '';
+      
+      // Look for patterns like "1500mm", "190 OD", "100x100", etc.
+      const dimensionMatch = name.match(/(\d{2,4})(?:x\d{2,4})?(?:\s*(?:mm|OD))?/i);
+      if (dimensionMatch) return parseInt(dimensionMatch[1]);
+      
+      // Try specifications
+      if (variant.length) return parseInt(variant.length);
+      if (variant.Length_mm) return parseInt(variant.Length_mm);
+      if (variant.width) return parseInt(variant.width);
+      if (variant.Width_mm) return parseInt(variant.Width_mm);
+      if (variant.height) return parseInt(variant.height);
+      if (variant.Height_mm) return parseInt(variant.Height_mm);
+      
+      return 9999; // Unknown dimensions go to end
+    };
+    
+    // Sort variants by dimension (ascending order)
+    const sortedVariants = [...availableVariants].sort((a, b) => {
+      return extractDimension(a) - extractDimension(b);
+    });
+    
+    return sortedVariants.map((variant: any, index: number) => ({
       id: variant.id || variant.itemId || `variant-${index}`,
       label: variant.variant || variant.name || `Option ${index + 1}`,
       variants: [variant],

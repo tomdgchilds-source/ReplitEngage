@@ -123,13 +123,13 @@ export default function Products() {
     }
 
     // Process each group
-    for (const [baseName, groupProducts] of productGroups) {
+    for (const [baseName, groupProducts] of Array.from(productGroups.entries())) {
       if (groupProducts.length === 1) {
         // Single product - add as-is
         grouped.push({ product: groupProducts[0] });
       } else {
         // Multiple variants - create grouped card
-        const sortedVariants = groupProducts.sort((a, b) => {
+        const sortedVariants = groupProducts.sort((a: Product, b: Product) => {
           // Special sorting for known groups
           if (baseName === 'Vehicle Stops') {
             const order = ['Car Stop', 'Coach Stop', 'Truck Stop'];
@@ -143,10 +143,37 @@ export default function Products() {
             return getWidth(a.name) - getWidth(b.name);
           }
           
-          // Generic sorting by price or name
+          // Generic dimension-based sorting (length, width, height, OD)
+          const extractDimension = (product: Product): number => {
+            const name = product.name;
+            
+            // Extract numeric dimensions from product name
+            // Look for patterns like "1500 mm", "900 x 900", "190 OD", etc.
+            const dimensionMatches = [
+              name.match(/\u2013\s*(\d{3,4})\s*mm/), // "– 1500 mm" pattern
+              name.match(/(\d{3,4})\s*x\s*(\d{3,4})/), // "900 x 900" pattern
+              name.match(/(\d{2,3})\s*OD/), // "190 OD" pattern
+              name.match(/(\d{3,4})\s*mm/) // "1500mm" pattern
+            ];
+            
+            for (const match of dimensionMatches) {
+              if (match) return parseInt(match[1]);
+            }
+            
+            return 9999; // Unknown dimensions go to end
+          };
+          
+          const dimA = extractDimension(a);
+          const dimB = extractDimension(b);
+          
+          if (dimA !== dimB) return dimA - dimB;
+          
+          // If dimensions are equal, sort by price
           const priceA = parseFloat(String(a.price || '0'));
           const priceB = parseFloat(String(b.price || '0'));
           if (priceA !== priceB) return priceA - priceB;
+          
+          // Finally, sort by name
           return a.name.localeCompare(b.name);
         });
         
@@ -155,7 +182,7 @@ export default function Products() {
           ...sortedVariants[0],
           name: baseName,
           description: groupProducts[0].description || `${baseName} available in multiple configurations.`,
-          price: Math.min(...groupProducts.map(p => parseFloat(String(p.price || '0'))))
+          price: String(Math.min(...groupProducts.map((p: Product) => parseFloat(String(p.price || '0')))))
         };
         
         grouped.push({

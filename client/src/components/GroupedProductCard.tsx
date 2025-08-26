@@ -118,7 +118,27 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
           <div className="mb-3 sm:mb-4">
             <h4 className="font-semibold text-xs sm:text-sm mb-1 sm:mb-2">Available Variants:</h4>
             <div className="flex flex-wrap gap-1">
-              {variants.map((variant, index) => (
+              {variants
+                .sort((a, b) => {
+                  // Sort variants by dimensions for display
+                  const extractDimension = (variant: Product): number => {
+                    const name = variant.name;
+                    const dimensionMatches = [
+                      name.match(/\u2013\s*(\d{3,4})\s*mm/), // "– 1500 mm" pattern
+                      name.match(/(\d{3,4})\s*x\s*(\d{3,4})/), // "900 x 900" pattern  
+                      name.match(/(\d{2,3})\s*OD/), // "190 OD" pattern
+                      name.match(/(\d{3,4})\s*mm/) // "1500mm" pattern
+                    ];
+                    
+                    for (const match of dimensionMatches) {
+                      if (match) return parseInt(match[1]);
+                    }
+                    return 9999;
+                  };
+                  
+                  return extractDimension(a) - extractDimension(b);
+                })
+                .map((variant, index) => (
                 <Badge key={variant.id} variant="secondary" className="text-xs px-2 py-1">
                   {variant.name.replace(/^(Car Stop|Coach Stop|Truck Stop)$/, (match) => {
                     const names = { 'Car Stop': 'Car', 'Coach Stop': 'Coach', 'Truck Stop': 'Truck' };
