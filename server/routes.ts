@@ -3492,6 +3492,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Calculate impact for site survey area and recommend products
+  app.post('/api/site-survey-areas/:id/calculate-impact', isAuthenticated, async (req: any, res) => {
+    try {
+      const { vehicleWeight, vehicleSpeed } = req.body;
+      const areaId = req.params.id;
+      
+      // Calculate kinetic energy: KE = 0.5 × m × v²
+      const massKg = parseFloat(vehicleWeight);
+      const velocityMs = parseFloat(vehicleSpeed) / 3.6; // Convert km/h to m/s
+      const kineticEnergy = 0.5 * massKg * Math.pow(velocityMs, 2);
+      
+      // Get products with higher impact ratings
+      const allProducts = await storage.getAllProducts();
+      const recommendedProducts = allProducts
+        .filter(product => {
+          const rating = product.impactRating || 0;
+          return rating > kineticEnergy * 1.2; // 20% safety margin
+        })
+        .sort((a, b) => (a.impactRating || 0) - (b.impactRating || 0))
+        .slice(0, 5)
+        .map(product => ({
+          productId: product.id,
+          productName: product.name,
+          impactRating: product.impactRating,
+          imageUrl: product.imageUrl,
+          reason: `Rated for ${product.impactRating}J (${Math.round((product.impactRating! - kineticEnergy) / kineticEnergy * 100)}% safety margin)`
+        }));
+      
+      // Update the area with calculation results
+      const updatedArea = await storage.updateSiteSurveyArea(areaId, {
+        vehicleWeight: massKg,
+        vehicleSpeed: parseFloat(vehicleSpeed),
+        calculatedJoules: kineticEnergy,
+        recommendedProducts
+      });
+      
+      res.json({ 
+        area: updatedArea,
+        kineticEnergy: Math.round(kineticEnergy),
+        recommendedProducts
+      });
+    } catch (error) {
+      console.error('Error calculating impact:', error);
+      res.status(500).json({ message: 'Failed to calculate impact energy' });
+    }
+  });
+
   // Delete site survey area
   app.delete('/api/site-survey-areas/:id', isAuthenticated, async (req: any, res) => {
     try {

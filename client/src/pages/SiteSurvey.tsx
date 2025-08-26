@@ -9,8 +9,10 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
-import { ClipboardCheck, MapPin, Camera, AlertTriangle, FileText, Plus, Edit, Trash2 } from 'lucide-react';
+import { ClipboardCheck, MapPin, Camera, AlertTriangle, FileText, Plus, Edit, Trash2, Upload, ShoppingCart } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { ObjectUploader } from '@/components/ObjectUploader';
+import type { UploadResult } from '@uppy/core';
 
 // Application areas from the impact calculator
 const APPLICATION_AREAS = [
@@ -63,9 +65,81 @@ export default function SiteSurvey() {
     vehicleWeight: '',
     vehicleSpeed: ''
   });
+  const [uploadedImages, setUploadedImages] = useState<string[]>([]);
+  const [editingArea, setEditingArea] = useState<any>(null);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Image upload handlers
+  const handleImageUpload = async () => {
+    const response = await apiRequest('/api/objects/upload', 'POST', {});
+    const data = await response.json();
+    return {
+      method: 'PUT' as const,
+      url: data.uploadURL
+    };
+  };
+
+  const handleImageUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful.length > 0) {
+      const newImageUrls = result.successful.map(file => file.uploadURL).filter(url => url !== undefined) as string[];
+      setUploadedImages(prev => [...prev, ...newImageUrls]);
+      toast({
+        title: 'Images Uploaded',
+        description: `${result.successful.length} reference image(s) added successfully.`
+      });
+    }
+  };
+
+  // Remove uploaded image
+  const removeImage = (index: number) => {
+    setUploadedImages(prev => prev.filter((_, i) => i !== index));
+  };
+
+  // Impact calculation mutation
+  const calculateImpactMutation = useMutation({
+    mutationFn: async ({ areaId, vehicleWeight, vehicleSpeed }: { areaId: string, vehicleWeight: number, vehicleSpeed: number }) => {
+      return await apiRequest(`/api/site-survey-areas/${areaId}/calculate-impact`, 'POST', {
+        vehicleWeight,
+        vehicleSpeed
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/site-surveys', selectedSurvey?.id, 'areas'] });
+      toast({
+        title: 'Impact Calculated',
+        description: 'Impact energy calculated and product recommendations generated.'
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to calculate impact energy.',
+        variant: 'destructive'
+      });
+    }
+  });
+
+  // Handle area creation with proper form validation
+  const handleCreateArea = () => {
+    if (!newArea.zoneName || !newArea.areaName || !newArea.areaType || !newArea.issueDescription || !newArea.currentCondition || !newArea.riskLevel) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please fill in all required fields.',
+        variant: 'destructive'
+      });
+      return;
+    }
+    
+    const areaData = {
+      ...newArea,
+      vehicleWeight: newArea.vehicleWeight ? parseFloat(newArea.vehicleWeight) : null,
+      vehicleSpeed: newArea.vehicleSpeed ? parseFloat(newArea.vehicleSpeed) : null
+    };
+    
+    createAreaMutation.mutate(areaData);
+  };
 
   // Fetch user's site surveys
   const { data: surveys, isLoading } = useQuery({
@@ -73,7 +147,7 @@ export default function SiteSurvey() {
   });
 
   // Fetch areas for selected survey
-  const { data: surveyAreas } = useQuery({
+  const { data: surveyAreas = [] } = useQuery({
     queryKey: ['/api/site-surveys', selectedSurvey?.id, 'areas'],
     enabled: !!selectedSurvey
   });
@@ -104,7 +178,12 @@ export default function SiteSurvey() {
   // Create area mutation
   const createAreaMutation = useMutation({
     mutationFn: async (areaData: any) => {
-      return await apiRequest(`/api/site-surveys/${selectedSurvey.id}/areas`, 'POST', areaData);
+      // Include uploaded images in the area data
+      const areaWithImages = {
+        ...areaData,
+        photosUrls: uploadedImages
+      };
+      return await apiRequest(`/api/site-surveys/${selectedSurvey.id}/areas`, 'POST', areaWithImages);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/site-surveys', selectedSurvey?.id, 'areas'] });
@@ -120,9 +199,10 @@ export default function SiteSurvey() {
         vehicleWeight: '',
         vehicleSpeed: ''
       });
+      setUploadedImages([]);
       toast({
         title: 'Area Added',
-        description: 'Area of concern has been added to the survey.'
+        description: 'Area of concern has been added to the survey with reference images.'
       });
     },
     onError: () => {
@@ -134,32 +214,11 @@ export default function SiteSurvey() {
     }
   });
 
-  // Calculate impact mutation
-  const calculateImpactMutation = useMutation({
-    mutationFn: async ({ areaId, vehicleWeight, vehicleSpeed }: any) => {
-      return await apiRequest(`/api/site-survey-areas/${areaId}/calculate-impact`, 'POST', { vehicleWeight, vehicleSpeed });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/site-surveys', selectedSurvey?.id, 'areas'] });
-      toast({
-        title: 'Impact Calculated',
-        description: 'Product recommendations have been generated based on impact calculations.'
-      });
-    }
-  });
 
   const handleCreateSurvey = () => {
     createSurveyMutation.mutate(newSurvey);
   };
 
-  const handleCreateArea = () => {
-    const areaData = {
-      ...newArea,
-      vehicleWeight: newArea.vehicleWeight ? parseFloat(newArea.vehicleWeight) : null,
-      vehicleSpeed: newArea.vehicleSpeed ? parseFloat(newArea.vehicleSpeed) : null
-    };
-    createAreaMutation.mutate(areaData);
-  };
 
   const getRiskBadgeClass = (riskLevel: string) => {
     const risk = RISK_LEVELS.find(r => r.value === riskLevel);
@@ -394,19 +453,55 @@ export default function SiteSurvey() {
                         </div>
                       )}
 
+                      {/* Reference Images */}
+                      {area.photosUrls && area.photosUrls.length > 0 && (
+                        <div className="mb-4">
+                          <div className="flex items-center mb-2">
+                            <Camera className="h-4 w-4 text-gray-600 mr-2" />
+                            <span className="font-medium text-gray-900">Reference Images</span>
+                          </div>
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            {area.photosUrls.slice(0, 4).map((imageUrl: string, idx: number) => (
+                              <img 
+                                key={idx}
+                                src={imageUrl} 
+                                alt={`Reference ${idx + 1}`}
+                                className="w-full h-20 object-cover rounded border cursor-pointer hover:opacity-75"
+                                onClick={() => window.open(imageUrl, '_blank')}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Recommended Products with Images */}
                       {area.recommendedProducts && area.recommendedProducts.length > 0 && (
                         <div className="bg-green-50 p-3 rounded-lg">
                           <div className="flex items-center mb-2">
-                            <ClipboardCheck className="h-4 w-4 text-green-600 mr-2" />
-                            <span className="font-medium text-green-900">Recommended Solutions</span>
+                            <ShoppingCart className="h-4 w-4 text-green-600 mr-2" />
+                            <span className="font-medium text-green-900">Recommended Safety Solutions</span>
                           </div>
-                          <div className="space-y-2">
-                            {area.recommendedProducts.slice(0, 3).map((product: any, idx: number) => (
-                              <div key={idx} className="text-sm text-green-800 flex justify-between">
-                                <span>{product.name}</span>
-                                <span className="font-medium">
-                                  {product.impactRating ? `${product.impactRating}J` : ''}
-                                </span>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {area.recommendedProducts.slice(0, 4).map((product: any, idx: number) => (
+                              <div key={idx} className="bg-white p-3 rounded border flex items-center space-x-3">
+                                {product.imageUrl && (
+                                  <img 
+                                    src={product.imageUrl} 
+                                    alt={product.productName || product.name}
+                                    className="w-12 h-12 object-cover rounded"
+                                  />
+                                )}
+                                <div className="flex-1">
+                                  <p className="text-sm font-medium text-green-800">
+                                    {product.productName || product.name}
+                                  </p>
+                                  <p className="text-xs text-green-600">
+                                    {product.impactRating ? `Rated: ${product.impactRating}J` : ''}
+                                  </p>
+                                  {product.reason && (
+                                    <p className="text-xs text-gray-600 mt-1">{product.reason}</p>
+                                  )}
+                                </div>
                               </div>
                             ))}
                           </div>
@@ -586,6 +681,58 @@ export default function SiteSurvey() {
                   />
                 </div>
               </div>
+            </div>
+
+            {/* Reference Images Upload Section */}
+            <div className="bg-gray-50 p-4 rounded-lg space-y-4">
+              <div className="flex items-center">
+                <Camera className="h-5 w-5 text-gray-600 mr-2" />
+                <Label className="font-medium text-gray-900">Reference Images</Label>
+              </div>
+              <p className="text-sm text-gray-700">
+                Upload photos of the area to provide visual context for assessment
+              </p>
+              
+              <div className="flex flex-wrap gap-2">
+                <ObjectUploader
+                  maxNumberOfFiles={5}
+                  maxFileSize={10485760} // 10MB
+                  allowedFileTypes={['image/jpeg', 'image/png', 'image/webp']}
+                  onGetUploadParameters={handleImageUpload}
+                  onComplete={handleImageUploadComplete}
+                  buttonClassName="text-sm"
+                >
+                  <Upload className="h-4 w-4 mr-2" />
+                  Add Reference Images
+                </ObjectUploader>
+                
+                {uploadedImages.length > 0 && (
+                  <span className="text-sm text-green-600 font-medium">
+                    {uploadedImages.length} image(s) added
+                  </span>
+                )}
+              </div>
+              
+              {uploadedImages.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {uploadedImages.map((imageUrl, index) => (
+                    <div key={index} className="relative group">
+                      <img 
+                        src={imageUrl} 
+                        alt={`Reference ${index + 1}`}
+                        className="w-full h-20 object-cover rounded border"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeImage(index)}
+                        className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="flex justify-end space-x-2">
