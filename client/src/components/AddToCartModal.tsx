@@ -109,15 +109,15 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     // Calculate perimeter in meters (inputs are in mm)
     const perimeterMeters = ((length + width) * 2) / 1000;
     
-    // Apply sides multiplier
-    let sidesMultiplier = 1;
+    // Apply sides multiplier (if protecting 3-4 sides, double the calculation)
+    let effectivePerimeter = perimeterMeters;
     if (sidesToProtect >= 3) {
-      sidesMultiplier = 2; // 3-4 sides = double the perimeter calculation
+      effectivePerimeter = perimeterMeters * 2; // Double for 3-4 sides
     }
     
-    // Base price per meter (AED 3,475)
-    const basePerMeter = product.price;
-    const unitPrice = perimeterMeters * basePerMeter * sidesMultiplier;
+    // Simple calculation: effective perimeter × per-meter rate
+    const basePerMeter = product.price; // AED 3,475 per meter
+    const unitPrice = effectivePerimeter * basePerMeter;
     
     return {
       unitPrice,
@@ -796,8 +796,8 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         </DialogHeader>
 
         <div className="space-y-4">
-          {/* Product Variant Selection - Show when product has variants from grouping (NOT for FlexiShield) */}
-          {(product as any).hasVariants && (product as any).productVariants && !isFlexiShieldColumnGuard && (
+          {/* Product Variant Selection - Show when product has variants from grouping (NOT for FlexiShield or iFlex Rail) */}
+          {(product as any).hasVariants && (product as any).productVariants && !isFlexiShieldColumnGuard && !isIFlexRailColumnGuard && (
             <div className="space-y-3 border border-yellow-200 bg-yellow-50 p-4 rounded-lg">
               <div className="flex items-center gap-2">
                 <Package className="h-4 w-4 text-yellow-600" />
