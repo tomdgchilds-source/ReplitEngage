@@ -614,13 +614,26 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     const baseDimension = Math.min(length, width);
     const extendedDimension = Math.max(length, width);
     
-    // Find the smallest standard product that fits the base dimension (square products)
-    const suitableProduct = allFlexiShieldProducts.find((product: any) => {
-      // Since all FlexiShield products are square, we just need one that's >= baseDimension
-      const fits = product.length >= baseDimension;
-      console.log('Checking product:', product.variant, 'fits:', fits, 'product dims:', product.length, 'x', product.width, 'baseDim:', baseDimension);
-      return fits;
+    // Find the best matching standard product for the base dimension
+    // First try to find exact match, then closest larger size
+    console.log('Looking for exact match for baseDimension:', baseDimension);
+    let suitableProduct = allFlexiShieldProducts.find((product: any) => {
+      const isExactMatch = product.length === baseDimension && product.width === baseDimension;
+      console.log('Checking exact match:', product.variant, 'dimensions:', product.length, 'x', product.width, 'match:', isExactMatch);
+      return isExactMatch;
     });
+    
+    console.log('Exact match found:', suitableProduct ? suitableProduct.variant : 'none');
+    
+    // If no exact match, find the smallest product that's larger than baseDimension
+    if (!suitableProduct) {
+      console.log('No exact match, looking for larger products...');
+      const largerProducts = allFlexiShieldProducts
+        .filter((product: any) => product.length >= baseDimension && product.width >= baseDimension)
+        .sort((a: any, b: any) => (a.length * a.width) - (b.length * b.width));
+      console.log('Larger products found:', largerProducts.map(p => p.variant));
+      suitableProduct = largerProducts[0];
+    }
     
     console.log('Suitable product found for base dimension:', suitableProduct);
     
