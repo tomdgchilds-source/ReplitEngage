@@ -254,6 +254,9 @@ export const cartItems = pgTable("cart_items", {
   columnLength: varchar("column_length"), // Length in mm
   columnWidth: varchar("column_width"),   // Width in mm
   sidesToProtect: integer("sides_to_protect"), // Number of sides (1-4)
+  // FlexiShield spacer options
+  lengthSpacers: integer("length_spacers"), // Number of 100mm spacer pairs for length
+  widthSpacers: integer("width_spacers"),   // Number of 100mm spacer pairs for width
   // Impact calculation linkage
   impactCalculationId: varchar("impact_calculation_id").references(() => impactCalculations.id),
   calculationContext: jsonb("calculation_context"), // Store calculation details for display
