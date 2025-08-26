@@ -425,22 +425,39 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       return null;
     }
     
-    // Find the smallest standard product that can accommodate the column dimensions
+    // Use the smaller dimension as the base and calculate spacers for the larger dimension
+    const baseDimension = Math.min(length, width);
+    const extendedDimension = Math.max(length, width);
+    
+    // Find the smallest standard product that fits the base dimension (square products)
     const suitableProduct = allFlexiShieldProducts.find((product: any) => {
-      const fits = product.length >= length && product.width >= width;
-      console.log('Checking product:', product.variant, 'fits:', fits, 'product dims:', product.length, 'x', product.width);
+      // Since all FlexiShield products are square, we just need one that's >= baseDimension
+      const fits = product.length >= baseDimension;
+      console.log('Checking product:', product.variant, 'fits:', fits, 'product dims:', product.length, 'x', product.width, 'baseDim:', baseDimension);
       return fits;
     });
     
-    console.log('Suitable product found:', suitableProduct);
+    console.log('Suitable product found for base dimension:', suitableProduct);
     
     if (suitableProduct) {
-      // Calculate spacers needed for rectangular columns
-      // Only add spacers if the column dimension exceeds the base size
-      const lengthSpacersNeeded = Math.max(0, Math.ceil((length - suitableProduct.length) / 100));
-      const widthSpacersNeeded = Math.max(0, Math.ceil((width - suitableProduct.width) / 100));
+      // Calculate spacers needed:
+      // - No spacers needed for the base dimension (since we chose a product that fits)
+      // - Spacers needed to extend one side from baseDimension to extendedDimension
+      const baseSize = suitableProduct.length; // Square product
+      const spacersNeeded = Math.max(0, Math.ceil((extendedDimension - baseSize) / 100));
       
-      console.log('Spacers calculated:', { lengthSpacersNeeded, widthSpacersNeeded });
+      // Determine which dimension needs spacers
+      const lengthSpacersNeeded = length === extendedDimension ? spacersNeeded : 0;
+      const widthSpacersNeeded = width === extendedDimension ? spacersNeeded : 0;
+      
+      console.log('Spacers calculated:', { 
+        baseDimension, 
+        extendedDimension, 
+        baseSize, 
+        spacersNeeded, 
+        lengthSpacersNeeded, 
+        widthSpacersNeeded 
+      });
       
       // Ensure quantity is set
       if (quantity === 0) {
