@@ -211,7 +211,7 @@ export function Cart() {
 
   const removeItemMutation = useMutation({
     mutationFn: async (id: string) => {
-      return apiRequest(`/api/cart/items/${id}`, 'DELETE');
+      return apiRequest(`/api/cart/${id}`, 'DELETE');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
@@ -232,7 +232,7 @@ export function Cart() {
 
   const clearCartMutation = useMutation({
     mutationFn: async () => {
-      return apiRequest('/api/cart/clear', 'POST');
+      return apiRequest('/api/cart', 'DELETE');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
