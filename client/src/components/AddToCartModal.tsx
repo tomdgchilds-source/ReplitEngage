@@ -1129,7 +1129,15 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                           Loading standard sizes...
                         </div>
                       ) : allFlexiShieldProducts.length > 0 ? (
-                        allFlexiShieldProducts.map((variant: any) => (
+                        allFlexiShieldProducts.sort((a: any, b: any) => {
+                          // Sort FlexiShield variants by dimensions
+                          const extractDimension = (variant: any) => {
+                            const name = variant.variant || variant.name || '';
+                            const match = name.match(/(\d+)x(\d+)/);
+                            return match ? parseInt(match[1]) : 0;
+                          };
+                          return extractDimension(a) - extractDimension(b);
+                        }).map((variant: any) => (
                           <button
                             key={`standard-${variant.id || variant.itemId}`}
                             onClick={() => {
@@ -1373,11 +1381,24 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
               {isBollard && (
                 <div className="space-y-3">
                   <Label>Select Height and Color</Label>
-                  {processedVariants.map((heightGroup: any) => (
+                  {processedVariants.sort((a: any, b: any) => {
+                    // Sort height groups by dimension
+                    const extractHeight = (group: any) => {
+                      const name = group.label || group.id || '';
+                      const match = name.match(/(\d+)mm/);
+                      return match ? parseInt(match[1]) : 0;
+                    };
+                    return extractHeight(a) - extractHeight(b);
+                  }).map((heightGroup: any) => (
                     <div key={heightGroup.id} className="space-y-2">
                       <div className="font-medium text-sm text-yellow-800">{heightGroup.label}</div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {heightGroup.variants.map((variant: any) => (
+                        {heightGroup.variants.sort((a: any, b: any) => {
+                          // Sort variants within each height group by color
+                          const nameA = a.variant || a.name || '';
+                          const nameB = b.variant || b.name || '';
+                          return nameA.localeCompare(nameB);
+                        }).map((variant: any) => (
                           <button
                             key={variant.id}
                             onClick={() => {
@@ -1404,7 +1425,18 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                 <div className="space-y-3">
                   <Label>Select Length (Common racking lengths shown first)</Label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {processedVariants.map((lengthGroup: any) => (
+                    {processedVariants.sort((a: any, b: any) => {
+                      // Sort by length dimension, keeping common lengths first
+                      if (a.isCommon && !b.isCommon) return -1;
+                      if (!a.isCommon && b.isCommon) return 1;
+                      
+                      const extractLength = (group: any) => {
+                        const name = group.label || group.id || '';
+                        const match = name.match(/(\d+)mm/);
+                        return match ? parseInt(match[1]) : 0;
+                      };
+                      return extractLength(a) - extractLength(b);
+                    }).map((lengthGroup: any) => (
                       <button
                         key={lengthGroup.id}
                         onClick={() => {
@@ -1457,6 +1489,47 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                     <SelectContent>
                       {availableVariants
                         .filter((variant: any) => variant && (variant.id || variant.itemId)) // Filter out invalid variants
+                        .sort((a: any, b: any) => {
+                          // Enhanced sorting logic matching the Products page
+                          const extractDimension = (variant: any): number => {
+                            const name = variant.name || variant.variant || '';
+                            
+                            // Extract numeric dimensions from variant name or specific properties
+                            // Check direct properties first
+                            if (variant.length) return parseInt(variant.length);
+                            if (variant.width) return parseInt(variant.width);
+                            if (variant.height) return parseInt(variant.height);
+                            
+                            // Extract from name patterns
+                            const dimensionMatches = [
+                              name.match(/\u2013\s*(\d{3,4})\s*mm/), // "– 1500 mm" pattern
+                              name.match(/(\d{3,4})\s*x\s*(\d{3,4})/), // "900 x 900" pattern
+                              name.match(/(\d{2,3})\s*OD/), // "190 OD" pattern
+                              name.match(/(\d{3,4})\s*mm/) // "1500mm" pattern
+                            ];
+                            
+                            for (const match of dimensionMatches) {
+                              if (match) return parseInt(match[1]);
+                            }
+                            
+                            return 9999; // Unknown dimensions go to end
+                          };
+                          
+                          const dimA = extractDimension(a);
+                          const dimB = extractDimension(b);
+                          
+                          if (dimA !== dimB) return dimA - dimB;
+                          
+                          // If dimensions are equal, sort by price
+                          const priceA = parseFloat(String(a.price || a.Price_AED || '0'));
+                          const priceB = parseFloat(String(b.price || b.Price_AED || '0'));
+                          if (priceA !== priceB) return priceA - priceB;
+                          
+                          // Finally, sort by name
+                          const nameA = a.variant || a.name || '';
+                          const nameB = b.variant || b.name || '';
+                          return nameA.localeCompare(nameB);
+                        })
                         .map((variant: any, index: number) => (
                           <SelectItem 
                             key={variant.id || variant.itemId || `variant-${index}`} 
