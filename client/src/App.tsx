@@ -29,6 +29,7 @@ import TermsOfService from "@/pages/TermsOfService";
 import IndustryCaseStudies from "@/pages/IndustryCaseStudies";
 import { SolutionFinder } from "@/pages/SolutionFinder";
 import StartNewProject from "@/pages/StartNewProject";
+import SiteSurvey from "@/pages/SiteSurvey";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -55,6 +56,7 @@ function Router() {
           <Route path="/calculations-history" component={CalculationsHistory} />
           <Route path="/solution-finder" component={SolutionFinder} />
           <Route path="/start-new-project" component={StartNewProject} />
+          <Route path="/site-survey" component={SiteSurvey} />
           <Route path="/case-studies" component={CaseStudies} />
           <Route path="/resources" component={Resources} />
           <Route path="/faqs" component={FAQs} />

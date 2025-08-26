@@ -1,0 +1,617 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
+import { ClipboardCheck, MapPin, Camera, AlertTriangle, FileText, Plus, Edit, Trash2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+
+// Application areas from the impact calculator
+const APPLICATION_AREAS = [
+  'WorkStation(s)',
+  'Pedestrian Walkways', 
+  'Crossing Points / Entry & Exits',
+  'Racking',
+  'Shutter Doors',
+  'Cold Store Walls',
+  'Fire Hose Cabinets',
+  'Columns (Structural / Mezzanine)',
+  'Overhead Pipework / Cables',
+  'Loading Docks',
+  'Processing Machines',
+  'Special Items'
+];
+
+const RISK_LEVELS = [
+  { value: 'low', label: 'Low Risk', color: 'bg-green-100 text-green-800' },
+  { value: 'medium', label: 'Medium Risk', color: 'bg-yellow-100 text-yellow-800' },
+  { value: 'high', label: 'High Risk', color: 'bg-orange-100 text-orange-800' },
+  { value: 'critical', label: 'Critical Risk', color: 'bg-red-100 text-red-800' },
+];
+
+const CONDITION_OPTIONS = [
+  { value: 'good', label: 'Good - No issues identified' },
+  { value: 'damaged', label: 'Damaged - Requires repair/replacement' },
+  { value: 'critical', label: 'Critical - Immediate action required' },
+  { value: 'unprotected', label: 'Unprotected - No safety barriers present' }
+];
+
+export default function SiteSurvey() {
+  const [selectedSurvey, setSelectedSurvey] = useState<any>(null);
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [showAreaDialog, setShowAreaDialog] = useState(false);
+  const [newSurvey, setNewSurvey] = useState({
+    title: '',
+    facilityName: '',
+    facilityLocation: '',
+    description: ''
+  });
+  const [newArea, setNewArea] = useState({
+    zoneName: '',
+    areaName: '',
+    areaType: '',
+    customApplicationArea: '',
+    issueDescription: '',
+    currentCondition: '',
+    riskLevel: '',
+    vehicleWeight: '',
+    vehicleSpeed: ''
+  });
+
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch user's site surveys
+  const { data: surveys, isLoading } = useQuery({
+    queryKey: ['/api/site-surveys'],
+  });
+
+  // Fetch areas for selected survey
+  const { data: surveyAreas } = useQuery({
+    queryKey: ['/api/site-surveys', selectedSurvey?.id, 'areas'],
+    enabled: !!selectedSurvey
+  });
+
+  // Create survey mutation
+  const createSurveyMutation = useMutation({
+    mutationFn: async (surveyData: any) => {
+      return await apiRequest('/api/site-surveys', {
+        method: 'POST',
+        body: JSON.stringify(surveyData)
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/site-surveys'] });
+      setShowCreateDialog(false);
+      setNewSurvey({ title: '', facilityName: '', facilityLocation: '', description: '' });
+      toast({
+        title: 'Survey Created',
+        description: 'Your site survey has been created successfully.'
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to create site survey.',
+        variant: 'destructive'
+      });
+    }
+  });
+
+  // Create area mutation
+  const createAreaMutation = useMutation({
+    mutationFn: async (areaData: any) => {
+      return await apiRequest(`/api/site-surveys/${selectedSurvey.id}/areas`, {
+        method: 'POST',
+        body: JSON.stringify(areaData)
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/site-surveys', selectedSurvey?.id, 'areas'] });
+      setShowAreaDialog(false);
+      setNewArea({
+        zoneName: '',
+        areaName: '',
+        areaType: '',
+        customApplicationArea: '',
+        issueDescription: '',
+        currentCondition: '',
+        riskLevel: '',
+        vehicleWeight: '',
+        vehicleSpeed: ''
+      });
+      toast({
+        title: 'Area Added',
+        description: 'Area of concern has been added to the survey.'
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to add area of concern.',
+        variant: 'destructive'
+      });
+    }
+  });
+
+  // Calculate impact mutation
+  const calculateImpactMutation = useMutation({
+    mutationFn: async ({ areaId, vehicleWeight, vehicleSpeed }: any) => {
+      return await apiRequest(`/api/site-survey-areas/${areaId}/calculate-impact`, {
+        method: 'POST',
+        body: JSON.stringify({ vehicleWeight, vehicleSpeed })
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/site-surveys', selectedSurvey?.id, 'areas'] });
+      toast({
+        title: 'Impact Calculated',
+        description: 'Product recommendations have been generated based on impact calculations.'
+      });
+    }
+  });
+
+  const handleCreateSurvey = () => {
+    createSurveyMutation.mutate(newSurvey);
+  };
+
+  const handleCreateArea = () => {
+    const areaData = {
+      ...newArea,
+      vehicleWeight: newArea.vehicleWeight ? parseFloat(newArea.vehicleWeight) : null,
+      vehicleSpeed: newArea.vehicleSpeed ? parseFloat(newArea.vehicleSpeed) : null
+    };
+    createAreaMutation.mutate(areaData);
+  };
+
+  const getRiskBadgeClass = (riskLevel: string) => {
+    const risk = RISK_LEVELS.find(r => r.value === riskLevel);
+    return risk?.color || 'bg-gray-100 text-gray-800';
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-600 mx-auto"></div>
+          <p className="mt-2 text-sm text-muted-foreground">Loading site surveys...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto p-6 space-y-6">
+      {/* Header */}
+      <div className="flex justify-between items-center">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Site Survey</h1>
+          <p className="text-gray-600 mt-2">
+            Conduct facility walkthroughs and identify areas requiring safety protection
+          </p>
+        </div>
+        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+          <DialogTrigger asChild>
+            <Button className="bg-yellow-600 hover:bg-yellow-700 text-white" data-testid="button-new-survey">
+              <Plus className="h-4 w-4 mr-2" />
+              New Survey
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Create New Site Survey</DialogTitle>
+              <DialogDescription>
+                Start a new facility assessment to identify safety concerns
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="title">Survey Title</Label>
+                <Input
+                  id="title"
+                  value={newSurvey.title}
+                  onChange={(e) => setNewSurvey({ ...newSurvey, title: e.target.value })}
+                  placeholder="e.g., Monthly Safety Assessment"
+                  data-testid="input-survey-title"
+                />
+              </div>
+              <div>
+                <Label htmlFor="facilityName">Facility Name</Label>
+                <Input
+                  id="facilityName"
+                  value={newSurvey.facilityName}
+                  onChange={(e) => setNewSurvey({ ...newSurvey, facilityName: e.target.value })}
+                  placeholder="e.g., Main Warehouse"
+                  data-testid="input-facility-name"
+                />
+              </div>
+              <div>
+                <Label htmlFor="facilityLocation">Location</Label>
+                <Input
+                  id="facilityLocation"
+                  value={newSurvey.facilityLocation}
+                  onChange={(e) => setNewSurvey({ ...newSurvey, facilityLocation: e.target.value })}
+                  placeholder="e.g., Dubai, UAE"
+                  data-testid="input-facility-location"
+                />
+              </div>
+              <div>
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  value={newSurvey.description}
+                  onChange={(e) => setNewSurvey({ ...newSurvey, description: e.target.value })}
+                  placeholder="Brief description of this survey..."
+                  rows={3}
+                  data-testid="textarea-survey-description"
+                />
+              </div>
+              <div className="flex justify-end space-x-2">
+                <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
+                  Cancel
+                </Button>
+                <Button 
+                  onClick={handleCreateSurvey}
+                  disabled={createSurveyMutation.isPending}
+                  data-testid="button-create-survey"
+                >
+                  {createSurveyMutation.isPending ? 'Creating...' : 'Create Survey'}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {/* Surveys List */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {surveys?.map((survey: any) => (
+          <Card key={survey.id} className="cursor-pointer hover:shadow-lg transition-shadow" data-testid={`card-survey-${survey.id}`}>
+            <CardHeader>
+              <div className="flex justify-between items-start">
+                <div className="flex-1">
+                  <CardTitle className="text-lg">{survey.title}</CardTitle>
+                  <CardDescription>{survey.facilityName}</CardDescription>
+                </div>
+                <Badge variant={survey.status === 'completed' ? 'default' : 'secondary'}>
+                  {survey.status}
+                </Badge>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                <div className="flex items-center text-sm text-muted-foreground">
+                  <MapPin className="h-4 w-4 mr-1" />
+                  {survey.facilityLocation}
+                </div>
+                <div className="flex items-center text-sm text-muted-foreground">
+                  <ClipboardCheck className="h-4 w-4 mr-1" />
+                  {survey.totalAreasReviewed || 0} areas reviewed
+                </div>
+                {survey.overallRiskLevel && (
+                  <Badge className={getRiskBadgeClass(survey.overallRiskLevel)}>
+                    {survey.overallRiskLevel.charAt(0).toUpperCase() + survey.overallRiskLevel.slice(1)} Risk
+                  </Badge>
+                )}
+              </div>
+              <div className="mt-4 flex space-x-2">
+                <Button 
+                  size="sm" 
+                  onClick={() => setSelectedSurvey(survey)}
+                  data-testid={`button-view-survey-${survey.id}`}
+                >
+                  <Edit className="h-4 w-4 mr-1" />
+                  View Details
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+
+        {(!surveys || surveys.length === 0) && (
+          <Card className="col-span-full">
+            <CardContent className="text-center py-8">
+              <ClipboardCheck className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 mb-2">No site surveys yet</h3>
+              <p className="text-gray-600 mb-4">
+                Create your first site survey to start identifying safety concerns in your facility.
+              </p>
+              <Button onClick={() => setShowCreateDialog(true)} data-testid="button-create-first-survey">
+                <Plus className="h-4 w-4 mr-2" />
+                Create Your First Survey
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+
+      {/* Survey Details Modal */}
+      <Dialog open={!!selectedSurvey} onOpenChange={() => setSelectedSurvey(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{selectedSurvey?.title}</DialogTitle>
+            <DialogDescription>
+              {selectedSurvey?.facilityName} - {selectedSurvey?.facilityLocation}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-6">
+            {/* Survey Info */}
+            <div className="flex justify-between items-center">
+              <div>
+                <Badge className={getRiskBadgeClass(selectedSurvey?.overallRiskLevel || 'low')}>
+                  {selectedSurvey?.overallRiskLevel || 'No Risk Assessment'}
+                </Badge>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {selectedSurvey?.totalAreasReviewed || 0} areas reviewed
+                </p>
+              </div>
+              <Dialog open={showAreaDialog} onOpenChange={setShowAreaDialog}>
+                <DialogTrigger asChild>
+                  <Button size="sm" data-testid="button-add-area">
+                    <Plus className="h-4 w-4 mr-1" />
+                    Add Area of Concern
+                  </Button>
+                </DialogTrigger>
+              </Dialog>
+            </div>
+
+            {/* Areas of Concern */}
+            <div>
+              <h3 className="text-lg font-semibold mb-4">Areas of Concern</h3>
+              <div className="space-y-4">
+                {surveyAreas?.map((area: any) => (
+                  <Card key={area.id} data-testid={`card-area-${area.id}`}>
+                    <CardContent className="pt-6">
+                      <div className="flex justify-between items-start mb-4">
+                        <div>
+                          <h4 className="font-medium">{area.areaName}</h4>
+                          <p className="text-sm text-muted-foreground">
+                            Zone: {area.zoneName} | Type: {area.areaType}
+                          </p>
+                        </div>
+                        <div className="flex space-x-2">
+                          <Badge className={getRiskBadgeClass(area.riskLevel)}>
+                            {area.riskLevel}
+                          </Badge>
+                          <Badge variant="outline">
+                            {area.currentCondition}
+                          </Badge>
+                        </div>
+                      </div>
+
+                      <p className="text-sm text-gray-700 mb-4">
+                        {area.issueDescription}
+                      </p>
+
+                      {area.calculatedJoules && (
+                        <div className="bg-blue-50 p-3 rounded-lg mb-4">
+                          <div className="flex items-center mb-2">
+                            <AlertTriangle className="h-4 w-4 text-blue-600 mr-2" />
+                            <span className="font-medium text-blue-900">Impact Analysis</span>
+                          </div>
+                          <div className="text-sm text-blue-800">
+                            <p>Vehicle: {area.vehicleWeight}kg at {area.vehicleSpeed}km/h</p>
+                            <p>Calculated Energy: {Math.round(area.calculatedJoules)} Joules</p>
+                          </div>
+                        </div>
+                      )}
+
+                      {area.recommendedProducts && area.recommendedProducts.length > 0 && (
+                        <div className="bg-green-50 p-3 rounded-lg">
+                          <div className="flex items-center mb-2">
+                            <ClipboardCheck className="h-4 w-4 text-green-600 mr-2" />
+                            <span className="font-medium text-green-900">Recommended Solutions</span>
+                          </div>
+                          <div className="space-y-2">
+                            {area.recommendedProducts.slice(0, 3).map((product: any, idx: number) => (
+                              <div key={idx} className="text-sm text-green-800 flex justify-between">
+                                <span>{product.name}</span>
+                                <span className="font-medium">
+                                  {product.impactRating ? `${product.impactRating}J` : ''}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {(!area.calculatedJoules && (area.vehicleWeight || area.vehicleSpeed)) && (
+                        <Button
+                          size="sm"
+                          onClick={() => calculateImpactMutation.mutate({
+                            areaId: area.id,
+                            vehicleWeight: area.vehicleWeight,
+                            vehicleSpeed: area.vehicleSpeed
+                          })}
+                          disabled={calculateImpactMutation.isPending}
+                          data-testid={`button-calculate-impact-${area.id}`}
+                        >
+                          {calculateImpactMutation.isPending ? 'Calculating...' : 'Calculate Impact & Get Recommendations'}
+                        </Button>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+
+                {(!surveyAreas || surveyAreas.length === 0) && (
+                  <Card>
+                    <CardContent className="text-center py-8">
+                      <Camera className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                      <p className="text-gray-600">
+                        No areas of concern added yet. Start by adding your first area.
+                      </p>
+                    </CardContent>
+                  </Card>
+                )}
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Add Area Dialog */}
+      <Dialog open={showAreaDialog} onOpenChange={setShowAreaDialog}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Add Area of Concern</DialogTitle>
+            <DialogDescription>
+              Document a specific area that requires safety assessment or protection
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="zoneName">Zone Name</Label>
+                <Input
+                  id="zoneName"
+                  value={newArea.zoneName}
+                  onChange={(e) => setNewArea({ ...newArea, zoneName: e.target.value })}
+                  placeholder="e.g., Loading Dock A"
+                  data-testid="input-zone-name"
+                />
+              </div>
+              <div>
+                <Label htmlFor="areaName">Specific Area Name</Label>
+                <Input
+                  id="areaName"
+                  value={newArea.areaName}
+                  onChange={(e) => setNewArea({ ...newArea, areaName: e.target.value })}
+                  placeholder="e.g., East Column Section"
+                  data-testid="input-area-name"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="areaType">Application Area Type</Label>
+              <Select value={newArea.areaType} onValueChange={(value) => setNewArea({ ...newArea, areaType: value })}>
+                <SelectTrigger data-testid="select-area-type">
+                  <SelectValue placeholder="Select application area type" />
+                </SelectTrigger>
+                <SelectContent>
+                  {APPLICATION_AREAS.map((area) => (
+                    <SelectItem key={area} value={area}>{area}</SelectItem>
+                  ))}
+                  <SelectItem value="Other">Other (Custom)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {newArea.areaType === 'Other' && (
+              <div>
+                <Label htmlFor="customApplicationArea">Custom Application Area</Label>
+                <Input
+                  id="customApplicationArea"
+                  value={newArea.customApplicationArea}
+                  onChange={(e) => setNewArea({ ...newArea, customApplicationArea: e.target.value })}
+                  placeholder="Describe the custom application area"
+                  data-testid="input-custom-area"
+                />
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="currentCondition">Current Condition</Label>
+                <Select value={newArea.currentCondition} onValueChange={(value) => setNewArea({ ...newArea, currentCondition: value })}>
+                  <SelectTrigger data-testid="select-condition">
+                    <SelectValue placeholder="Select condition" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CONDITION_OPTIONS.map((condition) => (
+                      <SelectItem key={condition.value} value={condition.value}>
+                        {condition.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="riskLevel">Risk Level</Label>
+                <Select value={newArea.riskLevel} onValueChange={(value) => setNewArea({ ...newArea, riskLevel: value })}>
+                  <SelectTrigger data-testid="select-risk-level">
+                    <SelectValue placeholder="Select risk level" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {RISK_LEVELS.map((risk) => (
+                      <SelectItem key={risk.value} value={risk.value}>
+                        {risk.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div>
+              <Label htmlFor="issueDescription">Issue Description</Label>
+              <Textarea
+                id="issueDescription"
+                value={newArea.issueDescription}
+                onChange={(e) => setNewArea({ ...newArea, issueDescription: e.target.value })}
+                placeholder="Describe the safety concern or issue in detail..."
+                rows={3}
+                data-testid="textarea-issue-description"
+              />
+            </div>
+
+            <div className="bg-blue-50 p-4 rounded-lg space-y-4">
+              <div className="flex items-center">
+                <AlertTriangle className="h-5 w-5 text-blue-600 mr-2" />
+                <Label className="font-medium text-blue-900">Impact Calculation (Optional)</Label>
+              </div>
+              <p className="text-sm text-blue-800">
+                Add vehicle information to calculate impact energy and get product recommendations
+              </p>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="vehicleWeight">Vehicle Weight (kg)</Label>
+                  <Input
+                    id="vehicleWeight"
+                    type="number"
+                    value={newArea.vehicleWeight}
+                    onChange={(e) => setNewArea({ ...newArea, vehicleWeight: e.target.value })}
+                    placeholder="e.g., 4000"
+                    data-testid="input-vehicle-weight"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="vehicleSpeed">Vehicle Speed (km/h)</Label>
+                  <Input
+                    id="vehicleSpeed"
+                    type="number"
+                    value={newArea.vehicleSpeed}
+                    onChange={(e) => setNewArea({ ...newArea, vehicleSpeed: e.target.value })}
+                    placeholder="e.g., 8"
+                    data-testid="input-vehicle-speed"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end space-x-2">
+              <Button variant="outline" onClick={() => setShowAreaDialog(false)}>
+                Cancel
+              </Button>
+              <Button 
+                onClick={handleCreateArea}
+                disabled={createAreaMutation.isPending}
+                data-testid="button-create-area"
+              >
+                {createAreaMutation.isPending ? 'Adding...' : 'Add Area'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

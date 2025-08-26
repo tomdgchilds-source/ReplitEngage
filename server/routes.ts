@@ -28,6 +28,8 @@ import {
   insertForumTopicSchema,
   insertMarketTrendSchema,
   insertContractSchema,
+  insertSiteSurveySchema,
+  insertSiteSurveyAreaSchema,
 } from "@shared/schema";
 import {
   ObjectStorageService,
@@ -3367,6 +3369,181 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error seeding demo data:', error);
       res.status(500).json({ message: 'Failed to seed demo data' });
+    }
+  });
+
+  // =============================================
+  // SITE SURVEY ROUTES
+  // =============================================
+
+  // Get user's site surveys
+  app.get('/api/site-surveys', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const surveys = await storage.getUserSiteSurveys(userId);
+      res.json(surveys);
+    } catch (error) {
+      console.error('Error fetching site surveys:', error);
+      res.status(500).json({ message: 'Failed to fetch site surveys' });
+    }
+  });
+
+  // Get specific site survey
+  app.get('/api/site-surveys/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const survey = await storage.getSiteSurvey(req.params.id);
+      if (!survey) {
+        return res.status(404).json({ message: 'Site survey not found' });
+      }
+      res.json(survey);
+    } catch (error) {
+      console.error('Error fetching site survey:', error);
+      res.status(500).json({ message: 'Failed to fetch site survey' });
+    }
+  });
+
+  // Create new site survey
+  app.post('/api/site-surveys', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const validatedData = insertSiteSurveySchema.parse({
+        ...req.body,
+        userId,
+      });
+
+      const survey = await storage.createSiteSurvey(validatedData);
+      res.status(201).json(survey);
+    } catch (error) {
+      console.error('Error creating site survey:', error);
+      res.status(500).json({ message: 'Failed to create site survey' });
+    }
+  });
+
+  // Update site survey
+  app.put('/api/site-surveys/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const validatedData = insertSiteSurveySchema.partial().parse(req.body);
+      const updatedSurvey = await storage.updateSiteSurvey(req.params.id, validatedData);
+      res.json(updatedSurvey);
+    } catch (error) {
+      console.error('Error updating site survey:', error);
+      res.status(500).json({ message: 'Failed to update site survey' });
+    }
+  });
+
+  // Complete site survey (generate solutions and reports)
+  app.post('/api/site-surveys/:id/complete', isAuthenticated, async (req: any, res) => {
+    try {
+      const completedSurvey = await storage.completeSiteSurvey(req.params.id);
+      res.json(completedSurvey);
+    } catch (error) {
+      console.error('Error completing site survey:', error);
+      res.status(500).json({ message: 'Failed to complete site survey' });
+    }
+  });
+
+  // Delete site survey
+  app.delete('/api/site-surveys/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      await storage.deleteSiteSurvey(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting site survey:', error);
+      res.status(500).json({ message: 'Failed to delete site survey' });
+    }
+  });
+
+  // Get site survey areas/zones
+  app.get('/api/site-surveys/:id/areas', isAuthenticated, async (req: any, res) => {
+    try {
+      const areas = await storage.getSiteSurveyAreas(req.params.id);
+      res.json(areas);
+    } catch (error) {
+      console.error('Error fetching site survey areas:', error);
+      res.status(500).json({ message: 'Failed to fetch site survey areas' });
+    }
+  });
+
+  // Create new area of concern in site survey
+  app.post('/api/site-surveys/:id/areas', isAuthenticated, async (req: any, res) => {
+    try {
+      const validatedData = insertSiteSurveyAreaSchema.parse({
+        ...req.body,
+        siteSurveyId: req.params.id,
+      });
+
+      const area = await storage.createSiteSurveyArea(validatedData);
+      res.status(201).json(area);
+    } catch (error) {
+      console.error('Error creating site survey area:', error);
+      res.status(500).json({ message: 'Failed to create site survey area' });
+    }
+  });
+
+  // Update site survey area
+  app.put('/api/site-survey-areas/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const validatedData = insertSiteSurveyAreaSchema.partial().parse(req.body);
+      const updatedArea = await storage.updateSiteSurveyArea(req.params.id, validatedData);
+      res.json(updatedArea);
+    } catch (error) {
+      console.error('Error updating site survey area:', error);
+      res.status(500).json({ message: 'Failed to update site survey area' });
+    }
+  });
+
+  // Delete site survey area
+  app.delete('/api/site-survey-areas/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      await storage.deleteSiteSurveyArea(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting site survey area:', error);
+      res.status(500).json({ message: 'Failed to delete site survey area' });
+    }
+  });
+
+  // Calculate impact for specific area/zone
+  app.post('/api/site-survey-areas/:id/calculate-impact', isAuthenticated, async (req: any, res) => {
+    try {
+      const { vehicleWeight, vehicleSpeed } = req.body;
+      
+      if (!vehicleWeight || !vehicleSpeed) {
+        return res.status(400).json({ message: 'Vehicle weight and speed are required' });
+      }
+
+      // PAS 13 calculation: KE = 0.5 × m × v²
+      const calculatedJoules = 0.5 * vehicleWeight * Math.pow(vehicleSpeed, 2);
+
+      // Get product recommendations based on Joule rating
+      const products = await storage.getProducts();
+      const suitableProducts = products
+        .filter(p => p.impactRating && p.impactRating >= calculatedJoules * 1.2) // 20% safety margin
+        .sort((a, b) => a.impactRating - b.impactRating)
+        .slice(0, 5); // Top 5 recommendations
+
+      // Update area with calculations and recommendations
+      const updatedArea = await storage.updateSiteSurveyArea(req.params.id, {
+        vehicleWeight,
+        vehicleSpeed,
+        calculatedJoules,
+        recommendedProducts: suitableProducts.map(p => ({
+          id: p.id,
+          name: p.name,
+          impactRating: p.impactRating,
+          price: p.price,
+          category: p.category
+        }))
+      });
+
+      res.json({
+        calculatedJoules,
+        recommendedProducts: suitableProducts,
+        area: updatedArea
+      });
+    } catch (error) {
+      console.error('Error calculating impact:', error);
+      res.status(500).json({ message: 'Failed to calculate impact' });
     }
   });
 

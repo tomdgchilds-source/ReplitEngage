@@ -319,6 +319,7 @@ export const siteSurveys = pgTable("site_surveys", {
 export const siteSurveyAreas = pgTable("site_survey_areas", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   siteSurveyId: varchar("site_survey_id").notNull().references(() => siteSurveys.id),
+  zoneName: varchar("zone_name").notNull(), // Zone/area grouping (e.g., "Staging Area", "Loading Dock")
   areaType: varchar("area_type").notNull(), // From applicationAreaData
   areaName: varchar("area_name").notNull(), // Custom name for this specific area
   description: text("description"),
@@ -334,6 +335,10 @@ export const siteSurveyAreas = pgTable("site_survey_areas", {
   coordinates: jsonb("coordinates"), // {lat, lng} if GPS available
   // Photos and documentation
   photosUrls: jsonb("photos_urls"), // Array of photo URLs
+  // Impact calculation data for the zone
+  vehicleWeight: real("vehicle_weight"),
+  vehicleSpeed: real("vehicle_speed"),
+  calculatedJoules: real("calculated_joules"),
   // Solution matching results
   recommendedProducts: jsonb("recommended_products"), // Specific products for this area
   justification: text("justification"), // Why these products were recommended
@@ -990,8 +995,3 @@ export type InsertMarketTrend = z.infer<typeof insertMarketTrendSchema>;
 export type Contract = typeof contracts.$inferSelect;
 export type InsertContract = z.infer<typeof insertContractSchema>;
 
-// Site Survey types
-export type SiteSurvey = typeof siteSurveys.$inferSelect;
-export type InsertSiteSurvey = z.infer<typeof insertSiteSurveySchema>;
-export type SiteSurveyArea = typeof siteSurveyAreas.$inferSelect;
-export type InsertSiteSurveyArea = z.infer<typeof insertSiteSurveyAreaSchema>;

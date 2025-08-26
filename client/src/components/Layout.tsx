@@ -26,7 +26,8 @@ import {
   FileCheck,
   Compass,
   Building,
-  Factory
+  Factory,
+  ClipboardCheck
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { CurrencySelector } from "@/components/CurrencySelector";
@@ -59,6 +60,7 @@ export function Layout({ children }: LayoutProps) {
     { name: "Start New Project", href: "/start-new-project", icon: Target },
     { name: "Calculator", href: "/calculator", icon: Calculator },
     { name: "Solution Finder", href: "/solution-finder", icon: Lightbulb },
+    { name: "Site Survey", href: "/site-survey", icon: ClipboardCheck },
     { name: "Products", href: "/products", icon: Package },
     { name: "Case Studies", href: "/case-studies", icon: FileText },
     { name: "Resources", href: "/resources", icon: Download },
