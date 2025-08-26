@@ -99,7 +99,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     product.name.toLowerCase().includes("column protector");
   
   const isFlexiShieldColumnGuard = product.name.toLowerCase().includes("flexishield column guard");
-  
+  const isIFlexRailColumnGuard = product.name.toLowerCase().includes("iflex rail column guard");
   
   const isBollard = product.category === "bollards";
   const isRackEndBarrier = product.name.toLowerCase().includes("rack end barrier");
@@ -187,6 +187,17 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         step: 1,
         minQuantity: 1,
         maxQuantity: undefined, // No limit for FlexiShield Column Guards
+        unit: "units", 
+        quantityLabel: "Quantity (Units)"
+      };
+    }
+    
+    if (isIFlexRailColumnGuard) {
+      return {
+        isLinearMeter: false,
+        step: 1,
+        minQuantity: 1,
+        maxQuantity: undefined, // No limit for iFlex Rail Column Guards
         unit: "units", 
         quantityLabel: "Quantity (Units)"
       };
@@ -684,7 +695,17 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     }
     
     setQuantity(newQuantity);
-    calculatePriceMutation.mutate(newQuantity);
+    
+    // For iFlex Rail Column Guard, update pricing directly
+    if (isIFlexRailColumnGuard) {
+      setPricingData({
+        unitPrice: product.price,
+        totalPrice: product.price * newQuantity,
+        tier: "Standard"
+      });
+    } else {
+      calculatePriceMutation.mutate(newQuantity);
+    }
   };
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -693,8 +714,17 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       // Reset to minimum quantity when opening
       const initialQuantity = minQuantity;
       setQuantity(initialQuantity);
+      
+      // For iFlex Rail Column Guard, set fixed pricing
+      if (isIFlexRailColumnGuard) {
+        setPricingData({
+          unitPrice: product.price,
+          totalPrice: product.price * initialQuantity,
+          tier: "Standard"
+        });
+      }
       // Only calculate price if not FlexiShield (FlexiShield has custom logic)
-      if (!isFlexiShieldColumnGuard) {
+      else if (!isFlexiShieldColumnGuard) {
         calculatePriceMutation.mutate(initialQuantity);
       }
     }
