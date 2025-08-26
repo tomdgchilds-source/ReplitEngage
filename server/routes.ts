@@ -3492,38 +3492,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Calculate impact for site survey area and recommend products
+  // Calculate impact for site survey area and recommend products (uses PAS 13 methodology)
   app.post('/api/site-survey-areas/:id/calculate-impact', isAuthenticated, async (req: any, res) => {
     try {
-      const { vehicleWeight, vehicleSpeed } = req.body;
+      const { vehicleWeight, vehicleSpeed, impactAngle = 90 } = req.body;
       const areaId = req.params.id;
       
-      // Calculate kinetic energy: KE = 0.5 × m × v²
+      if (!vehicleWeight || !vehicleSpeed) {
+        return res.status(400).json({ message: 'Vehicle weight, speed, and impact angle are required' });
+      }
+
+      // PAS 13 calculation: KE = 0.5 × m × (v × sin θ)²
       const massKg = parseFloat(vehicleWeight);
-      const velocityMs = parseFloat(vehicleSpeed) / 3.6; // Convert km/h to m/s
-      const kineticEnergy = 0.5 * massKg * Math.pow(velocityMs, 2);
+      const speedKmh = parseFloat(vehicleSpeed);
+      const angleRadians = (parseFloat(impactAngle) * Math.PI) / 180;
+      const velocityMs = speedKmh / 3.6; // Convert km/h to m/s
+      const velocityComponent = velocityMs * Math.sin(angleRadians);
+      const kineticEnergy = 0.5 * massKg * Math.pow(velocityComponent, 2);
       
-      // Get products with higher impact ratings
-      const allProducts = await storage.getAllProducts();
+      // Get products with higher impact ratings (20% safety margin)
+      const allProducts = await storage.getProducts();
       const recommendedProducts = allProducts
         .filter(product => {
           const rating = product.impactRating || 0;
-          return rating > kineticEnergy * 1.2; // 20% safety margin
+          return rating >= kineticEnergy * 1.2; // 20% safety margin
         })
         .sort((a, b) => (a.impactRating || 0) - (b.impactRating || 0))
-        .slice(0, 5)
+        .slice(0, 6)
         .map(product => ({
           productId: product.id,
           productName: product.name,
           impactRating: product.impactRating,
           imageUrl: product.imageUrl,
-          reason: `Rated for ${product.impactRating}J (${Math.round((product.impactRating! - kineticEnergy) / kineticEnergy * 100)}% safety margin)`
+          price: product.price,
+          category: product.category,
+          reason: `Rated for ${product.impactRating}J (${Math.round(((product.impactRating! - kineticEnergy) / kineticEnergy) * 100)}% safety margin)`
         }));
       
       // Update the area with calculation results
       const updatedArea = await storage.updateSiteSurveyArea(areaId, {
         vehicleWeight: massKg,
-        vehicleSpeed: parseFloat(vehicleSpeed),
+        vehicleSpeed: speedKmh,
+        impactAngle: parseFloat(impactAngle),
         calculatedJoules: kineticEnergy,
         recommendedProducts
       });
@@ -3531,7 +3541,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ 
         area: updatedArea,
         kineticEnergy: Math.round(kineticEnergy),
-        recommendedProducts
+        recommendedProducts,
+        calculation: {
+          mass: massKg,
+          speed: speedKmh,
+          angle: impactAngle,
+          velocityComponent: velocityComponent.toFixed(2)
+        }
       });
     } catch (error) {
       console.error('Error calculating impact:', error);
@@ -3550,49 +3566,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Calculate impact for specific area/zone
-  app.post('/api/site-survey-areas/:id/calculate-impact', isAuthenticated, async (req: any, res) => {
-    try {
-      const { vehicleWeight, vehicleSpeed } = req.body;
-      
-      if (!vehicleWeight || !vehicleSpeed) {
-        return res.status(400).json({ message: 'Vehicle weight and speed are required' });
-      }
-
-      // PAS 13 calculation: KE = 0.5 × m × v²
-      const calculatedJoules = 0.5 * vehicleWeight * Math.pow(vehicleSpeed, 2);
-
-      // Get product recommendations based on Joule rating
-      const products = await storage.getProducts();
-      const suitableProducts = products
-        .filter(p => p.impactRating && p.impactRating >= calculatedJoules * 1.2) // 20% safety margin
-        .sort((a, b) => a.impactRating - b.impactRating)
-        .slice(0, 5); // Top 5 recommendations
-
-      // Update area with calculations and recommendations
-      const updatedArea = await storage.updateSiteSurveyArea(req.params.id, {
-        vehicleWeight,
-        vehicleSpeed,
-        calculatedJoules,
-        recommendedProducts: suitableProducts.map(p => ({
-          id: p.id,
-          name: p.name,
-          impactRating: p.impactRating,
-          price: p.price,
-          category: p.category
-        }))
-      });
-
-      res.json({
-        calculatedJoules,
-        recommendedProducts: suitableProducts,
-        area: updatedArea
-      });
-    } catch (error) {
-      console.error('Error calculating impact:', error);
-      res.status(500).json({ message: 'Failed to calculate impact' });
-    }
-  });
 
   const httpServer = createServer(app);
   return httpServer;

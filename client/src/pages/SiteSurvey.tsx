@@ -63,7 +63,8 @@ export default function SiteSurvey() {
     currentCondition: '',
     riskLevel: '',
     vehicleWeight: '',
-    vehicleSpeed: ''
+    vehicleSpeed: '',
+    impactAngle: '90'
   });
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [editingArea, setEditingArea] = useState<any>(null);
@@ -99,10 +100,11 @@ export default function SiteSurvey() {
 
   // Impact calculation mutation
   const calculateImpactMutation = useMutation({
-    mutationFn: async ({ areaId, vehicleWeight, vehicleSpeed }: { areaId: string, vehicleWeight: number, vehicleSpeed: number }) => {
+    mutationFn: async ({ areaId, vehicleWeight, vehicleSpeed, impactAngle }: { areaId: string, vehicleWeight: number, vehicleSpeed: number, impactAngle?: number }) => {
       return await apiRequest(`/api/site-survey-areas/${areaId}/calculate-impact`, 'POST', {
         vehicleWeight,
-        vehicleSpeed
+        vehicleSpeed,
+        impactAngle: impactAngle || 90
       });
     },
     onSuccess: () => {
@@ -135,7 +137,8 @@ export default function SiteSurvey() {
     const areaData = {
       ...newArea,
       vehicleWeight: newArea.vehicleWeight ? parseFloat(newArea.vehicleWeight) : null,
-      vehicleSpeed: newArea.vehicleSpeed ? parseFloat(newArea.vehicleSpeed) : null
+      vehicleSpeed: newArea.vehicleSpeed ? parseFloat(newArea.vehicleSpeed) : null,
+      impactAngle: newArea.impactAngle ? parseFloat(newArea.impactAngle) : 90
     };
     
     createAreaMutation.mutate(areaData);
@@ -197,7 +200,8 @@ export default function SiteSurvey() {
         currentCondition: '',
         riskLevel: '',
         vehicleWeight: '',
-        vehicleSpeed: ''
+        vehicleSpeed: '',
+        impactAngle: '90'
       });
       setUploadedImages([]);
       toast({
@@ -448,6 +452,7 @@ export default function SiteSurvey() {
                           </div>
                           <div className="text-sm text-blue-800">
                             <p>Vehicle: {area.vehicleWeight}kg at {area.vehicleSpeed}km/h</p>
+                            <p>Impact Angle: {area.impactAngle || 90}° ({area.impactAngle === 90 ? 'head-on' : 'glancing'})</p>
                             <p>Calculated Energy: {Math.round(area.calculatedJoules)} Joules</p>
                           </div>
                         </div>
@@ -514,7 +519,8 @@ export default function SiteSurvey() {
                           onClick={() => calculateImpactMutation.mutate({
                             areaId: area.id,
                             vehicleWeight: area.vehicleWeight,
-                            vehicleSpeed: area.vehicleSpeed
+                            vehicleSpeed: area.vehicleSpeed,
+                            impactAngle: area.impactAngle || 90
                           })}
                           disabled={calculateImpactMutation.isPending}
                           data-testid={`button-calculate-impact-${area.id}`}
@@ -657,7 +663,7 @@ export default function SiteSurvey() {
               <p className="text-sm text-blue-800">
                 Add vehicle information to calculate impact energy and get product recommendations
               </p>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-3 gap-4">
                 <div>
                   <Label htmlFor="vehicleWeight">Vehicle Weight (kg)</Label>
                   <Input
@@ -679,6 +685,22 @@ export default function SiteSurvey() {
                     placeholder="e.g., 8"
                     data-testid="input-vehicle-speed"
                   />
+                </div>
+                <div>
+                  <Label htmlFor="impactAngle">Impact Angle (°)</Label>
+                  <Input
+                    id="impactAngle"
+                    type="number"
+                    value={newArea.impactAngle}
+                    onChange={(e) => setNewArea({ ...newArea, impactAngle: e.target.value })}
+                    placeholder="90"
+                    min="0"
+                    max="90"
+                    data-testid="input-impact-angle"
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    90° = head-on, lower = glancing
+                  </p>
                 </div>
               </div>
             </div>

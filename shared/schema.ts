@@ -338,11 +338,11 @@ export const siteSurveyAreas = pgTable("site_survey_areas", {
   // Impact calculation data for the zone
   vehicleWeight: real("vehicle_weight"),
   vehicleSpeed: real("vehicle_speed"),
+  impactAngle: real("impact_angle").default(90),
   calculatedJoules: real("calculated_joules"),
   // Recommended products based on impact calculation
   recommendedProducts: jsonb("recommended_products"), // Array of {productId, productName, imageUrl, reason}
   // Solution matching results
-  recommendedProducts: jsonb("recommended_products"), // Specific products for this area
   justification: text("justification"), // Why these products were recommended
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
