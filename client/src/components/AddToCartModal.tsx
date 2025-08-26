@@ -85,6 +85,10 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   const [restrictorHeight, setRestrictorHeight] = useState("");
   const [restrictorWidth, setRestrictorWidth] = useState("");
   
+  // Topple Barrier specific options
+  const [toppleHeight, setToppleHeight] = useState("");
+  const [toppleWidth, setToppleWidth] = useState("");
+  
   // FlexiShield spacer options (added in pairs)
   const [lengthSpacers, setLengthSpacers] = useState(0);
   const [widthSpacers, setWidthSpacers] = useState(0);
@@ -152,6 +156,43 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     };
   };
 
+  // Calculate Topple Barrier pricing based on custom height and width
+  const calculateToppleBarrierPricing = () => {
+    const height = parseFloat(toppleHeight) || 1200; // Default 1200mm
+    const width = parseFloat(toppleWidth) || 1000; // Default 1000mm
+    
+    // Base price for the product
+    const basePrice = parseFloat(String(product.price)) || 5555.64; // AED
+    
+    // Height options: 600mm, 800mm, 1000mm, 1200mm
+    const availableHeights = [600, 800, 1000, 1200];
+    // Width options: 1000mm, 1500mm, 2000mm, 2500mm, 3000mm
+    const availableWidths = [1000, 1500, 2000, 2500, 3000];
+    
+    // Check if the dimensions are within available options
+    const heightValid = availableHeights.includes(height);
+    const widthValid = availableWidths.includes(width);
+    
+    if (!heightValid || !widthValid) {
+      return {
+        unitPrice: basePrice,
+        tier: "Custom dimensions - contact for pricing"
+      };
+    }
+    
+    // Standard combinations pricing (simplified for now)
+    const standardArea = 1200 * 1000; // Standard 1200mm H x 1000mm W
+    const customArea = height * width;
+    const areaMultiplier = customArea / standardArea;
+    
+    const unitPrice = Math.round(basePrice * areaMultiplier * 100) / 100;
+    
+    return {
+      unitPrice,
+      tier: `${height}mm H x ${width}mm W`
+    };
+  };
+
   // Helper functions to determine product types
   const isColumnGuard = product.category === "column-protection" || 
     product.name.toLowerCase().includes("column guard") || 
@@ -159,6 +200,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   
   const isFlexiShieldColumnGuard = product.name.toLowerCase().includes("flexishield column guard");
   const isIFlexRailColumnGuard = product.name.toLowerCase().includes("iflex rail column guard");
+  const isToppleBarrier = product.name.toLowerCase().includes("topple barrier") || product.name.toLowerCase().includes("topple guardrail");
   
   const isBollard = product.category === "bollards";
   const isRackEndBarrier = product.name.toLowerCase().includes("rack end barrier");
@@ -258,6 +300,17 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         minQuantity: 1,
         maxQuantity: undefined, // No limit for iFlex Rail Column Guards
         unit: "units", 
+        quantityLabel: "Quantity (Units)"
+      };
+    }
+    
+    if (isToppleBarrier) {
+      return {
+        isLinearMeter: false,
+        step: 1,
+        minQuantity: 1,
+        maxQuantity: undefined, // No limit for Topple Barriers
+        unit: "units",
         quantityLabel: "Quantity (Units)"
       };
     }
@@ -654,6 +707,35 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     mutationFn: async (qty: number): Promise<PricingData> => {
       setIsLoadingPrice(true);
       
+      // Use custom pricing for Topple Barriers
+      if (isToppleBarrier && toppleHeight && toppleWidth) {
+        const customPricing = calculateToppleBarrierPricing();
+        setIsLoadingPrice(false);
+        return {
+          unitPrice: customPricing.unitPrice,
+          totalPrice: customPricing.unitPrice * qty,
+          tier: customPricing.tier
+        };
+      }
+      
+      // Use custom pricing for height restrictors
+      if (isHeightRestrictor && (restrictorHeight || restrictorWidth)) {
+        const customPricing = calculateHeightRestrictorPricing();
+        setIsLoadingPrice(false);
+        return {
+          unitPrice: customPricing.unitPrice,
+          totalPrice: customPricing.unitPrice * qty,
+          tier: customPricing.tier
+        };
+      }
+      
+      // Use custom pricing for iFlex Rail Column Guards
+      if (isIFlexRailColumnGuard && (columnLength || columnWidth)) {
+        const customPricing = calculateIFlexRailPricing();
+        setIsLoadingPrice(false);
+        return customPricing;
+      }
+      
       // If variant is selected, use its specific pricing
       if (selectedVariant && selectedVariant.price) {
         let unitPrice = selectedVariant.price;
@@ -738,6 +820,12 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         // FlexiShield spacer data
         lengthSpacers: isFlexiShieldColumnGuard ? lengthSpacers : undefined,
         widthSpacers: isFlexiShieldColumnGuard ? widthSpacers : undefined,
+        // Height restrictor specific data
+        restrictorHeight: isHeightRestrictor && restrictorHeight ? parseFloat(restrictorHeight) : undefined,
+        restrictorWidth: isHeightRestrictor && restrictorWidth ? parseFloat(restrictorWidth) : undefined,
+        // Topple Barrier specific data
+        toppleHeight: isToppleBarrier && toppleHeight ? parseFloat(toppleHeight) : undefined,
+        toppleWidth: isToppleBarrier && toppleWidth ? parseFloat(toppleWidth) : undefined,
         // Impact calculation linkage
         impactCalculationId,
         calculationContext,
@@ -777,6 +865,12 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       setColumnLength("");
       setColumnWidth("");
       setSidesToProtect(4);
+      // Reset height restrictor fields
+      setRestrictorHeight("");
+      setRestrictorWidth("");
+      // Reset Topple Barrier fields
+      setToppleHeight("");
+      setToppleWidth("");
     },
     onError: (error: any) => {
       console.error("Add to cart error:", error);
@@ -853,8 +947,8 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
           tier: pricing.tier
         });
       }
-      // Only calculate price if not FlexiShield or Height Restrictor (they have custom logic)
-      else if (!isFlexiShieldColumnGuard && !isHeightRestrictor) {
+      // Only calculate price if not FlexiShield, Height Restrictor, or Topple Barrier (they have custom logic)
+      else if (!isFlexiShieldColumnGuard && !isHeightRestrictor && !isToppleBarrier) {
         calculatePriceMutation.mutate(initialQuantity);
       }
     }
@@ -883,6 +977,18 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       });
     }
   }, [columnLength, columnWidth, sidesToProtect, quantity, isIFlexRailColumnGuard, open]);
+
+  // Recalculate Topple Barrier pricing when dimensions change
+  useEffect(() => {
+    if (isToppleBarrier && open && toppleHeight && toppleWidth) {
+      const pricing = calculateToppleBarrierPricing();
+      setPricingData({
+        unitPrice: pricing.unitPrice,
+        totalPrice: pricing.unitPrice * quantity,
+        tier: pricing.tier
+      });
+    }
+  }, [toppleHeight, toppleWidth, quantity, isToppleBarrier, open]);
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -1354,6 +1460,56 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                   <p><strong>Note:</strong> Height restrictors are custom manufactured to your exact specifications. Lead time may vary based on dimensions.</p>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* Topple Barrier Configuration */}
+          {isToppleBarrier && (
+            <div className="space-y-4 border border-purple-200 bg-purple-50 p-4 rounded-lg">
+              <div className="flex items-center gap-2">
+                <Package className="h-4 w-4 text-purple-600" />
+                <Label className="text-base font-medium text-purple-800">Topple Barrier Configuration</Label>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="topple-height" className="text-sm">Height (mm)</Label>
+                  <Select value={toppleHeight} onValueChange={setToppleHeight}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select height..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="600">600mm</SelectItem>
+                      <SelectItem value="800">800mm</SelectItem>
+                      <SelectItem value="1000">1000mm</SelectItem>
+                      <SelectItem value="1200">1200mm</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div>
+                  <Label htmlFor="topple-width" className="text-sm">Width (mm)</Label>
+                  <Select value={toppleWidth} onValueChange={setToppleWidth}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select width..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="1000">1000mm</SelectItem>
+                      <SelectItem value="1500">1500mm</SelectItem>
+                      <SelectItem value="2000">2000mm</SelectItem>
+                      <SelectItem value="2500">2500mm</SelectItem>
+                      <SelectItem value="3000">3000mm</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              
+              {toppleHeight && toppleWidth && (
+                <div className="text-sm text-purple-700 bg-purple-100 p-3 rounded">
+                  <p><strong>Selected Configuration:</strong> {toppleHeight}mm H × {toppleWidth}mm W</p>
+                  <p className="mt-1">Standard barrier for storage topple prevention and ground level protection.</p>
+                </div>
+              )}
             </div>
           )}
 
