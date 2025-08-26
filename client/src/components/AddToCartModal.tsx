@@ -31,6 +31,7 @@ interface Product {
   category: string;
   impactRating?: number;
   specifications?: any;
+  variants?: Product[];
 }
 
 interface AddToCartModalProps {
@@ -100,8 +101,8 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   const isRackEndBarrier = product.name.toLowerCase().includes("rack end barrier");
   const isHeightRestrictor = product.name.toLowerCase().includes("height restrictor");
   const isTrafficBarrier = product.category === "traffic-barriers" && !product.name.toLowerCase().includes("gate");
-  const isVehicleStop = product.category === "vehicle-stops";
-  const isGate = product.category === "gates" || product.name.toLowerCase().includes("gate");
+  const isVehicleStop = product.category === "vehicle-stops" || product.name === "Vehicle Stops";
+  const isGate = product.category === "gates" || product.name.toLowerCase().includes("gate") || product.name === "Slide Gates";
 
   // Helper functions for cost calculations
   const getDeliveryCost = () => {
@@ -206,10 +207,15 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   const unit = config.unit;
   const quantityLabel = config.quantityLabel;
 
-  // Get available variants from product specifications or productVariants array
+  // Get available variants from product specifications or variants array
   const getAvailableVariants = () => {
     try {
-      // First check for productVariants from our new grouping system
+      // First check for the new variants structure from grouped products
+      if (product.variants && Array.isArray(product.variants)) {
+        return product.variants;
+      }
+      
+      // Check for productVariants from our new grouping system
       if ((product as any).productVariants && Array.isArray((product as any).productVariants)) {
         return (product as any).productVariants;
       }
@@ -283,8 +289,40 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       }));
     }
     
+    if (isVehicleStop && product.name === "Vehicle Stops") {
+      // For vehicle stops, show vehicle type variants
+      return availableVariants.map((variant: any, index: number) => {
+        const variantName = variant.name || `Option ${index + 1}`;
+        const shortName = variantName.replace(' Stop', '');
+        
+        return {
+          id: variant.id || `vehicle-stop-${index}`,
+          label: shortName,
+          variants: [variant],
+          type: 'vehicle-stop',
+          price: variant.price
+        };
+      });
+    }
+    
     if (isGate) {
-      // For gates, combine variant name with length information
+      // For slide gates, show width variants
+      if (product.name === "Slide Gates") {
+        return availableVariants.map((variant: any, index: number) => {
+          const widthMatch = variant.name.match(/(\d+mm)/);
+          const width = widthMatch ? widthMatch[1] : `Option ${index + 1}`;
+          
+          return {
+            id: variant.id || `slide-gate-${index}`,
+            label: width,
+            variants: [variant],
+            type: 'slide-gate',
+            price: variant.price
+          };
+        });
+      }
+      
+      // For other gates, combine variant name with length information
       return availableVariants.map((variant: any, index: number) => {
         const variantName = variant.variant || variant.name || `Option ${index + 1}`;
         const length = variant.length ? `${variant.length}mm` : '';

@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Search, Filter, Package, Zap, ArrowLeft, ExternalLink } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
+import { GroupedProductCard } from "@/components/GroupedProductCard";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import { AddToCartModal } from "@/components/AddToCartModal";
 import { useAuth } from "../hooks/useAuth";
@@ -95,6 +96,79 @@ export default function Products() {
     if (e.key === 'Enter') {
       handleSearch();
     }
+  };
+
+  // Function to group products for variants
+  const groupProducts = (products: Product[]) => {
+    const grouped: { product: Product; variants?: Product[] }[] = [];
+    const processedIds = new Set<string>();
+
+    for (const product of products) {
+      if (processedIds.has(product.id)) continue;
+
+      // Group Vehicle Stops
+      if (['Car Stop', 'Coach Stop', 'Truck Stop'].includes(product.name)) {
+        const vehicleStops = products.filter(p => 
+          ['Car Stop', 'Coach Stop', 'Truck Stop'].includes(p.name)
+        );
+        
+        if (vehicleStops.length > 0) {
+          // Create main product card
+          const mainProduct = {
+            ...vehicleStops[0],
+            id: 'vehicle-stops-group',
+            name: 'Vehicle Stops',
+            description: 'Vehicle stopping systems for cars, coaches, and trucks. Prevents over-travel damage in loading and unloading areas.',
+            price: Math.min(...vehicleStops.map(v => parseFloat(String(v.price || '0'))))
+          };
+          
+          grouped.push({ 
+            product: mainProduct, 
+            variants: vehicleStops.sort((a, b) => {
+              const order = ['Car Stop', 'Coach Stop', 'Truck Stop'];
+              return order.indexOf(a.name) - order.indexOf(b.name);
+            })
+          });
+          
+          vehicleStops.forEach(vs => processedIds.add(vs.id));
+        }
+      }
+      // Group Slide Gates
+      else if (product.name.includes('Slide Gate')) {
+        const slideGates = products.filter(p => p.name.includes('Slide Gate'));
+        
+        if (slideGates.length > 0) {
+          // Create main product card
+          const mainProduct = {
+            ...slideGates[0],
+            id: 'slide-gates-group',
+            name: 'Slide Gates',
+            description: 'Hydraulic slide gate systems available in 1000mm, 1500mm, and 2000mm widths for vehicle access control.',
+            price: Math.min(...slideGates.map(g => parseFloat(String(g.price || '0'))))
+          };
+          
+          grouped.push({ 
+            product: mainProduct, 
+            variants: slideGates.sort((a, b) => {
+              const getWidth = (name: string) => {
+                const match = name.match(/(\d+)mm/);
+                return match ? parseInt(match[1]) : 0;
+              };
+              return getWidth(a.name) - getWidth(b.name);
+            })
+          });
+          
+          slideGates.forEach(sg => processedIds.add(sg.id));
+        }
+      }
+      // Regular product
+      else {
+        grouped.push({ product });
+        processedIds.add(product.id);
+      }
+    }
+
+    return grouped;
   };
 
   // If viewing individual product
@@ -364,42 +438,50 @@ export default function Products() {
           </div>
         ) : products && Array.isArray(products) && products.length > 0 ? (
           <>
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-                <h2 className="text-lg sm:text-xl font-bold text-black">
-                  Products ({Array.isArray(products) ? products.length : 0})
-                </h2>
-                {(searchTerm || selectedCategory || selectedIndustry) && (
-                  <div className="flex flex-wrap gap-2">
-                    {searchTerm && (
-                      <Badge variant="secondary" className="text-xs">
-                        Search: "{searchTerm}"
-                      </Badge>
-                    )}
-                    {selectedCategory && (
-                      <Badge variant="secondary" className="text-xs">
-                        Category: {categories.find(c => c.value === selectedCategory)?.label}
-                      </Badge>
-                    )}
-                    {selectedIndustry && (
-                      <Badge variant="secondary" className="text-xs">
-                        Industry: {industries.find(i => i.value === selectedIndustry)?.label}
-                      </Badge>
-                    )}
+            {(() => {
+              const groupedProducts = groupProducts(products);
+              return (
+                <>
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                      <h2 className="text-lg sm:text-xl font-bold text-black">
+                        Products ({groupedProducts.length})
+                      </h2>
+                      {(searchTerm || selectedCategory || selectedIndustry) && (
+                        <div className="flex flex-wrap gap-2">
+                          {searchTerm && (
+                            <Badge variant="secondary" className="text-xs">
+                              Search: "{searchTerm}"
+                            </Badge>
+                          )}
+                          {selectedCategory && (
+                            <Badge variant="secondary" className="text-xs">
+                              Category: {categories.find(c => c.value === selectedCategory)?.label}
+                            </Badge>
+                          )}
+                          {selectedIndustry && (
+                            <Badge variant="secondary" className="text-xs">
+                              Industry: {industries.find(i => i.value === selectedIndustry)?.label}
+                            </Badge>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                )}
-              </div>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6" data-testid="products-grid">
-              {Array.isArray(products) && products.map((product: Product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onViewDetails={handleProductDetails}
-                />
-              ))}
-            </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6" data-testid="products-grid">
+                    {groupedProducts.map((item, index) => (
+                      <GroupedProductCard
+                        key={item.product.id}
+                        product={item.product}
+                        variants={item.variants}
+                        onViewDetails={handleProductDetails}
+                      />
+                    ))}
+                  </div>
+                </>
+              );
+            })()}
           </>
         ) : (
           <Card>
