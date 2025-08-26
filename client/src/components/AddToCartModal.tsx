@@ -245,48 +245,56 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   const availableVariants = getAvailableVariants();
   const hasVariants = availableVariants.length > 0;
 
-  // For FlexiShield Column Guard - fetch all FlexiShield products as standard options
+  // For FlexiShield Column Guard - fetch the grouped product and extract all variants
   const { data: allFlexiShieldProducts = [], isLoading: isLoadingFlexiShield } = useQuery({
     queryKey: ['/api/products'],
     enabled: isFlexiShieldColumnGuard,
     select: (data: any[]) => {
       console.log('All products for FlexiShield filtering:', data.length);
-      console.log('Sample products:', data.slice(0, 5).map(p => ({ name: p.name, id: p.id })));
+      console.log('Sample products:', data.slice(0, 5).map(p => ({ name: p.name, id: p.id, hasVariants: !!p.productVariants })));
       
-      const flexiProducts = data
-        .filter((p: any) => {
-          // More flexible matching for FlexiShield Column Guard
-          const isFlexiShield = p.name && (
-            p.name.toLowerCase().includes('flexishield column guard') ||
-            p.name.toLowerCase().includes('flexishield') && p.name.toLowerCase().includes('column')
-          );
-          if (isFlexiShield) {
-            console.log('Found FlexiShield product:', p.name, p.price, p.id);
-          }
-          return isFlexiShield;
+      // Find the FlexiShield Column Guard grouped product
+      const flexiShieldGroup = data.find((p: any) => {
+        const isFlexiShield = p.name && p.name.toLowerCase() === 'flexishield column guard';
+        if (isFlexiShield) {
+          console.log('Found FlexiShield group:', p.name, 'with variants:', p.productVariants?.length || 0);
+        }
+        return isFlexiShield;
+      });
+      
+      if (!flexiShieldGroup || !flexiShieldGroup.productVariants) {
+        console.log('No FlexiShield group found or no variants available');
+        return [];
+      }
+      
+      // Extract and process all variants from the grouped product
+      const flexiProducts = flexiShieldGroup.productVariants
+        .filter((variant: any) => {
+          // Filter out spacers and only include base guards
+          return variant.name && !variant.name.toLowerCase().includes('spacer');
         })
-        .map((p: any) => {
+        .map((variant: any) => {
           // Parse specifications to get dimensions
-          const specs = typeof p.specifications === 'string' ? JSON.parse(p.specifications) : p.specifications || {};
-          const variant = p.name
+          const specs = typeof variant.specifications === 'string' ? JSON.parse(variant.specifications) : variant.specifications || {};
+          const variantName = variant.name
             .replace('FlexiShield Column Guard – ', '')
             .replace('FlexiShield Column Guard ', '')
             .replace(' mm', 'mm');
           
           const result = {
-            id: p.id,
-            name: p.name,
-            price: parseFloat(p.price) || 0,
-            variant: variant,
+            id: variant.id,
+            name: variant.name,
+            price: parseFloat(variant.price) || 0,
+            variant: variantName,
             length: parseInt(specs.length_mm || specs.Length_mm || 0),
             width: parseInt(specs.width_mm || specs.Width_mm || 0),
-            itemId: p.id
+            itemId: variant.id
           };
           
-          console.log('Mapped FlexiShield product:', result);
+          console.log('Mapped FlexiShield variant:', result);
           return result;
         })
-        .filter(p => p.length > 0 && p.width > 0) // Only include products with valid dimensions
+        .filter((p: any) => p.length > 0 && p.width > 0) // Only include products with valid dimensions
         .sort((a, b) => (a.length * a.width) - (b.length * b.width)); // Sort by area
       
       console.log('Final processed FlexiShield products:', flexiProducts.length);
