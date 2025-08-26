@@ -100,6 +100,8 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   
   const isFlexiShieldColumnGuard = product.name.toLowerCase().includes("flexishield column guard");
   
+  console.log("Product name:", product.name, "isFlexiShieldColumnGuard:", isFlexiShieldColumnGuard, "configurationMode:", configurationMode);
+  
   const isBollard = product.category === "bollards";
   const isRackEndBarrier = product.name.toLowerCase().includes("rack end barrier");
   const isHeightRestrictor = product.name.toLowerCase().includes("height restrictor");
