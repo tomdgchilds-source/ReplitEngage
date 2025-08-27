@@ -94,35 +94,89 @@ export default function Products() {
     // Check if we're getting pre-grouped products from server
     const isPreGrouped = products.some(p => 'hasVariants' in p && 'productVariants' in p);
     
+    // First, handle special cases that need manual grouping regardless of server grouping
+    const processedIds = new Set<string>();
+    
+    // Group Vehicle Stops
+    const vehicleStops = products.filter(p => 
+      ['Car Stop', 'Coach Stop', 'Truck Stop'].includes(p.name)
+    );
+    if (vehicleStops.length > 0) {
+      const mainProduct = {
+        ...vehicleStops[0],
+        id: 'vehicle-stops-group',
+        name: 'Vehicle Stops',
+        description: 'Vehicle stopping systems for cars, coaches, and trucks. Prevents over-travel damage in loading and unloading areas.',
+        price: String(Math.min(...vehicleStops.map(v => parseFloat(String(v.price || '0')))))
+      };
+      grouped.push({
+        product: mainProduct,
+        variants: vehicleStops.sort((a, b) => {
+          const order = ['Car Stop', 'Coach Stop', 'Truck Stop'];
+          return order.indexOf(a.name) - order.indexOf(b.name);
+        })
+      });
+      vehicleStops.forEach(v => processedIds.add(v.id));
+    }
+    
+    // Group Slide Gates
+    const slideGates = products.filter(p => 
+      p.name.includes('Slide Gate')
+    );
+    if (slideGates.length > 0) {
+      const mainProduct = {
+        ...slideGates[0],
+        id: 'slide-gates-group',
+        name: 'iFlex Slide Gates',
+        description: 'Slide Gate system for controlled vehicle access. Robust sliding gate system for industrial vehicle access control with manual operation.',
+        price: String(Math.min(...slideGates.map(v => parseFloat(String(v.price || '0')))))
+      };
+      grouped.push({
+        product: mainProduct,
+        variants: slideGates.sort((a, b) => {
+          const getWidth = (name: string) => {
+            const match = name.match(/(\d+)mm/);
+            return match ? parseInt(match[1]) : 0;
+          };
+          return getWidth(a.name) - getWidth(b.name);
+        })
+      });
+      slideGates.forEach(v => processedIds.add(v.id));
+    }
+    
+    // Now handle remaining products
     if (isPreGrouped) {
-      // Use server-provided grouping
-      return products.map(product => {
+      // Use server-provided grouping for remaining products
+      products.forEach(product => {
+        if (processedIds.has(product.id)) return; // Skip already processed
+        
         const serverProduct = product as any;
         if (serverProduct.hasVariants && serverProduct.productVariants && serverProduct.productVariants.length > 1) {
-          return {
+          grouped.push({
             product: {
               ...product,
               // Ensure we have the min/max prices from server
               price: serverProduct.minPrice || product.price
             },
             variants: serverProduct.productVariants
-          };
+          });
+        } else {
+          grouped.push({ product });
         }
-        return { product };
       });
+      
+      return grouped;
     }
     
     // Fallback to client-side grouping if needed
-    const processedIds = new Set<string>();
-    
     // Helper function to extract base name from product name
     const getBaseName = (name: string): string => {
-      // Handle specific cases first
+      // Skip already processed products
       if (['Car Stop', 'Coach Stop', 'Truck Stop'].includes(name)) {
-        return 'Vehicle Stops';
+        return 'SKIP'; // These are already grouped above
       }
       if (name.includes('Slide Gate')) {
-        return 'Slide Gates';
+        return 'SKIP'; // These are already grouped above
       }
       
       // Generic pattern matching for variants (remove size specifications)
@@ -139,7 +193,11 @@ export default function Products() {
     const productGroups = new Map<string, Product[]>();
     
     for (const product of products) {
+      if (processedIds.has(product.id)) continue; // Skip already processed
+      
       const baseName = getBaseName(product.name);
+      if (baseName === 'SKIP') continue; // Skip vehicle stops and slide gates
+      
       if (!productGroups.has(baseName)) {
         productGroups.set(baseName, []);
       }
