@@ -136,9 +136,13 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
                 {(product as any).hasVariants ? (
                   `${formatPrice((product as any).minPrice)} - ${formatPrice((product as any).maxPrice)}`
                 ) : (
-                  formatPrice(Number(product.price))
+                  // For barrier products with per-meter pricing, show per-meter rate
+                  (product.basePricePerMeter && product.basePricePerMeter > 0) ? 
+                    formatPrice(Number(product.basePricePerMeter)) : 
+                    formatPrice(Number(product.price))
                 )}
-                {(product.specifications as any)?.pricing_model === 'linear_meter' ? '/m' : ''}
+                {/* Add /m suffix for per-meter products */}
+                {(product.basePricePerMeter && product.basePricePerMeter > 0) ? '/m' : ''}
               </div>
               {(product as any).hasVariants && (product as any).productVariants && (
                 <div className="text-xs text-gray-500 mt-1">

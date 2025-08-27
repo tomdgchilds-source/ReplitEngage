@@ -263,13 +263,15 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     }
     
     if (isTrafficBarrier) {
+      // Check if this barrier has per-meter pricing
+      const hasPerMeterPricing = (product as any).basePricePerMeter && (product as any).basePricePerMeter > 0;
       return {
-        isLinearMeter: false, // Traffic barriers are sold per unit, not per meter
-        step: 1,
-        minQuantity: 1,
+        isLinearMeter: hasPerMeterPricing, // Use per-meter if base_price_per_meter exists
+        step: hasPerMeterPricing ? 0.5 : 1, // Allow half meters for per-meter products
+        minQuantity: hasPerMeterPricing ? 1 : 1,
         maxQuantity: undefined, // No limit for traffic barriers
-        unit: "units",
-        quantityLabel: "Quantity (Units)"
+        unit: hasPerMeterPricing ? "meters" : "units",
+        quantityLabel: hasPerMeterPricing ? "Length (Meters)" : "Quantity (Units)"
       };
     }
     
@@ -750,6 +752,18 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         const customPricing = calculateIFlexRailPricing();
         setIsLoadingPrice(false);
         return customPricing;
+      }
+      
+      // For traffic barriers with per-meter pricing, calculate based on meters
+      if (isTrafficBarrier && (product as any).basePricePerMeter && (product as any).basePricePerMeter > 0) {
+        const perMeterPrice = parseFloat((product as any).basePricePerMeter);
+        const unitPrice = perMeterPrice * qty; // qty is in meters
+        setIsLoadingPrice(false);
+        return {
+          unitPrice: perMeterPrice,
+          totalPrice: unitPrice,
+          tier: `${qty}m at ${perMeterPrice} AED/m`
+        };
       }
       
       // If variant is selected, use its specific pricing
@@ -1732,9 +1746,9 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                 Typical orders: 2500mm x 20 qty, 1100mm x 4 qty for racking projects
               </p>
             )}
-            {isTrafficBarrier && (
+            {isTrafficBarrier && isLinearMeter && (
               <p className="text-xs text-muted-foreground">
-                Length rounded to nearest 100mm. Minimum 500mm.
+                Enter the length in meters. Price calculated at per-meter rate.
               </p>
             )}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">

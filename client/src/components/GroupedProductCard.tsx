@@ -39,10 +39,28 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
   };
 
   const getPriceRange = () => {
+    // For barrier products with per-meter pricing, show per-meter rate
+    const isPerMeterProduct = product.basePricePerMeter && product.basePricePerMeter > 0;
+    
     if (!variants || variants.length === 0) {
+      if (isPerMeterProduct) {
+        return formatPrice(parseFloat(String(product.basePricePerMeter))) + '/m';
+      }
       return product.price ? formatPrice(parseFloat(String(product.price))) : 'Contact for pricing';
     }
     
+    // For variants, check if they have per-meter pricing
+    const perMeterPrices = variants
+      .map(v => parseFloat(String(v.basePricePerMeter || '0')))
+      .filter(p => p > 0)
+      .sort((a, b) => a - b);
+    
+    if (perMeterPrices.length > 0) {
+      if (perMeterPrices.length === 1) return formatPrice(perMeterPrices[0]) + '/m';
+      return `${formatPrice(perMeterPrices[0])} - ${formatPrice(perMeterPrices[perMeterPrices.length - 1])}/m`;
+    }
+    
+    // Fall back to regular pricing
     const prices = variants
       .map(v => parseFloat(String(v.price || '0')))
       .filter(p => p > 0)

@@ -93,6 +93,7 @@ export const products = pgTable("products", {
   heightMin: integer("height_min"), // Minimum height in mm
   heightMax: integer("height_max"), // Maximum height in mm
   price: decimal("price", { precision: 10, scale: 2 }),
+  basePricePerMeter: decimal("base_price_per_meter", { precision: 10, scale: 2 }), // Per-meter pricing for barriers
   currency: varchar("currency").default("AED"),
   imageUrl: varchar("image_url"),
   technicalSheetUrl: varchar("technical_sheet_url"),
