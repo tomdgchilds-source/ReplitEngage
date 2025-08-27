@@ -2820,18 +2820,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/solution-requests', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const validation = insertSolutionRequestSchema.safeParse(req.body);
+      
+      // Add userId to the request body before validation
+      const requestData = { ...req.body, userId };
+      
+      const validation = insertSolutionRequestSchema.safeParse(requestData);
       
       if (!validation.success) {
         console.error("Solution request validation failed:", validation.error.errors);
-        console.error("Received data:", req.body);
+        console.error("Received data:", requestData);
         return res.status(400).json({ 
           message: "Validation failed", 
           errors: validation.error.errors 
         });
       }
 
-      const data = { ...validation.data, userId };
+      const data = validation.data;
       
       // Intelligent matching algorithm
       const matchingResults = await performIntelligentMatching(data);
