@@ -27,7 +27,7 @@ const APPLICATION_AREAS = [
   'Overhead Pipework / Cables',
   'Loading Docks',
   'Processing Machines',
-  'Special Items'
+  'Electrical DBs'
 ];
 
 const RISK_LEVELS = [

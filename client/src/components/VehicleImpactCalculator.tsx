@@ -147,7 +147,7 @@ const applicationAreaData = {
     risk: "Vehicle collisions can cause severe equipment damage, downtime, and injury or fatalities.",
     benefit: "Barriers protect machinery, prevent production halts, and safeguard employees from life-threatening risks."
   },
-  "Special Items": {
+  "Electrical DBs": {
     risk: "Impact damage risks short circuits, outages, fires, and prolonged downtime from complex repairs.",
     benefit: "Barriers maintain power continuity, reduce outage risks, and mitigate fire hazards."
   }
@@ -446,7 +446,7 @@ export function VehicleImpactCalculator() {
                   <SelectItem value="Overhead Pipework / Cables">Overhead Pipework / Cables</SelectItem>
                   <SelectItem value="Loading Docks">Loading Docks</SelectItem>
                   <SelectItem value="Processing Machines">Processing Machines</SelectItem>
-                  <SelectItem value="Special Items">Special Items</SelectItem>
+                  <SelectItem value="Electrical DBs">Electrical DBs</SelectItem>
                   <SelectItem value="Other">Other</SelectItem>
                 </SelectContent>
               </Select>
