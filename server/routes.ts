@@ -2823,6 +2823,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validation = insertSolutionRequestSchema.safeParse(req.body);
       
       if (!validation.success) {
+        console.error("Solution request validation failed:", validation.error.errors);
+        console.error("Received data:", req.body);
         return res.status(400).json({ 
           message: "Validation failed", 
           errors: validation.error.errors 

@@ -45,11 +45,11 @@ import { useToast } from "@/hooks/use-toast";
 const solutionRequestSchema = z.object({
   problemTitle: z.string().min(5, "Title must be at least 5 characters"),
   problemDescription: z.string().min(20, "Description must be at least 20 characters"),
-  industry: z.string().min(1, "Please select an industry"),
-  workplaceType: z.string().min(1, "Please select a workplace type"),
+  industry: z.string().optional(),
+  workplaceType: z.string().optional(),
   vehicleTypes: z.array(z.string()).optional(),
   impactRequirement: z.number().min(0).optional(),
-  urgency: z.enum(["low", "medium", "high"])
+  urgency: z.enum(["low", "medium", "high"]).optional()
 });
 
 type SolutionRequestForm = z.infer<typeof solutionRequestSchema>;
@@ -103,9 +103,10 @@ export function SolutionFinder() {
     defaultValues: {
       problemTitle: "",
       problemDescription: "",
-      industry: "",
-      workplaceType: "",
+      industry: undefined,
+      workplaceType: undefined,
       vehicleTypes: [],
+      impactRequirement: undefined,
       urgency: "medium"
     }
   });
