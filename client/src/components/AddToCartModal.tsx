@@ -208,6 +208,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   const isRackEndBarrier = product.name.toLowerCase().includes("rack end barrier");
   const isHeightRestrictor = product.name.toLowerCase().includes("height restrictor");
   const isTrafficBarrier = product.category === "traffic-barriers" && !product.name.toLowerCase().includes("gate");
+  const isPedestrianBarrier = product.name.toLowerCase().includes("pedestrian barrier");
   const isVehicleStop = product.category === "vehicle-stops" || product.name === "Vehicle Stops";
   const isGate = product.category === "gates" || product.name.toLowerCase().includes("gate") || product.name === "Slide Gates";
 
@@ -262,14 +263,15 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       };
     }
     
-    if (isTrafficBarrier) {
+    // Traffic and Pedestrian barriers with per-meter pricing
+    if (isTrafficBarrier || isPedestrianBarrier) {
       // Check if this barrier has per-meter pricing
       const hasPerMeterPricing = (product as any).basePricePerMeter && (product as any).basePricePerMeter > 0;
       return {
         isLinearMeter: hasPerMeterPricing, // Use per-meter if base_price_per_meter exists
-        step: hasPerMeterPricing ? 0.2 : 1, // Allow 0.2m increments for per-meter products
+        step: hasPerMeterPricing ? 0.1 : 1, // Allow 0.1m increments for per-meter products
         minQuantity: hasPerMeterPricing ? 0.8 : 1,
-        maxQuantity: undefined, // No limit for traffic barriers
+        maxQuantity: undefined, // No limit for barriers
         unit: hasPerMeterPricing ? "meters" : "units",
         quantityLabel: hasPerMeterPricing ? "Length (Meters)" : "Quantity (Units)"
       };
@@ -1864,7 +1866,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
             </div>
             {isLinearMeter ? (
               <p className="text-sm text-muted-foreground">
-                Minimum 0.8 meters, increments of 0.2m
+                Minimum 0.8 meters, increments of 0.1m
               </p>
             ) : (
               <p className="text-sm text-muted-foreground">
