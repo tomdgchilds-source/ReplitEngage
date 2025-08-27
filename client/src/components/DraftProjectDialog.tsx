@@ -18,25 +18,27 @@ interface DraftProjectDialogProps {
 export function DraftProjectDialog({ open, onOpenChange, cartItemsCount }: DraftProjectDialogProps) {
   const [projectName, setProjectName] = useState("");
   const [description, setDescription] = useState("");
+  const [hasSetInitialName, setHasSetInitialName] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
   // Fetch project info to prepopulate the project name
-  const { data: projectInfo } = useQuery<any>({
+  const { data: projectInfo, isLoading } = useQuery<any>({
     queryKey: ["/api/cart-project-info"],
-    enabled: open,
   });
 
   // Prepopulate the project name when dialog opens
   useEffect(() => {
-    if (open && projectInfo) {
+    if (open && !hasSetInitialName && !isLoading && projectInfo) {
       // Build the project name from company, location, and description
       const parts = [];
-      if (projectInfo.companyName?.trim()) {
-        parts.push(projectInfo.companyName.trim());
+      
+      // Use the correct field names from API: 'company' and 'location' not 'companyName' and 'projectLocation'
+      if (projectInfo.company?.trim()) {
+        parts.push(projectInfo.company.trim());
       }
-      if (projectInfo.projectLocation?.trim()) {
-        parts.push(projectInfo.projectLocation.trim());
+      if (projectInfo.location?.trim()) {
+        parts.push(projectInfo.location.trim());
       }
       if (projectInfo.projectDescription?.trim()) {
         // Take first few words of description for the name
@@ -60,8 +62,16 @@ export function DraftProjectDialog({ open, onOpenChange, cartItemsCount }: Draft
         : `Draft_Project_${timestamp}`;
       
       setProjectName(generatedName);
+      setHasSetInitialName(true);
     }
-  }, [open, projectInfo]);
+    
+    // Reset the flag when dialog closes
+    if (!open) {
+      setHasSetInitialName(false);
+      setProjectName("");
+      setDescription("");
+    }
+  }, [open, projectInfo, isLoading, hasSetInitialName]);
 
   const saveDraftMutation = useMutation({
     mutationFn: async (data: { projectName: string; description: string; clearCart: boolean }) => {
