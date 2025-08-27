@@ -267,8 +267,8 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       const hasPerMeterPricing = (product as any).basePricePerMeter && (product as any).basePricePerMeter > 0;
       return {
         isLinearMeter: hasPerMeterPricing, // Use per-meter if base_price_per_meter exists
-        step: hasPerMeterPricing ? 0.5 : 1, // Allow half meters for per-meter products
-        minQuantity: hasPerMeterPricing ? 1 : 1,
+        step: hasPerMeterPricing ? 0.2 : 1, // Allow 0.2m increments for per-meter products
+        minQuantity: hasPerMeterPricing ? 0.8 : 1,
         maxQuantity: undefined, // No limit for traffic barriers
         unit: hasPerMeterPricing ? "meters" : "units",
         quantityLabel: hasPerMeterPricing ? "Length (Meters)" : "Quantity (Units)"
@@ -1040,7 +1040,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
 
         <div className="space-y-4">
           {/* Product Variant Selection - Show when product has variants from grouping (NOT for FlexiShield or iFlex Rail) */}
-          {(product as any).hasVariants && (product as any).productVariants && !isFlexiShieldColumnGuard && !isIFlexRailColumnGuard && !(isTrafficBarrier && (product as any).basePricePerMeter && (product as any).basePricePerMeter > 0) && (
+          {(product as any).hasVariants && (product as any).productVariants && !isFlexiShieldColumnGuard && !isIFlexRailColumnGuard && !((product as any).basePricePerMeter && (product as any).basePricePerMeter > 0) && (
             <div className="space-y-3 border border-yellow-200 bg-yellow-50 p-4 rounded-lg">
               <div className="flex items-center gap-2">
                 <Package className="h-4 w-4 text-yellow-600" />
@@ -1779,8 +1779,9 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
               </Button>
               <Input
                 id="quantity"
-                type="text"
-                value={quantity.toString()}
+                type="number"
+                step={step}
+                value={quantity}
                 className="text-center sm:text-left"
                 onChange={(e) => {
                   const value = e.target.value;
@@ -1791,9 +1792,10 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                     return;
                   }
                   
-                  // Allow partial decimal inputs like "." or "0." for linear meters
-                  if ((value === "." || value === "0.") && isLinearMeter) {
-                    setQuantity(0);
+                  // Allow partial decimal inputs like "." or "0." or "1." etc for linear meters
+                  if (isLinearMeter && value.match(/^\d*\.$/)) {
+                    // Keep the partial decimal input as is during typing
+                    setQuantity(parseFloat(value.replace('.', '')) || 0);
                     return;
                   }
                   
@@ -1847,7 +1849,6 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                   }
                 }}
                 min={minQuantity}
-                step={step}
                 data-testid="input-quantity"
               />
               <Button
