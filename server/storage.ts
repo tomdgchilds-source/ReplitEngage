@@ -2158,16 +2158,104 @@ export class DatabaseStorage implements IStorage {
   
   // Site Survey operations
   async getUserSiteSurveys(userId: string): Promise<SiteSurvey[]> {
-    return await db
+    const surveys = await db
       .select()
       .from(siteSurveys)
       .where(eq(siteSurveys.userId, userId))
       .orderBy(desc(siteSurveys.createdAt));
+      
+    // For each survey, calculate statistics from its areas
+    const surveysWithStats = await Promise.all(surveys.map(async (survey) => {
+      const areas = await this.getSiteSurveyAreas(survey.id);
+      
+      // Calculate area counts and risk statistics
+      const totalAreas = areas.length;
+      const impactCalculations = areas.filter(area => area.impactEnergy !== null).length;
+      const criticalConditions = areas.filter(area => area.currentCondition === 'critical').length;
+      const damagedConditions = areas.filter(area => area.currentCondition === 'damaged').length;
+      const unprotectedConditions = areas.filter(area => area.currentCondition === 'unprotected').length;
+      const goodConditions = areas.filter(area => area.currentCondition === 'good').length;
+      
+      // Count risk levels
+      const criticalRisks = areas.filter(area => area.riskLevel === 'critical').length;
+      const highRisks = areas.filter(area => area.riskLevel === 'high').length;
+      const mediumRisks = areas.filter(area => area.riskLevel === 'medium').length;
+      const lowRisks = areas.filter(area => area.riskLevel === 'low').length;
+      
+      // Determine overall risk level based on highest risks present
+      let overallRiskLevel = 'low';
+      if (criticalRisks > 0) overallRiskLevel = 'critical';
+      else if (highRisks > 0) overallRiskLevel = 'high';
+      else if (mediumRisks > 0) overallRiskLevel = 'medium';
+      
+      return {
+        ...survey,
+        totalAreasReviewed: totalAreas,
+        totalImpactCalculations: impactCalculations,
+        overallRiskLevel,
+        conditionBreakdown: {
+          critical: criticalConditions,
+          damaged: damagedConditions,
+          unprotected: unprotectedConditions,
+          good: goodConditions
+        },
+        riskBreakdown: {
+          critical: criticalRisks,
+          high: highRisks,
+          medium: mediumRisks,
+          low: lowRisks
+        }
+      };
+    }));
+    
+    return surveysWithStats;
   }
 
   async getSiteSurvey(id: string): Promise<SiteSurvey | undefined> {
     const [survey] = await db.select().from(siteSurveys).where(eq(siteSurveys.id, id));
-    return survey;
+    if (!survey) return undefined;
+    
+    // Calculate statistics from areas
+    const areas = await this.getSiteSurveyAreas(survey.id);
+    
+    // Calculate area counts and risk statistics
+    const totalAreas = areas.length;
+    const impactCalculations = areas.filter(area => area.impactEnergy !== null).length;
+    const criticalConditions = areas.filter(area => area.currentCondition === 'critical').length;
+    const damagedConditions = areas.filter(area => area.currentCondition === 'damaged').length;
+    const unprotectedConditions = areas.filter(area => area.currentCondition === 'unprotected').length;
+    const goodConditions = areas.filter(area => area.currentCondition === 'good').length;
+    
+    // Count risk levels
+    const criticalRisks = areas.filter(area => area.riskLevel === 'critical').length;
+    const highRisks = areas.filter(area => area.riskLevel === 'high').length;
+    const mediumRisks = areas.filter(area => area.riskLevel === 'medium').length;
+    const lowRisks = areas.filter(area => area.riskLevel === 'low').length;
+    
+    // Determine overall risk level based on highest risks present
+    let overallRiskLevel = 'low';
+    if (criticalRisks > 0) overallRiskLevel = 'critical';
+    else if (highRisks > 0) overallRiskLevel = 'high';
+    else if (mediumRisks > 0) overallRiskLevel = 'medium';
+    
+    return {
+      ...survey,
+      totalAreasReviewed: totalAreas,
+      totalImpactCalculations: impactCalculations,
+      overallRiskLevel,
+      conditionBreakdown: {
+        critical: criticalConditions,
+        damaged: damagedConditions,
+        unprotected: unprotectedConditions,
+        good: goodConditions
+      },
+      riskBreakdown: {
+        critical: criticalRisks,
+        high: highRisks,
+        medium: mediumRisks,
+        low: lowRisks
+      }
+    };
   }
 
   async createSiteSurvey(survey: InsertSiteSurvey): Promise<SiteSurvey> {

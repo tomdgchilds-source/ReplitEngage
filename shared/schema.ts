@@ -398,6 +398,12 @@ export const insertSiteSurveyAreaSchema = createInsertSchema(siteSurveyAreas).om
   updatedAt: true,
 });
 
+// Site Survey types
+export type SiteSurvey = typeof siteSurveys.$inferSelect;
+export type InsertSiteSurvey = z.infer<typeof insertSiteSurveySchema>;
+export type SiteSurveyArea = typeof siteSurveyAreas.$inferSelect;
+export type InsertSiteSurveyArea = z.infer<typeof insertSiteSurveyAreaSchema>;
+
 export const insertImpactCalculationSchema = createInsertSchema(impactCalculations).omit({
   id: true,
   createdAt: true,

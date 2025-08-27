@@ -432,7 +432,7 @@ export default function SiteSurvey() {
 
       {/* Surveys List */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {surveys?.map((survey: any) => (
+        {(surveys as any[])?.map((survey: any) => (
           <Card key={survey.id} className="cursor-pointer hover:shadow-lg transition-shadow" data-testid={`card-survey-${survey.id}`}>
             <CardHeader>
               <div className="flex justify-between items-start">
@@ -451,9 +451,46 @@ export default function SiteSurvey() {
                   <MapPin className="h-4 w-4 mr-1" />
                   {survey.facilityLocation}
                 </div>
-                <div className="flex items-center text-sm text-muted-foreground">
-                  <ClipboardCheck className="h-4 w-4 mr-1" />
-                  {survey.totalAreasReviewed || 0} areas reviewed
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="flex items-center text-muted-foreground">
+                      <ClipboardCheck className="h-4 w-4 mr-1" />
+                      {survey.totalAreasReviewed || 0} areas reviewed
+                    </span>
+                    {survey.totalImpactCalculations > 0 && (
+                      <Badge variant="secondary" className="text-xs">
+                        {survey.totalImpactCalculations} impact analysis
+                      </Badge>
+                    )}
+                  </div>
+                  
+                  {/* Risk Breakdown */}
+                  {survey.riskBreakdown && (survey.riskBreakdown.critical > 0 || survey.riskBreakdown.high > 0) && (
+                    <div className="flex gap-2 flex-wrap">
+                      {survey.riskBreakdown.critical > 0 && (
+                        <Badge className="bg-red-100 text-red-800 text-xs">
+                          {survey.riskBreakdown.critical} Critical
+                        </Badge>
+                      )}
+                      {survey.riskBreakdown.high > 0 && (
+                        <Badge className="bg-orange-100 text-orange-800 text-xs">
+                          {survey.riskBreakdown.high} High Risk
+                        </Badge>
+                      )}
+                      {survey.riskBreakdown.medium > 0 && (
+                        <Badge className="bg-yellow-100 text-yellow-800 text-xs">
+                          {survey.riskBreakdown.medium} Medium
+                        </Badge>
+                      )}
+                    </div>
+                  )}
+                  
+                  {/* Condition Breakdown */}
+                  {survey.conditionBreakdown && survey.conditionBreakdown.critical > 0 && (
+                    <div className="text-xs text-red-600 font-medium">
+                      ⚠️ {survey.conditionBreakdown.critical} critical condition{survey.conditionBreakdown.critical > 1 ? 's' : ''}
+                    </div>
+                  )}
                 </div>
                 {survey.overallRiskLevel && (
                   <Badge className={getRiskBadgeClass(survey.overallRiskLevel)}>
@@ -475,7 +512,7 @@ export default function SiteSurvey() {
           </Card>
         ))}
 
-        {(!surveys || surveys.length === 0) && (
+        {(!surveys || (surveys as any[]).length === 0) && (
           <Card className="col-span-full">
             <CardContent className="text-center py-8">
               <ClipboardCheck className="h-12 w-12 text-gray-400 mx-auto mb-4" />
@@ -505,13 +542,89 @@ export default function SiteSurvey() {
           <div className="space-y-6">
             {/* Survey Info */}
             <div className="flex justify-between items-center">
-              <div>
-                <Badge className={getRiskBadgeClass(selectedSurvey?.overallRiskLevel || 'low')}>
-                  {selectedSurvey?.overallRiskLevel || 'No Risk Assessment'}
-                </Badge>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {selectedSurvey?.totalAreasReviewed || 0} areas reviewed
-                </p>
+              <div className="space-y-3">
+                <div>
+                  <Badge className={getRiskBadgeClass(selectedSurvey?.overallRiskLevel || 'low')}>
+                    Overall {selectedSurvey?.overallRiskLevel || 'No'} Risk
+                  </Badge>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <p className="text-muted-foreground">Areas Reviewed</p>
+                    <p className="text-2xl font-bold">{selectedSurvey?.totalAreasReviewed || 0}</p>
+                  </div>
+                  <div>
+                    <p className="text-muted-foreground">Impact Analysis</p>
+                    <p className="text-2xl font-bold">{selectedSurvey?.totalImpactCalculations || 0}</p>
+                  </div>
+                </div>
+                
+                {/* Risk Level Breakdown */}
+                {selectedSurvey?.riskBreakdown && (
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium text-muted-foreground">Impact Risk Analysis</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {selectedSurvey.riskBreakdown.critical > 0 && (
+                        <div className="flex items-center justify-between p-2 bg-red-50 rounded">
+                          <span className="text-xs font-medium text-red-800">Critical</span>
+                          <Badge className="bg-red-100 text-red-800">{selectedSurvey.riskBreakdown.critical}</Badge>
+                        </div>
+                      )}
+                      {selectedSurvey.riskBreakdown.high > 0 && (
+                        <div className="flex items-center justify-between p-2 bg-orange-50 rounded">
+                          <span className="text-xs font-medium text-orange-800">High</span>
+                          <Badge className="bg-orange-100 text-orange-800">{selectedSurvey.riskBreakdown.high}</Badge>
+                        </div>
+                      )}
+                      {selectedSurvey.riskBreakdown.medium > 0 && (
+                        <div className="flex items-center justify-between p-2 bg-yellow-50 rounded">
+                          <span className="text-xs font-medium text-yellow-800">Medium</span>
+                          <Badge className="bg-yellow-100 text-yellow-800">{selectedSurvey.riskBreakdown.medium}</Badge>
+                        </div>
+                      )}
+                      {selectedSurvey.riskBreakdown.low > 0 && (
+                        <div className="flex items-center justify-between p-2 bg-green-50 rounded">
+                          <span className="text-xs font-medium text-green-800">Low</span>
+                          <Badge className="bg-green-100 text-green-800">{selectedSurvey.riskBreakdown.low}</Badge>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+                
+                {/* Condition Breakdown */}
+                {selectedSurvey?.conditionBreakdown && (
+                  <div className="space-y-2">
+                    <p className="text-sm font-medium text-muted-foreground">Condition Analysis</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {selectedSurvey.conditionBreakdown.critical > 0 && (
+                        <div className="flex items-center justify-between p-2 bg-red-50 rounded">
+                          <span className="text-xs font-medium text-red-800">Critical</span>
+                          <Badge className="bg-red-100 text-red-800">{selectedSurvey.conditionBreakdown.critical}</Badge>
+                        </div>
+                      )}
+                      {selectedSurvey.conditionBreakdown.damaged > 0 && (
+                        <div className="flex items-center justify-between p-2 bg-orange-50 rounded">
+                          <span className="text-xs font-medium text-orange-800">Damaged</span>
+                          <Badge className="bg-orange-100 text-orange-800">{selectedSurvey.conditionBreakdown.damaged}</Badge>
+                        </div>
+                      )}
+                      {selectedSurvey.conditionBreakdown.unprotected > 0 && (
+                        <div className="flex items-center justify-between p-2 bg-yellow-50 rounded">
+                          <span className="text-xs font-medium text-yellow-800">Unprotected</span>
+                          <Badge className="bg-yellow-100 text-yellow-800">{selectedSurvey.conditionBreakdown.unprotected}</Badge>
+                        </div>
+                      )}
+                      {selectedSurvey.conditionBreakdown.good > 0 && (
+                        <div className="flex items-center justify-between p-2 bg-green-50 rounded">
+                          <span className="text-xs font-medium text-green-800">Good</span>
+                          <Badge className="bg-green-100 text-green-800">{selectedSurvey.conditionBreakdown.good}</Badge>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
               <Dialog open={showAreaDialog} onOpenChange={setShowAreaDialog}>
                 <DialogTrigger asChild>
@@ -527,7 +640,7 @@ export default function SiteSurvey() {
             <div>
               <h3 className="text-lg font-semibold mb-4">Areas of Concern</h3>
               <div className="space-y-4">
-                {surveyAreas?.map((area: any) => (
+                {(surveyAreas as any[])?.map((area: any) => (
                   <Card key={area.id} data-testid={`card-area-${area.id}`}>
                     <CardContent className="pt-6">
                       <div className="flex justify-between items-start mb-4">
@@ -778,7 +891,7 @@ export default function SiteSurvey() {
                   </Card>
                 ))}
 
-                {(!surveyAreas || surveyAreas.length === 0) && (
+                {(!surveyAreas || (surveyAreas as any[]).length === 0) && (
                   <Card>
                     <CardContent className="text-center py-8">
                       <Camera className="h-8 w-8 text-gray-400 mx-auto mb-2" />
