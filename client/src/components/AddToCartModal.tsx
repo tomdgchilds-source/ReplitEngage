@@ -197,42 +197,61 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     };
   };
 
-  // Calculate Topple Barrier pricing based on custom height and width
+  // Calculate Topple Barrier pricing based on posts and rails
   const calculateToppleBarrierPricing = () => {
-    const height = parseFloat(toppleHeight) || 1200; // Default 1200mm
+    const height = parseFloat(toppleHeight) || 2080; // Default 2.08m
     const width = parseFloat(toppleWidth) || 1000; // Default 1000mm
     
-    // Base price varies by product type - use actual database prices
-    const basePrice = product.name.toLowerCase().includes('hd') || product.name.toLowerCase().includes('heavy duty') 
-      ? 5555.64  // iFlex Heavy Duty Topple Barrier from database
-      : 3904.98; // iFlex Topple Barrier (standard) from database
+    // Post prices based on height from price list
+    const postPrices: { [key: string]: number } = {
+      '2080': 2029.87, // 2.08m post
+      '3600': 4014.82, // 3.6m post  
+      '5300': 5793.84  // 5.3m post
+    };
     
-    // Height options: 600mm, 800mm, 1000mm, 1200mm
-    const availableHeights = [600, 800, 1000, 1200];
-    // Width options: 1000mm, 1500mm, 2000mm, 2500mm, 3000mm
-    const availableWidths = [1000, 1500, 2000, 2500, 3000];
+    // Rail prices based on width from price list (100mm OD, Yellow)
+    const railPrices: { [key: string]: number } = {
+      '500': 47.11,
+      '600': 61.13,
+      '700': 63.86,
+      '800': 91.50,
+      '900': 103.18,
+      '1000': 118.76,
+      '1100': 132.39,
+      '1200': 147.96,
+      '1300': 161.59,
+      '1400': 175.22,
+      '1500': 190.79,
+      '1600': 204.42,
+      '1700': 218.05,
+      '1800': 220.00,
+      '1900': 247.25,
+      '2000': 260.88,
+      '2100': 276.46,
+      '2200': 290.09
+    };
     
-    // Check if the dimensions are within available options
-    const heightValid = availableHeights.includes(height);
-    const widthValid = availableWidths.includes(width);
+    // Number of rails based on height
+    const railCount: { [key: string]: number } = {
+      '2080': 4,  // 2.08m uses 4 rails
+      '3600': 6,  // 3.6m uses 6 rails
+      '5300': 8   // 5.3m uses 8 rails
+    };
     
-    if (!heightValid || !widthValid) {
-      return {
-        unitPrice: basePrice,
-        tier: "Custom dimensions - contact for pricing"
-      };
-    }
+    const postPrice = postPrices[height.toString()] || 0;
+    const railPrice = railPrices[width.toString()] || 0;
+    const numberOfRails = railCount[height.toString()] || 4;
     
-    // Standard combinations pricing (simplified for now)
-    const standardArea = 1200 * 1000; // Standard 1200mm H x 1000mm W
-    const customArea = height * width;
-    const areaMultiplier = customArea / standardArea;
+    // Calculate total: 2 posts + (rail price × number of rails)
+    const unitPrice = (postPrice * 2) + (railPrice * numberOfRails);
     
-    const unitPrice = Math.round(basePrice * areaMultiplier * 100) / 100;
+    // Format the tier description
+    const heightM = (height / 1000).toFixed(2);
+    const widthMm = width;
     
     return {
-      unitPrice,
-      tier: `${height}mm H x ${width}mm W`
+      unitPrice: Math.round(unitPrice * 100) / 100,
+      tier: `${heightM}m H × ${widthMm}mm W (2 posts + ${numberOfRails} rails)`
     };
   };
 
@@ -1708,10 +1727,9 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                       <SelectValue placeholder="Select height..." />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="600">600mm</SelectItem>
-                      <SelectItem value="800">800mm</SelectItem>
-                      <SelectItem value="1000">1000mm</SelectItem>
-                      <SelectItem value="1200">1200mm</SelectItem>
+                      <SelectItem value="2080">2.08m (4 rails)</SelectItem>
+                      <SelectItem value="3600">3.6m (6 rails)</SelectItem>
+                      <SelectItem value="5300">5.3m (8 rails)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -1723,11 +1741,24 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                       <SelectValue placeholder="Select width..." />
                     </SelectTrigger>
                     <SelectContent>
+                      <SelectItem value="500">500mm</SelectItem>
+                      <SelectItem value="600">600mm</SelectItem>
+                      <SelectItem value="700">700mm</SelectItem>
+                      <SelectItem value="800">800mm</SelectItem>
+                      <SelectItem value="900">900mm</SelectItem>
                       <SelectItem value="1000">1000mm</SelectItem>
+                      <SelectItem value="1100">1100mm</SelectItem>
+                      <SelectItem value="1200">1200mm</SelectItem>
+                      <SelectItem value="1300">1300mm</SelectItem>
+                      <SelectItem value="1400">1400mm</SelectItem>
                       <SelectItem value="1500">1500mm</SelectItem>
+                      <SelectItem value="1600">1600mm</SelectItem>
+                      <SelectItem value="1700">1700mm</SelectItem>
+                      <SelectItem value="1800">1800mm</SelectItem>
+                      <SelectItem value="1900">1900mm</SelectItem>
                       <SelectItem value="2000">2000mm</SelectItem>
-                      <SelectItem value="2500">2500mm</SelectItem>
-                      <SelectItem value="3000">3000mm</SelectItem>
+                      <SelectItem value="2100">2100mm</SelectItem>
+                      <SelectItem value="2200">2200mm</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -1735,8 +1766,9 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
               
               {toppleHeight && toppleWidth && (
                 <div className="text-sm text-purple-700 bg-purple-100 p-3 rounded">
-                  <p><strong>Selected Configuration:</strong> {toppleHeight}mm H × {toppleWidth}mm W</p>
-                  <p className="mt-1">Standard barrier for storage topple prevention and ground level protection.</p>
+                  <p><strong>Selected Configuration:</strong> {(parseFloat(toppleHeight) / 1000).toFixed(2)}m H × {toppleWidth}mm W</p>
+                  <p className="mt-1">Barrier includes 2 posts and {toppleHeight === '2080' ? '4' : toppleHeight === '3600' ? '6' : '8'} horizontal rails.</p>
+                  <p className="mt-1">Ideal for warehouse racking topple prevention and ground level protection.</p>
                 </div>
               )}
             </div>
