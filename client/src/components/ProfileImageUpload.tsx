@@ -191,7 +191,7 @@ export function ProfileImageUpload({ currentImage, onImageUpdate }: ProfileImage
   return (
     <>
       <div className="relative">
-        <Avatar className="w-24 h-24">
+        <Avatar className="w-72 h-72">
           <AvatarImage 
             src={currentImage && currentImage !== '/default-avatar.svg' ? currentImage : ''} 
             alt="Profile picture"
@@ -203,10 +203,10 @@ export function ProfileImageUpload({ currentImage, onImageUpdate }: ProfileImage
         </Avatar>
         <label 
           htmlFor="profile-image-upload" 
-          className="absolute bottom-0 right-0 bg-yellow-400 hover:bg-yellow-500 text-black p-2 rounded-full cursor-pointer transition-colors"
+          className="absolute bottom-2 right-2 bg-yellow-400 hover:bg-yellow-500 text-black p-3 rounded-full cursor-pointer transition-colors"
           data-testid="button-upload-image"
         >
-          <Camera className="h-4 w-4" />
+          <Camera className="h-6 w-6" />
         </label>
         <input
           id="profile-image-upload"
