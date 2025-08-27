@@ -1606,8 +1606,20 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                                 : 'border-gray-200 hover:border-yellow-300'
                             }`}
                           >
-                            <div className="font-medium">{variant.variant?.trim()}</div>
-                            <div className="text-sm text-muted-foreground">{formatPrice(variant.price)}</div>
+                            <div className="font-medium">
+                              {variant.variant?.trim() || variant.name || 'Select Option'}
+                            </div>
+                            {/* Show dimensions or description instead of price */}
+                            {variant.specifications?.od_mm && (
+                              <div className="text-sm text-muted-foreground">
+                                {variant.specifications.od_mm}mm OD x {variant.specifications.height_mm || variant.height || 'N/A'}mm Height
+                              </div>
+                            )}
+                            {!variant.specifications?.od_mm && variant.description && (
+                              <div className="text-sm text-muted-foreground">
+                                {variant.description}
+                              </div>
+                            )}
                           </button>
                         ))}
                       </div>
