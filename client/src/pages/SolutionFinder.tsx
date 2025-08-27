@@ -154,8 +154,8 @@ export function SolutionFinder() {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-gray-50 py-3 sm:py-6">
-        <div className="w-full px-2 sm:px-4">
+      <div className="min-h-screen bg-white">
+        <div className="w-full px-3 sm:px-6 py-3 sm:py-6">
           {/* Hero Section */}
           <div className="text-center mb-4 sm:mb-8">
           <div className="flex items-center justify-center mb-2 sm:mb-3">

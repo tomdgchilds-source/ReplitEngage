@@ -48,8 +48,8 @@ export default function CartPage() {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-gray-50 py-3 sm:py-6">
-        <div className="w-full px-2 sm:px-4">
+      <div className="min-h-screen bg-white">
+        <div className="w-full px-3 sm:px-6 py-3 sm:py-6">
           <div className="mb-4 sm:mb-6">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
               <div>
