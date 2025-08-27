@@ -71,6 +71,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [showProductSelector, setShowProductSelector] = useState(false);
   const [pendingPath, setPendingPath] = useState<MarkupPath | null>(null);
   const [showAddProductModal, setShowAddProductModal] = useState(false);
+  const [preSelectedProduct, setPreSelectedProduct] = useState<string>("");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [markupToDelete, setMarkupToDelete] = useState<string | null>(null);
   const [showTrashDialog, setShowTrashDialog] = useState(false);
@@ -346,12 +347,23 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         haptic.draw();
         const coords = getRelativeCoordinates(touch.clientX, touch.clientY);
         
-        // Ensure coordinates are valid before starting drawing
+        // Ensure we have a product selected and coordinates are valid
+        if (!preSelectedProduct) {
+          toast({
+            title: "Select Product First",
+            description: "Please select a product before drawing.",
+            variant: "destructive",
+          });
+          return;
+        }
+        
         if (coords.x >= 0 && coords.x <= 100 && coords.y >= 0 && coords.y <= 100) {
           setIsDrawing(true);
+          const color = getProductColor(preSelectedProduct);
           setCurrentPath({
             points: [coords],
-            color: '#FF0000'  // Bright red for maximum visibility
+            cartItemId: preSelectedProduct,
+            color: color
           });
         }
       } else {
@@ -451,13 +463,40 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     if (touches === 0) {
       // All fingers lifted
       if (isDrawing) {
-        // Finish drawing
-        if (currentPath && currentPath.points.length >= 2) {
-          setPendingPath(currentPath);
-          setShowProductSelector(true);
+        // Finish drawing with pre-selected product
+        if (currentPath && currentPath.points.length >= 2 && preSelectedProduct) {
+          const cartItem = cartItems.find(item => item.id === preSelectedProduct);
+          if (cartItem) {
+            const firstPoint = currentPath.points[0];
+            const cornerCount = detectCorners(currentPath.points);
+            
+            createMarkupMutation.mutate({
+              cartItemId: preSelectedProduct,
+              productName: cartItem.productName,
+              xPosition: firstPoint.x,
+              yPosition: firstPoint.y,
+              pathData: JSON.stringify(currentPath.points),
+              comment: undefined,
+            });
+            
+            // Add corner posts if detected
+            if (cornerCount > 0) {
+              addProductToCartMutation.mutate({
+                productName: `Corner Posts (${cartItem.productName})`,
+                quantity: cornerCount,
+              });
+              
+              toast({
+                title: "Corner Posts Added",
+                description: `${cornerCount} corner posts automatically added for ${cartItem.productName}`,
+              });
+            }
+          }
         }
         setIsDrawing(false);
         setCurrentPath(null);
+        setIsInDrawMode(false);
+        setPreSelectedProduct("");
       }
       
       setIsDragging(false);
@@ -523,12 +562,23 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         haptic.draw();
         const coords = getRelativeCoordinates(event.clientX, event.clientY);
         
-        // Ensure coordinates are valid before starting drawing
+        // Ensure we have a product selected and coordinates are valid
+        if (!preSelectedProduct) {
+          toast({
+            title: "Select Product First",
+            description: "Please select a product before drawing.",
+            variant: "destructive",
+          });
+          return;
+        }
+        
         if (coords.x >= 0 && coords.x <= 100 && coords.y >= 0 && coords.y <= 100) {
           setIsDrawing(true);
+          const color = getProductColor(preSelectedProduct);
           setCurrentPath({
             points: [coords],
-            color: '#FF0000'  // Bright red for maximum visibility
+            cartItemId: preSelectedProduct,
+            color: color
           });
         }
       } else if (isPanMode || isShiftHeld || (!isInDrawMode)) {
@@ -600,24 +650,54 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
     
     if (isDrawing) {
-      if (currentPath && currentPath.points.length >= 2) {
-        setPendingPath(currentPath);
-        setShowProductSelector(true);
-      } else if (wasClick && currentPath && currentPath.points.length === 1) {
+      if (currentPath && currentPath.points.length >= 2 && preSelectedProduct) {
+        // Save the drawing immediately with pre-selected product
+        const cartItem = cartItems.find(item => item.id === preSelectedProduct);
+        if (cartItem) {
+          const firstPoint = currentPath.points[0];
+          const cornerCount = detectCorners(currentPath.points);
+          
+          createMarkupMutation.mutate({
+            cartItemId: preSelectedProduct,
+            productName: cartItem.productName,
+            xPosition: firstPoint.x,
+            yPosition: firstPoint.y,
+            pathData: JSON.stringify(currentPath.points),
+            comment: undefined,
+          });
+          
+          // Add corner posts if detected
+          if (cornerCount > 0) {
+            addProductToCartMutation.mutate({
+              productName: `Corner Posts (${cartItem.productName})`,
+              quantity: cornerCount,
+            });
+            
+            toast({
+              title: "Corner Posts Added",
+              description: `${cornerCount} corner posts automatically added for ${cartItem.productName}`,
+            });
+          }
+        }
+      } else if (wasClick && currentPath && currentPath.points.length === 1 && preSelectedProduct) {
         // Single click in draw mode - create a point marker
         const clickPoint = currentPath.points[0];
-        setCurrentPath({
-          ...currentPath,
-          points: [clickPoint, {x: clickPoint.x + 0.1, y: clickPoint.y + 0.1}] // Tiny marker
-        });
-        setPendingPath({
-          ...currentPath,
-          points: [clickPoint, {x: clickPoint.x + 0.1, y: clickPoint.y + 0.1}]
-        });
-        setShowProductSelector(true);
+        const cartItem = cartItems.find(item => item.id === preSelectedProduct);
+        if (cartItem) {
+          createMarkupMutation.mutate({
+            cartItemId: preSelectedProduct,
+            productName: cartItem.productName,
+            xPosition: clickPoint.x,
+            yPosition: clickPoint.y,
+            pathData: JSON.stringify([clickPoint, {x: clickPoint.x + 0.1, y: clickPoint.y + 0.1}]),
+            comment: undefined,
+          });
+        }
       }
       setIsDrawing(false);
       setCurrentPath(null);
+      setIsInDrawMode(false);
+      setPreSelectedProduct("");
     } else {
       setIsDragging(false);
       setDragStart({ x: 0, y: 0, clientX: 0, clientY: 0 });
@@ -1085,6 +1165,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     setShowProductSelector(false);
     setShowAddProductModal(false);
     setIsMarkupsExpanded(false);
+    setPreSelectedProduct("");
     if (autoCollapseTimer) {
       clearTimeout(autoCollapseTimer);
     }
@@ -1345,13 +1426,25 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             {/* Floating Action Buttons - Must be above drawing layer */}
             <div className="absolute top-4 left-4 flex flex-col gap-2" style={{ zIndex: 10000 }}>
               <Button
-                onClick={() => setIsInDrawMode(!isInDrawMode)}
+                onClick={() => {
+                  if (!isInDrawMode) {
+                    // Open product selector first before enabling draw mode
+                    setShowProductSelector(true);
+                    setSelectedCartItem("");
+                  } else {
+                    // Cancel drawing mode
+                    setIsInDrawMode(false);
+                    setCurrentPath(null);
+                    setIsDrawing(false);
+                    setPreSelectedProduct("");
+                  }
+                }}
                 className={`h-12 w-12 rounded-full shadow-lg ${
-                  isInDrawMode ? 'bg-blue-600 hover:bg-blue-700' : 'bg-white hover:bg-gray-100 text-gray-700'
+                  isInDrawMode ? 'bg-red-600 hover:bg-red-700' : 'bg-white hover:bg-gray-100 text-gray-700'
                 }`}
                 data-testid="toggle-draw-mode"
               >
-                <Pen className="h-5 w-5" />
+                {isInDrawMode ? <X className="h-5 w-5" /> : <Pen className="h-5 w-5" />}
               </Button>
               
               {(markups && markups.length > 0) || pendingPath || currentPath ? (
@@ -1475,26 +1568,32 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
         </div>
 
-        {/* Product Selector Modal - Simplified */}
+        {/* Product Selector Modal - Select Product BEFORE Drawing */}
         <Dialog open={showProductSelector} onOpenChange={(open) => {
           setShowProductSelector(open);
-          // Clear pending path if modal is closed without saving
-          if (!open) {
-            setPendingPath(null);
-            setCurrentPath(null);
+          // Clear selections if modal is closed without selecting
+          if (!open && !preSelectedProduct) {
             setSelectedCartItem("");
-            setComment("");
-            setBarrierRunLengths([]);
+            setIsInDrawMode(false);
           }
         }}>
           <DialogContent className="max-w-sm">
             <DialogHeader>
-              <DialogTitle>Link Drawing to Product</DialogTitle>
+              <DialogTitle>Select Product for Drawing</DialogTitle>
             </DialogHeader>
             
             <div className="space-y-4">
+              {/* Instructions */}
+              <div className="bg-blue-50 border-blue-200 border rounded-lg p-3">
+                <p className="text-sm text-blue-800">
+                  <strong>Step 1:</strong> Choose a product from your cart<br/>
+                  <strong>Step 2:</strong> Draw barrier placement on the layout<br/>
+                  <strong>Step 3:</strong> Lines will be color-coded and numbered
+                </p>
+              </div>
+
               <div>
-                <Label htmlFor="product-select">Select Product</Label>
+                <Label htmlFor="product-select">Select Product from Cart</Label>
                 <Select value={selectedCartItem} onValueChange={setSelectedCartItem}>
                   <SelectTrigger>
                     <SelectValue placeholder="Choose product..." />
@@ -1534,71 +1633,28 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 </Button>
               </div>
 
-              {/* Corner Count Display */}
-              {pendingPath && (
-                <div className="bg-gradient-to-r from-blue-50 to-blue-100 p-4 rounded-lg border-2 border-blue-200">
-                  <Label className="text-sm font-medium text-blue-800">🔍 Detected Corners</Label>
-                  <div className="text-3xl font-bold text-blue-600 mb-2">
-                    {detectCorners(pendingPath.points)} corners
-                  </div>
-                  <div className="text-xs text-blue-600">
-                    {detectCorners(pendingPath.points) > 0 
-                      ? `Corner posts will be automatically added to cart`
-                      : `Draw 90° angles to detect corners`
-                    }
+              {/* Show selected product color preview */}
+              {selectedCartItem && (
+                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                  <div 
+                    className="w-8 h-8 rounded-full flex-shrink-0 border-2 border-white shadow"
+                    style={{ backgroundColor: getProductColor(selectedCartItem) }}
+                  />
+                  <div className="text-sm">
+                    <p className="font-medium">Drawing Color</p>
+                    <p className="text-gray-600">This color will identify your barrier placement</p>
                   </div>
                 </div>
               )}
-
-              {/* Barrier Run Lengths */}
-              {pendingPath && (
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium">Barrier Run Lengths</Label>
-                  <div className="space-y-2">
-                    {barrierRunLengths.map((length, i) => (
-                      <div key={i} className="flex items-center gap-2">
-                        <Label className="text-sm min-w-0 flex-shrink-0">Run {i + 1}:</Label>
-                        <Input
-                          type="number"
-                          step="0.1"
-                          min="0"
-                          placeholder="0.0"
-                          value={length || ''}
-                          onChange={(e) => {
-                            const newLengths = [...barrierRunLengths];
-                            newLengths[i] = e.target.value;
-                            setBarrierRunLengths(newLengths);
-                          }}
-                          className="flex-1"
-                        />
-                        <span className="text-sm text-gray-500 flex-shrink-0">m</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div>
-                <Label htmlFor="comment">Notes (Optional)</Label>
-                <Textarea
-                  id="comment"
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  placeholder="Add notes..."
-                  className="resize-none"
-                  rows={2}
-                />
-              </div>
 
               <div className="flex gap-3">
                 <Button
                   variant="outline"
                   onClick={() => {
                     setShowProductSelector(false);
-                    setPendingPath(null);
                     setSelectedCartItem("");
-                    setComment("");
-                    setBarrierRunLengths([]);
+                    setIsInDrawMode(false);
+                    setPreSelectedProduct("");
                   }}
                   className="flex-1"
                   size="sm"
@@ -1606,13 +1662,23 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   Cancel
                 </Button>
                 <Button
-                  onClick={handleSavePathMarkup}
+                  onClick={() => {
+                    if (selectedCartItem) {
+                      setPreSelectedProduct(selectedCartItem);
+                      setIsInDrawMode(true);
+                      setShowProductSelector(false);
+                      toast({
+                        title: "Draw Mode Enabled",
+                        description: "Click and drag to draw barrier placement on the layout.",
+                      });
+                    }
+                  }}
                   disabled={!selectedCartItem}
-                  className="flex-1"
+                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
                   size="sm"
                 >
-                  <Check className="h-4 w-4 mr-2" />
-                  Save
+                  <Pen className="h-4 w-4 mr-2" />
+                  Start Drawing
                 </Button>
               </div>
             </div>
