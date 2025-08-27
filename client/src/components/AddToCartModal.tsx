@@ -1789,26 +1789,40 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                 onChange={(e) => {
                   const value = e.target.value;
                   
-                  // Allow completely empty input (will default to 0 on blur)
+                  // Allow completely empty input
                   if (value === "") {
                     setQuantity(0);
                     return;
                   }
                   
+                  // Remove leading zeros for better UX (except for decimal numbers like 0.5)
+                  let cleanedValue = value;
+                  if (!value.includes('.')) {
+                    cleanedValue = value.replace(/^0+/, '') || '0';
+                  } else if (value.match(/^0+\./)) {
+                    // Keep single zero before decimal (0.5)
+                    cleanedValue = '0' + value.replace(/^0+/, '');
+                  }
+                  
                   // Allow partial decimal inputs like "." or "0." or "1." etc for linear meters
-                  if (isLinearMeter && value.match(/^\d*\.$/)) {
+                  if (isLinearMeter && cleanedValue.match(/^\d*\.$/)) {
                     // Keep the partial decimal input as is during typing
-                    setQuantity(parseFloat(value.replace('.', '')) || 0);
+                    setQuantity(parseFloat(cleanedValue.replace('.', '')) || 0);
                     return;
                   }
                   
-                  const inputValue = parseFloat(value);
+                  const inputValue = parseFloat(cleanedValue);
                   if (isNaN(inputValue) || inputValue < 0) {
                     return; // Don't allow negative numbers or invalid input
                   }
                   
-                  // Allow intermediate values during typing
+                  // Update the input value
                   setQuantity(inputValue);
+                  
+                  // Update the actual input field value to remove leading zeros
+                  if (cleanedValue !== value) {
+                    e.target.value = cleanedValue;
+                  }
                 }}
                 onBlur={(e) => {
                   // Validate and correct value on blur
