@@ -154,9 +154,10 @@ export function SolutionFinder() {
 
   return (
     <Layout>
-      <div className="w-full px-2 sm:px-4 py-3 sm:py-6">
-        {/* Hero Section */}
-        <div className="text-center mb-4 sm:mb-8">
+      <div className="min-h-screen bg-gray-50 py-3 sm:py-6">
+        <div className="w-full px-2 sm:px-4">
+          {/* Hero Section */}
+          <div className="text-center mb-4 sm:mb-8">
           <div className="flex items-center justify-center mb-2 sm:mb-3">
             <div className="w-12 h-12 sm:w-16 sm:h-16 bg-primary rounded-full flex items-center justify-center mr-3 sm:mr-4">
               <Lightbulb className="h-6 w-6 sm:h-8 sm:w-8 text-black" />
@@ -797,6 +798,7 @@ export function SolutionFinder() {
             )}
           </div>
         )}
+        </div>
       </div>
     </Layout>
   );

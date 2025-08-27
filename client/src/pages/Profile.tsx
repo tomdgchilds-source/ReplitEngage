@@ -145,10 +145,12 @@ export default function Profile() {
   if (authLoading || isLoading) {
     return (
       <Layout>
-        <div className="container mx-auto px-4 py-8">
-          <div className="text-center py-12">
+        <div className="min-h-screen bg-gray-50 py-3 sm:py-6">
+          <div className="w-full px-2 sm:px-4">
+            <div className="text-center py-12">
             <div className="animate-spin h-8 w-8 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto mb-4"></div>
             <p className="text-gray-600">Loading profile...</p>
+            </div>
           </div>
         </div>
       </Layout>
@@ -158,10 +160,12 @@ export default function Profile() {
   if (!user) {
     return (
       <Layout>
-        <div className="container mx-auto px-4 py-8">
-          <div className="text-center py-12">
+        <div className="min-h-screen bg-gray-50 py-3 sm:py-6">
+          <div className="w-full px-2 sm:px-4">
+            <div className="text-center py-12">
             <h1 className="text-2xl font-bold text-gray-900 mb-4">Access Denied</h1>
             <p className="text-gray-600">Please log in to view your profile.</p>
+            </div>
           </div>
         </div>
       </Layout>
