@@ -60,16 +60,24 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
       return `${formatPrice(perMeterPrices[0])} - ${formatPrice(perMeterPrices[perMeterPrices.length - 1])}/m`;
     }
     
-    // Fall back to regular pricing
+    // For regular pricing with variants, always show price range
     const prices = variants
       .map(v => parseFloat(String(v.price || '0')))
       .filter(p => p > 0)
       .sort((a, b) => a - b);
     
     if (prices.length === 0) return 'Contact for pricing';
-    if (prices.length === 1) return formatPrice(prices[0]);
     
-    return `${formatPrice(prices[0])} - ${formatPrice(prices[prices.length - 1])}`;
+    // Always show range for products with multiple size variants
+    const minPrice = prices[0];
+    const maxPrice = prices[prices.length - 1];
+    
+    // Show range even if prices are the same (to indicate variants exist)
+    if (minPrice === maxPrice && variants.length > 1) {
+      return `${formatPrice(minPrice)} (${variants.length} sizes)`;
+    }
+    
+    return `${formatPrice(minPrice)} - ${formatPrice(maxPrice)}`;
   };
 
   return (

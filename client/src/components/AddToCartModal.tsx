@@ -1066,7 +1066,22 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                     <SelectValue placeholder="Choose a variant..." />
                   </SelectTrigger>
                   <SelectContent>
-                    {(product as any).productVariants?.map((variant: any) => (
+                    {(product as any).productVariants?.sort((a: any, b: any) => {
+                      // Extract numeric dimensions for sorting
+                      const extractDimension = (variant: any): number => {
+                        const name = variant.name || '';
+                        // Try to extract first number from name (usually the length)
+                        const match = name.match(/(\d+)\s*mm/);
+                        return match ? parseInt(match[1]) : 9999;
+                      };
+                      const dimA = extractDimension(a);
+                      const dimB = extractDimension(b);
+                      if (dimA !== dimB) return dimA - dimB;
+                      // If dimensions are equal, sort by price
+                      const priceA = parseFloat(a.price || '0');
+                      const priceB = parseFloat(b.price || '0');
+                      return priceA - priceB;
+                    }).map((variant: any) => (
                       <SelectItem key={variant.id} value={variant.id}>
                         <div className="flex justify-between items-center w-full">
                           <span>{variant.name}</span>
