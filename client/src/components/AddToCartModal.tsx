@@ -80,6 +80,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   const [columnLength, setColumnLength] = useState("");
   const [columnWidth, setColumnWidth] = useState("");
   const [sidesToProtect, setSidesToProtect] = useState<number>(4);
+  const [threeSidesDouble, setThreeSidesDouble] = useState<'length' | 'width'>('length'); // For 3 sides: which dimension to double
   
   // Height restrictor specific options
   const [restrictorHeight, setRestrictorHeight] = useState("");
@@ -161,8 +162,14 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       // For 4 sides: (length + 400mm) × 2 + (width + 400mm) × 2
       totalLengthMm = (effectiveLength * 2) + (effectiveWidth * 2);
     } else if (sidesToProtect === 3) {
-      // Logic for 3 sides will be added after you explain it
-      totalLengthMm = (effectiveLength * 2) + (effectiveWidth * 2); // Temporary - same as 4 sides
+      // For 3 sides: one dimension is doubled, the other is single
+      if (threeSidesDouble === 'length') {
+        // Length appears twice, width once: (length + 400mm) × 2 + (width + 400mm)
+        totalLengthMm = (effectiveLength * 2) + effectiveWidth;
+      } else {
+        // Width appears twice, length once: (length + 400mm) + (width + 400mm) × 2
+        totalLengthMm = effectiveLength + (effectiveWidth * 2);
+      }
     } else if (sidesToProtect === 2) {
       // For 2 sides: (length + 400mm) + (width + 400mm)
       // Example: (150 + 400) + (550 + 400) = 1500mm
@@ -1266,6 +1273,28 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                   </select>
                   <p className="text-xs text-muted-foreground">
                     Select how many sides of the column need protection
+                  </p>
+                </div>
+              )}
+              
+              {/* 3 Sides Configuration - which dimension to double */}
+              {!isFlexiShieldColumnGuard && sidesToProtect === 3 && (
+                <div className="space-y-2">
+                  <Label htmlFor="three-sides-config" className="text-xs">
+                    Which dimension appears on two sides?
+                  </Label>
+                  <select
+                    id="three-sides-config"
+                    value={threeSidesDouble}
+                    onChange={(e) => setThreeSidesDouble(e.target.value as 'length' | 'width')}
+                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    data-testid="select-three-sides-double"
+                  >
+                    <option value="length">Length (protect 2 long sides + 1 short side)</option>
+                    <option value="width">Width (protect 2 short sides + 1 long side)</option>
+                  </select>
+                  <p className="text-xs text-muted-foreground">
+                    For 3-sided protection, specify which dimension covers two opposite sides
                   </p>
                 </div>
               )}
