@@ -182,8 +182,12 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     // Convert to meters
     const totalLengthMeters = totalLengthMm / 1000;
     
-    // Price per meter
-    const pricePerMeter = 2042; // AED 2,042 per meter
+    // Price per meter - different rates for standard vs plus version
+    // Check if this is the plus version (higher impact rated)
+    const isPlusVersion = product.name.toLowerCase().includes('+') || 
+                         product.name.toLowerCase().includes('plus') ||
+                         product.name.includes('Column Guard+');
+    const pricePerMeter = isPlusVersion ? 2267 : 2042; // AED 2,267 for plus, 2,042 for standard
     const unitPrice = totalLengthMeters * pricePerMeter;
     
     return {
