@@ -1040,7 +1040,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
 
         <div className="space-y-4">
           {/* Product Variant Selection - Show when product has variants from grouping (NOT for FlexiShield or iFlex Rail) */}
-          {(product as any).hasVariants && (product as any).productVariants && !isFlexiShieldColumnGuard && !isIFlexRailColumnGuard && (
+          {(product as any).hasVariants && (product as any).productVariants && !isFlexiShieldColumnGuard && !isIFlexRailColumnGuard && !(isTrafficBarrier && (product as any).basePricePerMeter && (product as any).basePricePerMeter > 0) && (
             <div className="space-y-3 border border-yellow-200 bg-yellow-50 p-4 rounded-lg">
               <div className="flex items-center gap-2">
                 <Package className="h-4 w-4 text-yellow-600" />
