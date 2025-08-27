@@ -66,9 +66,11 @@ export default function Products() {
     { value: "loading-bay-protection", label: "Loading Bay Protection" },
     { value: "overhead-protection", label: "Overhead Protection" },
     { value: "column-protection", label: "Column Protection" },
+    { value: "wall-protection", label: "Wall Protection" },
+    { value: "fork-protection", label: "Fork Protection" },
+    { value: "charging-unit-protection", label: "Charging Unit Protection" },
     { value: "bollards", label: "Bollards" },
     { value: "gates", label: "Gates & Access Control" },
-    { value: "wall-protection", label: "Wall Protection" },
   ];
 
 
