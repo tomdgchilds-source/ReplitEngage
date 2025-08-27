@@ -84,7 +84,23 @@ export default function SiteSurvey() {
 
   const handleImageUploadComplete = (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
     if (result.successful && result.successful.length > 0) {
-      const newImageUrls = result.successful.map(file => file.uploadURL).filter(url => url !== undefined) as string[];
+      const newImageUrls = result.successful.map(file => {
+        // Convert Google Storage URL to our object path format
+        const url = file.uploadURL;
+        if (url && url.includes('storage.googleapis.com')) {
+          // Extract the path portion after the bucket
+          const urlObj = new URL(url);
+          const pathParts = urlObj.pathname.split('/');
+          // Find where 'uploads' starts in the path
+          const uploadsIndex = pathParts.findIndex(part => part === 'uploads');
+          if (uploadsIndex !== -1) {
+            // Get everything from uploads onward
+            const objectPath = pathParts.slice(uploadsIndex).join('/');
+            return `/objects/${objectPath}`;
+          }
+        }
+        return url;
+      }).filter(url => url !== undefined) as string[];
       setUploadedImages(prev => [...prev, ...newImageUrls]);
       toast({
         title: 'Images Uploaded',
@@ -571,15 +587,19 @@ export default function SiteSurvey() {
                             <span className="font-medium text-gray-900">Reference Images</span>
                           </div>
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                            {area.photosUrls.slice(0, 4).map((imageUrl: string, idx: number) => (
-                              <img 
-                                key={idx}
-                                src={imageUrl} 
-                                alt={`Reference ${idx + 1}`}
-                                className="w-full h-20 object-cover rounded border cursor-pointer hover:opacity-75"
-                                onClick={() => window.open(imageUrl, '_blank')}
-                              />
-                            ))}
+                            {area.photosUrls.slice(0, 4).map((imageUrl: string, idx: number) => {
+                              // Ensure the URL is properly formatted for display
+                              const displayUrl = imageUrl.startsWith('/objects/') ? imageUrl : imageUrl;
+                              return (
+                                <img 
+                                  key={idx}
+                                  src={displayUrl} 
+                                  alt={`Reference ${idx + 1}`}
+                                  className="w-full h-20 object-cover rounded border cursor-pointer hover:opacity-75"
+                                  onClick={() => window.open(displayUrl, '_blank')}
+                                />
+                              );
+                            })}
                           </div>
                         </div>
                       )}
@@ -860,22 +880,26 @@ export default function SiteSurvey() {
               
               {uploadedImages.length > 0 && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {uploadedImages.map((imageUrl, index) => (
-                    <div key={index} className="relative group">
-                      <img 
-                        src={imageUrl} 
-                        alt={`Reference ${index + 1}`}
-                        className="w-full h-20 object-cover rounded border"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeImage(index)}
-                        className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
+                  {uploadedImages.map((imageUrl, index) => {
+                    // Ensure the URL is properly formatted for display
+                    const displayUrl = imageUrl.startsWith('/objects/') ? imageUrl : imageUrl;
+                    return (
+                      <div key={index} className="relative group">
+                        <img 
+                          src={displayUrl} 
+                          alt={`Reference ${index + 1}`}
+                          className="w-full h-20 object-cover rounded border"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeImage(index)}
+                          className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
