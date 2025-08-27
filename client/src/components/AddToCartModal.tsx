@@ -351,14 +351,27 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         return [];
       }
       
-      // First check for the new variants structure from grouped products
-      if (product.variants && Array.isArray(product.variants)) {
-        return product.variants;
+      // Check for productVariants from our new grouping system
+      // This should be checked first as it contains actual product variants, not pricing tiers
+      if ((product as any).productVariants && Array.isArray((product as any).productVariants)) {
+        // Only return productVariants if there's more than one (grouped products)
+        const variants = (product as any).productVariants;
+        if (variants.length > 1) {
+          return variants;
+        }
       }
       
-      // Check for productVariants from our new grouping system
-      if ((product as any).productVariants && Array.isArray((product as any).productVariants)) {
-        return (product as any).productVariants;
+      // For products that have pricing tiers but not actual variants, 
+      // we don't want to show them as selectable options
+      // Check if these are actual product variants or just pricing tiers
+      if (product.variants && Array.isArray(product.variants)) {
+        // If all items have pricing fields like minQuantity, maxQuantity, these are pricing tiers, not variants
+        const isPricingTier = product.variants.every((v: any) => 
+          v.hasOwnProperty('minQuantity') || v.hasOwnProperty('tier') || v.hasOwnProperty('measurement')
+        );
+        if (!isPricingTier) {
+          return product.variants;
+        }
       }
       
       // Fallback to existing variant logic
@@ -366,17 +379,27 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         ? JSON.parse(product.specifications) 
         : product.specifications || {};
       
-      // Use the variants array from the new product structure
-      return specs.variants || specs.availableVariants || [];
+      // Use the variants array from the new product structure, but check if they're pricing tiers
+      const specVariants = specs.variants || specs.availableVariants || [];
+      if (specVariants.length > 0) {
+        const isPricingTier = specVariants.every((v: any) => 
+          v.hasOwnProperty('minQuantity') || v.hasOwnProperty('tier') || v.hasOwnProperty('measurement')
+        );
+        if (!isPricingTier) {
+          return specVariants;
+        }
+      }
+      
+      return [];
     } catch (e) {
       return [];
     }
   };
 
   const availableVariants = getAvailableVariants();
-  // Only consider it has variants if there's more than 1 variant, or if the product explicitly has variants
-  const hasVariants = availableVariants.length > 1 || 
-    (product.hasVariants === true && availableVariants.length > 0);
+  // Only show variants section if product explicitly has variants or there are real selectable variants
+  const hasVariants = (product.hasVariants === true && availableVariants.length > 0) || 
+    availableVariants.length > 1;
 
   // For FlexiShield Column Guard - fetch the grouped product and extract all variants
   const { data: allFlexiShieldProducts = [], isLoading: isLoadingFlexiShield } = useQuery({
