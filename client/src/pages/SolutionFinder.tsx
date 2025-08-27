@@ -154,28 +154,28 @@ export function SolutionFinder() {
 
   return (
     <Layout>
-      <div className="container mx-auto px-4 py-8 max-w-7xl">
+      <div className="w-full px-2 sm:px-4 py-3 sm:py-6">
         {/* Hero Section */}
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center mb-4">
-            <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center mr-4">
-              <Lightbulb className="h-8 w-8 text-black" />
+        <div className="text-center mb-4 sm:mb-8">
+          <div className="flex items-center justify-center mb-2 sm:mb-3">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-primary rounded-full flex items-center justify-center mr-3 sm:mr-4">
+              <Lightbulb className="h-6 w-6 sm:h-8 sm:w-8 text-black" />
             </div>
-            <h1 className="text-4xl font-bold text-gray-900">Solution Finder</h1>
+            <h1 className="text-2xl sm:text-4xl font-bold text-gray-900">Solution Finder</h1>
           </div>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+          <p className="text-base sm:text-xl text-gray-600 max-w-3xl mx-auto">
             Describe your workplace safety challenge and get intelligent recommendations 
             for A-SAFE products and proven case studies from similar situations.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
           {/* Problem Submission Form */}
           <div className="xl:col-span-2">
             <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Search className="h-5 w-5 mr-2 text-primary" />
+              <CardHeader className="pb-3 sm:pb-6">
+                <CardTitle className="flex items-center text-base sm:text-lg">
+                  <Search className="h-4 w-4 sm:h-5 sm:w-5 mr-2 text-primary" />
                   Describe Your Safety Challenge
                 </CardTitle>
                 <CardDescription>

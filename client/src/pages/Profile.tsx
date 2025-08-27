@@ -171,7 +171,7 @@ export default function Profile() {
   return (
     <Layout>
       <div className="min-h-screen">
-        <div className="w-full px-2 sm:px-4 py-2 sm:py-4">
+        <div className="w-full px-2 sm:px-4 py-3 sm:py-6">
           <div className="mb-4 sm:mb-6">
           <div className="flex items-center gap-2 mb-2">
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">My Profile</h1>
@@ -188,9 +188,9 @@ export default function Profile() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center justify-between">
+              <CardTitle className="flex items-center justify-between text-base sm:text-lg">
                 <div className="flex items-center gap-2">
-                  <User className="h-5 w-5" />
+                  <User className="h-4 w-4 sm:h-5 sm:w-5" />
                   Personal Information
                 </div>
                 <Button
@@ -455,7 +455,7 @@ export default function Profile() {
           </Card>
 
           {/* Activity Statistics */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 mt-4 sm:mt-6">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">

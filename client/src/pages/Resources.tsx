@@ -103,12 +103,12 @@ export default function Resources() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="container mx-auto px-4 max-w-7xl">
+    <div className="min-h-screen bg-gray-50 py-3 sm:py-6">
+      <div className="w-full px-2 sm:px-4">
         {/* Header */}
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white" data-testid="resources-title">
+        <div className="text-center mb-4 sm:mb-6">
+          <div className="flex items-center justify-center gap-2 mb-2 sm:mb-3">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white" data-testid="resources-title">
               Resource Download Center
             </h1>
             <TooltipProvider>
@@ -125,10 +125,10 @@ export default function Resources() {
         </div>
 
         {/* Search */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Search className="h-5 w-5" />
+        <Card className="mb-4 sm:mb-6">
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+              <Search className="h-4 w-4 sm:h-5 sm:w-5" />
               Search Resources
             </CardTitle>
           </CardHeader>
@@ -160,7 +160,7 @@ export default function Resources() {
 
         {/* Resource Categories - Only show when no category is selected */}
         {!selectedCategory && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 mb-4 sm:mb-6">
             {categories.map((category) => {
               const Icon = category.icon;
               const categoryResources = resources?.filter((r: Resource) => r.category === category.value) || [];

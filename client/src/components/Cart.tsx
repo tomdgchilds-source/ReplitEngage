@@ -345,8 +345,8 @@ export function Cart() {
   if (isLoading) {
     return (
       <Card className="w-full max-w-full mx-auto">
-        <CardHeader>
-          <CardTitle>Project Cart</CardTitle>
+        <CardHeader className="pb-3 sm:pb-6">
+          <CardTitle className="text-base sm:text-lg">Project Cart</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="text-center py-8">Loading cart...</div>
@@ -358,10 +358,10 @@ export function Cart() {
   return (
     <>
       <Card className="w-full max-w-full mx-auto">
-        <CardHeader>
+        <CardHeader className="pb-3 sm:pb-6">
           <div className="flex items-center justify-between">
-            <CardTitle className="flex items-center gap-2">
-              <ShoppingCart className="h-5 w-5" />
+            <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+              <ShoppingCart className="h-4 w-4 sm:h-5 sm:w-5" />
               Project Cart ({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})
             </CardTitle>
             {cartItems.length > 0 && (
