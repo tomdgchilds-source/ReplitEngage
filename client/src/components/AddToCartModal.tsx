@@ -164,11 +164,12 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       // Logic for 3 sides will be added after you explain it
       totalLengthMm = (effectiveLength * 2) + (effectiveWidth * 2); // Temporary - same as 4 sides
     } else if (sidesToProtect === 2) {
-      // Logic for 2 sides will be added after you explain it
-      totalLengthMm = effectiveLength * 2; // Temporary - protect opposite sides
+      // For 2 sides: (length + 400mm) + (width + 400mm)
+      // Example: (150 + 400) + (550 + 400) = 1500mm
+      totalLengthMm = effectiveLength + effectiveWidth;
     } else if (sidesToProtect === 1) {
-      // Logic for 1 side will be added after you explain it
-      totalLengthMm = effectiveLength; // Temporary - protect one side
+      // For 1 side: only length + 400mm (width not considered)
+      totalLengthMm = effectiveLength;
     }
     
     // Convert to meters
