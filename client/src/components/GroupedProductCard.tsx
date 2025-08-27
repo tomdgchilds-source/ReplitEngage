@@ -136,11 +136,6 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
                 {product.impactRating.toLocaleString()}J
               </Badge>
             )}
-            {product.heightMax && (
-              <Badge className="bg-blue-500 text-white text-xs px-2 py-1">
-                {product.heightMax}mm Height
-              </Badge>
-            )}
             <Badge variant="outline" className="text-xs px-2 py-1">
               {product.category}
             </Badge>
