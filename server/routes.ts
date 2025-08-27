@@ -3578,25 +3578,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get products with higher impact ratings (20% safety margin)
       const allProducts = await storage.getProducts();
       
-      // Filter products that meet the safety requirements
+      // Filter ALL products that exceed the calculated energy (no safety margin filter here)
+      // This gives users the comprehensive list to choose from
       const qualifiedProducts = allProducts.filter(product => {
         const rating = product.impactRating || 0;
-        return rating >= kineticEnergy * 1.2; // 20% safety margin
+        return rating > kineticEnergy; // Show all products above calculated force
       });
 
       // Group by product type to get unique types (removing size variations)
       const productTypeMap = new Map<string, any>();
       
       qualifiedProducts.forEach(product => {
-        // Extract base product name (remove size/dimension variations)
-        const baseProductName = product.name
-          .replace(/\s*–\s*\d+\s*mm.*$/i, '')  // Remove size variations
-          .replace(/\s*\d+mm.*$/i, '')          // Remove dimension specifications
+        // Extract base product name (remove size/dimension variations more comprehensively)
+        let baseProductName = product.name
+          .replace(/\s*–\s*\d+.*$/i, '')       // Remove everything after dash and number
+          .replace(/\s*-\s*\d+.*$/i, '')        // Remove everything after hyphen and number
+          .replace(/\s*\d+\s*mm.*$/i, '')       // Remove dimension specifications
           .replace(/\s*\(\d+.*\).*$/i, '')      // Remove parenthetical specifications
+          .replace(/\s*\d+L.*$/i, '')           // Remove liter specifications
+          .replace(/\s*\d+m\s*$/i, '')          // Remove meter specifications
+          .replace(/\s*Plus\s*$/i, ' Plus')     // Normalize "Plus" variants
           .trim();
         
-        // Only keep the first/best rated product of each type
+        // Only keep the first/best rated product of each unique type
         if (!productTypeMap.has(baseProductName)) {
+          const safetyMargin = Math.round(((product.impactRating! - kineticEnergy) / kineticEnergy) * 100);
           productTypeMap.set(baseProductName, {
             productId: product.id,
             productName: product.name,
@@ -3604,8 +3610,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
             imageUrl: product.imageUrl,
             price: product.price,
             category: product.category,
-            reason: `Rated for ${product.impactRating}J (${Math.round(((product.impactRating! - kineticEnergy) / kineticEnergy) * 100)}% safety margin)`
+            reason: safetyMargin >= 20 
+              ? `Rated for ${product.impactRating}J (${safetyMargin}% safety margin)`
+              : `Rated for ${product.impactRating}J (${safetyMargin}% margin - consider higher rated option)`
           });
+        } else {
+          // Update if we find a lower-rated variant that's still qualified (to show the minimum viable option)
+          const existing = productTypeMap.get(baseProductName);
+          if (product.impactRating! < existing.impactRating) {
+            const safetyMargin = Math.round(((product.impactRating! - kineticEnergy) / kineticEnergy) * 100);
+            productTypeMap.set(baseProductName, {
+              productId: product.id,
+              productName: product.name,
+              impactRating: product.impactRating,
+              imageUrl: product.imageUrl,
+              price: product.price,
+              category: product.category,
+              reason: safetyMargin >= 20 
+                ? `Rated for ${product.impactRating}J (${safetyMargin}% safety margin)`
+                : `Rated for ${product.impactRating}J (${safetyMargin}% margin - consider higher rated option)`
+            });
+          }
         }
       });
       

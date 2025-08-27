@@ -635,12 +635,13 @@ export default function SiteSurvey() {
                           {showProductSelection === area.id && (
                             <div className="bg-yellow-50 border border-yellow-200 p-2 rounded mb-3">
                               <p className="text-xs text-yellow-800 mb-2">
-                                Click on the products below to select your preferred safety solutions. You can select multiple products.
+                                Click on the products below to select your preferred safety solutions. You can select multiple products. 
+                                <strong> Only selected items will remain after saving.</strong>
                               </p>
                               <div className="flex gap-2">
                                 <Button
                                   size="sm"
-                                  onClick={() => {
+                                  onClick={async () => {
                                     // Save selected products
                                     const selected = selectedProducts[area.id] || [];
                                     if (selected.length > 0) {
@@ -648,12 +649,30 @@ export default function SiteSurvey() {
                                       const filteredProducts = area.recommendedProducts.filter((p: any) => 
                                         selected.includes(p.productId)
                                       );
-                                      updateAreaMutation.mutate({
-                                        ...area,
-                                        recommendedProducts: filteredProducts
-                                      });
+                                      
+                                      // Use the API to update only the recommended products
+                                      try {
+                                        await apiRequest(`/api/site-survey-areas/${area.id}`, 'PUT', {
+                                          recommendedProducts: filteredProducts
+                                        });
+                                        
+                                        // Refresh the survey areas
+                                        queryClient.invalidateQueries({ queryKey: ['/api/site-surveys', selectedSurvey?.id, 'areas'] });
+                                        
+                                        toast({
+                                          title: 'Solutions Saved',
+                                          description: `${selected.length} safety solution(s) selected for this area.`
+                                        });
+                                      } catch (error) {
+                                        toast({
+                                          title: 'Error',
+                                          description: 'Failed to save selected solutions.',
+                                          variant: 'destructive'
+                                        });
+                                      }
                                     }
                                     setShowProductSelection(null);
+                                    setSelectedProducts({...selectedProducts, [area.id]: []});
                                   }}
                                   className="bg-green-600 hover:bg-green-700 text-white text-xs"
                                 >
@@ -662,7 +681,10 @@ export default function SiteSurvey() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  onClick={() => setShowProductSelection(null)}
+                                  onClick={() => {
+                                    setShowProductSelection(null);
+                                    setSelectedProducts({...selectedProducts, [area.id]: []});
+                                  }}
                                   className="text-xs"
                                 >
                                   Cancel
