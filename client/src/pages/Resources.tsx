@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Search, Download, FileText, Shield, Wrench, ClipboardList, Info } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Search, Download, FileText, Shield, Wrench, ClipboardList } from "lucide-react";
+import { InfoPopover } from "@/components/ui/info-popover";
 import { ResourceCard } from "@/components/ResourceCard";
 import { apiRequest } from "@/lib/queryClient";
 import type { Resource } from "@shared/schema";
@@ -111,16 +111,10 @@ export default function Resources() {
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white" data-testid="resources-title">
               Resource Download Center
             </h1>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Info className="h-5 w-5 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer" />
-                </TooltipTrigger>
-                <TooltipContent className="max-w-[90vw] w-max">
-                  <p>Download installation guides, PAS 13 certifications, safety templates, and technical specifications. All resources are free for A-SAFE customers.</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <InfoPopover 
+              content="Download installation guides, PAS 13 certifications, safety templates, and technical specifications. All resources are free for A-SAFE customers."
+              iconClassName="h-5 w-5 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer"
+            />
           </div>
         </div>
 
@@ -185,16 +179,10 @@ export default function Resources() {
                       <h3 className="font-semibold text-gray-900 dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">
                         {category.label}
                       </h3>
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger>
-                            <Info className="h-4 w-4 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer" />
-                          </TooltipTrigger>
-                          <TooltipContent className="max-w-[90vw] w-max">
-                            <p>{category.description}</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
+                      <InfoPopover 
+                        content={category.description}
+                        iconClassName="h-4 w-4 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer"
+                      />
                     </div>
                   </CardContent>
                 </Card>
@@ -277,16 +265,10 @@ export default function Resources() {
               <div>
                 <div className="flex items-center gap-2 mb-4">
                   <h3 className="font-bold text-gray-900 dark:text-white">Need Additional Resources?</h3>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <Info className="h-4 w-4 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer" />
-                      </TooltipTrigger>
-                      <TooltipContent className="max-w-[90vw] w-max">
-                        <p>Can't find what you're looking for? Our technical support team can provide custom documentation, additional certifications, or specific installation guidance for your project.</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                  <InfoPopover 
+                    content="Can't find what you're looking for? Our technical support team can provide custom documentation, additional certifications, or specific installation guidance for your project."
+                    iconClassName="h-4 w-4 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer"
+                  />
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <Button asChild size="sm" className="bg-black text-white hover:bg-gray-800">

@@ -1,7 +1,7 @@
 import { VehicleImpactCalculator } from "@/components/VehicleImpactCalculator";
 import { Card, CardContent } from "@/components/ui/card";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Calculator as CalculatorIcon, Shield, Zap, Info } from "lucide-react";
+import { InfoPopover } from "@/components/ui/info-popover";
+import { Calculator as CalculatorIcon, Shield, Zap } from "lucide-react";
 
 export default function Calculator() {
   return (
@@ -16,16 +16,10 @@ export default function Calculator() {
             <h1 className="text-2xl sm:text-4xl font-bold text-black text-center" data-testid="calculator-title">
               Vehicle Impact Calculator
             </h1>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
-                </TooltipTrigger>
-                <TooltipContent className="max-w-[90vw] w-max">
-                  <p>Calculate the kinetic energy of vehicle impacts using the PAS 13 methodology. Get instant product recommendations based on your specific requirements.</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <InfoPopover 
+              content="Calculate the kinetic energy of vehicle impacts using the PAS 13 methodology. Get instant product recommendations based on your specific requirements."
+              iconClassName="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer"
+            />
           </div>
         </div>
 
@@ -39,16 +33,9 @@ export default function Calculator() {
               <Shield className="h-8 w-8 sm:h-12 sm:w-12 text-blue-600 mx-auto mb-3 sm:mb-4" />
               <div className="flex items-center justify-center gap-2 mb-2">
                 <h3 className="font-bold text-black">PAS 13 Standard</h3>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger>
-                      <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
-                    </TooltipTrigger>
-                    <TooltipContent className="max-w-[90vw] w-max">
-                      <p>Our calculations follow the globally recognized PAS 13 code of practice for safety barrier testing and certification.</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                <InfoPopover 
+                  content="Our calculations follow the globally recognized PAS 13 code of practice for safety barrier testing and certification."
+                />
               </div>
             </CardContent>
           </Card>
@@ -58,16 +45,9 @@ export default function Calculator() {
               <Zap className="h-8 w-8 sm:h-12 sm:w-12 text-green-600 mx-auto mb-3 sm:mb-4" />
               <div className="flex items-center justify-center gap-2 mb-2">
                 <h3 className="font-bold text-black">Instant Results</h3>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger>
-                      <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
-                    </TooltipTrigger>
-                    <TooltipContent className="max-w-[90vw] w-max">
-                      <p>Get immediate kinetic energy calculations and safety barrier recommendations tailored to your specific impact scenarios.</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                <InfoPopover 
+                  content="Get immediate kinetic energy calculations and safety barrier recommendations tailored to your specific impact scenarios."
+                />
               </div>
             </CardContent>
           </Card>
@@ -77,16 +57,9 @@ export default function Calculator() {
               <CalculatorIcon className="h-8 w-8 sm:h-12 sm:w-12 text-yellow-600 mx-auto mb-3 sm:mb-4" />
               <div className="flex items-center justify-center gap-2 mb-2">
                 <h3 className="font-bold text-black">Scientific Accuracy</h3>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger>
-                      <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
-                    </TooltipTrigger>
-                    <TooltipContent className="max-w-[90vw] w-max">
-                      <p>Calculations are based on proven physics principles and validated against real-world testing data.</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                <InfoPopover 
+                  content="Calculations are based on proven physics principles and validated against real-world testing data."
+                />
               </div>
             </CardContent>
           </Card>
@@ -97,16 +70,9 @@ export default function Calculator() {
           <CardContent className="p-4 sm:p-8">
             <div className="flex flex-col sm:flex-row items-center justify-center gap-2 mb-4 sm:mb-6">
               <h2 className="text-xl sm:text-2xl font-bold text-black text-center">How to Use the Calculator</h2>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
-                  </TooltipTrigger>
-                  <TooltipContent className="max-w-[90vw] w-max">
-                    <p>Follow these 4 simple steps to calculate kinetic energy and get safety barrier recommendations.</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <InfoPopover 
+                content="Follow these 4 simple steps to calculate kinetic energy and get safety barrier recommendations."
+              />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
               <div className="text-center">
@@ -115,16 +81,10 @@ export default function Calculator() {
                 </div>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
                   <h4 className="font-semibold text-sm sm:text-base">Vehicle Details</h4>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <Info className="h-3 w-3 text-gray-400 hover:text-gray-600 cursor-pointer" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Enter the vehicle mass and maximum load it will carry during operation.</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                  <InfoPopover 
+                    content="Enter the vehicle mass and maximum load it will carry during operation."
+                    iconClassName="h-3 w-3 text-gray-400 hover:text-gray-600 cursor-pointer"
+                  />
                 </div>
               </div>
 
@@ -134,16 +94,10 @@ export default function Calculator() {
                 </div>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
                   <h4 className="font-semibold text-sm sm:text-base">Speed & Angle</h4>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <Info className="h-3 w-3 text-gray-400 hover:text-gray-600 cursor-pointer" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Set the maximum operational speed and likely impact angle for your facility.</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                  <InfoPopover 
+                    content="Set the maximum operational speed and likely impact angle for your facility."
+                    iconClassName="h-3 w-3 text-gray-400 hover:text-gray-600 cursor-pointer"
+                  />
                 </div>
               </div>
 
@@ -153,16 +107,10 @@ export default function Calculator() {
                 </div>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
                   <h4 className="font-semibold text-sm sm:text-base">Calculate Energy</h4>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <Info className="h-3 w-3 text-gray-400 hover:text-gray-600 cursor-pointer" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Click calculate to get the kinetic energy and risk assessment for your scenario.</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                  <InfoPopover 
+                    content="Click calculate to get the kinetic energy and risk assessment for your scenario."
+                    iconClassName="h-3 w-3 text-gray-400 hover:text-gray-600 cursor-pointer"
+                  />
                 </div>
               </div>
 
@@ -172,16 +120,10 @@ export default function Calculator() {
                 </div>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2">
                   <h4 className="font-semibold text-sm sm:text-base">Choose Products</h4>
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <Info className="h-3 w-3 text-gray-400 hover:text-gray-600 cursor-pointer" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>Review recommended products that meet or exceed your calculated energy requirements.</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </TooltipProvider>
+                  <InfoPopover 
+                    content="Review recommended products that meet or exceed your calculated energy requirements."
+                    iconClassName="h-3 w-3 text-gray-400 hover:text-gray-600 cursor-pointer"
+                  />
                 </div>
               </div>
             </div>
@@ -195,16 +137,9 @@ export default function Calculator() {
               <Shield className="h-5 w-5 sm:h-6 sm:w-6 text-orange-600 mt-1 flex-shrink-0" />
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-1 sm:gap-2">
                 <h3 className="font-bold text-black text-sm sm:text-base">Safety Recommendation</h3>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger>
-                      <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
-                    </TooltipTrigger>
-                    <TooltipContent className="max-w-[90vw] w-max">
-                      <p>Always add a safety margin to your calculations. A-SAFE recommends selecting barriers with an impact rating at least 20% higher than your calculated kinetic energy. For critical applications, consider consulting with our safety engineers for a comprehensive site assessment.</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                <InfoPopover 
+                  content="Always add a safety margin to your calculations. A-SAFE recommends selecting barriers with an impact rating at least 20% higher than your calculated kinetic energy. For critical applications, consider consulting with our safety engineers for a comprehensive site assessment."
+                />
               </div>
             </div>
           </CardContent>

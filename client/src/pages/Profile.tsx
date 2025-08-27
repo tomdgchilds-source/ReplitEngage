@@ -10,12 +10,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { InfoPopover } from '@/components/ui/info-popover';
 import { useToast } from '@/hooks/use-toast';
 import { useHapticFeedback } from '@/hooks/useHapticFeedback';
 import { queryClient, apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/hooks/useAuth';
-import { User, Building, Phone, Mail, MapPin, Briefcase, Camera, Upload, Download, FileText, Calendar, ExternalLink, Eye, Info, Edit3 } from 'lucide-react';
+import { User, Building, Phone, Mail, MapPin, Briefcase, Camera, Upload, Download, FileText, Calendar, ExternalLink, Eye, Edit3 } from 'lucide-react';
 import { ProfileImageUpload } from '@/components/ProfileImageUpload';
 
 const profileSchema = z.object({
@@ -173,14 +173,10 @@ export default function Profile() {
           <div className="mb-4 sm:mb-6">
             <div className="flex items-center gap-2 mb-2">
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">My Profile</h1>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-help" />
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Manage your personal information and preferences. These details will automatically populate quote request forms.</p>
-              </TooltipContent>
-            </Tooltip>
+            <InfoPopover 
+              content="Manage your personal information and preferences. These details will automatically populate quote request forms."
+              iconClassName="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-help"
+            />
           </div>
         </div>
 
