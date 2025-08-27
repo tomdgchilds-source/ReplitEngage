@@ -84,6 +84,8 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   // Height restrictor specific options
   const [restrictorHeight, setRestrictorHeight] = useState("");
   const [restrictorWidth, setRestrictorWidth] = useState("");
+  const [restrictorHeightError, setRestrictorHeightError] = useState("");
+  const [restrictorWidthError, setRestrictorWidthError] = useState("");
   
   // Topple Barrier specific options
   const [toppleHeight, setToppleHeight] = useState("");
@@ -1461,15 +1463,59 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                       id="restrictor-height"
                       type="number"
                       value={restrictorHeight}
-                      onChange={(e) => setRestrictorHeight(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        const numValue = parseFloat(value);
+                        
+                        // Allow empty input for clearing
+                        if (value === "") {
+                          setRestrictorHeight("");
+                          setRestrictorHeightError("");
+                          return;
+                        }
+                        
+                        // Validate range
+                        if (!isNaN(numValue)) {
+                          if (numValue < 2000) {
+                            setRestrictorHeightError("Height must be at least 2000mm");
+                          } else if (numValue > 8000) {
+                            setRestrictorHeightError("Height cannot exceed 8000mm");
+                          } else {
+                            setRestrictorHeightError("");
+                          }
+                          setRestrictorHeight(value);
+                        }
+                      }}
+                      onBlur={(e) => {
+                        const value = e.target.value;
+                        const numValue = parseFloat(value);
+                        
+                        // Auto-correct to limits on blur
+                        if (!isNaN(numValue)) {
+                          if (numValue < 2000) {
+                            setRestrictorHeight("2000");
+                            setRestrictorHeightError("");
+                          } else if (numValue > 8000) {
+                            setRestrictorHeight("8000");
+                            setRestrictorHeightError("");
+                          }
+                        } else if (value === "") {
+                          setRestrictorHeight("2000");
+                          setRestrictorHeightError("");
+                        }
+                      }}
                       placeholder="2000"
-                      min="1000"
-                      max="5000"
+                      min="2000"
+                      max="8000"
+                      className={restrictorHeightError ? "border-red-500" : ""}
                       data-testid="input-restrictor-height"
                     />
                     <p className="text-xs text-muted-foreground mt-1">
-                      Min: 1000mm, Max: 5000mm
+                      Min: 2000mm, Max: 8000mm
                     </p>
+                    {restrictorHeightError && (
+                      <p className="text-xs text-red-500 mt-1">{restrictorHeightError}</p>
+                    )}
                   </div>
                   <div className="flex flex-col">
                     <Label htmlFor="restrictor-width" className="mb-2 text-xs font-medium">
@@ -1479,19 +1525,63 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                       id="restrictor-width"
                       type="number"
                       value={restrictorWidth}
-                      onChange={(e) => setRestrictorWidth(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        const numValue = parseFloat(value);
+                        
+                        // Allow empty input for clearing
+                        if (value === "") {
+                          setRestrictorWidth("");
+                          setRestrictorWidthError("");
+                          return;
+                        }
+                        
+                        // Validate range
+                        if (!isNaN(numValue)) {
+                          if (numValue < 1000) {
+                            setRestrictorWidthError("Width must be at least 1000mm");
+                          } else if (numValue > 6000) {
+                            setRestrictorWidthError("Width cannot exceed 6000mm");
+                          } else {
+                            setRestrictorWidthError("");
+                          }
+                          setRestrictorWidth(value);
+                        }
+                      }}
+                      onBlur={(e) => {
+                        const value = e.target.value;
+                        const numValue = parseFloat(value);
+                        
+                        // Auto-correct to limits on blur
+                        if (!isNaN(numValue)) {
+                          if (numValue < 1000) {
+                            setRestrictorWidth("1000");
+                            setRestrictorWidthError("");
+                          } else if (numValue > 6000) {
+                            setRestrictorWidth("6000");
+                            setRestrictorWidthError("");
+                          }
+                        } else if (value === "") {
+                          setRestrictorWidth("4000");
+                          setRestrictorWidthError("");
+                        }
+                      }}
                       placeholder="4000"
-                      min="2000"
-                      max="8000"
+                      min="1000"
+                      max="6000"
+                      className={restrictorWidthError ? "border-red-500" : ""}
                       data-testid="input-restrictor-width"
                     />
                     <p className="text-xs text-muted-foreground mt-1">
-                      Min: 2000mm, Max: 8000mm
+                      Min: 1000mm, Max: 6000mm
                     </p>
+                    {restrictorWidthError && (
+                      <p className="text-xs text-red-500 mt-1">{restrictorWidthError}</p>
+                    )}
                   </div>
                 </div>
                 
-                {(restrictorHeight || restrictorWidth) && (
+                {(restrictorHeight || restrictorWidth) && !restrictorHeightError && !restrictorWidthError && (
                   <div className="bg-purple-100 border border-purple-200 rounded-lg p-3">
                     <div className="flex items-center gap-2 mb-2">
                       <CheckCircle className="h-4 w-4 text-purple-600" />
