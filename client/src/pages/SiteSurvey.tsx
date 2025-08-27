@@ -124,25 +124,6 @@ export default function SiteSurvey() {
   });
 
   // Handle area creation with proper form validation
-  const handleCreateArea = () => {
-    if (!newArea.zoneName || !newArea.areaName || !newArea.areaType || !newArea.issueDescription || !newArea.currentCondition || !newArea.riskLevel) {
-      toast({
-        title: 'Missing Information',
-        description: 'Please fill in all required fields.',
-        variant: 'destructive'
-      });
-      return;
-    }
-    
-    const areaData = {
-      ...newArea,
-      vehicleWeight: newArea.vehicleWeight ? parseFloat(newArea.vehicleWeight) : null,
-      vehicleSpeed: newArea.vehicleSpeed ? parseFloat(newArea.vehicleSpeed) : null,
-      impactAngle: newArea.impactAngle ? parseFloat(newArea.impactAngle) : 90
-    };
-    
-    createAreaMutation.mutate(areaData);
-  };
 
   // Fetch user's site surveys
   const { data: surveys, isLoading } = useQuery({
@@ -204,15 +185,75 @@ export default function SiteSurvey() {
         impactAngle: '90'
       });
       setUploadedImages([]);
+      setEditingArea(null);
       toast({
-        title: 'Area Added',
-        description: 'Area of concern has been added to the survey with reference images.'
+        title: editingArea ? 'Area Updated' : 'Area Added',
+        description: editingArea ? 'Area of concern has been updated.' : 'Area of concern has been added to the survey with reference images.'
       });
     },
     onError: () => {
       toast({
         title: 'Error',
-        description: 'Failed to add area of concern.',
+        description: editingArea ? 'Failed to update area of concern.' : 'Failed to add area of concern.',
+        variant: 'destructive'
+      });
+    }
+  });
+
+  const updateAreaMutation = useMutation({
+    mutationFn: async (areaData: any) => {
+      const areaWithImages = {
+        ...areaData,
+        photosUrls: uploadedImages
+      };
+      return await apiRequest(`/api/site-survey-areas/${editingArea.id}`, 'PUT', areaWithImages);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/site-surveys', selectedSurvey?.id, 'areas'] });
+      setShowAreaDialog(false);
+      setNewArea({
+        zoneName: '',
+        areaName: '',
+        areaType: '',
+        customApplicationArea: '',
+        issueDescription: '',
+        currentCondition: '',
+        riskLevel: '',
+        vehicleWeight: '',
+        vehicleSpeed: '',
+        impactAngle: '90'
+      });
+      setUploadedImages([]);
+      setEditingArea(null);
+      toast({
+        title: 'Area Updated',
+        description: 'Area of concern has been updated successfully.'
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to update area of concern.',
+        variant: 'destructive'
+      });
+    }
+  });
+
+  const deleteAreaMutation = useMutation({
+    mutationFn: async (areaId: string) => {
+      return await apiRequest(`/api/site-survey-areas/${areaId}`, 'DELETE');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/site-surveys', selectedSurvey?.id, 'areas'] });
+      toast({
+        title: 'Area Deleted',
+        description: 'Area of concern has been removed from the survey.'
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to delete area of concern.',
         variant: 'destructive'
       });
     }
@@ -221,6 +262,54 @@ export default function SiteSurvey() {
 
   const handleCreateSurvey = () => {
     createSurveyMutation.mutate(newSurvey);
+  };
+
+  const handleEditArea = (area: any) => {
+    setEditingArea(area);
+    setNewArea({
+      zoneName: area.zoneName || '',
+      areaName: area.areaName || '',
+      areaType: area.areaType || '',
+      customApplicationArea: '',
+      issueDescription: area.issueDescription || '',
+      currentCondition: area.currentCondition || '',
+      riskLevel: area.riskLevel || '',
+      vehicleWeight: area.vehicleWeight?.toString() || '',
+      vehicleSpeed: area.vehicleSpeed?.toString() || '',
+      impactAngle: area.impactAngle?.toString() || '90'
+    });
+    setUploadedImages(area.photosUrls || []);
+    setShowAreaDialog(true);
+  };
+
+  const handleDeleteArea = (areaId: string) => {
+    if (confirm('Are you sure you want to delete this area of concern?')) {
+      deleteAreaMutation.mutate(areaId);
+    }
+  };
+
+  const handleSubmitArea = () => {
+    if (!newArea.zoneName || !newArea.areaName || !newArea.areaType || !newArea.issueDescription || !newArea.currentCondition || !newArea.riskLevel) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please fill in all required fields.',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    const areaData = {
+      ...newArea,
+      vehicleWeight: newArea.vehicleWeight ? parseFloat(newArea.vehicleWeight) : null,
+      vehicleSpeed: newArea.vehicleSpeed ? parseFloat(newArea.vehicleSpeed) : null,
+      impactAngle: newArea.impactAngle ? parseFloat(newArea.impactAngle) : 90
+    };
+
+    if (editingArea) {
+      updateAreaMutation.mutate(areaData);
+    } else {
+      createAreaMutation.mutate(areaData);
+    }
   };
 
 
@@ -430,13 +519,29 @@ export default function SiteSurvey() {
                             Zone: {area.zoneName} | Type: {area.areaType}
                           </p>
                         </div>
-                        <div className="flex space-x-2">
+                        <div className="flex items-center space-x-2">
                           <Badge className={getRiskBadgeClass(area.riskLevel)}>
                             {area.riskLevel}
                           </Badge>
                           <Badge variant="outline">
                             {area.currentCondition}
                           </Badge>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleEditArea(area)}
+                            data-testid={`button-edit-area-${area.id}`}
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => handleDeleteArea(area.id)}
+                            data-testid={`button-delete-area-${area.id}`}
+                          >
+                            <Trash2 className="h-4 w-4 text-red-500" />
+                          </Button>
                         </div>
                       </div>
 
@@ -549,12 +654,30 @@ export default function SiteSurvey() {
       </Dialog>
 
       {/* Add Area Dialog */}
-      <Dialog open={showAreaDialog} onOpenChange={setShowAreaDialog}>
+      <Dialog open={showAreaDialog} onOpenChange={(open) => {
+        setShowAreaDialog(open);
+        if (!open) {
+          setEditingArea(null);
+          setNewArea({
+            zoneName: '',
+            areaName: '',
+            areaType: '',
+            customApplicationArea: '',
+            issueDescription: '',
+            currentCondition: '',
+            riskLevel: '',
+            vehicleWeight: '',
+            vehicleSpeed: '',
+            impactAngle: '90'
+          });
+          setUploadedImages([]);
+        }
+      }}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Add Area of Concern</DialogTitle>
+            <DialogTitle>{editingArea ? 'Edit' : 'Add'} Area of Concern</DialogTitle>
             <DialogDescription>
-              Document a specific area that requires safety assessment or protection
+              {editingArea ? 'Update the details of this area of concern' : 'Document a specific area that requires safety assessment or protection'}
             </DialogDescription>
           </DialogHeader>
 
@@ -758,15 +881,34 @@ export default function SiteSurvey() {
             </div>
 
             <div className="flex justify-end space-x-2">
-              <Button variant="outline" onClick={() => setShowAreaDialog(false)}>
+              <Button variant="outline" onClick={() => {
+                setShowAreaDialog(false);
+                setEditingArea(null);
+                setNewArea({
+                  zoneName: '',
+                  areaName: '',
+                  areaType: '',
+                  customApplicationArea: '',
+                  issueDescription: '',
+                  currentCondition: '',
+                  riskLevel: '',
+                  vehicleWeight: '',
+                  vehicleSpeed: '',
+                  impactAngle: '90'
+                });
+                setUploadedImages([]);
+              }}>
                 Cancel
               </Button>
               <Button 
-                onClick={handleCreateArea}
-                disabled={createAreaMutation.isPending}
-                data-testid="button-create-area"
+                onClick={handleSubmitArea}
+                disabled={createAreaMutation.isPending || updateAreaMutation.isPending}
+                data-testid={editingArea ? 'button-update-area' : 'button-create-area'}
               >
-                {createAreaMutation.isPending ? 'Adding...' : 'Add Area'}
+                {(createAreaMutation.isPending || updateAreaMutation.isPending) ? 
+                  (editingArea ? 'Updating...' : 'Adding...') : 
+                  (editingArea ? 'Update Area' : 'Add Area')
+                }
               </Button>
             </div>
           </div>
