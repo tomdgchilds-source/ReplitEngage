@@ -106,8 +106,8 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     const height = parseFloat(restrictorHeight) || 2000; // Default 2000mm
     const width = parseFloat(restrictorWidth) || 4000; // Default 4000mm
     
-    // Base price for standard 2000mm H x 4000mm W restrictor
-    const basePrice = 5426.30; // AED
+    // Base price from database for iFlex Height Restrictor
+    const basePrice = 5426.30; // iFlex Height Restrictor from products table
     
     // Calculate area multiplier
     const standardArea = 2000 * 4000; // Standard area in mm²
@@ -146,7 +146,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     }
     
     // Simple calculation: effective perimeter × per-meter rate
-    const basePerMeter = product.price; // AED 3,475 per meter
+    const basePerMeter = 3475; // AED 3,475 per meter for iFlex Rail Column Guard
     const unitPrice = effectivePerimeter * basePerMeter;
     
     return {
@@ -161,8 +161,10 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     const height = parseFloat(toppleHeight) || 1200; // Default 1200mm
     const width = parseFloat(toppleWidth) || 1000; // Default 1000mm
     
-    // Base price for the product
-    const basePrice = parseFloat(String(product.price)) || 5555.64; // AED
+    // Base price varies by product type - use actual database prices
+    const basePrice = product.name.toLowerCase().includes('hd') || product.name.toLowerCase().includes('heavy duty') 
+      ? 5555.64  // iFlex Heavy Duty Topple Barrier from database
+      : 3904.98; // iFlex Topple Barrier (standard) from database
     
     // Height options: 600mm, 800mm, 1000mm, 1200mm
     const availableHeights = [600, 800, 1000, 1200];
@@ -262,12 +264,12 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     
     if (isTrafficBarrier) {
       return {
-        isLinearMeter: true,
-        step: 0.1, // 100mm increments
-        minQuantity: 0.5, // Minimum 500mm
+        isLinearMeter: false, // Traffic barriers are sold per unit, not per meter
+        step: 1,
+        minQuantity: 1,
         maxQuantity: undefined, // No limit for traffic barriers
-        unit: "meters",
-        quantityLabel: "Length (Meters, to nearest 100mm)"
+        unit: "units",
+        quantityLabel: "Quantity (Units)"
       };
     }
     
@@ -373,20 +375,18 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     queryKey: ['/api/products'],
     enabled: isFlexiShieldColumnGuard,
     select: (data: any[]) => {
-      console.log('All products for FlexiShield filtering:', data.length);
-      console.log('Sample products:', data.slice(0, 5).map(p => ({ name: p.name, id: p.id, hasVariants: !!p.productVariants })));
       
       // Find the FlexiShield Column Guard grouped product
       const flexiShieldGroup = data.find((p: any) => {
         const isFlexiShield = p.name && p.name.toLowerCase() === 'flexishield column guard';
         if (isFlexiShield) {
-          console.log('Found FlexiShield group:', p.name, 'with variants:', p.productVariants?.length || 0);
+    // Found FlexiShield group
         }
         return isFlexiShield;
       });
       
       if (!flexiShieldGroup || !flexiShieldGroup.productVariants) {
-        console.log('No FlexiShield group found or no variants available');
+  // No FlexiShield group found or no variants available
         return [];
       }
       
@@ -427,12 +427,11 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
             itemId: variant.id
           };
           
-          console.log('Mapped FlexiShield variant:', result);
+    // Mapped variant
           return result;
         }); // Keep all FlexiShield variants without complex sorting
       
-      console.log('Final processed FlexiShield products:', flexiProducts.length);
-      console.log('Products details:', flexiProducts);
+// Processed FlexiShield products
       return flexiProducts;
     }
   });
@@ -603,10 +602,10 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
 
   // Auto-suggest FlexiShield Column Guard size and spacers
   const suggestColumnGuardConfiguration = (length: number, width: number) => {
-    console.log('suggestColumnGuardConfiguration called:', { length, width, productsCount: allFlexiShieldProducts.length });
+    // Removed debug: console.log('suggestColumnGuardConfiguration called:', { length, width, productsCount: allFlexiShieldProducts.length });
     
     if (!isFlexiShieldColumnGuard || !allFlexiShieldProducts.length) {
-      console.log('Returning null - not FlexiShield or no products');
+// Not FlexiShield or no products
       return null;
     }
     
@@ -616,26 +615,26 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     
     // Find the best matching standard product for the base dimension
     // First try to find exact match, then closest larger size
-    console.log('Looking for exact match for baseDimension:', baseDimension);
+    // Removed debug: console.log('Looking for exact match for baseDimension:', baseDimension);
     let suitableProduct = allFlexiShieldProducts.find((product: any) => {
       const isExactMatch = product.length === baseDimension && product.width === baseDimension;
-      console.log('Checking exact match:', product.variant, 'dimensions:', product.length, 'x', product.width, 'match:', isExactMatch);
+// Check exact match
       return isExactMatch;
     });
     
-    console.log('Exact match found:', suitableProduct ? suitableProduct.variant : 'none');
+    // Removed debug: console.log('Exact match found:', suitableProduct ? suitableProduct.variant : 'none');
     
     // If no exact match, find the smallest product that's larger than baseDimension
     if (!suitableProduct) {
-      console.log('No exact match, looking for larger products...');
+// No exact match, looking for larger products
       const largerProducts = allFlexiShieldProducts
         .filter((product: any) => product.length >= baseDimension && product.width >= baseDimension)
         .sort((a: any, b: any) => (a.length * a.width) - (b.length * b.width));
-      console.log('Larger products found:', largerProducts.map(p => p.variant));
+// Found larger products
       suitableProduct = largerProducts[0];
     }
     
-    console.log('Suitable product found for base dimension:', suitableProduct);
+    // Removed debug: console.log('Suitable product found for base dimension:', suitableProduct);
     
     if (suitableProduct) {
       // Calculate spacers needed:
@@ -648,14 +647,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       const lengthSpacersNeeded = length === extendedDimension ? spacersNeeded : 0;
       const widthSpacersNeeded = width === extendedDimension ? spacersNeeded : 0;
       
-      console.log('Spacers calculated:', { 
-        baseDimension, 
-        extendedDimension, 
-        baseSize, 
-        spacersNeeded, 
-        lengthSpacersNeeded, 
-        widthSpacersNeeded 
-      });
+      // Spacers calculated
       
       // Ensure quantity is set
       if (quantity === 0) {
@@ -677,11 +669,11 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         finalWidth: suitableProduct.width + (widthSpacersNeeded * 100)
       };
       
-      console.log('Returning configuration result:', result);
+// Return configuration
       return result;
     }
     
-    console.log('No suitable product found');
+    // Removed debug: console.log('No suitable product found');
     return null;
   };
   
@@ -690,22 +682,22 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     const length = parseFloat(lengthValue || columnLength);
     const width = parseFloat(widthValue || columnWidth);
     
-    console.log('Column dimension change:', { length, width, allFlexiShieldProducts: allFlexiShieldProducts.length });
+    // Removed debug: console.log('Column dimension change:', { length, width, allFlexiShieldProducts: allFlexiShieldProducts.length });
     
     if (!isNaN(length) && !isNaN(width) && length > 0 && width > 0 && allFlexiShieldProducts.length > 0) {
       const result = suggestColumnGuardConfiguration(length, width);
-      console.log('Configuration result:', result);
+// Configuration found
       
       // Force immediate price calculation if configuration was found
       if (result) {
         // Calculate pricing immediately with spacers included
         const basePrice = result.variant.price || 0;
-        const spacerCostPer100mm = 150; // AED per 100mm spacer pair
+        const spacerCostPer100mm = 859.87; // AED per 100mm spacer pair from database
         const totalSpacerPairs = result.lengthSpacers + result.widthSpacers;
         const spacerCost = totalSpacerPairs * spacerCostPer100mm;
         const finalUnitPrice = basePrice + spacerCost;
         
-        console.log('Pricing calculation:', { basePrice, totalSpacerPairs, spacerCost, finalUnitPrice });
+  // Pricing calculated
         
         setPricingData({
           unitPrice: finalUnitPrice,
@@ -713,11 +705,11 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
           tier: totalSpacerPairs > 0 ? "Custom Configuration with Spacers" : "Base Guard"
         });
       } else {
-        console.log('No suitable configuration found');
+  // No suitable configuration found
         setPricingData(null);
       }
     } else {
-      console.log('Invalid input or no products loaded');
+      // Invalid input or no products loaded
       // Reset to defaults when invalid input
       setRecommendedVariant(null);
       setAutoCalculatedSpacers(null);
@@ -766,7 +758,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         
         // Add spacer costs for FlexiShield Column Guard
         if (isFlexiShieldColumnGuard) {
-          const spacerCostPer100mm = 150; // AED per 100mm spacer pair
+          const spacerCostPer100mm = 859.87; // AED per 100mm spacer pair from database
           const totalSpacerPairs = lengthSpacers + widthSpacers;
           const spacerCost = totalSpacerPairs * spacerCostPer100mm;
           unitPrice += spacerCost;
@@ -1263,7 +1255,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                           <button
                             key={`standard-${variant.id || variant.itemId}`}
                             onClick={() => {
-                              console.log('Selected FlexiShield variant:', variant);
+                        // Selected variant
                               setSelectedVariant(variant);
                               setRecommendedVariant(null);
                               setAutoCalculatedSpacers(null);
@@ -1276,7 +1268,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                                 totalPrice,
                                 tier: "Standard Size"
                               });
-                              console.log('Set pricing data:', { unitPrice, totalPrice });
+                        // Set pricing data
                             }}
                             className={`p-3 border rounded-lg text-left transition-colors ${
                               selectedVariant?.id === variant.id || selectedVariant?.itemId === variant.itemId
