@@ -3520,7 +3520,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/site-survey-areas/:id', isAuthenticated, async (req: any, res) => {
     try {
       const validatedData = insertSiteSurveyAreaSchema.partial().parse(req.body);
-      const updatedArea = await storage.updateSiteSurveyArea(req.params.id, validatedData);
+      
+      // Reset calculation results when area is edited
+      // This ensures user must recalculate after any changes
+      const dataWithReset = {
+        ...validatedData,
+        calculatedJoules: null,
+        recommendedProducts: []
+      };
+      
+      const updatedArea = await storage.updateSiteSurveyArea(req.params.id, dataWithReset);
       res.json(updatedArea);
     } catch (error) {
       console.error('Error updating site survey area:', error);
