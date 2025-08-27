@@ -55,7 +55,7 @@ export function Layout({ children }: LayoutProps) {
 
   const navigation = [
     { name: "Profile", href: "/profile", icon: User },
-    { name: "Cart", href: "/cart", icon: ShoppingCart },
+    { name: "Project Cart", href: "/cart", icon: ShoppingCart },
     { name: "Dashboard", href: "/", icon: Home },
     { name: "Start New Project", href: "/start-new-project", icon: Target },
     { name: "Calculator", href: "/calculator", icon: Calculator },
