@@ -138,23 +138,38 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       };
     }
     
-    // Calculate perimeter in meters (inputs are in mm)
-    const perimeterMeters = ((length + width) * 2) / 1000;
+    // Add 400mm spacing (200mm each side) for deflection allowance
+    const effectiveLength = length + 400;
+    const effectiveWidth = width + 400;
     
-    // Apply sides multiplier (if protecting 3-4 sides, double the calculation)
-    let effectivePerimeter = perimeterMeters;
-    if (sidesToProtect >= 3) {
-      effectivePerimeter = perimeterMeters * 2; // Double for 3-4 sides
+    let totalLengthMm = 0;
+    
+    // Calculate total barrier length based on number of sides to protect
+    if (sidesToProtect === 4) {
+      // For 4 sides: (length + 400mm) × 2 + (width + 400mm) × 2
+      totalLengthMm = (effectiveLength * 2) + (effectiveWidth * 2);
+    } else if (sidesToProtect === 3) {
+      // Logic for 3 sides will be added after you explain it
+      totalLengthMm = (effectiveLength * 2) + (effectiveWidth * 2); // Temporary - same as 4 sides
+    } else if (sidesToProtect === 2) {
+      // Logic for 2 sides will be added after you explain it
+      totalLengthMm = effectiveLength * 2; // Temporary - protect opposite sides
+    } else if (sidesToProtect === 1) {
+      // Logic for 1 side will be added after you explain it
+      totalLengthMm = effectiveLength; // Temporary - protect one side
     }
     
-    // Simple calculation: effective perimeter × per-meter rate
-    const basePerMeter = 3475; // AED 3,475 per meter for iFlex Rail Column Guard
-    const unitPrice = effectivePerimeter * basePerMeter;
+    // Convert to meters
+    const totalLengthMeters = totalLengthMm / 1000;
+    
+    // Price per meter
+    const pricePerMeter = 2042; // AED 2,042 per meter
+    const unitPrice = totalLengthMeters * pricePerMeter;
     
     return {
-      unitPrice,
-      totalPrice: unitPrice * quantity,
-      tier: `${sidesToProtect} Side${sidesToProtect !== 1 ? 's' : ''} (${perimeterMeters.toFixed(2)}m perimeter)`
+      unitPrice: Math.round(unitPrice * 100) / 100,
+      totalPrice: Math.round(unitPrice * quantity * 100) / 100,
+      tier: `${sidesToProtect} Side${sidesToProtect !== 1 ? 's' : ''} (${totalLengthMeters.toFixed(2)}m total)`
     };
   };
 
