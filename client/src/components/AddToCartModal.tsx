@@ -130,12 +130,24 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     const length = parseFloat(columnLength) || 0;
     const width = parseFloat(columnWidth) || 0;
     
-    if (length <= 0 || width <= 0) {
-      return {
-        unitPrice: 0,
-        totalPrice: 0,
-        tier: "Requires Dimensions"
-      };
+    // For 1 side protection, only length is required
+    if (sidesToProtect === 1) {
+      if (length <= 0) {
+        return {
+          unitPrice: 0,
+          totalPrice: 0,
+          tier: "Requires Length Dimension"
+        };
+      }
+    } else {
+      // For 2, 3, or 4 sides, both dimensions are required
+      if (length <= 0 || width <= 0) {
+        return {
+          unitPrice: 0,
+          totalPrice: 0,
+          tier: "Requires Dimensions"
+        };
+      }
     }
     
     // Add 400mm spacing (200mm each side) for deflection allowance
@@ -1212,7 +1224,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                   </div>
                   <div className="flex flex-col">
                     <Label htmlFor="column-width" className="mb-2 text-xs font-medium">
-                      Column Width (mm)
+                      Column Width (mm) {sidesToProtect === 1 && <span className="text-gray-400">(Not required for 1 side)</span>}
                     </Label>
                     <Input
                       id="column-width"
@@ -1222,8 +1234,10 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                         const value = e.target.value;
                         setColumnWidth(value);
                       }}
-                      placeholder="e.g., 150"
+                      placeholder={sidesToProtect === 1 ? "Not required" : "e.g., 150"}
                       min="1"
+                      disabled={sidesToProtect === 1}
+                      className={sidesToProtect === 1 ? "opacity-50 cursor-not-allowed" : ""}
                       data-testid="input-column-width"
                     />
                   </div>
