@@ -3538,6 +3538,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'Vehicle weight, speed, and impact angle are required' });
       }
 
+      // Get the current area to check if it's a racking area
+      const currentArea = await storage.getSiteSurveyArea(areaId);
+      const isRackingArea = currentArea?.areaType?.toLowerCase().includes('racking');
+
       // PAS 13 calculation: KE = 0.5 × m × (v × sin θ)²
       const massKg = parseFloat(vehicleWeight);
       const speedKmh = parseFloat(vehicleSpeed);
@@ -3548,22 +3552,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get products with higher impact ratings (20% safety margin)
       const allProducts = await storage.getProducts();
-      const recommendedProducts = allProducts
-        .filter(product => {
-          const rating = product.impactRating || 0;
-          return rating >= kineticEnergy * 1.2; // 20% safety margin
-        })
-        .sort((a, b) => (a.impactRating || 0) - (b.impactRating || 0))
-        .slice(0, 6)
-        .map(product => ({
-          productId: product.id,
-          productName: product.name,
-          impactRating: product.impactRating,
-          imageUrl: product.imageUrl,
-          price: product.price,
-          category: product.category,
-          reason: `Rated for ${product.impactRating}J (${Math.round(((product.impactRating! - kineticEnergy) / kineticEnergy) * 100)}% safety margin)`
-        }));
+      
+      // Filter products that meet the safety requirements
+      const qualifiedProducts = allProducts.filter(product => {
+        const rating = product.impactRating || 0;
+        return rating >= kineticEnergy * 1.2; // 20% safety margin
+      });
+
+      // Group by product type to get unique types (removing size variations)
+      const productTypeMap = new Map<string, any>();
+      
+      qualifiedProducts.forEach(product => {
+        // Extract base product name (remove size/dimension variations)
+        const baseProductName = product.name
+          .replace(/\s*–\s*\d+\s*mm.*$/i, '')  // Remove size variations
+          .replace(/\s*\d+mm.*$/i, '')          // Remove dimension specifications
+          .replace(/\s*\(\d+.*\).*$/i, '')      // Remove parenthetical specifications
+          .trim();
+        
+        // Only keep the first/best rated product of each type
+        if (!productTypeMap.has(baseProductName)) {
+          productTypeMap.set(baseProductName, {
+            productId: product.id,
+            productName: product.name,
+            impactRating: product.impactRating,
+            imageUrl: product.imageUrl,
+            price: product.price,
+            category: product.category,
+            reason: `Rated for ${product.impactRating}J (${Math.round(((product.impactRating! - kineticEnergy) / kineticEnergy) * 100)}% safety margin)`
+          });
+        }
+      });
+      
+      // Convert map to array and sort by impact rating
+      let recommendedProducts = Array.from(productTypeMap.values())
+        .sort((a, b) => (a.impactRating || 0) - (b.impactRating || 0));
+
+      // For racking areas, always include RackGuard if not already present
+      if (isRackingArea) {
+        const hasRackGuard = recommendedProducts.some(p => 
+          p.productName.toLowerCase().includes('rackguard')
+        );
+        
+        if (!hasRackGuard) {
+          // Find a RackGuard product in the database
+          const rackGuardProduct = allProducts.find(p => 
+            p.name.toLowerCase().includes('rackguard')
+          );
+          
+          if (rackGuardProduct) {
+            recommendedProducts.unshift({
+              productId: rackGuardProduct.id,
+              productName: rackGuardProduct.name,
+              impactRating: rackGuardProduct.impactRating,
+              imageUrl: rackGuardProduct.imageUrl,
+              price: rackGuardProduct.price,
+              category: rackGuardProduct.category,
+              reason: `Specifically designed for racking protection. Note: May be rated below calculated ${Math.round(kineticEnergy)}J, but typical forklift speeds near racking are 1-2 kph during loading/unloading operations.`
+            });
+          }
+        }
+      }
+      
+      // Limit to reasonable number of recommendations
+      recommendedProducts = recommendedProducts.slice(0, 8);
       
       // Update the area with calculation results
       const updatedArea = await storage.updateSiteSurveyArea(areaId, {
