@@ -61,11 +61,11 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
   useEffect(() => {
     if (userSelection?.serviceOptionId) {
       setSelectedService(userSelection.serviceOptionId);
-    } else if (serviceOptions.length > 0) {
-      // Default to Essential Care if no selection
+    } else {
+      // Default to Essential Care (free option) if no selection
       setSelectedService("SERVICE_ESSENTIAL");
     }
-  }, [userSelection, serviceOptions]);
+  }, [userSelection]);
 
   // Save selection mutation
   const saveSelectionMutation = useMutation({
@@ -286,62 +286,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-8">
-            {/* Service Package Cards */}
-            <div className="flex flex-col gap-4">
-              {[essentialOption, enhancedOption, eliteOption].map((option) => {
-                if (!option) return null;
-                const colors = getServiceColors(option.id);
-                const isSelected = selectedService === option.id;
-                
-                return (
-                  <Card 
-                    key={option.id}
-                    className={`cursor-pointer transition-all duration-200 border-2 ${colors.border} ${colors.bg} ${
-                      isSelected ? 'ring-2 ring-blue-500 ring-offset-2 scale-105' : 'hover:scale-102'
-                    }`}
-                    onClick={() => {
-                      setSelectedService(option.id);
-                      saveSelectionMutation.mutate(option.id);
-                    }}
-                  >
-                    <CardHeader className="text-center pb-3">
-                      <div className={`w-16 h-16 mx-auto rounded-full ${colors.iconBg} flex items-center justify-center mb-3`}>
-                        <div className={colors.iconText}>
-                          {getServiceIcon(option.id)}
-                        </div>
-                      </div>
-                      <CardTitle className={`text-lg font-bold ${colors.text}`}>
-                        {option.title}
-                      </CardTitle>
-                      <div className={`flex items-center ${option.value === "Included" ? "justify-center" : "justify-center gap-2"}`}>
-                        <Badge 
-                          variant="secondary"
-                          className={`text-sm font-semibold px-3 py-1 ${
-                            option.value === "Included" 
-                              ? "bg-green-100 text-green-800 border-green-300" 
-                              : "bg-orange-100 text-orange-800 border-orange-300"
-                          }`}
-                        >
-                          {option.value}
-                        </Badge>
-                        {option.value !== "Included" && (
-                          <div className={`${isSelected ? 'text-blue-500' : 'text-gray-300'}`}>
-                            {isSelected ? <CheckCircle className="h-4 w-4" /> : <div className="w-4 h-4 rounded-full border-2 border-current" />}
-                          </div>
-                        )}
-                        {option.value === "Included" && (
-                          <div className={`ml-2 ${isSelected ? 'text-blue-500' : 'text-gray-300'}`}>
-                            {isSelected ? <CheckCircle className="h-4 w-4" /> : <div className="w-4 h-4 rounded-full border-2 border-current" />}
-                          </div>
-                        )}
-                      </div>
-                    </CardHeader>
-                  </Card>
-                );
-              })}
-            </div>
-
+          <div className="space-y-4">
             {/* Comparison Table */}
             <div className="bg-white rounded-lg border shadow-sm overflow-hidden">
               <div className="bg-gray-50 px-3 sm:px-6 py-3 sm:py-4 border-b">
@@ -355,34 +300,88 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                   <thead>
                     <tr className="bg-gray-50 border-b">
                       <th className="px-2 sm:px-6 py-2 sm:py-4 text-left">
-                        <div className="flex items-center gap-1 sm:gap-2">
-                          <Settings className="h-3 w-3 sm:h-4 sm:w-4 text-gray-500" />
-                          <span className="text-xs sm:text-sm font-medium text-gray-700">Features</span>
-                        </div>
+                        <span className="text-xs sm:text-sm font-medium text-gray-700"></span>
                       </th>
                       <th className="px-1 sm:px-6 py-2 sm:py-4 text-center">
-                        <div className="flex flex-col items-center gap-1 sm:gap-2">
-                          <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gray-200 rounded-full flex items-center justify-center">
-                            <Shield className="h-3 w-3 sm:h-4 sm:w-4 text-gray-600" />
+                        <button
+                          onClick={() => {
+                            setSelectedService("SERVICE_ESSENTIAL");
+                            saveSelectionMutation.mutate("SERVICE_ESSENTIAL");
+                          }}
+                          className={`flex flex-col items-center gap-1 sm:gap-2 cursor-pointer transition-all hover:scale-105 mx-auto ${
+                            selectedService === "SERVICE_ESSENTIAL" ? 'scale-105' : ''
+                          }`}
+                        >
+                          <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
+                            selectedService === "SERVICE_ESSENTIAL" 
+                              ? 'bg-blue-500 ring-2 ring-blue-300' 
+                              : 'bg-gray-200'
+                          }`}>
+                            <Shield className={`h-3 w-3 sm:h-4 sm:w-4 ${
+                              selectedService === "SERVICE_ESSENTIAL" ? 'text-white' : 'text-gray-600'
+                            }`} />
                           </div>
-                          <span className="text-xs sm:text-sm font-medium text-gray-700">Essential</span>
-                        </div>
+                          <span className={`text-xs sm:text-sm font-medium ${
+                            selectedService === "SERVICE_ESSENTIAL" ? 'text-blue-600 font-bold' : 'text-gray-700'
+                          }`}>Essential</span>
+                          {selectedService === "SERVICE_ESSENTIAL" && (
+                            <CheckCircle className="h-4 w-4 text-blue-500" />
+                          )}
+                        </button>
                       </th>
                       <th className="px-1 sm:px-6 py-2 sm:py-4 text-center">
-                        <div className="flex flex-col items-center gap-1 sm:gap-2">
-                          <div className="w-6 h-6 sm:w-8 sm:h-8 bg-yellow-200 rounded-full flex items-center justify-center">
-                            <CheckCircle2 className="h-3 w-3 sm:h-4 sm:w-4 text-yellow-700" />
+                        <button
+                          onClick={() => {
+                            setSelectedService("SERVICE_ENHANCED");
+                            saveSelectionMutation.mutate("SERVICE_ENHANCED");
+                          }}
+                          className={`flex flex-col items-center gap-1 sm:gap-2 cursor-pointer transition-all hover:scale-105 mx-auto ${
+                            selectedService === "SERVICE_ENHANCED" ? 'scale-105' : ''
+                          }`}
+                        >
+                          <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
+                            selectedService === "SERVICE_ENHANCED" 
+                              ? 'bg-blue-500 ring-2 ring-blue-300' 
+                              : 'bg-yellow-200'
+                          }`}>
+                            <CheckCircle2 className={`h-3 w-3 sm:h-4 sm:w-4 ${
+                              selectedService === "SERVICE_ENHANCED" ? 'text-white' : 'text-yellow-700'
+                            }`} />
                           </div>
-                          <span className="text-xs sm:text-sm font-medium text-amber-700">Enhanced</span>
-                        </div>
+                          <span className={`text-xs sm:text-sm font-medium ${
+                            selectedService === "SERVICE_ENHANCED" ? 'text-blue-600 font-bold' : 'text-amber-700'
+                          }`}>Enhanced</span>
+                          {selectedService === "SERVICE_ENHANCED" && (
+                            <CheckCircle className="h-4 w-4 text-blue-500" />
+                          )}
+                        </button>
                       </th>
                       <th className="px-1 sm:px-6 py-2 sm:py-4 text-center">
-                        <div className="flex flex-col items-center gap-1 sm:gap-2">
-                          <div className="w-6 h-6 sm:w-8 sm:h-8 bg-purple-200 rounded-full flex items-center justify-center">
-                            <Star className="h-3 w-3 sm:h-4 sm:w-4 text-purple-700" />
+                        <button
+                          onClick={() => {
+                            setSelectedService("SERVICE_ELITE");
+                            saveSelectionMutation.mutate("SERVICE_ELITE");
+                          }}
+                          className={`flex flex-col items-center gap-1 sm:gap-2 cursor-pointer transition-all hover:scale-105 mx-auto ${
+                            selectedService === "SERVICE_ELITE" ? 'scale-105' : ''
+                          }`}
+                        >
+                          <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
+                            selectedService === "SERVICE_ELITE" 
+                              ? 'bg-blue-500 ring-2 ring-blue-300' 
+                              : 'bg-purple-200'
+                          }`}>
+                            <Star className={`h-3 w-3 sm:h-4 sm:w-4 ${
+                              selectedService === "SERVICE_ELITE" ? 'text-white' : 'text-purple-700'
+                            }`} />
                           </div>
-                          <span className="text-xs sm:text-sm font-medium text-purple-700">Elite</span>
-                        </div>
+                          <span className={`text-xs sm:text-sm font-medium ${
+                            selectedService === "SERVICE_ELITE" ? 'text-blue-600 font-bold' : 'text-purple-700'
+                          }`}>Elite</span>
+                          {selectedService === "SERVICE_ELITE" && (
+                            <CheckCircle className="h-4 w-4 text-blue-500" />
+                          )}
+                        </button>
                       </th>
                     </tr>
                   </thead>
