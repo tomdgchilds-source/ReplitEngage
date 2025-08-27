@@ -142,7 +142,8 @@ export class ObjectStorageService {
     }
 
     const objectId = randomUUID();
-    const fullPath = `${privateObjectDir}/operational-zone-images/${objectId}`;
+    // Use a more generic path for all uploads including layout drawings
+    const fullPath = `${privateObjectDir}/uploads/${objectId}`;
 
     const { bucketName, objectName } = parseObjectPath(fullPath);
 
@@ -155,7 +156,7 @@ export class ObjectStorageService {
     });
 
     // Create access path that goes through authenticated backend route
-    const accessPath = `/objects/operational-zone-images/${objectId}`;
+    const accessPath = `/objects/uploads/${objectId}`;
 
     return { uploadURL, accessPath };
   }

@@ -88,7 +88,20 @@ export function ObjectUploader({
       })
       .use(AwsS3, {
         shouldUseMultipart: false,
-        getUploadParameters: onGetUploadParameters,
+        getUploadParameters: async (file) => {
+          try {
+            const result = await onGetUploadParameters();
+            return {
+              ...result,
+              headers: {
+                'Content-Type': file.type || 'application/octet-stream',
+              },
+            };
+          } catch (error) {
+            console.error('Failed to get upload parameters:', error);
+            throw error;
+          }
+        },
       })
       .on("complete", (result) => {
         console.log("Upload completed:", result);
