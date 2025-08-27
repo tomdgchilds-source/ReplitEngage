@@ -145,12 +145,10 @@ export default function Profile() {
   if (authLoading || isLoading) {
     return (
       <Layout>
-        <div className="min-h-screen bg-white">
-          <div className="w-full px-3 sm:px-6 py-3 sm:py-6">
-            <div className="text-center py-12">
+        <div className="px-3 sm:px-6 py-3 sm:py-6">
+          <div className="text-center py-12">
             <div className="animate-spin h-8 w-8 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto mb-4"></div>
             <p className="text-gray-600">Loading profile...</p>
-            </div>
           </div>
         </div>
       </Layout>
@@ -160,12 +158,10 @@ export default function Profile() {
   if (!user) {
     return (
       <Layout>
-        <div className="min-h-screen bg-white">
-          <div className="w-full px-3 sm:px-6 py-3 sm:py-6">
-            <div className="text-center py-12">
+        <div className="px-3 sm:px-6 py-3 sm:py-6">
+          <div className="text-center py-12">
             <h1 className="text-2xl font-bold text-gray-900 mb-4">Access Denied</h1>
             <p className="text-gray-600">Please log in to view your profile.</p>
-            </div>
           </div>
         </div>
       </Layout>
@@ -174,8 +170,7 @@ export default function Profile() {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-white">
-        <div className="w-full px-3 sm:px-6 py-3 sm:py-6">
+      <div className="px-3 sm:px-6 py-3 sm:py-6">
           <div className="mb-4 sm:mb-6">
             <div className="flex items-center gap-2 mb-2">
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">My Profile</h1>
@@ -581,9 +576,8 @@ export default function Profile() {
               )}
             </CardContent>
           </Card>
-          </div>
         </div>
       </div>
-      </Layout>
-    );
-  }
+    </Layout>
+  );
+}
