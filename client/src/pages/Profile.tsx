@@ -3,7 +3,6 @@ import { useQuery, useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -144,33 +143,33 @@ export default function Profile() {
 
   if (authLoading || isLoading) {
     return (
-      <Layout>
-        <div className="px-3 sm:px-6 py-3 sm:py-6">
+      <div className="min-h-screen bg-gray-50 py-3 sm:py-6">
+        <div className="w-full px-2 sm:px-4">
           <div className="text-center py-12">
             <div className="animate-spin h-8 w-8 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto mb-4"></div>
             <p className="text-gray-600">Loading profile...</p>
           </div>
         </div>
-      </Layout>
+      </div>
     );
   }
 
   if (!user) {
     return (
-      <Layout>
-        <div className="px-3 sm:px-6 py-3 sm:py-6">
+      <div className="min-h-screen bg-gray-50 py-3 sm:py-6">
+        <div className="w-full px-2 sm:px-4">
           <div className="text-center py-12">
             <h1 className="text-2xl font-bold text-gray-900 mb-4">Access Denied</h1>
             <p className="text-gray-600">Please log in to view your profile.</p>
           </div>
         </div>
-      </Layout>
+      </div>
     );
   }
 
   return (
-    <Layout>
-      <div className="px-3 sm:px-6 py-3 sm:py-6">
+    <div className="min-h-screen bg-gray-50 py-3 sm:py-6">
+      <div className="w-full px-2 sm:px-4">
           <div className="mb-4 sm:mb-6">
             <div className="flex items-center gap-2 mb-2">
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">My Profile</h1>
@@ -578,6 +577,6 @@ export default function Profile() {
           </Card>
         </div>
       </div>
-    </Layout>
+    </div>
   );
 }

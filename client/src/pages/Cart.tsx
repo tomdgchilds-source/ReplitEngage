@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Layout } from "@/components/Layout";
 import { Cart } from "@/components/Cart";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -47,8 +46,8 @@ export default function CartPage() {
   };
 
   return (
-    <Layout>
-      <div className="px-3 sm:px-6 py-3 sm:py-6">
+    <div className="min-h-screen bg-gray-50 py-3 sm:py-6">
+      <div className="w-full px-2 sm:px-4">
           <div className="mb-4 sm:mb-6">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
               <div>
@@ -95,10 +94,9 @@ export default function CartPage() {
           </div>
 
           <Cart />
-        </div>
-
-      {/* Report Selection Modal */}
-      <Dialog open={isReportSelectionOpen} onOpenChange={setIsReportSelectionOpen}>
+        
+        {/* Report Selection Modal */}
+        <Dialog open={isReportSelectionOpen} onOpenChange={setIsReportSelectionOpen}>
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -168,12 +166,13 @@ export default function CartPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Draft Project Dialog */}
-      <DraftProjectDialog
-        open={isDraftDialogOpen}
-        onOpenChange={setIsDraftDialogOpen}
-        cartItemsCount={cartItems.length}
-      />
-    </Layout>
+        {/* Draft Project Dialog */}
+        <DraftProjectDialog
+          open={isDraftDialogOpen}
+          onOpenChange={setIsDraftDialogOpen}
+          cartItemsCount={cartItems.length}
+        />
+      </div>
+    </div>
   );
 }

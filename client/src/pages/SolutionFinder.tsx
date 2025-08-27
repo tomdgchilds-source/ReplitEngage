@@ -22,7 +22,6 @@ import {
   Download
 } from "lucide-react";
 
-import { Layout } from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -153,8 +152,8 @@ export function SolutionFinder() {
   };
 
   return (
-    <Layout>
-      <div className="px-3 sm:px-6 py-3 sm:py-6">
+    <div className="min-h-screen bg-gray-50 py-3 sm:py-6">
+      <div className="w-full px-2 sm:px-4">
           {/* Hero Section */}
           <div className="text-center mb-4 sm:mb-8">
           <div className="flex items-center justify-center mb-2 sm:mb-3">
@@ -798,6 +797,6 @@ export function SolutionFinder() {
           </div>
         )}
       </div>
-    </Layout>
+    </div>
   );
 }
