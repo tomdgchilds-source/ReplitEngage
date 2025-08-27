@@ -1586,7 +1586,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                     return extractHeight(a) - extractHeight(b);
                   }).map((heightGroup: any) => (
                     <div key={heightGroup.id} className="space-y-2">
-                      <div className="font-medium text-sm text-yellow-800">{heightGroup.label}</div>
+                      <div className="font-medium text-sm text-yellow-800">{heightGroup.label.replace('Unknownmm Height', 'Height & Color Selection')}</div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {heightGroup.variants.sort((a: any, b: any) => {
                           // Sort variants within each height group by color
@@ -1609,17 +1609,6 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                             <div className="font-medium">
                               {variant.variant?.trim() || variant.name || 'Select Option'}
                             </div>
-                            {/* Show dimensions or description instead of price */}
-                            {variant.specifications?.od_mm && (
-                              <div className="text-sm text-muted-foreground">
-                                {variant.specifications.od_mm}mm OD x {variant.specifications.height_mm || variant.height || 'N/A'}mm Height
-                              </div>
-                            )}
-                            {!variant.specifications?.od_mm && variant.description && (
-                              <div className="text-sm text-muted-foreground">
-                                {variant.description}
-                              </div>
-                            )}
                           </button>
                         ))}
                       </div>
