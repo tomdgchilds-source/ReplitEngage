@@ -1282,9 +1282,9 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                           Loading standard sizes...
                         </div>
                       ) : allFlexiShieldProducts.length > 0 ? (
-                        allFlexiShieldProducts.map((variant: any) => (
+                        allFlexiShieldProducts.map((variant: any, index: number) => (
                           <button
-                            key={`standard-${variant.id || variant.itemId}`}
+                            key={`standard-${variant.id || variant.itemId || index}`}
                             onClick={() => {
                         // Selected variant
                               setSelectedVariant(variant);

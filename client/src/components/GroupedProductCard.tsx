@@ -39,6 +39,23 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
   };
 
   const getPriceRange = () => {
+    // Check if product has server-provided min/max prices
+    const serverProduct = product as any;
+    if (serverProduct.hasVariants && serverProduct.minPrice && serverProduct.maxPrice) {
+      const min = parseFloat(String(serverProduct.minPrice));
+      const max = parseFloat(String(serverProduct.maxPrice));
+      
+      // Check if product variants have per-meter pricing
+      const hasPerMeter = serverProduct.productVariants?.some((v: any) => 
+        v.basePricePerMeter && v.basePricePerMeter > 0
+      );
+      
+      if (min === max) {
+        return formatPrice(min) + (hasPerMeter ? '/m' : '');
+      }
+      return `${formatPrice(min)} - ${formatPrice(max)}${hasPerMeter ? '/m' : ''}`;
+    }
+    
     // For barrier products with per-meter pricing, show per-meter rate
     const isPerMeterProduct = product.basePricePerMeter && product.basePricePerMeter > 0;
     
@@ -105,10 +122,11 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
           <h3 className="font-bold text-gray-900 dark:text-white text-base sm:text-lg leading-tight" data-testid={`product-name-${product.id}`}>
             {product.name}
           </h3>
-          {variants && variants.length > 1 && (
+          {/* Show variant badge for products with variants */}
+          {((variants && variants.length > 1) || (product as any).hasVariants) && (
             <div className="flex items-center gap-2 mt-1">
               <Badge className="bg-blue-500 text-white text-xs">
-                {variants.length} variants available
+                {variants?.length || (product as any).productVariants?.length || 2} variants available
               </Badge>
             </div>
           )}
@@ -140,11 +158,12 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
           {product.description}
         </p>
 
-        {variants && variants.length > 1 && (
+        {/* Show variant details */}
+        {((variants && variants.length > 1) || ((product as any).hasVariants && (product as any).productVariants?.length > 1)) && (
           <div className="mb-3 sm:mb-4">
             <h4 className="font-semibold text-xs sm:text-sm mb-1 sm:mb-2">Available Variants:</h4>
             <div className="flex flex-wrap gap-1">
-              {variants
+              {(variants || (product as any).productVariants || [])
                 .sort((a, b) => {
                   // Sort variants by dimensions for display
                   const extractDimension = (variant: Product): number => {
@@ -210,9 +229,10 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
             <div className="text-lg font-bold text-green-600" data-testid={`product-price-${product.id}`}>
               {getPriceRange()}
             </div>
-            {variants && variants.length > 1 && (
+            {/* Show variant count below price */}
+            {((variants && variants.length > 1) || (product as any).hasVariants) && (
               <div className="text-xs text-gray-500 mt-1">
-                {variants.length} variants available
+                {variants?.length || (product as any).productVariants?.length || 2} variants available
               </div>
             )}
           </div>

@@ -86,11 +86,35 @@ export default function Products() {
     }
   };
 
-  // Function to group products for variants
+  // Function to process products with variants from the server
   const groupProducts = (products: Product[]) => {
+    // If products already have variant information from the server, use it
     const grouped: { product: Product; variants?: Product[] }[] = [];
+    
+    // Check if we're getting pre-grouped products from server
+    const isPreGrouped = products.some(p => 'hasVariants' in p && 'productVariants' in p);
+    
+    if (isPreGrouped) {
+      // Use server-provided grouping
+      return products.map(product => {
+        const serverProduct = product as any;
+        if (serverProduct.hasVariants && serverProduct.productVariants && serverProduct.productVariants.length > 1) {
+          return {
+            product: {
+              ...product,
+              // Ensure we have the min/max prices from server
+              price: serverProduct.minPrice || product.price
+            },
+            variants: serverProduct.productVariants
+          };
+        }
+        return { product };
+      });
+    }
+    
+    // Fallback to client-side grouping if needed
     const processedIds = new Set<string>();
-
+    
     // Helper function to extract base name from product name
     const getBaseName = (name: string): string => {
       // Handle specific cases first
@@ -660,14 +684,20 @@ export default function Products() {
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6" data-testid="products-grid">
-                    {groupedProducts.map((item, index) => (
-                      <GroupedProductCard
-                        key={item.product.id}
-                        product={item.product}
-                        variants={item.variants}
-                        onViewDetails={handleProductDetails}
-                      />
-                    ))}
+                    {groupedProducts.map((item, index) => {
+                      // For products with variants from server, ensure proper data structure
+                      const productData = item.product as any;
+                      const hasServerVariants = productData.hasVariants && productData.productVariants;
+                      
+                      return (
+                        <GroupedProductCard
+                          key={item.product.id}
+                          product={item.product}
+                          variants={hasServerVariants ? productData.productVariants : item.variants}
+                          onViewDetails={handleProductDetails}
+                        />
+                      );
+                    })}
                   </div>
                 </>
               );
