@@ -1560,8 +1560,8 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
             </div>
           )}
 
-          {/* Product-Specific Variant Selection - NOT FlexiShield */}
-          {hasVariants && !isFlexiShieldColumnGuard && (
+          {/* Product-Specific Variant Selection - NOT FlexiShield and NOT per-meter products */}
+          {hasVariants && !isFlexiShieldColumnGuard && !isLinearMeter && (
             <div className="space-y-3 border border-yellow-200 bg-yellow-50 p-4 rounded-lg">
               <div className="flex items-center gap-2">
                 <Ruler className="h-4 w-4 text-yellow-600" />
@@ -2092,7 +2092,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
             </Button>
             <Button
               onClick={() => addToCartMutation.mutate()}
-              disabled={!pricingData || addToCartMutation.isPending || (isColumnGuard && configurationMode === 'custom' && (!columnLength || !columnWidth)) || (hasVariants && !selectedVariant)}
+              disabled={!pricingData || addToCartMutation.isPending || (isColumnGuard && configurationMode === 'custom' && (!columnLength || !columnWidth)) || (hasVariants && !isLinearMeter && !selectedVariant)}
               className="flex-1"
               data-testid="button-confirm-add-to-cart"
             >
