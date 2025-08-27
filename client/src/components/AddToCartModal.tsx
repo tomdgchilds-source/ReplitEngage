@@ -1675,8 +1675,8 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
             </div>
           )}
 
-          {/* Product-Specific Variant Selection - NOT FlexiShield and NOT per-meter products */}
-          {hasVariants && !isFlexiShieldColumnGuard && !isLinearMeter && (
+          {/* Product-Specific Variant Selection - NOT for products with grouped variants, NOT FlexiShield and NOT per-meter products */}
+          {hasVariants && !((product as any).hasVariants && (product as any).productVariants) && !isFlexiShieldColumnGuard && !isLinearMeter && (
             <div className="space-y-3 border border-yellow-200 bg-yellow-50 p-4 rounded-lg">
               <div className="flex items-center gap-2">
                 <Ruler className="h-4 w-4 text-yellow-600" />
