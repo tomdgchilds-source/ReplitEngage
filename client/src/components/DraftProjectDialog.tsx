@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,48 @@ export function DraftProjectDialog({ open, onOpenChange, cartItemsCount }: Draft
   const [description, setDescription] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // Fetch project info to prepopulate the project name
+  const { data: projectInfo } = useQuery<any>({
+    queryKey: ["/api/cart-project-info"],
+    enabled: open,
+  });
+
+  // Prepopulate the project name when dialog opens
+  useEffect(() => {
+    if (open && projectInfo) {
+      // Build the project name from company, location, and description
+      const parts = [];
+      if (projectInfo.companyName?.trim()) {
+        parts.push(projectInfo.companyName.trim());
+      }
+      if (projectInfo.projectLocation?.trim()) {
+        parts.push(projectInfo.projectLocation.trim());
+      }
+      if (projectInfo.projectDescription?.trim()) {
+        // Take first few words of description for the name
+        const descWords = projectInfo.projectDescription.trim().split(' ').slice(0, 4).join(' ');
+        parts.push(descWords);
+      }
+      
+      // Add timestamp
+      const timestamp = new Date().toLocaleString('en-GB', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).replace(/[\/,:]/g, '-').replace(/\s/g, '_');
+      
+      // Join with underscores and add timestamp
+      const generatedName = parts.length > 0 
+        ? `${parts.join('_')}_${timestamp}`
+        : `Draft_Project_${timestamp}`;
+      
+      setProjectName(generatedName);
+    }
+  }, [open, projectInfo]);
 
   const saveDraftMutation = useMutation({
     mutationFn: async (data: { projectName: string; description: string; clearCart: boolean }) => {
@@ -32,9 +74,11 @@ export function DraftProjectDialog({ open, onOpenChange, cartItemsCount }: Draft
       });
       queryClient.invalidateQueries({ queryKey: ["/api/draft-projects"] });
       queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
-      onOpenChange(false);
+      // Clear the form
       setProjectName("");
       setDescription("");
+      // Close dialog after clearing
+      onOpenChange(false);
     },
     onError: (error: any) => {
       toast({
