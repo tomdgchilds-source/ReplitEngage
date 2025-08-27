@@ -258,8 +258,8 @@ export function Layout({ children }: LayoutProps) {
       </header>
 
       {/* Navigation Sidebar - Desktop */}
-      <div className="hidden md:block fixed left-0 top-16 bottom-0 w-64 bg-card shadow-lg border-r border-border z-30 overflow-y-auto">
-        <nav className="p-4">
+      <div className="hidden md:block fixed left-0 top-16 bottom-0 w-56 lg:w-64 bg-card shadow-lg border-r border-border z-30 overflow-y-auto">
+        <nav className="p-3">
           <div className="space-y-1">
             <NavItems />
           </div>
@@ -267,8 +267,8 @@ export function Layout({ children }: LayoutProps) {
       </div>
 
       {/* Main Content Area */}
-      <main className="md:ml-64 pt-16 min-h-screen bg-background transition-colors">
-        <div className="p-4">
+      <main className="md:ml-56 lg:ml-64 pt-16 min-h-screen bg-background transition-colors">
+        <div className="p-2 sm:p-3 lg:p-4">
           {children}
         </div>
       </main>

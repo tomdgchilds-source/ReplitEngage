@@ -76,12 +76,12 @@ export default function CaseStudies() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="container mx-auto px-4">
+    <div className="min-h-screen bg-gray-50 py-3 sm:py-6">
+      <div className="w-full px-2 sm:px-4">
         {/* Header */}
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <h1 className="text-3xl font-bold text-black" data-testid="case-studies-title">
+        <div className="text-center mb-4 sm:mb-6">
+          <div className="flex items-center justify-center gap-2 mb-2 sm:mb-3">
+            <h1 className="text-2xl sm:text-3xl font-bold text-black" data-testid="case-studies-title">
               Industry Case Studies
             </h1>
             <TooltipProvider>
@@ -98,15 +98,15 @@ export default function CaseStudies() {
         </div>
 
         {/* Search and Filters */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Search className="h-5 w-5" />
+        <Card className="mb-4 sm:mb-6">
+          <CardHeader className="pb-3 sm:pb-6">
+            <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+              <Search className="h-4 w-4 sm:h-5 sm:w-5" />
               Search & Filter Case Studies
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="flex flex-col md:flex-row gap-4 mb-6">
+          <CardContent className="pt-0">
+            <div className="flex flex-col md:flex-row gap-3 mb-4 sm:mb-5">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                 <Input
@@ -205,7 +205,7 @@ export default function CaseStudies() {
           </div>
         ) : filteredCaseStudies.length > 0 ? (
           <>
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-3 sm:mb-4">
               <div className="flex items-center gap-4">
                 <h2 className="text-xl font-bold text-black">
                   Case Studies ({filteredCaseStudies.length})
@@ -227,7 +227,7 @@ export default function CaseStudies() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="case-studies-grid">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5" data-testid="case-studies-grid">
               {filteredCaseStudies.map((caseStudy: CaseStudy) => (
                 <CaseStudyCard
                   key={caseStudy.id}

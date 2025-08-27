@@ -98,9 +98,9 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
   };
 
   return (
-    <Card className="group hover:shadow-lg transition-all duration-300 hover:scale-105" data-testid={`product-card-${product.id}`}>
-      <CardHeader className="pb-2 sm:pb-3 px-3 sm:px-6 pt-3 sm:pt-6">
-        <div className="aspect-video rounded-lg overflow-hidden mb-2 sm:mb-3 bg-gray-100">
+    <Card className="group hover:shadow-lg transition-all duration-300 hover:scale-[1.02]" data-testid={`product-card-${product.id}`}>
+      <CardHeader className="p-3 sm:p-4">
+        <div className="aspect-video rounded-lg overflow-hidden mb-2 bg-gray-100">
           {product.imageUrl ? (
             <img
               src={getImageSrc()}
@@ -118,8 +118,8 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
             </div>
           )}
         </div>
-        <div className="space-y-1 sm:space-y-2">
-          <h3 className="font-bold text-gray-900 dark:text-white text-base sm:text-lg leading-tight" data-testid={`product-name-${product.id}`}>
+        <div className="space-y-1">
+          <h3 className="font-bold text-gray-900 dark:text-white text-sm sm:text-base lg:text-lg leading-tight" data-testid={`product-name-${product.id}`}>
             {product.name}
           </h3>
           {/* Show variant badge for products with variants */}
@@ -148,8 +148,8 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
         </div>
       </CardHeader>
       
-      <CardContent className="pt-0 px-3 sm:px-6 pb-3 sm:pb-6">
-        <p className="text-gray-600 text-xs sm:text-sm mb-3 sm:mb-4 line-clamp-3" data-testid={`product-description-${product.id}`}>
+      <CardContent className="pt-0 px-3 sm:px-4 pb-3 sm:pb-4">
+        <p className="text-gray-600 text-xs sm:text-sm mb-2 sm:mb-3 line-clamp-2" data-testid={`product-description-${product.id}`}>
           {product.description}
         </p>
 

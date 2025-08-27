@@ -141,12 +141,12 @@ export default function Dashboard() {
   const recentOrders = Array.isArray(orders) ? orders.slice(0, 5) : [];
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="container mx-auto px-4 max-w-7xl">
+    <div className="min-h-screen bg-gray-50 py-3 sm:py-6">
+      <div className="w-full px-2 sm:px-4">
         {/* Welcome Section */}
-        <div className="mb-8">
+        <div className="mb-4 sm:mb-6">
           <div className="flex items-center gap-2 mb-2">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white" data-testid="welcome-title">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white" data-testid="welcome-title">
               Welcome back, {(user as any)?.firstName || 'User'}!
             </h1>
             <TooltipProvider>
@@ -179,29 +179,29 @@ export default function Dashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Button asChild className="h-20 flex-col bg-yellow-400 text-black hover:bg-yellow-500 w-full p-3">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <Button asChild className="h-16 sm:h-18 flex-col bg-yellow-400 text-black hover:bg-yellow-500 w-full p-2 sm:p-3">
                 <Link href="/calculator">
-                  <Calculator className="h-5 w-5 mb-2" />
+                  <Calculator className="h-4 w-4 sm:h-5 sm:w-5 mb-1 sm:mb-2" />
                   <span className="text-xs sm:text-sm text-center font-medium leading-tight">Impact Calculator</span>
                 </Link>
               </Button>
-              <Button asChild variant="outline" className="h-20 flex-col hover:bg-gray-50 dark:hover:bg-gray-800 w-full p-3">
+              <Button asChild variant="outline" className="h-16 sm:h-18 flex-col hover:bg-gray-50 dark:hover:bg-gray-800 w-full p-2 sm:p-3">
                 <Link href="/products">
-                  <Package className="h-5 w-5 mb-2" />
+                  <Package className="h-4 w-4 sm:h-5 sm:w-5 mb-1 sm:mb-2" />
                   <span className="text-xs sm:text-sm text-center font-medium leading-tight">Browse Products</span>
                 </Link>
               </Button>
-              <Button asChild variant="outline" className="h-20 flex-col hover:bg-gray-50 dark:hover:bg-gray-800 w-full p-3">
+              <Button asChild variant="outline" className="h-16 sm:h-18 flex-col hover:bg-gray-50 dark:hover:bg-gray-800 w-full p-2 sm:p-3">
                 <Link href="/resources">
-                  <Download className="h-5 w-5 mb-2" />
+                  <Download className="h-4 w-4 sm:h-5 sm:w-5 mb-1 sm:mb-2" />
                   <span className="text-xs sm:text-sm text-center font-medium leading-tight">Download Resources</span>
                 </Link>
               </Button>
               <Button 
                 asChild
                 variant="outline" 
-                className="h-20 flex-col hover:bg-gray-50 dark:hover:bg-gray-800 w-full p-3"
+                className="h-16 sm:h-18 flex-col hover:bg-gray-50 dark:hover:bg-gray-800 w-full p-2 sm:p-3"
                 data-testid="button-virtual-tour"
               >
                 <a href="https://virtualtour.asafe.com/" target="_blank" rel="noopener noreferrer">

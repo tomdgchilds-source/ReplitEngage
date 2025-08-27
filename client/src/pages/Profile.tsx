@@ -171,10 +171,10 @@ export default function Profile() {
   return (
     <Layout>
       <div className="min-h-screen">
-        <div className="container mx-auto px-4 py-4 max-w-6xl">
-          <div className="mb-8">
+        <div className="w-full px-2 sm:px-4 py-2 sm:py-4">
+          <div className="mb-4 sm:mb-6">
           <div className="flex items-center gap-2 mb-2">
-            <h1 className="text-3xl font-bold text-gray-900">My Profile</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">My Profile</h1>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-help" />
@@ -324,9 +324,9 @@ export default function Profile() {
                         />
 
                         {/* Company Information */}
-                        <div className="border-t pt-6">
-                          <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center gap-2">
-                            <Building className="h-5 w-5" />
+                        <div className="border-t pt-4 sm:pt-5">
+                          <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-3 flex items-center gap-2">
+                            <Building className="h-4 w-4 sm:h-5 sm:w-5" />
                             Company Information
                           </h3>
                           
@@ -380,9 +380,9 @@ export default function Profile() {
                         </div>
 
                         {/* Address Information */}
-                        <div className="border-t pt-6">
-                          <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center gap-2">
-                            <MapPin className="h-5 w-5" />
+                        <div className="border-t pt-4 sm:pt-5">
+                          <h3 className="text-base sm:text-lg font-medium text-gray-900 mb-3 flex items-center gap-2">
+                            <MapPin className="h-4 w-4 sm:h-5 sm:w-5" />
                             Address Information
                           </h3>
                           
@@ -455,7 +455,8 @@ export default function Profile() {
           </Card>
 
           {/* Activity Statistics */}
-          <Card className="mt-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Download className="h-5 w-5" />
@@ -483,7 +484,7 @@ export default function Profile() {
           </Card>
 
           {/* Order Form Submissions */}
-          <Card className="mt-6">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5" />
@@ -576,6 +577,7 @@ export default function Profile() {
               )}
             </CardContent>
           </Card>
+          </div>
         </div>
       </div>
       </Layout>
