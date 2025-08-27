@@ -63,6 +63,8 @@ export default function Products() {
     { value: "traffic-barriers", label: "Traffic Barriers" },
     { value: "pedestrian-barriers", label: "Pedestrian Barriers" },
     { value: "rack-protection", label: "Rack Protection" },
+    { value: "loading-bay-protection", label: "Loading Bay Protection" },
+    { value: "overhead-protection", label: "Overhead Protection" },
     { value: "column-protection", label: "Column Protection" },
     { value: "bollards", label: "Bollards" },
     { value: "gates", label: "Gates & Access Control" },
