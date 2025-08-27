@@ -2716,6 +2716,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update drawing scale
+  app.put("/api/layout-drawings/:id/scale", isAuthenticated, async (req: any, res) => {
+    try {
+      const { scale, scaleLine, isScaleSet } = req.body;
+      
+      const updatedDrawing = await storage.updateLayoutDrawingScale(req.params.id, {
+        scale,
+        scaleLine,
+        isScaleSet
+      });
+      
+      res.json(updatedDrawing);
+    } catch (error) {
+      console.error("Error updating layout drawing scale:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // Layout Markup routes
   app.get("/api/layout-drawings/:drawingId/markups", isAuthenticated, async (req: any, res) => {
     try {
@@ -2729,7 +2747,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/layout-drawings/:drawingId/markups", isAuthenticated, async (req: any, res) => {
     try {
-      const { cartItemId, productName, xPosition, yPosition, endX, endY, pathData, comment } = req.body;
+      const { cartItemId, productName, xPosition, yPosition, endX, endY, pathData, comment, calculatedLength } = req.body;
       
       const markup = await storage.createLayoutMarkup({
         layoutDrawingId: req.params.drawingId,
@@ -2741,6 +2759,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         endY,
         pathData,
         comment,
+        calculatedLength,
       });
       
       res.status(201).json(markup);
@@ -2752,7 +2771,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put("/api/layout-markups/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const { cartItemId, productName, xPosition, yPosition, endX, endY, pathData, comment } = req.body;
+      const { cartItemId, productName, xPosition, yPosition, endX, endY, pathData, comment, calculatedLength } = req.body;
       
       const markup = await storage.updateLayoutMarkup(req.params.id, {
         cartItemId,
@@ -2763,6 +2782,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         endY,
         pathData,
         comment,
+        calculatedLength,
       });
       
       res.json(markup);

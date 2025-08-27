@@ -110,6 +110,16 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [isShiftHeld, setIsShiftHeld] = useState<boolean>(false);
   const [isCtrlHeld, setIsCtrlHeld] = useState<boolean>(false);
   const [showHelpGuide, setShowHelpGuide] = useState<boolean>(false);
+  
+  // Scale calibration states
+  const [showScaleDialog, setShowScaleDialog] = useState<boolean>(false);
+  const [isSettingScale, setIsSettingScale] = useState<boolean>(false);
+  const [scaleStartPoint, setScaleStartPoint] = useState<DrawingPoint | null>(null);
+  const [scaleEndPoint, setScaleEndPoint] = useState<DrawingPoint | null>(null);
+  const [actualLength, setActualLength] = useState<string>("");
+  const [drawingScale, setDrawingScale] = useState<number | null>(null);
+  const [isScaleSet, setIsScaleSet] = useState<boolean>(false);
+  const [scaleZoomLevel, setScaleZoomLevel] = useState<number>(1);
 
   // Dynamic stroke width calculation based on zoom level - ultra-thin lines for precision
   const getStrokeWidth = useCallback((baseWidth: number) => {
@@ -143,8 +153,22 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   useEffect(() => {
     if (isOpen && drawing?.id) {
       setMarkups(existingMarkups);
+      
+      // Set scale if it exists
+      if (drawing.scale && drawing.isScaleSet) {
+        setDrawingScale(drawing.scale);
+        setIsScaleSet(true);
+        if (drawing.scaleLine) {
+          setScaleZoomLevel(drawing.scaleLine.zoomLevel || 1);
+        }
+      } else if (!isScaleSet && !hasShownHelpGuide) {
+        // Show scale calibration dialog if scale hasn't been set
+        setShowScaleDialog(true);
+        setHasShownHelpGuide(true);
+      }
+      
       // Only auto-show help guide when drawing tool first loads, not after saving markups
-      if (!hasShownHelpGuide) {
+      if (!hasShownHelpGuide && drawing.isScaleSet) {
         setShowHelpGuide(true);
         setHasShownHelpGuide(true);
       }
@@ -189,6 +213,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       endY?: number;
       pathData?: string;
       comment?: string;
+      calculatedLength?: number;
     }) => {
       const response = await fetch(`/api/layout-drawings/${drawing?.id}/markups`, {
         method: "POST",
@@ -240,6 +265,20 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       });
       setMarkupToDelete(null);
       setShowDeleteConfirm(false);
+    },
+  });
+
+  const updateScaleMutation = useMutation({
+    mutationFn: async (scaleData: { scale: number; scaleLine: any; isScaleSet: boolean }) => {
+      return apiRequest(`/api/layout-drawings/${drawing?.id}/scale`, "PUT", scaleData);
+    },
+    onSuccess: () => {
+      haptic.success();
+      queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings"] });
+      toast({
+        title: "Scale Set",
+        description: "Drawing scale has been calibrated successfully.",
+      });
     },
   });
 
@@ -470,6 +509,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             const firstPoint = currentPath.points[0];
             const cornerCount = detectCorners(currentPath.points);
             
+            const calculatedLength = calculateBarrierLength(currentPath.points);
             createMarkupMutation.mutate({
               cartItemId: preSelectedProduct,
               productName: cartItem.productName,
@@ -477,6 +517,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               yPosition: firstPoint.y,
               pathData: JSON.stringify(currentPath.points),
               comment: undefined,
+              calculatedLength: calculatedLength || undefined,
             });
             
             // Add corner posts if detected
@@ -529,6 +570,36 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     // Record click start time and position for click detection
     setMouseClickStartTime(Date.now());
     setMouseClickStartPos({x: event.clientX, y: event.clientY});
+
+    // Handle scale calibration mode
+    if (isSettingScale && event.button === 0) {
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      
+      // Convert to normalized coordinates
+      const normalizedX = ((x - imagePosition.x) / (zoomLevel || pdfScale)) * 100 / (imageRef.current?.naturalWidth || containerRef.current?.offsetWidth || 800);
+      const normalizedY = ((y - imagePosition.y) / (zoomLevel || pdfScale)) * 100 / (imageRef.current?.naturalHeight || containerRef.current?.offsetHeight || 600);
+      
+      if (!scaleStartPoint) {
+        setScaleStartPoint({ x: normalizedX, y: normalizedY });
+        toast({
+          title: "Start Point Set",
+          description: "Now click on the end point of the known dimension"
+        });
+      } else if (!scaleEndPoint) {
+        setScaleEndPoint({ x: normalizedX, y: normalizedY });
+        setShowScaleDialog(true);
+        setIsSettingScale(false);
+        toast({
+          title: "End Point Set", 
+          description: "Enter the actual length of this dimension"
+        });
+      }
+      return;
+    }
 
     // Middle mouse button for panning
     if (event.button === 1) {
@@ -657,6 +728,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           const firstPoint = currentPath.points[0];
           const cornerCount = detectCorners(currentPath.points);
           
+          const calculatedLength = calculateBarrierLength(currentPath.points);
           createMarkupMutation.mutate({
             cartItemId: preSelectedProduct,
             productName: cartItem.productName,
@@ -664,6 +736,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             yPosition: firstPoint.y,
             pathData: JSON.stringify(currentPath.points),
             comment: undefined,
+            calculatedLength: calculatedLength || undefined,
           });
           
           // Add corner posts if detected
@@ -684,13 +757,16 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         const clickPoint = currentPath.points[0];
         const cartItem = cartItems.find(item => item.id === preSelectedProduct);
         if (cartItem) {
+          const pointPath = [clickPoint, {x: clickPoint.x + 0.1, y: clickPoint.y + 0.1}];
+          const calculatedLength = calculateBarrierLength(pointPath);
           createMarkupMutation.mutate({
             cartItemId: preSelectedProduct,
             productName: cartItem.productName,
             xPosition: clickPoint.x,
             yPosition: clickPoint.y,
-            pathData: JSON.stringify([clickPoint, {x: clickPoint.x + 0.1, y: clickPoint.y + 0.1}]),
+            pathData: JSON.stringify(pointPath),
             comment: undefined,
+            calculatedLength: calculatedLength || undefined,
           });
         }
       }
@@ -809,6 +885,56 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     setIsPdfLoading(false);
   };
 
+  // Calculate actual barrier length based on scale
+  const calculateBarrierLength = (points: DrawingPoint[]): number | null => {
+    if (!drawingScale || points.length < 2) return null;
+    
+    let totalLength = 0;
+    for (let i = 1; i < points.length; i++) {
+      const dx = points[i].x - points[i - 1].x;
+      const dy = points[i].y - points[i - 1].y;
+      const pixelDistance = Math.sqrt(dx * dx + dy * dy);
+      
+      // Convert pixels to mm using the scale (pixels per mm)
+      totalLength += pixelDistance / drawingScale;
+    }
+    
+    return totalLength;
+  };
+
+  // Handle scale calibration
+  const handleSetScale = () => {
+    if (scaleStartPoint && scaleEndPoint && actualLength) {
+      const dx = scaleEndPoint.x - scaleStartPoint.x;
+      const dy = scaleEndPoint.y - scaleStartPoint.y;
+      const pixelDistance = Math.sqrt(dx * dx + dy * dy);
+      const actualLengthMm = parseFloat(actualLength);
+      
+      if (pixelDistance > 0 && actualLengthMm > 0) {
+        const scale = pixelDistance / actualLengthMm; // pixels per mm
+        setDrawingScale(scale);
+        setIsScaleSet(true);
+        
+        // Save scale to database
+        updateScaleMutation.mutate({
+          scale,
+          scaleLine: {
+            start: scaleStartPoint,
+            end: scaleEndPoint,
+            actualLength: actualLengthMm,
+            zoomLevel: scaleZoomLevel
+          },
+          isScaleSet: true
+        });
+        
+        setShowScaleDialog(false);
+        setIsSettingScale(false);
+        setScaleStartPoint(null);
+        setScaleEndPoint(null);
+      }
+    }
+  };
+
   // Enhanced corner detection function to count 90-degree corners
   const detectCorners = (points: { x: number; y: number }[]): number => {
     if (points.length < 3) return 0;
@@ -896,6 +1022,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     // Detect 90-degree corners
     const cornerCount = detectCorners(pendingPath.points);
     
+    const calculatedLength = calculateBarrierLength(pendingPath.points);
     createMarkupMutation.mutate({
       cartItemId: selectedCartItem,
       productName: cartItem.productName,
@@ -903,6 +1030,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       yPosition: firstPoint.y,
       pathData: JSON.stringify(pendingPath.points),
       comment: comment.trim() || undefined,
+      calculatedLength: calculatedLength || undefined,
     });
 
     // Add corner posts to cart if corners detected
@@ -1216,6 +1344,24 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               </h2>
             </div>
             <div className="flex items-center gap-2">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant={isScaleSet ? "ghost" : "outline"}
+                      size="sm"
+                      className={`h-8 w-8 p-0 ${!isScaleSet ? 'border-yellow-500' : ''}`}
+                      onClick={() => setShowScaleDialog(true)}
+                      data-testid="button-scale-calibration"
+                    >
+                      <Wand2 className={`h-4 w-4 ${!isScaleSet ? 'text-yellow-500' : ''}`} />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{isScaleSet ? 'Recalibrate Scale' : 'Set Drawing Scale'}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
               <Button 
                 variant="ghost" 
                 size="sm" 
@@ -1322,6 +1468,48 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
               >
+                {/* Scale calibration line */}
+                {isSettingScale && scaleStartPoint && !scaleEndPoint && (
+                  <circle
+                    cx={scaleStartPoint.x}
+                    cy={scaleStartPoint.y}
+                    r={getPointRadius(10)}
+                    fill="#10B981"
+                    stroke="white"
+                    strokeWidth={getStrokeWidth(2)}
+                  />
+                )}
+                
+                {scaleStartPoint && scaleEndPoint && (
+                  <g>
+                    <line
+                      x1={scaleStartPoint.x}
+                      y1={scaleStartPoint.y}
+                      x2={scaleEndPoint.x}
+                      y2={scaleEndPoint.y}
+                      stroke="#10B981"
+                      strokeWidth={getStrokeWidth(3)}
+                      strokeDasharray="5 3"
+                    />
+                    <circle
+                      cx={scaleStartPoint.x}
+                      cy={scaleStartPoint.y}
+                      r={getPointRadius(10)}
+                      fill="#10B981"
+                      stroke="white"
+                      strokeWidth={getStrokeWidth(2)}
+                    />
+                    <circle
+                      cx={scaleEndPoint.x}
+                      cy={scaleEndPoint.y}
+                      r={getPointRadius(10)}
+                      fill="#10B981"
+                      stroke="white"
+                      strokeWidth={getStrokeWidth(2)}
+                    />
+                  </g>
+                )}
+
                 {/* Existing markup paths */}
                 {markups.map((markup, index) => {
                   const points = parsePathData(markup);
@@ -1533,6 +1721,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                               </div>
                               {markup.comment && (
                                 <p className="text-gray-600 truncate">{markup.comment}</p>
+                              )}
+                              {markup.calculatedLength && isScaleSet && (
+                                <p className="text-xs text-blue-600 font-medium">
+                                  Length: {(markup.calculatedLength / 1000).toFixed(2)}m
+                                </p>
                               )}
                             </div>
                           </div>
@@ -1822,6 +2015,133 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               className="border-gray-600 text-gray-300 hover:bg-gray-700"
             >
               Close Guide
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    {/* Scale Calibration Dialog */}
+    <Dialog open={showScaleDialog} onOpenChange={setShowScaleDialog}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Wand2 className="h-5 w-5 text-yellow-500" />
+            Set Drawing Scale
+          </DialogTitle>
+        </DialogHeader>
+        
+        <div className="space-y-4">
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+            <p className="text-sm text-blue-900">
+              To enable accurate barrier length calculations, please calibrate your drawing scale by marking a known dimension.
+            </p>
+          </div>
+
+          {!isSettingScale && !scaleStartPoint && (
+            <div className="text-center py-4">
+              <Button
+                onClick={() => {
+                  setIsSettingScale(true);
+                  setShowScaleDialog(false);
+                  setScaleZoomLevel(zoomLevel || pdfScale);
+                  toast({
+                    title: "Scale Calibration Mode",
+                    description: "Click on the start point of a known dimension"
+                  });
+                }}
+                className="bg-yellow-500 hover:bg-yellow-600 text-black"
+              >
+                <Wand2 className="h-4 w-4 mr-2" />
+                Start Calibration
+              </Button>
+            </div>
+          )}
+
+          {(scaleStartPoint && scaleEndPoint) && (
+            <div className="space-y-3">
+              <div className="text-sm text-gray-600">
+                Line marked successfully. Enter the actual length:
+              </div>
+              <div className="flex items-center gap-2">
+                <Input
+                  type="number"
+                  value={actualLength}
+                  onChange={(e) => setActualLength(e.target.value)}
+                  placeholder="Enter length"
+                  className="flex-1"
+                />
+                <span className="text-sm text-gray-500">mm</span>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  onClick={handleSetScale}
+                  disabled={!actualLength || parseFloat(actualLength) <= 0}
+                  className="flex-1 bg-green-600 hover:bg-green-700"
+                >
+                  <Check className="h-4 w-4 mr-2" />
+                  Set Scale
+                </Button>
+                <Button
+                  onClick={() => {
+                    setScaleStartPoint(null);
+                    setScaleEndPoint(null);
+                    setIsSettingScale(false);
+                    setActualLength("");
+                  }}
+                  variant="outline"
+                  className="flex-1"
+                >
+                  <RotateCcw className="h-4 w-4 mr-2" />
+                  Reset
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {!isSettingScale && isScaleSet && (
+            <div className="space-y-3">
+              <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                <p className="text-sm text-green-900">
+                  ✓ Scale is set. Barrier lengths will be calculated automatically.
+                </p>
+              </div>
+              <Button
+                onClick={() => {
+                  setIsSettingScale(true);
+                  setShowScaleDialog(false);
+                  setScaleStartPoint(null);
+                  setScaleEndPoint(null);
+                  setScaleZoomLevel(zoomLevel || pdfScale);
+                  toast({
+                    title: "Recalibrate Scale",
+                    description: "Click on the start point of a known dimension"
+                  });
+                }}
+                variant="outline"
+                className="w-full"
+              >
+                <RotateCcw className="h-4 w-4 mr-2" />
+                Recalibrate Scale
+              </Button>
+            </div>
+          )}
+
+          <div className="flex justify-end gap-2">
+            <Button
+              onClick={() => {
+                setShowScaleDialog(false);
+                if (!isScaleSet) {
+                  toast({
+                    title: "Scale Not Set", 
+                    description: "Barrier lengths won't be calculated",
+                    variant: "destructive"
+                  });
+                }
+              }}
+              variant="outline"
+            >
+              Skip for Now
             </Button>
           </div>
         </div>

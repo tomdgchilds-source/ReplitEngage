@@ -218,11 +218,12 @@ export interface IStorage {
   getTrashedLayoutDrawings(userId: string): Promise<LayoutDrawing[]>;
   restoreLayoutDrawing(id: string): Promise<void>;
   permanentlyDeleteLayoutDrawing(id: string): Promise<void>;
+  updateLayoutDrawingScale(id: string, scaleData: { scale?: number; scaleLine?: any; isScaleSet?: boolean }): Promise<LayoutDrawing>;
   
   // Layout Markup operations
   getLayoutMarkups(layoutDrawingId: string): Promise<LayoutMarkup[]>;
-  createLayoutMarkup(markup: { layoutDrawingId: string; cartItemId?: string; productName?: string; xPosition: number; yPosition: number; endX?: number; endY?: number; pathData?: string; comment?: string }): Promise<LayoutMarkup>;
-  updateLayoutMarkup(id: string, updates: { cartItemId?: string; productName?: string; xPosition?: number; yPosition?: number; endX?: number; endY?: number; pathData?: string; comment?: string }): Promise<LayoutMarkup>;
+  createLayoutMarkup(markup: { layoutDrawingId: string; cartItemId?: string; productName?: string; xPosition: number; yPosition: number; endX?: number; endY?: number; pathData?: string; comment?: string; calculatedLength?: number }): Promise<LayoutMarkup>;
+  updateLayoutMarkup(id: string, updates: { cartItemId?: string; productName?: string; xPosition?: number; yPosition?: number; endX?: number; endY?: number; pathData?: string; comment?: string; calculatedLength?: number }): Promise<LayoutMarkup>;
   deleteLayoutMarkup(id: string): Promise<void>;
   restoreLayoutMarkup(id: string): Promise<void>;
   permanentlyDeleteLayoutMarkup(id: string): Promise<void>;
@@ -1257,6 +1258,25 @@ export class DatabaseStorage implements IStorage {
       .where(eq(layoutDrawings.id, id));
   }
 
+  // Update layout drawing scale
+  async updateLayoutDrawingScale(id: string, scaleData: { 
+    scale?: number; 
+    scaleLine?: any; 
+    isScaleSet?: boolean 
+  }): Promise<LayoutDrawing> {
+    const [updatedDrawing] = await db
+      .update(layoutDrawings)
+      .set({
+        scale: scaleData.scale,
+        scaleLine: scaleData.scaleLine,
+        isScaleSet: scaleData.isScaleSet,
+        updatedAt: new Date()
+      })
+      .where(eq(layoutDrawings.id, id))
+      .returning();
+    return updatedDrawing;
+  }
+
   // Layout Markup operations
   async getLayoutMarkups(layoutDrawingId: string): Promise<LayoutMarkup[]> {
     return await db
@@ -1278,7 +1298,8 @@ export class DatabaseStorage implements IStorage {
     endX?: number; 
     endY?: number; 
     pathData?: string; 
-    comment?: string 
+    comment?: string;
+    calculatedLength?: number 
   }): Promise<LayoutMarkup> {
     const [newMarkup] = await db
       .insert(layoutMarkups)
@@ -1295,7 +1316,8 @@ export class DatabaseStorage implements IStorage {
     endX?: number; 
     endY?: number; 
     pathData?: string; 
-    comment?: string 
+    comment?: string;
+    calculatedLength?: number 
   }): Promise<LayoutMarkup> {
     const [updatedMarkup] = await db
       .update(layoutMarkups)
