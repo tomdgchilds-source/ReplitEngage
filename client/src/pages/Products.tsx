@@ -40,7 +40,7 @@ export default function Products() {
         const params = new URLSearchParams();
         if (selectedCategory !== 'all') params.append('category', selectedCategory);
         if (searchTerm) params.append('search', searchTerm);
-        params.append('grouped', 'false'); // Request ungrouped products to show all items
+        // Don't append 'grouped=false' to let server group variants automatically
         
         const response = await fetch(`/api/products?${params.toString()}`);
         if (!response.ok) throw new Error('Failed to fetch products');
