@@ -1294,8 +1294,12 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                     data-testid="select-three-sides-double"
                   >
-                    <option value="length">Length (protect 2 long sides + 1 short side)</option>
-                    <option value="width">Width (protect 2 short sides + 1 long side)</option>
+                    <option value="length">
+                      Length (protect 2 × {columnLength || '?'}mm sides + 1 × {columnWidth || '?'}mm side)
+                    </option>
+                    <option value="width">
+                      Width (protect 2 × {columnWidth || '?'}mm sides + 1 × {columnLength || '?'}mm side)
+                    </option>
                   </select>
                   <p className="text-xs text-muted-foreground">
                     For 3-sided protection, specify which dimension covers two opposite sides
