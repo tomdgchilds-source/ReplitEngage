@@ -3521,15 +3521,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertSiteSurveyAreaSchema.partial().parse(req.body);
       
-      // Reset calculation results when area is edited
-      // This ensures user must recalculate after any changes
-      const dataWithReset = {
-        ...validatedData,
-        calculatedJoules: null,
-        recommendedProducts: []
-      };
+      // Check if this is a product selection update (has recommendedProducts)
+      // If so, don't reset the calculations
+      const isProductSelectionUpdate = 'recommendedProducts' in req.body && 
+                                       !('zoneName' in req.body || 
+                                         'areaName' in req.body || 
+                                         'areaType' in req.body ||
+                                         'issueDescription' in req.body ||
+                                         'currentCondition' in req.body ||
+                                         'riskLevel' in req.body);
       
-      const updatedArea = await storage.updateSiteSurveyArea(req.params.id, dataWithReset);
+      let dataToUpdate;
+      if (isProductSelectionUpdate) {
+        // Just update the recommended products without resetting calculations
+        dataToUpdate = validatedData;
+      } else {
+        // Reset calculation results when area details are edited
+        // This ensures user must recalculate after any changes
+        dataToUpdate = {
+          ...validatedData,
+          calculatedJoules: null,
+          recommendedProducts: []
+        };
+      }
+      
+      const updatedArea = await storage.updateSiteSurveyArea(req.params.id, dataToUpdate);
       res.json(updatedArea);
     } catch (error) {
       console.error('Error updating site survey area:', error);
@@ -3623,8 +3639,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      // Limit to reasonable number of recommendations
-      recommendedProducts = recommendedProducts.slice(0, 8);
+      // Don't limit - show all unique product types for user to choose from
+      // recommendedProducts = recommendedProducts.slice(0, 8);  // Removed limit
       
       // Update the area with calculation results
       const updatedArea = await storage.updateSiteSurveyArea(areaId, {

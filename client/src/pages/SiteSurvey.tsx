@@ -68,6 +68,8 @@ export default function SiteSurvey() {
   });
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [editingArea, setEditingArea] = useState<any>(null);
+  const [selectedProducts, setSelectedProducts] = useState<{[areaId: string]: string[]}>({});
+  const [showProductSelection, setShowProductSelection] = useState<string | null>(null);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -604,36 +606,133 @@ export default function SiteSurvey() {
                         </div>
                       )}
 
-                      {/* Recommended Products with Images */}
+                      {/* Recommended Products with Selection */}
                       {area.recommendedProducts && area.recommendedProducts.length > 0 && (
                         <div className="bg-green-50 p-3 rounded-lg">
-                          <div className="flex items-center mb-2">
-                            <ShoppingCart className="h-4 w-4 text-green-600 mr-2" />
-                            <span className="font-medium text-green-900">Recommended Safety Solutions</span>
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center">
+                              <ShoppingCart className="h-4 w-4 text-green-600 mr-2" />
+                              <span className="font-medium text-green-900">Recommended Safety Solutions</span>
+                            </div>
+                            {showProductSelection !== area.id && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  setShowProductSelection(area.id);
+                                  // Initialize selected products for this area if not already done
+                                  if (!selectedProducts[area.id]) {
+                                    setSelectedProducts({...selectedProducts, [area.id]: []});
+                                  }
+                                }}
+                                className="text-xs"
+                              >
+                                Select Solutions
+                              </Button>
+                            )}
                           </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {area.recommendedProducts.slice(0, 4).map((product: any, idx: number) => (
-                              <div key={idx} className="bg-white p-3 rounded border flex items-center space-x-3">
-                                {product.imageUrl && (
-                                  <img 
-                                    src={product.imageUrl} 
-                                    alt={product.productName || product.name}
-                                    className="w-12 h-12 object-cover rounded"
-                                  />
-                                )}
-                                <div className="flex-1">
-                                  <p className="text-sm font-medium text-green-800">
-                                    {product.productName || product.name}
-                                  </p>
-                                  <p className="text-xs text-green-600">
-                                    {product.impactRating ? `Rated: ${product.impactRating}J` : ''}
-                                  </p>
-                                  {product.reason && (
-                                    <p className="text-xs text-gray-600 mt-1">{product.reason}</p>
-                                  )}
-                                </div>
+                          
+                          {showProductSelection === area.id && (
+                            <div className="bg-yellow-50 border border-yellow-200 p-2 rounded mb-3">
+                              <p className="text-xs text-yellow-800 mb-2">
+                                Click on the products below to select your preferred safety solutions. You can select multiple products.
+                              </p>
+                              <div className="flex gap-2">
+                                <Button
+                                  size="sm"
+                                  onClick={() => {
+                                    // Save selected products
+                                    const selected = selectedProducts[area.id] || [];
+                                    if (selected.length > 0) {
+                                      // Update area with only selected products
+                                      const filteredProducts = area.recommendedProducts.filter((p: any) => 
+                                        selected.includes(p.productId)
+                                      );
+                                      updateAreaMutation.mutate({
+                                        ...area,
+                                        recommendedProducts: filteredProducts
+                                      });
+                                    }
+                                    setShowProductSelection(null);
+                                  }}
+                                  className="bg-green-600 hover:bg-green-700 text-white text-xs"
+                                >
+                                  Save Selected ({selectedProducts[area.id]?.length || 0})
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setShowProductSelection(null)}
+                                  className="text-xs"
+                                >
+                                  Cancel
+                                </Button>
                               </div>
-                            ))}
+                            </div>
+                          )}
+                          
+                          <div className="max-h-64 overflow-y-auto">
+                            <div className="grid grid-cols-1 gap-2">
+                              {area.recommendedProducts.map((product: any, idx: number) => {
+                                const isSelected = selectedProducts[area.id]?.includes(product.productId);
+                                return (
+                                  <div 
+                                    key={idx} 
+                                    className={`bg-white p-3 rounded border flex items-center space-x-3 cursor-pointer transition-all ${
+                                      showProductSelection === area.id
+                                        ? isSelected 
+                                          ? 'border-green-500 bg-green-50' 
+                                          : 'hover:border-gray-400'
+                                        : ''
+                                    }`}
+                                    onClick={() => {
+                                      if (showProductSelection === area.id) {
+                                        const currentSelected = selectedProducts[area.id] || [];
+                                        if (isSelected) {
+                                          // Remove from selection
+                                          setSelectedProducts({
+                                            ...selectedProducts,
+                                            [area.id]: currentSelected.filter(id => id !== product.productId)
+                                          });
+                                        } else {
+                                          // Add to selection
+                                          setSelectedProducts({
+                                            ...selectedProducts,
+                                            [area.id]: [...currentSelected, product.productId]
+                                          });
+                                        }
+                                      }
+                                    }}
+                                  >
+                                    {showProductSelection === area.id && (
+                                      <div className={`w-5 h-5 rounded border-2 flex items-center justify-center ${
+                                        isSelected ? 'bg-green-500 border-green-500' : 'border-gray-400'
+                                      }`}>
+                                        {isSelected && <span className="text-white text-xs">✓</span>}
+                                      </div>
+                                    )}
+                                    {product.imageUrl && (
+                                      <img 
+                                        src={product.imageUrl} 
+                                        alt={product.productName || product.name}
+                                        className="w-12 h-12 object-cover rounded"
+                                      />
+                                    )}
+                                    <div className="flex-1">
+                                      <p className="text-sm font-medium text-green-800">
+                                        {product.productName || product.name}
+                                      </p>
+                                      <p className="text-xs text-green-600">
+                                        {product.impactRating ? `Rated: ${product.impactRating}J` : ''}
+                                      </p>
+                                      {product.reason && (
+                                        <p className="text-xs text-gray-600 mt-1">{product.reason}</p>
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
                           </div>
                         </div>
                       )}
