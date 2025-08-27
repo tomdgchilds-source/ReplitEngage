@@ -200,12 +200,23 @@ function extractEnhancedKeywords(text: string, safetyContext: any): string[] {
 }
 
 function analyzeSafetyContext(problemData: any): any {
+  // Calculate impact energy from vehicle weight and speed if provided
+  let calculatedImpactEnergy = 0;
+  if (problemData.vehicleWeight && problemData.vehicleSpeed) {
+    // Calculate kinetic energy: KE = 0.5 * m * v^2
+    // Convert speed from km/h to m/s (divide by 3.6)
+    const speedMs = problemData.vehicleSpeed / 3.6;
+    calculatedImpactEnergy = Math.round(0.5 * problemData.vehicleWeight * speedMs * speedMs);
+  }
+  
   const context: any = {
     urgencyLevel: problemData.urgency || 'medium',
     industrySpecific: problemData.industry || 'general',
     workplaceType: problemData.workplaceType || 'general',
-    hasImpactRequirement: !!problemData.impactRequirement,
-    estimatedImpactEnergy: problemData.impactRequirement || 0,
+    hasImpactRequirement: !!calculatedImpactEnergy || !!problemData.vehicleWeight,
+    estimatedImpactEnergy: calculatedImpactEnergy,
+    vehicleWeight: problemData.vehicleWeight,
+    vehicleSpeed: problemData.vehicleSpeed,
     riskLevel: 'medium'
   };
   
@@ -236,9 +247,39 @@ function analyzeVehicleThreats(problemData: any): any {
     vehicles: [],
     maxThreatLevel: 'low',
     estimatedMaxImpact: 0,
-    recommendations: []
+    recommendations: [],
+    calculatedFromUserData: false
   };
   
+  // If user provided specific vehicle weight and speed, use those for calculation
+  if (problemData.vehicleWeight && problemData.vehicleSpeed) {
+    const speedMs = problemData.vehicleSpeed / 3.6;
+    const impactEnergy = Math.round(0.5 * problemData.vehicleWeight * speedMs * speedMs);
+    
+    analysis.estimatedMaxImpact = impactEnergy;
+    analysis.calculatedFromUserData = true;
+    
+    // Determine threat level based on calculated impact
+    if (impactEnergy > 25000) {
+      analysis.maxThreatLevel = 'very-high';
+    } else if (impactEnergy > 15000) {
+      analysis.maxThreatLevel = 'high';
+    } else if (impactEnergy > 5000) {
+      analysis.maxThreatLevel = 'medium';
+    } else {
+      analysis.maxThreatLevel = 'low';
+    }
+    
+    analysis.vehicles.push({
+      type: 'custom',
+      mass: problemData.vehicleWeight,
+      typicalSpeed: problemData.vehicleSpeed,
+      impactEnergy: impactEnergy,
+      riskLevel: analysis.maxThreatLevel
+    });
+  }
+  
+  // Also analyze selected vehicle types
   vehicleTypes.forEach((vehicleType: string) => {
     if (VEHICLE_CHARACTERISTICS[vehicleType]) {
       const vehicle = VEHICLE_CHARACTERISTICS[vehicleType];
@@ -247,7 +288,7 @@ function analyzeVehicleThreats(problemData: any): any {
         ...vehicle
       });
       
-      if (vehicle.impactEnergy > analysis.estimatedMaxImpact) {
+      if (!analysis.calculatedFromUserData && vehicle.impactEnergy > analysis.estimatedMaxImpact) {
         analysis.estimatedMaxImpact = vehicle.impactEnergy;
         analysis.maxThreatLevel = vehicle.riskLevel;
       }
@@ -258,7 +299,10 @@ function analyzeVehicleThreats(problemData: any): any {
   if (analysis.estimatedMaxImpact > 20000) {
     analysis.recommendations.push('High-impact barriers required for heavy vehicle protection');
   }
-  if (analysis.vehicles.some(v => v.type === 'forklift')) {
+  if (analysis.estimatedMaxImpact > 10000) {
+    analysis.recommendations.push('Consider reinforced protection systems for impact zones');
+  }
+  if (vehicleTypes.includes('forklift') || problemData.vehicleWeight >= 3000) {
     analysis.recommendations.push('Consider rack protection and pedestrian separation');
   }
   
@@ -317,7 +361,26 @@ async function matchProductsIntelligently(
 ) {
   console.log('🔧 Analyzing products intelligently...');
   
-  const matches = products.map(product => {
+  // Group products by base product family to avoid showing duplicates
+  const productFamilies = new Map();
+  
+  products.forEach(product => {
+    // Extract base product name (without size/variant details)
+    const baseName = product.name.split(' - ')[0].replace(/\d+mm|\d+m|Plus|Standard/gi, '').trim();
+    
+    if (!productFamilies.has(baseName)) {
+      productFamilies.set(baseName, []);
+    }
+    productFamilies.get(baseName).push(product);
+  });
+  
+  // Score each product family and pick the best representative
+  const matches = Array.from(productFamilies.entries()).map(([familyName, familyProducts]) => {
+    // Pick the product with median impact rating as representative
+    const sortedByImpact = familyProducts.sort((a, b) => 
+      (a.impactRating || 0) - (b.impactRating || 0)
+    );
+    const product = sortedByImpact[Math.floor(sortedByImpact.length / 2)] || familyProducts[0];
     let score = 0;
     const reasons = [];
     
@@ -363,7 +426,7 @@ async function matchProductsIntelligently(
     .filter(match => match.score > 0)
     .sort((a, b) => b.score - a.score);
     
-  console.log(`Found ${validMatches.length} intelligent product matches`);
+  console.log(`Found ${validMatches.length} unique product family matches`);
   return validMatches;
 }
 
@@ -525,10 +588,24 @@ function matchCaseStudiesIntelligently(
     let score = 0;
     const reasons = [];
     
+    // Prioritize documented cases with videos and detailed materials
+    if (caseStudy.videoUrl || caseStudy.youtubeUrl) {
+      score += 30;
+      reasons.push('Video documentation available');
+    }
+    
+    if (caseStudy.pdfUrl) {
+      score += 20;
+      reasons.push('Detailed PDF case study available');
+    }
+    
     // Industry matching with contextual boost
     if (problemData.industry && caseStudy.industry === problemData.industry) {
       score += 60;
       reasons.push(`Same industry: ${problemData.industry}`);
+    } else if (problemData.industry && isRelatedIndustry(caseStudy.industry, problemData.industry)) {
+      score += 30;
+      reasons.push(`Related industry experience`);
     }
     
     // Challenge similarity analysis
@@ -552,15 +629,35 @@ function matchCaseStudiesIntelligently(
     score += workplaceMatch.score;
     if (workplaceMatch.reason) reasons.push(workplaceMatch.reason);
     
+    // Impact energy relevance for case study
+    if (safetyContext.estimatedImpactEnergy > 0 && caseStudy.impactRating) {
+      const impactDifference = Math.abs(safetyContext.estimatedImpactEnergy - (caseStudy.impactRating || 10000));
+      if (impactDifference < 5000) {
+        score += 40;
+        reasons.push('Similar impact requirements');
+      } else if (impactDifference < 10000) {
+        score += 20;
+        reasons.push('Comparable safety requirements');
+      }
+    }
+    
     // Urgency relevance
     if (safetyContext.urgencyLevel === 'high') {
       score *= 1.1;
     }
     
+    // Boost for comprehensive solutions
+    if (caseStudy.products && caseStudy.products.length > 0) {
+      score += 15;
+      reasons.push('Complete solution with multiple products');
+    }
+    
     return {
       caseStudy,
       score: Math.round(score),
-      matchingReasons: reasons.slice(0, 3)
+      matchingReasons: reasons.slice(0, 4),
+      hasVideo: !!(caseStudy.videoUrl || caseStudy.youtubeUrl),
+      hasPdf: !!caseStudy.pdfUrl
     };
   });
   
@@ -570,6 +667,24 @@ function matchCaseStudiesIntelligently(
     
   console.log(`Found ${validMatches.length} relevant case studies`);
   return validMatches;
+}
+
+// Helper function to check if industries are related
+function isRelatedIndustry(industry1: string, industry2: string): boolean {
+  const relatedGroups = [
+    ['warehouse', 'logistics', 'distribution', 'fulfillment'],
+    ['manufacturing', 'production', 'automotive', 'aerospace'],
+    ['retail', 'shopping', 'commerce'],
+    ['healthcare', 'hospital', 'medical'],
+    ['food-beverage', 'food', 'beverage', 'restaurant']
+  ];
+  
+  for (const group of relatedGroups) {
+    if (group.includes(industry1) && group.includes(industry2)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 // Case Study Analysis Functions

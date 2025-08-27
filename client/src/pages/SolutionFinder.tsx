@@ -48,7 +48,8 @@ const solutionRequestSchema = z.object({
   industry: z.string().optional(),
   workplaceType: z.string().optional(),
   vehicleTypes: z.array(z.string()).optional(),
-  impactRequirement: z.number().min(0).optional(),
+  vehicleWeight: z.number().min(0).optional(),
+  vehicleSpeed: z.number().min(0).optional(),
   urgency: z.enum(["low", "medium", "high"]).optional()
 });
 
@@ -106,7 +107,8 @@ export function SolutionFinder() {
       industry: undefined,
       workplaceType: undefined,
       vehicleTypes: [],
-      impactRequirement: undefined,
+      vehicleWeight: undefined,
+      vehicleSpeed: undefined,
       urgency: "medium"
     }
   });
@@ -367,27 +369,61 @@ export function SolutionFinder() {
                       )}
                     />
 
-                    {/* Impact Requirement & Urgency */}
+                    {/* Vehicle Hazard Data */}
+                    <div className="mb-4">
+                      <h4 className="font-medium mb-3">Common Vehicle Hazards in the Area (Optional)</h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="vehicleWeight"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Vehicle Weight (kg)</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  type="number"
+                                  placeholder="e.g., 3000 for forklift"
+                                  {...field}
+                                  onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : undefined)}
+                                  data-testid="input-vehicle-weight"
+                                />
+                              </FormControl>
+                              <p className="text-xs text-muted-foreground mt-1">
+                                Typical: Forklift 3000kg, Van 2000kg, Truck 7500kg
+                              </p>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="vehicleSpeed"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Vehicle Speed (km/h)</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  type="number"
+                                  placeholder="e.g., 8 for warehouse"
+                                  {...field}
+                                  onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : undefined)}
+                                  data-testid="input-vehicle-speed"
+                                />
+                              </FormControl>
+                              <p className="text-xs text-muted-foreground mt-1">
+                                Typical: Warehouse 8km/h, Loading bay 10km/h, Outdoor 15km/h
+                              </p>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Urgency Level */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <FormField
-                        control={form.control}
-                        name="impactRequirement"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Impact Requirement (Joules)</FormLabel>
-                            <FormControl>
-                              <Input 
-                                type="number"
-                                placeholder="e.g., 10000"
-                                {...field}
-                                onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : undefined)}
-                                data-testid="input-impact-requirement"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                      <div></div>
 
                       <FormField
                         control={form.control}
@@ -525,14 +561,14 @@ export function SolutionFinder() {
         </div>
 
         {/* Solution Finder Requests History Section */}
-        {showRequestHistory && previousRequests && previousRequests.length > 0 && (
+        {showRequestHistory && previousRequests && (previousRequests as any[]).length > 0 && (
           <Card className="mt-8 border-2 border-primary/20">
             <CardHeader className="bg-gray-50">
               <CardTitle className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <History className="h-5 w-5 text-primary" />
                   <span>Solution Finder Requests</span>
-                  <Badge className="ml-2">{previousRequests.length} Total</Badge>
+                  <Badge className="ml-2">{(previousRequests as any[]).length} Total</Badge>
                 </div>
                 <Button
                   variant="outline"
@@ -548,7 +584,7 @@ export function SolutionFinder() {
             </CardHeader>
             <CardContent className="pt-6">
               <div className="space-y-4">
-                {previousRequests.map((request: any) => (
+                {(previousRequests as any[]).map((request: any) => (
                   <div 
                     key={request.id} 
                     className={`border rounded-lg p-4 transition-all ${
@@ -716,7 +752,7 @@ export function SolutionFinder() {
                           </div>
                           <div>
                             <p className="text-sm text-blue-800">
-                              <strong>Vehicles Analyzed:</strong> {recommendations.vehicleAnalysis.vehicles.map(v => v.type).join(', ')}
+                              <strong>Vehicles Analyzed:</strong> {recommendations.vehicleAnalysis.vehicles.map((v: any) => v.type).join(', ')}
                             </p>
                           </div>
                         </div>
@@ -810,10 +846,26 @@ export function SolutionFinder() {
                     <Card key={rec.caseStudy.id} className="hover:shadow-lg transition-shadow">
                       <CardHeader className="pb-3">
                         <div className="flex items-start justify-between">
-                          <CardTitle className="text-lg">{rec.caseStudy.title}</CardTitle>
+                          <div className="flex-1">
+                            <CardTitle className="text-lg">{rec.caseStudy.title}</CardTitle>
+                            <div className="flex items-center gap-2 mt-2">
+                              {rec.hasVideo && (
+                                <Badge variant="outline" className="text-xs">
+                                  <Video className="h-3 w-3 mr-1" />
+                                  Video
+                                </Badge>
+                              )}
+                              {rec.hasPdf && (
+                                <Badge variant="outline" className="text-xs">
+                                  <FileText className="h-3 w-3 mr-1" />
+                                  PDF
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
                           <Badge variant="secondary">{index + 1}</Badge>
                         </div>
-                        <CardDescription className="line-clamp-2">{rec.caseStudy.description}</CardDescription>
+                        <CardDescription className="line-clamp-2 mt-2">{rec.caseStudy.description}</CardDescription>
                       </CardHeader>
                       <CardContent>
                         {rec.matchingReasons && rec.matchingReasons.length > 0 && (
