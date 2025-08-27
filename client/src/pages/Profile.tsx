@@ -170,11 +170,11 @@ export default function Profile() {
 
   return (
     <Layout>
-      <div className="min-h-screen">
-        <div className="w-full px-2 sm:px-4 py-3 sm:py-6">
+      <div className="min-h-screen bg-gray-50 py-3 sm:py-6">
+        <div className="w-full px-2 sm:px-4">
           <div className="mb-4 sm:mb-6">
-          <div className="flex items-center gap-2 mb-2">
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">My Profile</h1>
+            <div className="flex items-center gap-2 mb-2">
+              <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">My Profile</h1>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-help" />

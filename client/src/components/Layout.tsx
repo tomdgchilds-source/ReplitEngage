@@ -268,9 +268,7 @@ export function Layout({ children }: LayoutProps) {
 
       {/* Main Content Area */}
       <main className="md:ml-56 lg:ml-64 pt-16 min-h-screen bg-background transition-colors">
-        <div className="p-2 sm:p-3 lg:p-4">
-          {children}
-        </div>
+        {children}
       </main>
     </div>
   );
