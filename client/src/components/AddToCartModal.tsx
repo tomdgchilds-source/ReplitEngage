@@ -1074,7 +1074,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         tier: pricing.tier
       });
     }
-  }, [columnLength, columnWidth, sidesToProtect, quantity, isIFlexRailColumnGuard, open]);
+  }, [columnLength, columnWidth, sidesToProtect, threeSidesDouble, quantity, isIFlexRailColumnGuard, open]);
 
   // Recalculate Topple Barrier pricing when dimensions change
   useEffect(() => {
