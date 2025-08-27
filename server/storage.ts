@@ -494,7 +494,8 @@ export class DatabaseStorage implements IStorage {
     const requiredRating = Math.ceil(requiredImpactRating);
     console.log(`Required rating: ${requiredRating}J`);
     
-    const recommendedProducts = await db
+    // Get all products that meet the impact rating requirement
+    const allProducts = await db
       .select()
       .from(products)
       .where(
@@ -505,7 +506,34 @@ export class DatabaseStorage implements IStorage {
       )
       .orderBy(products.impactRating);
     
-    console.log(`Found ${recommendedProducts.length} suitable products`);
+    // Group products to get only unique base products (not all variants)
+    const uniqueProductMap = new Map<string, Product>();
+    const processedBaseNames = new Set<string>();
+    
+    for (const product of allProducts) {
+      // Extract base product name by removing variant-specific parts
+      let baseName = product.name;
+      
+      // Remove common variant patterns from product names
+      baseName = baseName.replace(/\s*[-–]\s*\d+\s*mm(\s*[-–]\s*\d+\s*mm)?/gi, ''); // Remove dimensions
+      baseName = baseName.replace(/\s*[-–]\s*(standard|plus|heavy[-\s]?duty|light[-\s]?duty)/gi, ''); // Remove duty types
+      baseName = baseName.replace(/\s*[-–]\s*(single|double|triple|quad)/gi, ''); // Remove quantity descriptors
+      baseName = baseName.replace(/\s*[-–]\s*\d+\s*sides?/gi, ''); // Remove side counts
+      baseName = baseName.replace(/\s*\(\d+\s*rails?\)/gi, ''); // Remove rail counts
+      baseName = baseName.trim();
+      
+      // Only add if we haven't seen this base product yet
+      if (!processedBaseNames.has(baseName)) {
+        processedBaseNames.add(baseName);
+        uniqueProductMap.set(baseName, product);
+      }
+    }
+    
+    // Convert map to array and sort by impact rating
+    const recommendedProducts = Array.from(uniqueProductMap.values())
+      .sort((a, b) => (a.impactRating || 0) - (b.impactRating || 0));
+    
+    console.log(`Found ${allProducts.length} total variants, returning ${recommendedProducts.length} unique base products`);
     return recommendedProducts;
   }
 
