@@ -2884,6 +2884,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete a solution request
+  app.delete('/api/solution-requests/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { id } = req.params;
+      
+      // First check if the request exists and belongs to the user
+      const solutionRequest = await storage.getSolutionRequest(id, userId);
+      if (!solutionRequest) {
+        return res.status(404).json({ message: "Solution request not found" });
+      }
+      
+      // Delete the request
+      await storage.deleteSolutionRequest(id, userId);
+      res.json({ success: true, message: "Solution request deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting solution request:", error);
+      res.status(500).json({ message: "Failed to delete solution request" });
+    }
+  });
+
   // =============================================
   // ADVANCED FEATURE ROUTES - NOTIFICATIONS
   // =============================================

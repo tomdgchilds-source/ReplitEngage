@@ -252,6 +252,7 @@ export interface IStorage {
   getSolutionRequest(id: string, userId: string): Promise<SolutionRequest | undefined>;
   createSolutionRequest(request: InsertSolutionRequest): Promise<SolutionRequest>;
   updateSolutionRequest(id: string, updates: Partial<InsertSolutionRequest>): Promise<SolutionRequest>;
+  deleteSolutionRequest(id: string, userId: string): Promise<void>;
 
   // Notification System
   getUserNotifications(userId: string, limit?: number): Promise<Notification[]>;
@@ -1583,6 +1584,18 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return updatedRequest;
   }
+
+  async deleteSolutionRequest(id: string, userId: string): Promise<void> {
+    await db
+      .delete(solutionRequests)
+      .where(
+        and(
+          eq(solutionRequests.id, id),
+          eq(solutionRequests.userId, userId)
+        )
+      );
+  }
+
   // Notification System implementation
   async getUserNotifications(userId: string, limit = 50): Promise<Notification[]> {
     return await db.select()

@@ -19,7 +19,15 @@ import {
   BookOpen,
   ClipboardList,
   Video,
-  Download
+  Download,
+  Clock,
+  Trash2,
+  Eye,
+  History,
+  Package,
+  AlertTriangle,
+  Calendar,
+  ShoppingCart
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -85,6 +93,8 @@ const vehicleTypes = [
 export function SolutionFinder() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [recommendations, setRecommendations] = useState<any>(null);
+  const [selectedRequest, setSelectedRequest] = useState<any>(null);
+  const [showRequestHistory, setShowRequestHistory] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -101,9 +111,41 @@ export function SolutionFinder() {
   });
 
   // Get user's previous solution requests
-  const { data: previousRequests } = useQuery({
+  const { data: previousRequests, refetch: refetchRequests } = useQuery({
     queryKey: ["/api/solution-requests"],
     enabled: true
+  });
+
+  // Delete solution request mutation
+  const deleteSolutionRequest = useMutation({
+    mutationFn: async (requestId: string) => {
+      const response = await fetch(`/api/solution-requests/${requestId}`, {
+        method: "DELETE",
+        credentials: "include"
+      });
+      if (!response.ok) {
+        throw new Error("Failed to delete request");
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/solution-requests"] });
+      toast({
+        title: "Request Deleted",
+        description: "Solution request has been removed from your history."
+      });
+      if (selectedRequest?.id === arguments[0]) {
+        setSelectedRequest(null);
+        setRecommendations(null);
+      }
+    },
+    onError: () => {
+      toast({
+        variant: "destructive",
+        title: "Delete Failed",
+        description: "Could not delete the request. Please try again."
+      });
+    }
   });
 
   const submitProblem = useMutation({
@@ -125,12 +167,15 @@ export function SolutionFinder() {
     },
     onSuccess: (data: any) => {
       setRecommendations(data);
+      setSelectedRequest(data);
       queryClient.invalidateQueries({ queryKey: ["/api/solution-requests"] });
       toast({
         title: "Analysis Complete!",
         description: `Found ${data.recommendedProducts?.length || 0} product matches and ${data.recommendedCaseStudies?.length || 0} relevant case studies.`
       });
       form.reset();
+      // Show request history section after successful submission
+      setShowRequestHistory(true);
     },
     onError: (error) => {
       console.error("Error submitting problem:", error);
@@ -423,26 +468,50 @@ export function SolutionFinder() {
               </CardContent>
             </Card>
 
-            {/* Previous Requests */}
+            {/* Quick Access to Recent Requests */}
             {previousRequests && Array.isArray(previousRequests) && previousRequests.length > 0 && (
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Your Previous Requests</CardTitle>
+                  <CardTitle className="text-lg flex items-center justify-between">
+                    <span>Recent Requests</span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setShowRequestHistory(!showRequestHistory)}
+                      className="text-xs"
+                    >
+                      <History className="h-3 w-3 mr-1" />
+                      View All ({previousRequests.length})
+                    </Button>
+                  </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
                     {previousRequests.slice(0, 3).map((request: any) => (
-                      <div key={request.id} className="p-3 border rounded-lg">
+                      <div 
+                        key={request.id} 
+                        className="p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
+                        onClick={() => {
+                          setSelectedRequest(request);
+                          setRecommendations(request);
+                        }}
+                      >
                         <h4 className="font-medium text-sm">{request.problemTitle}</h4>
-                        <p className="text-xs text-gray-600 mt-1">
-                          {new Date(request.createdAt).toLocaleDateString()}
-                        </p>
+                        <div className="flex items-center justify-between mt-1">
+                          <p className="text-xs text-gray-600">
+                            <Clock className="h-3 w-3 inline mr-1" />
+                            {new Date(request.createdAt).toLocaleDateString()} at {new Date(request.createdAt).toLocaleTimeString()}
+                          </p>
+                        </div>
                         <div className="flex items-center mt-2 space-x-2">
                           <Badge variant="secondary" className="text-xs">
                             Score: {request.matchScore || 0}%
                           </Badge>
                           <Badge variant="outline" className="text-xs">
                             {request.recommendedProducts?.length || 0} products
+                          </Badge>
+                          <Badge variant="outline" className="text-xs">
+                            {request.recommendedCaseStudies?.length || 0} cases
                           </Badge>
                         </div>
                       </div>
@@ -454,9 +523,122 @@ export function SolutionFinder() {
           </div>
         </div>
 
+        {/* Solution Finder Requests History Section */}
+        {showRequestHistory && previousRequests && previousRequests.length > 0 && (
+          <Card className="mt-8 border-2 border-primary/20">
+            <CardHeader className="bg-gray-50">
+              <CardTitle className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <History className="h-5 w-5 text-primary" />
+                  <span>Solution Finder Requests</span>
+                  <Badge className="ml-2">{previousRequests.length} Total</Badge>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowRequestHistory(false)}
+                >
+                  Hide
+                </Button>
+              </CardTitle>
+              <CardDescription>
+                Your complete history of safety challenge analyses with recommendations
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <div className="space-y-4">
+                {previousRequests.map((request: any) => (
+                  <div 
+                    key={request.id} 
+                    className={`border rounded-lg p-4 transition-all ${
+                      selectedRequest?.id === request.id ? 'ring-2 ring-primary bg-primary/5' : 'hover:shadow-md'
+                    }`}
+                  >
+                    <div className="flex justify-between items-start mb-3">
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-lg mb-1">{request.problemTitle}</h3>
+                        <p className="text-sm text-gray-600 line-clamp-2">{request.problemDescription}</p>
+                        <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {new Date(request.createdAt).toLocaleDateString()} at {new Date(request.createdAt).toLocaleTimeString()}
+                          </span>
+                          {request.industry && (
+                            <span className="capitalize">
+                              Industry: {request.industry}
+                            </span>
+                          )}
+                          {request.urgency && (
+                            <Badge variant={request.urgency === 'high' ? 'destructive' : request.urgency === 'medium' ? 'default' : 'secondary'} className="text-xs">
+                              {request.urgency} urgency
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedRequest(request);
+                            setRecommendations(request);
+                            window.scrollTo({ top: document.getElementById('recommendations')?.offsetTop || 0, behavior: 'smooth' });
+                          }}
+                        >
+                          <Eye className="h-3 w-3 mr-1" />
+                          View
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => {
+                            if (confirm('Are you sure you want to delete this request?')) {
+                              deleteSolutionRequest.mutate(request.id);
+                            }
+                          }}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
+                    <Separator className="my-3" />
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                      <div>
+                        <div className="text-lg font-bold text-primary">{request.matchScore || 0}%</div>
+                        <div className="text-xs text-gray-600">Match Score</div>
+                      </div>
+                      <div>
+                        <div className="text-lg font-bold">{request.recommendedProducts?.length || 0}</div>
+                        <div className="text-xs text-gray-600">Products</div>
+                      </div>
+                      <div>
+                        <div className="text-lg font-bold">{request.recommendedCaseStudies?.length || 0}</div>
+                        <div className="text-xs text-gray-600">Case Studies</div>
+                      </div>
+                      <div>
+                        <div className="text-lg font-bold">{request.recommendedResources?.length || 0}</div>
+                        <div className="text-xs text-gray-600">Resources</div>
+                      </div>
+                    </div>
+                    {request.keywords && request.keywords.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-1">
+                        {request.keywords.slice(0, 5).map((keyword: string, index: number) => (
+                          <Badge key={index} variant="outline" className="text-xs">
+                            {keyword}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Recommendations Results */}
         {recommendations && (
-          <div className="mt-12">
+          <div className="mt-12" id="recommendations">
             <div className="text-center mb-8">
               <h2 className="text-3xl font-bold text-gray-900 mb-4">Your Intelligent Safety Analysis</h2>
               <div className="flex items-center justify-center flex-wrap gap-6">
