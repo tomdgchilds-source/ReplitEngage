@@ -372,7 +372,9 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   };
 
   const availableVariants = getAvailableVariants();
-  const hasVariants = availableVariants.length > 0;
+  // Only consider it has variants if there's more than 1 variant, or if the product explicitly has variants
+  const hasVariants = availableVariants.length > 1 || 
+    (product.hasVariants === true && availableVariants.length > 0);
 
   // For FlexiShield Column Guard - fetch the grouped product and extract all variants
   const { data: allFlexiShieldProducts = [], isLoading: isLoadingFlexiShield } = useQuery({
