@@ -484,7 +484,7 @@ export function DiscountTermsModal({ isOpen, onClose, discountType }: DiscountTe
                   <p>For questions about discount terms or to discuss timeline adjustments:</p>
                   <p><strong>Email:</strong> support@asafe.ae</p>
                   <p><strong>Phone:</strong> +971 50 388 1285</p>
-                  <p><strong>Business Hours:</strong> Sunday - Thursday, 9:00 AM - 6:00 PM GST</p>
+                  <p><strong>Business Hours:</strong> Monday - Friday, 8:30 AM - 5:30 PM GST</p>
                 </div>
               </CardContent>
             </Card>
