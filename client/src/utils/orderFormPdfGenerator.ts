@@ -42,454 +42,665 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
 
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
-  const margin = 15;
+  const margin = 20;
   const contentWidth = pageWidth - (margin * 2);
   let yPos = margin;
+  let currentPage = 1;
+
+  // A-SAFE Brand Colors
+  const asafeYellow = { r: 255, g: 199, b: 44 };
+  const asafeBlack = { r: 0, g: 0, b: 0 };
+  const asafeGray = { r: 100, g: 100, b: 100 };
+  const asafeLightGray = { r: 245, g: 245, b: 245 };
+
+  // Helper function to add page number
+  const addPageNumber = () => {
+    pdf.setFontSize(8);
+    pdf.setTextColor(150, 150, 150);
+    pdf.text(`Page ${currentPage}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
+  };
 
   // Helper function to check page overflow
   const checkPageOverflow = (requiredSpace: number) => {
-    if (yPos + requiredSpace > pageHeight - margin) {
+    if (yPos + requiredSpace > pageHeight - 25) {
+      addPageNumber();
       pdf.addPage();
+      currentPage++;
       yPos = margin;
+      addHeader();
       return true;
     }
     return false;
   };
 
-  // Helper function to add section header
-  const addSectionHeader = (title: string) => {
-    checkPageOverflow(15);
+  // Helper function to add A-SAFE header to each page
+  const addHeader = () => {
+    // Yellow header bar
+    pdf.setFillColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+    pdf.rect(0, 0, pageWidth, 30, 'F');
+    
+    // A-SAFE Logo text
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.setFontSize(24);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('A-SAFE', margin, 20);
+    
+    // Division text
+    pdf.setFontSize(10);
+    pdf.setFont('helvetica', 'normal');
+    pdf.text('MIDDLE EAST & AFRICA', margin, 26);
+    
+    // Order Form text on right
     pdf.setFontSize(14);
     pdf.setFont('helvetica', 'bold');
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(title, margin, yPos);
-    yPos += 8;
-    pdf.setLineWidth(0.5);
-    pdf.setDrawColor(255, 199, 44); // A-SAFE yellow
-    pdf.line(margin, yPos, pageWidth - margin, yPos);
-    yPos += 5;
+    pdf.text('ORDER FORM', pageWidth - margin, 20, { align: 'right' });
+    
+    yPos = 40;
   };
 
-  // Helper function to add field
-  const addField = (label: string, value: string, x: number = margin, width?: number) => {
+  // Helper function to add section header with underline
+  const addSectionHeader = (title: string, icon?: string) => {
+    checkPageOverflow(20);
+    
+    // Section background
+    pdf.setFillColor(asafeLightGray.r, asafeLightGray.g, asafeLightGray.b);
+    pdf.rect(margin - 5, yPos - 5, contentWidth + 10, 12, 'F');
+    
+    pdf.setFontSize(14);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text(title.toUpperCase(), margin, yPos + 3);
+    yPos += 10;
+    
+    // Yellow underline
+    pdf.setDrawColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+    pdf.setLineWidth(2);
+    pdf.line(margin, yPos, margin + 40, yPos);
+    yPos += 8;
+  };
+
+  // Helper function to add a two-column field
+  const addTwoColumnField = (label1: string, value1: string, label2: string, value2: string) => {
+    const colWidth = contentWidth / 2 - 5;
+    
+    // Left column
     pdf.setFontSize(9);
     pdf.setFont('helvetica', 'normal');
-    pdf.setTextColor(100, 100, 100);
-    pdf.text(label, x, yPos);
-    yPos += 4;
+    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+    pdf.text(label1, margin, yPos);
+    
     pdf.setFontSize(11);
     pdf.setFont('helvetica', 'normal');
-    pdf.setTextColor(0, 0, 0);
-    const lines = pdf.splitTextToSize(value || 'N/A', width || contentWidth);
-    pdf.text(lines, x, yPos);
-    yPos += lines.length * 5;
-  };
-
-  // Helper function to add editable text field
-  const addEditableField = (fieldName: string, label: string, x: number, y: number, width: number, height: number) => {
-    // Add label
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    const lines1 = pdf.splitTextToSize(value1 || 'N/A', colWidth);
+    pdf.text(lines1, margin, yPos + 5);
+    
+    // Right column
     pdf.setFontSize(9);
     pdf.setFont('helvetica', 'normal');
-    pdf.setTextColor(100, 100, 100);
-    pdf.text(label, x, y - 2);
+    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+    pdf.text(label2, margin + contentWidth / 2, yPos);
     
-    // Draw text field box
-    pdf.setDrawColor(200, 200, 200);
-    pdf.setLineWidth(0.3);
-    pdf.rect(x, y, width, height);
+    pdf.setFontSize(11);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    const lines2 = pdf.splitTextToSize(value2 || 'N/A', colWidth);
+    pdf.text(lines2, margin + contentWidth / 2, yPos + 5);
     
-    // Add form field (Note: This creates an interactive form field in the PDF)
-    const field = {
-      fieldName: fieldName,
-      fieldType: 'text',
-      x: x,
-      y: y,
-      width: width,
-      height: height,
-      fontSize: 10
-    };
-    
-    // Store field reference for later use
-    return field;
+    yPos += Math.max(lines1.length, lines2.length) * 5 + 8;
   };
 
-  // Add A-SAFE header
-  pdf.setFillColor(255, 199, 44); // A-SAFE yellow
-  pdf.rect(0, 0, pageWidth, 25, 'F');
-  pdf.setTextColor(0, 0, 0);
-  pdf.setFontSize(20);
-  pdf.setFont('helvetica', 'bold');
-  pdf.text('A-SAFE', margin, 15);
-  pdf.setFontSize(12);
-  pdf.setFont('helvetica', 'normal');
-  pdf.text('ORDER FORM', pageWidth - margin - 30, 15);
-  yPos = 35;
+  // Start document with header
+  addHeader();
 
-  // Order Information Header
-  pdf.setFillColor(245, 245, 245);
-  pdf.rect(margin, yPos, contentWidth, 10, 'F');
-  pdf.setFontSize(11);
+  // Project Reference Box
+  pdf.setFillColor(255, 255, 255);
+  pdf.setDrawColor(200, 200, 200);
+  pdf.setLineWidth(0.5);
+  pdf.rect(margin, yPos, contentWidth, 45, 'FD');
+  
+  // Project details in structured format
+  const projectY = yPos + 8;
+  
+  // Left side project details
+  pdf.setFontSize(10);
   pdf.setFont('helvetica', 'bold');
-  pdf.setTextColor(0, 0, 0);
-  pdf.text(`Order Number: ${orderData.orderNumber}`, margin + 2, yPos + 7);
-  pdf.text(`Date: ${new Date(orderData.orderDate).toLocaleDateString()}`, pageWidth - margin - 40, yPos + 7);
-  yPos += 15;
+  pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+  pdf.text('Project Ref:', margin + 5, projectY);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text(orderData.customerCompany || 'N/A', margin + 30, projectY);
+  
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Date:', margin + 5, projectY + 7);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text(new Date(orderData.orderDate).toLocaleDateString('en-GB', { 
+    day: '2-digit', 
+    month: 'short', 
+    year: 'numeric' 
+  }), margin + 30, projectY + 7);
+  
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Rev:', margin + 5, projectY + 14);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('1', margin + 30, projectY + 14);
+  
+  // Right side project details
+  const rightX = margin + contentWidth / 2;
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Quote Ref:', rightX, projectY);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text(orderData.orderNumber, rightX + 25, projectY);
+  
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Drawing Ref:', rightX, projectY + 7);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('N/A', rightX + 30, projectY + 7);
+  
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Option:', rightX, projectY + 14);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('1', rightX + 20, projectY + 14);
+  
+  yPos += 50;
 
   // Customer Information Section
-  addSectionHeader('Customer Information');
-  const customerY = yPos;
-  addField('Customer Name', `${orderData.customerName || 'N/A'}`, margin, contentWidth / 2);
-  const tempY = yPos;
-  yPos = customerY;
-  addField('Job Title', orderData.customerJobTitle || 'N/A', margin + contentWidth / 2, contentWidth / 2);
-  yPos = Math.max(yPos, tempY);
+  pdf.setFillColor(255, 255, 255);
+  pdf.setDrawColor(200, 200, 200);
+  pdf.rect(margin, yPos, contentWidth, 55, 'FD');
   
-  addField('Company', orderData.customerCompany || 'N/A', margin, contentWidth / 2);
-  const tempY2 = yPos;
-  yPos = customerY + 25;
-  addField('Mobile', orderData.customerMobile || 'N/A', margin + contentWidth / 2, contentWidth / 2);
-  yPos = Math.max(yPos, tempY2);
+  const custY = yPos + 8;
   
-  addField('Email', orderData.customerEmail || 'N/A', margin, contentWidth);
-  yPos += 5;
+  // Client details - left column
+  pdf.setFontSize(10);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+  pdf.text('Client Name:', margin + 5, custY);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text(orderData.customerCompany || 'N/A', margin + 35, custY);
+  
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Attention:', margin + 5, custY + 7);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text(orderData.customerName || 'N/A', margin + 35, custY + 7);
+  
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Email:', margin + 5, custY + 14);
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(9);
+  pdf.text(orderData.customerEmail || 'N/A', margin + 35, custY + 14);
+  
+  pdf.setFontSize(10);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Mobile:', margin + 5, custY + 21);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text(orderData.customerMobile || 'N/A', margin + 35, custY + 21);
+  
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Tel:', margin + 5, custY + 28);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('N/A', margin + 35, custY + 28);
+  
+  // A-SAFE representative details - right column
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Division:', rightX, custY);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('A-SAFE Middle East', rightX + 35, custY);
+  
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Representative:', rightX, custY + 7);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('Sales Team', rightX + 35, custY + 7);
+  
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Email:', rightX, custY + 14);
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(9);
+  pdf.text('sales@asafe.ae', rightX + 35, custY + 14);
+  
+  pdf.setFontSize(10);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Mobile:', rightX, custY + 21);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('+971 4 884 2422', rightX + 35, custY + 21);
+  
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Tel:', rightX, custY + 28);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('+971 4 884 2422', rightX + 35, custY + 28);
+  
+  yPos += 60;
 
-  // Impact Calculation Results (if available)
-  if (orderData.impactCalculation) {
-    checkPageOverflow(40);
-    addSectionHeader('Impact Calculation Results');
-    
-    const calcY = yPos;
-    addField('Operating Zone', orderData.impactCalculation.operatingZone || 'N/A', margin, contentWidth / 3);
-    const tempCalcY = yPos;
-    yPos = calcY;
-    addField('Impact Rating', `${orderData.impactCalculation.impactRating || 0}J`, margin + contentWidth / 3, contentWidth / 3);
-    const tempCalcY2 = yPos;
-    yPos = calcY;
-    addField('Speed', `${orderData.impactCalculation.speed || 0} km/h`, margin + (2 * contentWidth / 3), contentWidth / 3);
-    yPos = Math.max(tempCalcY, tempCalcY2, yPos);
-    
-    if (orderData.impactCalculation.vehicleType) {
-      addField('Vehicle Type', orderData.impactCalculation.vehicleType, margin, contentWidth);
+  // PROPOSED SOLUTIONS header
+  checkPageOverflow(30);
+  addSectionHeader('PROPOSED SOLUTIONS');
+
+  // Group items by application area/category
+  const groupedItems: { [key: string]: any[] } = {};
+  orderData.items.forEach(item => {
+    const key = item.applicationArea || item.category || 'General Protection';
+    if (!groupedItems[key]) {
+      groupedItems[key] = [];
     }
-    yPos += 5;
-  }
+    groupedItems[key].push(item);
+  });
 
-  // Order Items Section
-  checkPageOverflow(20);
-  addSectionHeader('Order Items');
-  
-  orderData.items.forEach((item, index) => {
-    checkPageOverflow(40);
+  // Display items by group
+  Object.entries(groupedItems).forEach(([groupName, items], groupIndex) => {
+    checkPageOverflow(30);
     
-    // Item header with yellow background
-    pdf.setFillColor(255, 249, 230);
+    // Group header
+    pdf.setFillColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
     pdf.rect(margin, yPos, contentWidth, 8, 'F');
     pdf.setFontSize(11);
     pdf.setFont('helvetica', 'bold');
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(`${index + 1}. ${item.productName}`, margin + 2, yPos + 5);
-    yPos += 10;
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text(`${String.fromCharCode(65 + groupIndex)}: ${groupName}`, margin + 2, yPos + 5);
+    yPos += 12;
     
-    // Item details in columns
-    pdf.setFontSize(9);
-    pdf.setFont('helvetica', 'normal');
-    
-    // Left column
-    const itemY = yPos;
-    pdf.setTextColor(100, 100, 100);
-    pdf.text('Category:', margin, yPos);
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(item.category || 'N/A', margin + 20, yPos);
-    yPos += 5;
-    
-    pdf.setTextColor(100, 100, 100);
-    pdf.text('Impact Rating:', margin, yPos);
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(item.impactRating ? `${item.impactRating.toLocaleString()}J` : 'N/A', margin + 25, yPos);
-    yPos += 5;
-    
-    pdf.setTextColor(100, 100, 100);
-    pdf.text('Quantity:', margin, yPos);
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(`${item.quantity} ${item.pricingType === 'linear_meter' ? 'm' : 'units'}`, margin + 20, yPos);
-    
-    // Right column
-    yPos = itemY;
-    const rightColX = margin + contentWidth / 2;
-    
-    pdf.setTextColor(100, 100, 100);
-    pdf.text('Unit Price:', rightColX, yPos);
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(formatPrice(item.unitPrice), rightColX + 20, yPos);
-    yPos += 5;
-    
-    pdf.setTextColor(100, 100, 100);
-    pdf.text('Delivery:', rightColX, yPos);
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(item.requiresDelivery ? 'Included' : 'Not required', rightColX + 20, yPos);
-    yPos += 5;
-    
-    pdf.setTextColor(100, 100, 100);
-    pdf.text('Installation:', rightColX, yPos);
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(item.requiresInstallation ? 'Included' : 'Not required', rightColX + 25, yPos);
-    yPos += 5;
-    
-    // Item total
-    pdf.setFont('helvetica', 'bold');
-    pdf.setTextColor(100, 100, 100);
-    pdf.text('Item Total:', rightColX, yPos);
-    pdf.setTextColor(34, 197, 94); // Green color
-    pdf.text(formatPrice(item.totalPrice), rightColX + 20, yPos);
-    yPos += 10;
-    
-    // Application area if available
-    if (item.applicationArea) {
+    items.forEach((item, itemIndex) => {
+      checkPageOverflow(25);
+      
+      // Item box
+      pdf.setFillColor(255, 255, 255);
+      pdf.setDrawColor(220, 220, 220);
+      pdf.setLineWidth(0.3);
+      pdf.rect(margin, yPos, contentWidth, 20, 'FD');
+      
+      // Solution name
+      pdf.setFontSize(10);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+      pdf.text('Solution:', margin + 2, yPos + 5);
       pdf.setFont('helvetica', 'normal');
-      pdf.setTextColor(100, 100, 100);
-      pdf.text('Application Area:', margin, yPos);
-      pdf.setTextColor(0, 0, 0);
-      pdf.text(item.applicationArea, margin + 30, yPos);
-      yPos += 7;
-    }
-    
-    // Notes if available
-    if (item.notes) {
+      pdf.text(item.productName, margin + 20, yPos + 5);
+      
+      // Product Details link-style text
+      pdf.setTextColor(0, 100, 200);
       pdf.setFont('helvetica', 'normal');
-      pdf.setTextColor(100, 100, 100);
-      pdf.text('Notes:', margin, yPos);
-      pdf.setTextColor(0, 0, 0);
-      const noteLines = pdf.splitTextToSize(item.notes, contentWidth - 20);
-      pdf.text(noteLines, margin + 15, yPos);
-      yPos += noteLines.length * 5 + 3;
-    }
+      pdf.text('Product Details', pageWidth - margin - 25, yPos + 5);
+      
+      // Impact rating badge
+      if (item.impactRating) {
+        pdf.setFillColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+        pdf.rect(margin + 2, yPos + 8, 30, 6, 'F');
+        pdf.setFontSize(8);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+        pdf.text(`${item.impactRating}J`, margin + 17, yPos + 12, { align: 'center' });
+      }
+      
+      // Quantity and pricing info
+      pdf.setFontSize(9);
+      pdf.setFont('helvetica', 'normal');
+      pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+      pdf.text(`Qty: ${item.quantity} ${item.pricingType === 'linear_meter' ? 'm' : 'units'}`, margin + 40, yPos + 12);
+      pdf.text(`Unit: ${formatPrice(item.unitPrice)}`, margin + 80, yPos + 12);
+      
+      // Total price
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+      pdf.text(`Total: ${formatPrice(item.totalPrice)}`, pageWidth - margin - 25, yPos + 12);
+      
+      yPos += 25;
+    });
     
-    // Add separator between items
-    if (index < orderData.items.length - 1) {
-      pdf.setDrawColor(230, 230, 230);
-      pdf.setLineWidth(0.2);
-      pdf.line(margin, yPos, pageWidth - margin, yPos);
-      yPos += 5;
-    }
+    yPos += 5;
   });
 
-  // Service Package & Discounts Section
-  checkPageOverflow(40);
-  yPos += 5;
-  addSectionHeader('Service Package & Discounts');
-  
-  if (orderData.servicePackage) {
-    addField('Service Package', orderData.servicePackage, margin, contentWidth / 2);
-  }
-  
-  if (orderData.discountOptions && orderData.discountOptions.length > 0) {
-    const discountY = yPos;
-    yPos -= 15; // Adjust for side-by-side layout
-    addField('Applied Discounts', orderData.discountOptions.join(', '), margin + contentWidth / 2, contentWidth / 2);
-    yPos = Math.max(yPos, discountY);
-  }
-  yPos += 5;
+  // QUOTE TO SUPPLY section on new page
+  pdf.addPage();
+  currentPage++;
+  addHeader();
+  addSectionHeader('QUOTE TO SUPPLY');
 
-  // Order Summary Section
-  checkPageOverflow(60);
-  addSectionHeader('Order Summary');
+  // Table header
+  pdf.setFillColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+  pdf.rect(margin, yPos, contentWidth, 8, 'F');
   
-  // Summary box with background
-  pdf.setFillColor(250, 250, 250);
-  pdf.rect(margin, yPos, contentWidth, 50, 'F');
+  pdf.setFontSize(9);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setTextColor(255, 255, 255);
+  pdf.text('Item Description', margin + 2, yPos + 5);
+  pdf.text('Length (m)', margin + 90, yPos + 5);
+  pdf.text('Qty.', margin + 115, yPos + 5);
+  pdf.text('Unit Price', margin + 130, yPos + 5);
+  pdf.text('Total (' + orderData.currency + ')', margin + 155, yPos + 5);
+  yPos += 10;
+
+  // Table rows
+  orderData.items.forEach((item, index) => {
+    checkPageOverflow(8);
+    
+    // Alternate row colors
+    if (index % 2 === 0) {
+      pdf.setFillColor(250, 250, 250);
+      pdf.rect(margin, yPos, contentWidth, 7, 'F');
+    }
+    
+    pdf.setFontSize(8);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    
+    // Truncate long product names
+    const maxNameLength = 45;
+    const itemName = item.productName.length > maxNameLength 
+      ? item.productName.substring(0, maxNameLength) + '...' 
+      : item.productName;
+    
+    pdf.text(itemName, margin + 2, yPos + 4);
+    pdf.text(item.pricingType === 'linear_meter' ? item.quantity.toString() : '-', margin + 90, yPos + 4);
+    pdf.text(item.quantity.toString(), margin + 115, yPos + 4);
+    pdf.text(formatPrice(item.unitPrice), margin + 130, yPos + 4);
+    pdf.text(formatPrice(item.totalPrice), margin + 155, yPos + 4);
+    
+    yPos += 7;
+  });
+
+  // Summary section
+  yPos += 10;
+  checkPageOverflow(80);
   
-  // Summary details
-  pdf.setFontSize(10);
-  pdf.setFont('helvetica', 'normal');
-  const summaryX = margin + 5;
-  const valueX = pageWidth - margin - 30;
-  
-  yPos += 8;
-  pdf.setTextColor(100, 100, 100);
-  pdf.text('Subtotal:', summaryX, yPos);
-  pdf.setTextColor(0, 0, 0);
-  pdf.text(formatPrice(orderData.subtotal), valueX, yPos, { align: 'right' });
-  
-  yPos += 6;
-  if (orderData.discountAmount > 0) {
-    pdf.setTextColor(100, 100, 100);
-    pdf.text('Discount:', summaryX, yPos);
-    pdf.setTextColor(34, 197, 94); // Green for savings
-    pdf.text(`-${formatPrice(orderData.discountAmount)}`, valueX, yPos, { align: 'right' });
-    yPos += 6;
-  }
-  
-  if (orderData.servicePackageCost > 0) {
-    pdf.setTextColor(100, 100, 100);
-    pdf.text('Service Package:', summaryX, yPos);
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(formatPrice(orderData.servicePackageCost), valueX, yPos, { align: 'right' });
-    yPos += 6;
-  }
-  
-  pdf.setTextColor(100, 100, 100);
-  pdf.text('Delivery Charge:', summaryX, yPos);
-  pdf.setTextColor(0, 0, 0);
-  pdf.text(formatPrice(orderData.deliveryCharge), valueX, yPos, { align: 'right' });
-  
-  yPos += 6;
-  pdf.setTextColor(100, 100, 100);
-  pdf.text('Installation Charge:', summaryX, yPos);
-  pdf.setTextColor(0, 0, 0);
-  pdf.text(formatPrice(orderData.installationCharge), valueX, yPos, { align: 'right' });
-  
-  yPos += 8;
-  // Total line
+  // Goods Total
   pdf.setDrawColor(200, 200, 200);
   pdf.setLineWidth(0.5);
-  pdf.line(summaryX, yPos, valueX + 25, yPos);
+  pdf.line(margin + 100, yPos, pageWidth - margin, yPos);
+  yPos += 5;
   
-  yPos += 6;
+  pdf.setFontSize(10);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+  pdf.text('Goods Total', margin + 100, yPos);
+  pdf.text(orderData.currency, margin + 145, yPos);
+  pdf.text(formatPrice(orderData.subtotal), pageWidth - margin - 5, yPos, { align: 'right' });
+  yPos += 8;
+  
+  // Discount if applicable
+  if (orderData.discountAmount > 0) {
+    pdf.setFont('helvetica', 'normal');
+    pdf.text('Special Project Discount', margin + 100, yPos);
+    pdf.text(orderData.currency, margin + 145, yPos);
+    pdf.setTextColor(34, 197, 94);
+    pdf.text('-' + formatPrice(orderData.discountAmount), pageWidth - margin - 5, yPos, { align: 'right' });
+    yPos += 8;
+    
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('Goods Total after Discount', margin + 100, yPos);
+    pdf.text(orderData.currency, margin + 145, yPos);
+    pdf.text(formatPrice(orderData.subtotal - orderData.discountAmount), pageWidth - margin - 5, yPos, { align: 'right' });
+    yPos += 8;
+  }
+  
+  // Service Package
+  if (orderData.servicePackageCost > 0) {
+    pdf.setFont('helvetica', 'normal');
+    pdf.text(orderData.servicePackage || 'Service Package', margin + 100, yPos);
+    pdf.text(orderData.currency, margin + 145, yPos);
+    pdf.text(formatPrice(orderData.servicePackageCost), pageWidth - margin - 5, yPos, { align: 'right' });
+    yPos += 8;
+  }
+  
+  // Delivery and Installation
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('Material Packing, Customs Documentation', margin + 60, yPos);
+  pdf.text(orderData.currency, margin + 145, yPos);
+  const deliveryInstallTotal = orderData.deliveryCharge + orderData.installationCharge;
+  pdf.text(formatPrice(deliveryInstallTotal), pageWidth - margin - 5, yPos, { align: 'right' });
+  yPos += 5;
+  pdf.text('And Door to Door Delivery + Installation', margin + 60, yPos);
+  yPos += 10;
+  
+  // Grand Total
+  pdf.setFillColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+  pdf.rect(margin + 55, yPos - 2, contentWidth - 55, 10, 'F');
+  
   pdf.setFontSize(12);
   pdf.setFont('helvetica', 'bold');
-  pdf.setTextColor(0, 0, 0);
-  pdf.text('Grand Total (excl. VAT):', summaryX, yPos);
-  pdf.setTextColor(255, 199, 44); // A-SAFE yellow
-  pdf.text(formatPrice(orderData.grandTotal), valueX, yPos, { align: 'right' });
+  pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+  pdf.text('Grand Total (Ex. VAT)', margin + 60, yPos + 4);
+  pdf.text(orderData.currency, margin + 145, yPos + 4);
+  pdf.text(formatPrice(orderData.grandTotal), pageWidth - margin - 5, yPos + 4, { align: 'right' });
   
-  yPos += 15;
-
-  // Signature Section - Always add new page for signatures
+  // TERMS & CONDITIONS on new page
   pdf.addPage();
-  yPos = margin;
+  currentPage++;
+  addHeader();
+  addSectionHeader('TERMS & CONDITIONS');
   
-  addSectionHeader('Authorization & Sign-off');
+  // Terms table
+  const terms = [
+    { label: 'Quotation Validity:', value: '30 Days', note: 'From date of quotation' },
+    { label: 'Lead time:', value: '10-12 weeks', note: 'Subject to availability' },
+    { label: 'Payment terms:', value: '50% pre-payment upon order confirmation', note: '' },
+    { label: '', value: 'Balance payment for material & carriage cost 30 days from date of material delivery', note: '' },
+    { label: '', value: '100% installation due 30 days from installation completion', note: '' },
+    { label: 'Warranty:', value: '24 Months', note: 'Against manufacturing defects' }
+  ];
+  
+  // Draw terms table
+  pdf.setFillColor(asafeLightGray.r, asafeLightGray.g, asafeLightGray.b);
+  pdf.rect(margin, yPos, contentWidth, 60, 'F');
+  pdf.setDrawColor(200, 200, 200);
+  pdf.setLineWidth(0.3);
+  pdf.rect(margin, yPos, contentWidth, 60, 'S');
+  
+  let termY = yPos + 8;
+  terms.forEach(term => {
+    if (term.label) {
+      pdf.setFontSize(10);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+      pdf.text(term.label, margin + 5, termY);
+    }
+    
+    pdf.setFont('helvetica', 'normal');
+    pdf.text(term.value, margin + 45, termY);
+    
+    if (term.note) {
+      pdf.setFontSize(9);
+      pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+      pdf.text(term.note, margin + 120, termY);
+    }
+    
+    termY += 8;
+  });
+  
+  yPos += 65;
+  
+  // Standard conditions text
+  pdf.setFontSize(9);
+  pdf.setFont('helvetica', 'normal');
+  pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+  
+  const conditions = [
+    'Concrete bases are required where a suitable concrete floor slab is not available. This is not included in the above quote unless listed.',
+    '',
+    'It is the clients responsibility to offload the materials/pallets from the delivery vehicle at the destination unless specifically mentioned above. It is the clients responsibility to store the materials in a suitable location at the site prior to installation unless otherwise stated above.',
+    '',
+    'Images as depicted on the product details are for representational purposes only, and may not picture the actual product quoted for.',
+    '',
+    'Our standard products are produced with yellow impact rails and black posts units to provide hazard warning colouring (unless otherwise specified) within typical working environments.',
+    '',
+    'Please note that although all of our products are UV stabilised for impact performance, the yellow colour is primarily intended for internal use as direct sunlight may cause some degree of bleaching effect over a period of time.',
+    '',
+    'If the quoted barrier is for external application likely to be in direct sunlight, consideration should be given to accepting the impact rails in either a grey or black colour.',
+    '',
+    'The above prices include the supply of all standard zinc galvanized post floor-fixing bolts, unless specified otherwise as stainless steel/ countersunk/ chemical fixings, etc.',
+    '',
+    'Please note we do not accept retention deductions or any contractor discounts.',
+    '',
+    'In the case where installation is unreasonably delayed by Client after delivery of products (>10days), A-Safe reserves the right to issue the final invoice for 100% of the order value.',
+    '',
+    'All products remain the property of A-Safe until final invoice payment is received.',
+    '',
+    'A-Safe is not responsible for the removal of any existing barriers, bollards or floor repair works unless specifically listed in the quotation.'
+  ];
+  
+  conditions.forEach(condition => {
+    if (condition) {
+      checkPageOverflow(10);
+      const lines = pdf.splitTextToSize(condition, contentWidth - 10);
+      pdf.text(lines, margin + 5, yPos);
+      yPos += lines.length * 4;
+    } else {
+      yPos += 2;
+    }
+  });
+  
+  // Signature Section on new page
+  pdf.addPage();
+  currentPage++;
+  addHeader();
+  addSectionHeader('AUTHORIZATION & SIGN-OFF');
   
   // Technical Approval Section
-  pdf.setFillColor(245, 245, 245);
-  pdf.rect(margin, yPos, contentWidth, 45, 'F');
-  yPos += 5;
+  pdf.setFillColor(255, 255, 255);
+  pdf.setDrawColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+  pdf.setLineWidth(2);
+  pdf.rect(margin, yPos, contentWidth, 50, 'FD');
   
   pdf.setFontSize(11);
   pdf.setFont('helvetica', 'bold');
-  pdf.setTextColor(0, 0, 0);
-  pdf.text('Technical Approval', margin + 5, yPos);
-  yPos += 8;
+  pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+  pdf.text('Technical Approval', margin + 5, yPos + 8);
+  
+  yPos += 15;
   
   if (orderData.technicalSignature?.signed) {
     // Display existing signature
     pdf.setFontSize(10);
     pdf.setFont('helvetica', 'normal');
-    pdf.setTextColor(100, 100, 100);
+    
+    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
     pdf.text('Signed by:', margin + 5, yPos);
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(orderData.technicalSignature.name || 'N/A', margin + 25, yPos);
-    yPos += 6;
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text(orderData.technicalSignature.name || 'N/A', margin + 30, yPos);
     
-    pdf.setTextColor(100, 100, 100);
-    pdf.text('Job Title:', margin + 5, yPos);
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(orderData.technicalSignature.jobTitle || 'N/A', margin + 25, yPos);
-    yPos += 6;
+    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+    pdf.text('Job Title:', margin + 90, yPos);
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text(orderData.technicalSignature.jobTitle || 'N/A', margin + 115, yPos);
+    yPos += 8;
     
-    pdf.setTextColor(100, 100, 100);
+    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
     pdf.text('Mobile:', margin + 5, yPos);
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(orderData.technicalSignature.mobile || 'N/A', margin + 25, yPos);
-    yPos += 6;
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text(orderData.technicalSignature.mobile || 'N/A', margin + 30, yPos);
     
-    pdf.setTextColor(100, 100, 100);
-    pdf.text('Date:', margin + 5, yPos);
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(orderData.technicalSignature.signedAt ? new Date(orderData.technicalSignature.signedAt).toLocaleDateString() : 'N/A', margin + 25, yPos);
+    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+    pdf.text('Date:', margin + 90, yPos);
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text(orderData.technicalSignature.signedAt ? new Date(orderData.technicalSignature.signedAt).toLocaleDateString() : 'N/A', margin + 115, yPos);
   } else {
-    // Add editable fields for signature
-    addEditableField('tech_name', 'Name:', margin + 5, yPos + 2, 60, 6);
-    addEditableField('tech_title', 'Job Title:', margin + 75, yPos + 2, 60, 6);
-    yPos += 12;
+    // Add fillable fields
+    pdf.setFontSize(9);
+    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
     
-    addEditableField('tech_mobile', 'Mobile:', margin + 5, yPos + 2, 60, 6);
-    addEditableField('tech_date', 'Date:', margin + 75, yPos + 2, 60, 6);
-    yPos += 12;
+    // Name field
+    pdf.text('Name:', margin + 5, yPos);
+    pdf.setDrawColor(200, 200, 200);
+    pdf.setLineWidth(0.3);
+    pdf.rect(margin + 20, yPos - 4, 60, 6);
     
-    addEditableField('tech_signature', 'Signature:', margin + 5, yPos + 2, 130, 8);
+    // Job Title field
+    pdf.text('Job Title:', margin + 90, yPos);
+    pdf.rect(margin + 110, yPos - 4, 60, 6);
+    yPos += 10;
+    
+    // Mobile field
+    pdf.text('Mobile:', margin + 5, yPos);
+    pdf.rect(margin + 20, yPos - 4, 60, 6);
+    
+    // Date field
+    pdf.text('Date:', margin + 90, yPos);
+    pdf.rect(margin + 110, yPos - 4, 60, 6);
+    yPos += 10;
+    
+    // Signature field
+    pdf.text('Signature:', margin + 5, yPos);
+    pdf.rect(margin + 25, yPos - 4, 145, 8);
   }
   
-  yPos += 15;
+  yPos += 20;
   
   // Commercial Approval Section
-  pdf.setFillColor(245, 245, 245);
-  pdf.rect(margin, yPos, contentWidth, 45, 'F');
-  yPos += 5;
+  pdf.setFillColor(255, 255, 255);
+  pdf.setDrawColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+  pdf.setLineWidth(2);
+  pdf.rect(margin, yPos, contentWidth, 50, 'FD');
   
   pdf.setFontSize(11);
   pdf.setFont('helvetica', 'bold');
-  pdf.setTextColor(0, 0, 0);
-  pdf.text('Commercial Approval', margin + 5, yPos);
-  yPos += 8;
+  pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+  pdf.text('Commercial Approval', margin + 5, yPos + 8);
+  
+  yPos += 15;
   
   if (orderData.commercialSignature?.signed) {
     // Display existing signature
     pdf.setFontSize(10);
     pdf.setFont('helvetica', 'normal');
-    pdf.setTextColor(100, 100, 100);
+    
+    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
     pdf.text('Signed by:', margin + 5, yPos);
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(orderData.commercialSignature.name || 'N/A', margin + 25, yPos);
-    yPos += 6;
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text(orderData.commercialSignature.name || 'N/A', margin + 30, yPos);
     
-    pdf.setTextColor(100, 100, 100);
-    pdf.text('Job Title:', margin + 5, yPos);
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(orderData.commercialSignature.jobTitle || 'N/A', margin + 25, yPos);
-    yPos += 6;
+    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+    pdf.text('Job Title:', margin + 90, yPos);
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text(orderData.commercialSignature.jobTitle || 'N/A', margin + 115, yPos);
+    yPos += 8;
     
-    pdf.setTextColor(100, 100, 100);
+    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
     pdf.text('Mobile:', margin + 5, yPos);
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(orderData.commercialSignature.mobile || 'N/A', margin + 25, yPos);
-    yPos += 6;
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text(orderData.commercialSignature.mobile || 'N/A', margin + 30, yPos);
     
-    pdf.setTextColor(100, 100, 100);
-    pdf.text('Date:', margin + 5, yPos);
-    pdf.setTextColor(0, 0, 0);
-    pdf.text(orderData.commercialSignature.signedAt ? new Date(orderData.commercialSignature.signedAt).toLocaleDateString() : 'N/A', margin + 25, yPos);
+    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+    pdf.text('Date:', margin + 90, yPos);
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text(orderData.commercialSignature.signedAt ? new Date(orderData.commercialSignature.signedAt).toLocaleDateString() : 'N/A', margin + 115, yPos);
   } else {
-    // Add editable fields for signature
-    addEditableField('comm_name', 'Name:', margin + 5, yPos + 2, 60, 6);
-    addEditableField('comm_title', 'Job Title:', margin + 75, yPos + 2, 60, 6);
-    yPos += 12;
+    // Add fillable fields
+    pdf.setFontSize(9);
+    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
     
-    addEditableField('comm_mobile', 'Mobile:', margin + 5, yPos + 2, 60, 6);
-    addEditableField('comm_date', 'Date:', margin + 75, yPos + 2, 60, 6);
-    yPos += 12;
+    // Name field
+    pdf.text('Name:', margin + 5, yPos);
+    pdf.setDrawColor(200, 200, 200);
+    pdf.setLineWidth(0.3);
+    pdf.rect(margin + 20, yPos - 4, 60, 6);
     
-    addEditableField('comm_signature', 'Signature:', margin + 5, yPos + 2, 130, 8);
+    // Job Title field
+    pdf.text('Job Title:', margin + 90, yPos);
+    pdf.rect(margin + 110, yPos - 4, 60, 6);
+    yPos += 10;
+    
+    // Mobile field
+    pdf.text('Mobile:', margin + 5, yPos);
+    pdf.rect(margin + 20, yPos - 4, 60, 6);
+    
+    // Date field
+    pdf.text('Date:', margin + 90, yPos);
+    pdf.rect(margin + 110, yPos - 4, 60, 6);
+    yPos += 10;
+    
+    // Signature field
+    pdf.text('Signature:', margin + 5, yPos);
+    pdf.rect(margin + 25, yPos - 4, 145, 8);
   }
   
-  yPos += 20;
+  // Footer on all pages
+  addPageNumber();
   
-  // Terms and Conditions Notice
-  pdf.setFillColor(255, 249, 230);
-  pdf.rect(margin, yPos, contentWidth, 25, 'F');
-  yPos += 5;
-  
-  pdf.setFontSize(9);
-  pdf.setFont('helvetica', 'bold');
-  pdf.setTextColor(0, 0, 0);
-  pdf.text('Important Notice:', margin + 5, yPos);
-  yPos += 5;
-  
-  pdf.setFont('helvetica', 'normal');
-  const termsText = 'This order form is subject to A-SAFE standard terms and conditions. Prices exclude VAT. ' +
-                    'Delivery and installation charges are calculated based on order value. ' +
-                    'By signing this form, you acknowledge and agree to the terms stated.';
-  const termsLines = pdf.splitTextToSize(termsText, contentWidth - 10);
-  pdf.text(termsLines, margin + 5, yPos);
-  
-  // Footer
-  yPos = pageHeight - 15;
+  // Add A-SAFE footer info
+  yPos = pageHeight - 20;
   pdf.setFontSize(8);
-  pdf.setTextColor(150, 150, 150);
-  pdf.text('A-SAFE ENGAGE Customer Portal', margin, yPos);
-  pdf.text(`Generated: ${new Date().toLocaleString()}`, pageWidth - margin - 40, yPos);
-  pdf.text(`Page ${pdf.getCurrentPageInfo().pageNumber}`, pageWidth / 2 - 10, yPos);
+  pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+  pdf.text('A-SAFE MIDDLE EAST | www.asafe.ae | sales@asafe.ae | +971 4 884 2422', pageWidth / 2, yPos, { align: 'center' });
+  pdf.text('Leading the world in workplace safety barrier systems', pageWidth / 2, yPos + 4, { align: 'center' });
 
   // Save the PDF
-  pdf.save(`Order_${orderData.orderNumber}.pdf`);
+  pdf.save(`A-SAFE_Order_${orderData.orderNumber}_${new Date().toISOString().split('T')[0]}.pdf`);
 }
