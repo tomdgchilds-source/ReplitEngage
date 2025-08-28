@@ -1770,7 +1770,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             setIsInDrawMode(false);
           }
         }}>
-          <DialogContent className="max-w-sm">
+          <DialogContent className="max-w-md">
             <DialogHeader>
               <DialogTitle>Select Product for Drawing</DialogTitle>
             </DialogHeader>
@@ -1788,24 +1788,38 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               <div>
                 <Label htmlFor="product-select">Select Product from Cart</Label>
                 <Select value={selectedCartItem} onValueChange={setSelectedCartItem}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Choose product..." />
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Choose product...">
+                      {selectedCartItem && (() => {
+                        const item = cartItems.find(i => i.id === selectedCartItem);
+                        if (item) {
+                          const displayName = item.productName.length > 40 
+                            ? item.productName.substring(0, 37) + '...' 
+                            : item.productName;
+                          return displayName;
+                        }
+                        return "Choose product...";
+                      })()}
+                    </SelectValue>
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="max-w-[350px]">
                     {cartItems.map((item) => {
                       const itemWithMarkings = getCartItemWithMarkings(item.id);
+                      const displayName = item.productName.length > 45 
+                        ? item.productName.substring(0, 42) + '...' 
+                        : item.productName;
                       return (
                         <SelectItem key={item.id} value={item.id}>
-                          <div className="flex items-center justify-between w-full">
-                            <span className="truncate">{item.productName}</span>
-                            <div className="flex items-center gap-2 ml-2">
-                              <Badge 
-                                variant={itemWithMarkings?.isOverMarked ? "destructive" : itemWithMarkings?.isFullyMarked ? "default" : "secondary"}
-                                className="text-xs"
-                              >
-                                {itemWithMarkings?.markedCount || 0}/{item.quantity}
-                              </Badge>
-                            </div>
+                          <div className="flex items-center justify-between w-full gap-2">
+                            <span className="truncate flex-1" title={item.productName}>
+                              {displayName}
+                            </span>
+                            <Badge 
+                              variant={itemWithMarkings?.isOverMarked ? "destructive" : itemWithMarkings?.isFullyMarked ? "default" : "secondary"}
+                              className="text-xs flex-shrink-0"
+                            >
+                              {itemWithMarkings?.markedCount || 0}/{item.quantity}
+                            </Badge>
                           </div>
                         </SelectItem>
                       );
