@@ -44,12 +44,31 @@ interface OrderFormPdfData {
   grandTotal: number;
 }
 
+// Helper to load image as base64
+async function loadImageAsBase64(url: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx?.drawImage(img, 0, 0);
+      const dataURL = canvas.toDataURL('image/jpeg');
+      resolve(dataURL);
+    };
+    img.onerror = () => resolve(''); // Return empty string if image fails
+    img.src = url;
+  });
+}
+
 export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPrice: (value: number) => string) {
   const pdf = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
     format: 'a4'
-  });
+  }) as any; // Type assertion to access extended methods
 
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
@@ -76,6 +95,17 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
 
   const divisionName = getCompanyName();
 
+  // Load logo image
+  const logoBase64 = await loadImageAsBase64('/attached_assets/A-SAFE_Logo_Strapline_Secondary_Version_1756418903354.jpg');
+
+  // Load product images
+  const productImages: { [key: string]: string } = {};
+  for (const item of orderData.items) {
+    if (item.imageUrl) {
+      productImages[item.productName] = await loadImageAsBase64(item.imageUrl);
+    }
+  }
+
   // Helper function to add page number
   const addPageNumber = () => {
     pdf.setFontSize(8);
@@ -97,13 +127,12 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     return false;
   };
 
-  // Helper function to add footer
+  // Helper function to add footer - simplified as requested
   const addFooter = () => {
-    const footerY = pageHeight - 20;
-    pdf.setFontSize(8);
+    const footerY = pageHeight - 15;
+    pdf.setFontSize(10);
     pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
-    pdf.text(`${divisionName} | www.asafe.ae | sales@asafe.ae | +971 4 884 2422`, pageWidth / 2, footerY, { align: 'center' });
-    pdf.text('Leading the world in workplace safety barrier systems', pageWidth / 2, footerY + 4, { align: 'center' });
+    pdf.text('www.asafe.ae | sales@asafe.ae | +971 4 884 2422', pageWidth / 2, footerY, { align: 'center' });
   };
 
   // Helper function to add A-SAFE header to each page
@@ -112,43 +141,35 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     pdf.setFillColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
     pdf.rect(0, 0, pageWidth, 35, 'F');
     
-    // Load and add A-SAFE logo
-    try {
-      // Add logo as image - positioned on the left
-      const logoImg = new Image();
-      logoImg.src = '/attached_assets/A-SAFE_Logo_Strapline_Secondary_Version_1756418903354.jpg';
-      
-      // Add placeholder for logo position
-      pdf.setFillColor(255, 255, 255);
-      pdf.rect(margin - 5, 8, 70, 20, 'F');
-      
-      // A-SAFE text logo fallback
+    // Add actual A-SAFE logo image
+    if (logoBase64) {
+      try {
+        pdf.addImage(logoBase64, 'JPEG', margin - 5, 5, 80, 25);
+      } catch (e) {
+        // Fallback to text if image fails
+        pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+        pdf.setFontSize(20);
+        pdf.setFont('helvetica', 'bold');
+        pdf.text('A-SAFE', margin, 18);
+        pdf.setFontSize(7);
+        pdf.setFont('helvetica', 'normal');
+        pdf.text('PIONEERING WORKPLACE SAFETY', margin, 24);
+      }
+    } else {
+      // Fallback text logo
       pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
       pdf.setFontSize(20);
       pdf.setFont('helvetica', 'bold');
       pdf.text('A-SAFE', margin, 18);
-      
-      // Tagline
       pdf.setFontSize(7);
       pdf.setFont('helvetica', 'normal');
       pdf.text('PIONEERING WORKPLACE SAFETY', margin, 24);
-    } catch (e) {
-      // Fallback to text logo
-      pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-      pdf.setFontSize(20);
-      pdf.setFont('helvetica', 'bold');
-      pdf.text('A-SAFE', margin, 18);
     }
-    
-    // Division text
-    pdf.setFontSize(9);
-    pdf.setFont('helvetica', 'normal');
-    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-    pdf.text('MIDDLE EAST & AFRICA', margin, 30);
     
     // Order Form text on right
     pdf.setFontSize(16);
     pdf.setFont('helvetica', 'bold');
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
     pdf.text('ORDER FORM', pageWidth - margin, 20, { align: 'right' });
     
     yPos = 45;
@@ -193,7 +214,8 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text('Project Ref:', leftCol, detailY);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  pdf.text(orderData.customerCompany || 'N/A', leftCol + labelWidth, detailY);
+  const projectRef = (orderData.customerCompany || 'N/A').substring(0, 25);
+  pdf.text(projectRef, leftCol + labelWidth, detailY);
   
   detailY += 6;
   pdf.setFont('helvetica', 'bold');
@@ -258,9 +280,8 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text('Client Name:', leftCol, detailY);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  const clientCompany = orderData.customerCompany || 'N/A';
-  const maxCompanyLength = 25;
-  pdf.text(clientCompany.length > maxCompanyLength ? clientCompany.substring(0, maxCompanyLength) + '...' : clientCompany, leftCol + labelWidth, detailY);
+  const clientCompany = (orderData.customerCompany || 'N/A').substring(0, 25);
+  pdf.text(clientCompany, leftCol + labelWidth, detailY);
   
   detailY += 6;
   pdf.setFont('helvetica', 'bold');
@@ -277,9 +298,8 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   pdf.setFontSize(8);
-  const email = orderData.customerEmail || 'N/A';
-  const maxEmailLength = 28;
-  pdf.text(email.length > maxEmailLength ? email.substring(0, maxEmailLength) + '...' : email, leftCol + labelWidth, detailY);
+  const email = (orderData.customerEmail || 'N/A').substring(0, 28);
+  pdf.text(email, leftCol + labelWidth, detailY);
   
   pdf.setFontSize(9);
   detailY += 6;
@@ -375,7 +395,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     items.forEach((item) => {
       checkPageOverflow(35);
       
-      // Product box with image placeholder
+      // Product box with actual image
       pdf.setFillColor(255, 255, 255);
       pdf.setDrawColor(220, 220, 220);
       pdf.setLineWidth(0.3);
@@ -383,20 +403,19 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
       // Main product container
       pdf.rect(margin, yPos, contentWidth, 25, 'FD');
       
-      // Image placeholder on left
-      if (item.imageUrl) {
-        pdf.setFillColor(250, 250, 250);
-        pdf.rect(margin + 2, yPos + 2, 21, 21, 'FD');
-        
-        // Add placeholder text for image
-        pdf.setFontSize(7);
-        pdf.setTextColor(150, 150, 150);
-        pdf.text('Product', margin + 12.5, yPos + 11, { align: 'center' });
-        pdf.text('Image', margin + 12.5, yPos + 14, { align: 'center' });
+      // Add actual product image if available
+      if (productImages[item.productName]) {
+        try {
+          pdf.addImage(productImages[item.productName], 'JPEG', margin + 2, yPos + 2, 21, 21);
+        } catch (e) {
+          // If image fails, show placeholder
+          pdf.setFillColor(250, 250, 250);
+          pdf.rect(margin + 2, yPos + 2, 21, 21, 'FD');
+        }
       }
       
       // Product details
-      const textX = item.imageUrl ? margin + 27 : margin + 3;
+      const textX = margin + 27;
       
       // Solution name
       pdf.setFontSize(10);
@@ -406,7 +425,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
       
       pdf.setFont('helvetica', 'normal');
       const productName = item.productName;
-      const maxProductLength = 50;
+      const maxProductLength = 45;
       const displayName = productName.length > maxProductLength 
         ? productName.substring(0, maxProductLength) + '...'
         : productName;
@@ -484,16 +503,16 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
     
     // Item name with truncation
-    const maxNameLength = 55;
+    const maxNameLength = 50;
     const itemName = item.productName.length > maxNameLength 
-      ? item.productName.substring(0, maxNameLength) + '...' 
+      ? item.productName.substring(0, maxNameLength - 3) + '...' 
       : item.productName;
     
     pdf.text(itemName, margin + 2, yPos + 3);
     pdf.text(item.pricingType === 'linear_meter' ? item.quantity.toString() : '-', margin + 100, yPos + 3, { align: 'center' });
     pdf.text(item.quantity.toString(), margin + 120, yPos + 3, { align: 'center' });
-    pdf.text(formatPrice(item.unitPrice), margin + 140, yPos + 3, { align: 'center' });
-    pdf.text(formatPrice(item.totalPrice), pageWidth - margin - 2, yPos + 3, { align: 'right' });
+    pdf.text(`${orderData.currency} ${formatPrice(item.unitPrice).replace(orderData.currency, '').trim()}`, margin + 140, yPos + 3, { align: 'center' });
+    pdf.text(`${orderData.currency} ${formatPrice(item.totalPrice).replace(orderData.currency, '').trim()}`, pageWidth - margin - 2, yPos + 3, { align: 'right' });
     
     yPos += 7;
   });
@@ -508,31 +527,31 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.line(margin + 80, yPos, pageWidth - margin, yPos);
   yPos += 7;
   
-  // Summary items with proper spacing
+  // Summary items with proper spacing and no overflow
   pdf.setFontSize(10);
   
   // Goods Total
   pdf.setFont('helvetica', 'bold');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   pdf.text('Goods Total', margin + 80, yPos);
-  pdf.text(orderData.currency, pageWidth - margin - 40, yPos, { align: 'center' });
-  pdf.text(formatPrice(orderData.subtotal), pageWidth - margin - 2, yPos, { align: 'right' });
+  pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
+  pdf.text(formatPrice(orderData.subtotal).replace(orderData.currency, '').trim(), pageWidth - margin - 2, yPos, { align: 'right' });
   yPos += 10;
   
   // Discount if applicable
   if (orderData.discountAmount > 0) {
     pdf.setFont('helvetica', 'normal');
     pdf.text('Special Project Discount', margin + 80, yPos);
-    pdf.text(orderData.currency, pageWidth - margin - 40, yPos, { align: 'center' });
+    pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
     pdf.setTextColor(34, 197, 94);
-    pdf.text('-' + formatPrice(orderData.discountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
+    pdf.text('-' + formatPrice(orderData.discountAmount).replace(orderData.currency, '').trim(), pageWidth - margin - 2, yPos, { align: 'right' });
     yPos += 10;
     
     pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
     pdf.setFont('helvetica', 'bold');
     pdf.text('Goods Total after Discount', margin + 80, yPos);
-    pdf.text(orderData.currency, pageWidth - margin - 40, yPos, { align: 'center' });
-    pdf.text(formatPrice(orderData.subtotal - orderData.discountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
+    pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
+    pdf.text(formatPrice(orderData.subtotal - orderData.discountAmount).replace(orderData.currency, '').trim(), pageWidth - margin - 2, yPos, { align: 'right' });
     yPos += 10;
   }
   
@@ -540,19 +559,19 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   if (orderData.servicePackageCost > 0) {
     pdf.setFont('helvetica', 'normal');
     pdf.text(orderData.servicePackage || 'Service Package', margin + 80, yPos);
-    pdf.text(orderData.currency, pageWidth - margin - 40, yPos, { align: 'center' });
-    pdf.text(formatPrice(orderData.servicePackageCost), pageWidth - margin - 2, yPos, { align: 'right' });
+    pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
+    pdf.text(formatPrice(orderData.servicePackageCost).replace(orderData.currency, '').trim(), pageWidth - margin - 2, yPos, { align: 'right' });
     yPos += 10;
   }
   
-  // Delivery and Installation
+  // Delivery and Installation - split into two lines properly
   pdf.setFont('helvetica', 'normal');
   pdf.text('Material Packing, Customs Documentation', margin + 50, yPos);
-  pdf.text(orderData.currency, pageWidth - margin - 40, yPos, { align: 'center' });
+  pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos + 3, { align: 'right' });
   yPos += 6;
   pdf.text('And Door to Door Delivery + Installation', margin + 50, yPos);
   const deliveryInstallTotal = orderData.deliveryCharge + orderData.installationCharge;
-  pdf.text(formatPrice(deliveryInstallTotal), pageWidth - margin - 2, yPos - 3, { align: 'right' });
+  pdf.text(formatPrice(deliveryInstallTotal).replace(orderData.currency, '').trim(), pageWidth - margin - 2, yPos - 3, { align: 'right' });
   yPos += 12;
   
   // Grand Total with highlighted background
@@ -563,8 +582,8 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.setFont('helvetica', 'bold');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   pdf.text('Grand Total (Ex. VAT)', margin + 50, yPos + 3);
-  pdf.text(orderData.currency, pageWidth - margin - 40, yPos + 3, { align: 'center' });
-  pdf.text(formatPrice(orderData.grandTotal), pageWidth - margin - 2, yPos + 3, { align: 'right' });
+  pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos + 3, { align: 'right' });
+  pdf.text(formatPrice(orderData.grandTotal).replace(orderData.currency, '').trim(), pageWidth - margin - 2, yPos + 3, { align: 'right' });
   
   // TERMS & CONDITIONS on new page
   pdf.addPage();
@@ -572,51 +591,68 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   addHeader();
   addSectionHeader('TERMS & CONDITIONS');
   
-  // Terms table with clean layout
+  // Terms table with proper text wrapping
   const terms = [
     { label: 'Quotation Validity:', value: '30 Days', note: 'From date of quotation' },
     { label: 'Lead time:', value: '10-12 weeks', note: 'Subject to availability' },
-    { label: 'Payment terms:', value: '50% pre-payment upon order confirmation', note: '' },
-    { label: '', value: 'Balance payment for material & carriage cost 30 days from date of material delivery', note: '' },
-    { label: '', value: '100% installation due 30 days from installation completion', note: '' },
-    { label: 'Warranty:', value: '24 Months', note: 'Against manufacturing defects' }
+    { label: 'Payment terms:', value: '50% pre-payment upon order confirmation', note: '' }
   ];
   
-  // Draw terms table with clean borders
+  // Draw terms table with proper formatting
   pdf.setFillColor(asafeLightGray.r, asafeLightGray.g, asafeLightGray.b);
-  pdf.rect(margin, yPos, contentWidth, 55, 'F');
+  pdf.rect(margin, yPos, contentWidth, 40, 'F');
   pdf.setDrawColor(200, 200, 200);
   pdf.setLineWidth(0.3);
-  pdf.rect(margin, yPos, contentWidth, 55, 'S');
+  pdf.rect(margin, yPos, contentWidth, 40, 'S');
   
   let termY = yPos + 8;
   terms.forEach(term => {
-    if (term.label) {
-      pdf.setFontSize(9);
-      pdf.setFont('helvetica', 'bold');
-      pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-      pdf.text(term.label, margin + 5, termY);
-    }
+    pdf.setFontSize(9);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text(term.label, margin + 5, termY);
     
     pdf.setFont('helvetica', 'normal');
-    pdf.setFontSize(9);
-    const valueX = term.label ? margin + 45 : margin + 5;
-    const maxValueWidth = 100;
-    const lines = pdf.splitTextToSize(term.value, maxValueWidth);
-    pdf.text(lines, valueX, termY);
+    pdf.text(term.value, margin + 45, termY);
     
     if (term.note) {
       pdf.setFontSize(8);
       pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
-      pdf.text(term.note, margin + 150, termY);
+      pdf.text(term.note, margin + 140, termY);
     }
     
-    termY += lines.length > 1 ? lines.length * 4 : 8;
+    termY += 8;
   });
   
-  yPos += 60;
+  // Additional payment terms  
+  pdf.setFontSize(9);
+  pdf.setFont('helvetica', 'normal');
+  pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+  pdf.text('Balance payment for material & carriage cost 30 days from date of', margin + 5, termY);
+  termY += 5;
+  pdf.text('material delivery', margin + 5, termY);
+  termY += 5;
+  pdf.text('100% installation due 30 days from installation completion', margin + 5, termY);
   
-  // Standard conditions text with proper formatting
+  yPos += 45;
+  
+  // Warranty
+  pdf.setFillColor(asafeLightGray.r, asafeLightGray.g, asafeLightGray.b);
+  pdf.rect(margin, yPos, contentWidth, 10, 'F');
+  pdf.setDrawColor(200, 200, 200);
+  pdf.rect(margin, yPos, contentWidth, 10, 'S');
+  
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('Warranty:', margin + 5, yPos + 7);
+  pdf.setFont('helvetica', 'normal');
+  pdf.text('24 Months', margin + 45, yPos + 7);
+  pdf.setFontSize(8);
+  pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+  pdf.text('Against manufacturing defects', margin + 140, yPos + 7);
+  
+  yPos += 15;
+  
+  // Standard conditions text
   pdf.setFontSize(8);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
@@ -636,8 +672,23 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     '',
     'The above prices include the supply of all standard zinc galvanized post floor-fixing bolts, unless specified otherwise as stainless steel/ countersunk/ chemical fixings, etc.',
     '',
-    'Please note we do not accept retention deductions or any contractor discounts.',
-    '',
+    'Please note we do not accept retention deductions or any contractor discounts.'
+  ];
+  
+  conditions.forEach(condition => {
+    if (condition) {
+      checkPageOverflow(10);
+      const lines = pdf.splitTextToSize(condition, contentWidth - 10);
+      pdf.text(lines, margin + 5, yPos);
+      yPos += lines.length * 3.5;
+    } else {
+      yPos += 2;
+    }
+  });
+  
+  // Additional conditions at bottom
+  checkPageOverflow(20);
+  const additionalConditions = [
     'In the case where installation is unreasonably delayed by Client after delivery of products (>10days), A-Safe reserves the right to issue the final invoice for 100% of the order value.',
     '',
     'All products remain the property of A-Safe until final invoice payment is received.',
@@ -645,9 +696,8 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     'A-Safe is not responsible for the removal of any existing barriers, bollards or floor repair works unless specifically listed in the quotation.'
   ];
   
-  conditions.forEach(condition => {
+  additionalConditions.forEach(condition => {
     if (condition) {
-      checkPageOverflow(10);
       const lines = pdf.splitTextToSize(condition, contentWidth - 10);
       pdf.text(lines, margin + 5, yPos);
       yPos += lines.length * 3.5;
@@ -662,7 +712,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   addHeader();
   addSectionHeader('AUTHORIZATION & SIGN-OFF');
   
-  // Technical Approval Section with clean design
+  // Technical Approval Section with fillable fields
   pdf.setFillColor(255, 255, 255);
   pdf.setDrawColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
   pdf.setLineWidth(1);
@@ -675,35 +725,70 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   
   yPos += 15;
   
-  // Add signature fields with proper spacing
+  // Add editable form fields for Technical Approval
   pdf.setFontSize(9);
   pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
   
-  // Name and Job Title fields on same line
+  // Name field
   pdf.text('Name:', margin + 5, yPos);
-  pdf.setDrawColor(200, 200, 200);
-  pdf.setLineWidth(0.3);
-  pdf.rect(margin + 20, yPos - 4, 60, 6);
+  const techNameField = pdf.textField({
+    fieldName: 'tech_name',
+    x: margin + 20,
+    y: yPos - 5,
+    width: 60,
+    height: 7,
+    fontSize: 9
+  });
   
+  // Job Title field
   pdf.text('Job Title:', margin + 95, yPos);
-  pdf.rect(margin + 115, yPos - 4, 60, 6);
+  const techJobField = pdf.textField({
+    fieldName: 'tech_job',
+    x: margin + 115,
+    y: yPos - 5,
+    width: 60,
+    height: 7,
+    fontSize: 9
+  });
   yPos += 10;
   
-  // Mobile and Date fields on same line
+  // Mobile field
   pdf.text('Mobile:', margin + 5, yPos);
-  pdf.rect(margin + 20, yPos - 4, 60, 6);
+  const techMobileField = pdf.textField({
+    fieldName: 'tech_mobile',
+    x: margin + 20,
+    y: yPos - 5,
+    width: 60,
+    height: 7,
+    fontSize: 9
+  });
   
+  // Date field
   pdf.text('Date:', margin + 95, yPos);
-  pdf.rect(margin + 115, yPos - 4, 60, 6);
+  const techDateField = pdf.textField({
+    fieldName: 'tech_date',
+    x: margin + 115,
+    y: yPos - 5,
+    width: 60,
+    height: 7,
+    fontSize: 9
+  });
   yPos += 10;
   
   // Signature field
   pdf.text('Signature:', margin + 5, yPos);
-  pdf.rect(margin + 25, yPos - 4, 145, 8);
+  const techSignField = pdf.textField({
+    fieldName: 'tech_signature',
+    x: margin + 25,
+    y: yPos - 5,
+    width: 145,
+    height: 9,
+    fontSize: 9
+  });
   
   yPos += 20;
   
-  // Commercial Approval Section with clean design
+  // Commercial Approval Section with fillable fields
   pdf.setFillColor(255, 255, 255);
   pdf.setDrawColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
   pdf.setLineWidth(1);
@@ -716,31 +801,66 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   
   yPos += 15;
   
-  // Add signature fields with proper spacing
+  // Add editable form fields for Commercial Approval
   pdf.setFontSize(9);
   pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
   
-  // Name and Job Title fields on same line
+  // Name field
   pdf.text('Name:', margin + 5, yPos);
-  pdf.setDrawColor(200, 200, 200);
-  pdf.setLineWidth(0.3);
-  pdf.rect(margin + 20, yPos - 4, 60, 6);
+  const commNameField = pdf.textField({
+    fieldName: 'comm_name',
+    x: margin + 20,
+    y: yPos - 5,
+    width: 60,
+    height: 7,
+    fontSize: 9
+  });
   
+  // Job Title field
   pdf.text('Job Title:', margin + 95, yPos);
-  pdf.rect(margin + 115, yPos - 4, 60, 6);
+  const commJobField = pdf.textField({
+    fieldName: 'comm_job',
+    x: margin + 115,
+    y: yPos - 5,
+    width: 60,
+    height: 7,
+    fontSize: 9
+  });
   yPos += 10;
   
-  // Mobile and Date fields on same line
+  // Mobile field
   pdf.text('Mobile:', margin + 5, yPos);
-  pdf.rect(margin + 20, yPos - 4, 60, 6);
+  const commMobileField = pdf.textField({
+    fieldName: 'comm_mobile',
+    x: margin + 20,
+    y: yPos - 5,
+    width: 60,
+    height: 7,
+    fontSize: 9
+  });
   
+  // Date field
   pdf.text('Date:', margin + 95, yPos);
-  pdf.rect(margin + 115, yPos - 4, 60, 6);
+  const commDateField = pdf.textField({
+    fieldName: 'comm_date',
+    x: margin + 115,
+    y: yPos - 5,
+    width: 60,
+    height: 7,
+    fontSize: 9
+  });
   yPos += 10;
   
   // Signature field
   pdf.text('Signature:', margin + 5, yPos);
-  pdf.rect(margin + 25, yPos - 4, 145, 8);
+  const commSignField = pdf.textField({
+    fieldName: 'comm_signature',
+    x: margin + 25,
+    y: yPos - 5,
+    width: 145,
+    height: 9,
+    fontSize: 9
+  });
   
   // Add footer and page number on last page
   addPageNumber();
