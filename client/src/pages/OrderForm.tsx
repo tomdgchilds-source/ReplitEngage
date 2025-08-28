@@ -53,6 +53,7 @@ import {
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { generateOrderFormPDF } from "@/utils/orderFormPdfGenerator";
 
 interface OrderFormData {
   id: string;
@@ -208,12 +209,105 @@ export function OrderForm() {
     });
   };
 
-  const downloadPDF = () => {
-    // This would integrate with a PDF generation service
-    toast({
-      title: "PDF Download",
-      description: "PDF generation feature will be implemented",
-    });
+  const downloadPDF = async () => {
+    if (!orderData) {
+      toast({
+        title: "Error",
+        description: "Order data not available",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      // Calculate order summary values
+      const subtotal = orderData.items.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0);
+      
+      // Get discount amount (if discounts are applied)
+      let discountPercentage = 0;
+      if (orderData.discountOptions && orderData.discountOptions.length > 0) {
+        // Calculate total discount percentage (capped at 23%)
+        discountPercentage = Math.min(orderData.discountOptions.length * 6, 23);
+      }
+      const discountAmount = subtotal * (discountPercentage / 100);
+      const subtotalAfterDiscount = subtotal - discountAmount;
+      
+      // Calculate service package cost
+      let servicePackageCost = 0;
+      if (orderData.servicePackage && serviceCareOptions) {
+        const serviceOption = serviceCareOptions.find((opt: any) => opt.title === orderData.servicePackage);
+        if (serviceOption?.chargeable && serviceOption?.value) {
+          const serviceRate = parseFloat(serviceOption.value.replace('%', ''));
+          servicePackageCost = subtotalAfterDiscount * (serviceRate / 100);
+        }
+      }
+      
+      // Calculate delivery and installation charges
+      const deliveryRate = 0.096271916;
+      const installationRate = 0.235679237;
+      const deliveryCharge = subtotalAfterDiscount * deliveryRate;
+      const installationCharge = subtotalAfterDiscount * installationRate;
+      
+      // Calculate grand total
+      const grandTotal = subtotalAfterDiscount + servicePackageCost + deliveryCharge + installationCharge;
+      
+      // Prepare customer data
+      const customer = orderData.isForUser && orderData.user ? {
+        name: `${orderData.user.firstName || ''} ${orderData.user.lastName || ''}`.trim(),
+        jobTitle: orderData.user.jobTitle,
+        company: orderData.user.company,
+        mobile: orderData.user.phone,
+        email: orderData.user.email,
+      } : {
+        name: orderData.customerName,
+        jobTitle: orderData.customerJobTitle,
+        company: orderData.customerCompany,
+        mobile: orderData.customerMobile,
+        email: orderData.customerEmail,
+      };
+      
+      // Prepare PDF data
+      const pdfData = {
+        orderNumber: orderData.orderNumber,
+        customerName: customer.name,
+        customerJobTitle: customer.jobTitle,
+        customerCompany: customer.company,
+        customerMobile: customer.mobile,
+        customerEmail: customer.email,
+        orderDate: orderData.createdAt,
+        items: orderData.items,
+        servicePackage: orderData.servicePackage,
+        discountOptions: orderData.discountOptions?.map((opt: any) => 
+          discountOptions?.find((d: any) => d.id === opt)?.title || opt
+        ),
+        totalAmount: parseFloat(orderData.totalAmount),
+        currency: orderData.currency,
+        technicalSignature: orderData.technicalSignature,
+        commercialSignature: orderData.commercialSignature,
+        impactCalculation: orderData.impactCalculation,
+        subtotal,
+        discountAmount,
+        servicePackageCost,
+        deliveryCharge,
+        installationCharge,
+        grandTotal,
+      };
+      
+      // Generate PDF
+      await generateOrderFormPDF(pdfData, formatPrice);
+      
+      toast({
+        title: "PDF Downloaded",
+        description: `Order form ${orderData.orderNumber} has been downloaded`,
+      });
+    } catch (error) {
+      console.error("PDF generation error:", error);
+      toast({
+        title: "Error",
+        description: "Failed to generate PDF. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   if (isLoading) {
