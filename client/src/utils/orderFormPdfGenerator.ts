@@ -68,7 +68,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     orientation: 'portrait',
     unit: 'mm',
     format: 'a4'
-  })
+  });
 
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
@@ -94,6 +94,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   };
 
   const divisionName = getCompanyName();
+  const returnEmail = orderData.currency === 'SAR' ? 'sales@asafe.sa' : 'sales@asafe.ae';
 
   // Load logo image from public directory
   let logoBase64 = '';
@@ -140,16 +141,20 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     pdf.text('www.asafe.ae | sales@asafe.ae | +971 4 884 2422', pageWidth / 2, footerY, { align: 'center' });
   };
 
-  // Helper function to add A-SAFE header to each page
+  // Helper function to add A-SAFE header to each page - with white background for logo
   const addHeader = () => {
     // Yellow header bar
     pdf.setFillColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
     pdf.rect(0, 0, pageWidth, 35, 'F');
     
+    // White background for logo area
+    pdf.setFillColor(255, 255, 255);
+    pdf.rect(margin - 5, 5, 80, 25, 'F');
+    
     // Add actual A-SAFE logo image
     if (logoBase64) {
       try {
-        pdf.addImage(logoBase64, 'JPEG', margin - 5, 5, 80, 25);
+        pdf.addImage(logoBase64, 'JPEG', margin, 8, 70, 19);
       } catch (e) {
         // Fallback to text if image fails
         pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
@@ -191,8 +196,8 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     
     // Yellow underline
     pdf.setDrawColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
-    pdf.setLineWidth(2);
-    pdf.line(margin, yPos + 2, pageWidth - margin, yPos + 2);
+    pdf.setFillColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+    pdf.rect(margin, yPos + 2, contentWidth, 3, 'F');
     yPos += 12;
   };
 
@@ -347,7 +352,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   pdf.setFontSize(8);
-  pdf.text('sales@asafe.ae', rightCol + labelWidth, detailY);
+  pdf.text(returnEmail, rightCol + labelWidth, detailY);
   
   pdf.setFontSize(9);
   detailY += 6;
@@ -385,7 +390,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     groupedItems[formattedKey].push(item);
   });
 
-  // Display items by group with clean layout
+  // Display items by group with LARGER product images (3x bigger)
   let groupLetter = 65; // ASCII for 'A'
   Object.entries(groupedItems).forEach(([groupName, items]) => {
     checkPageOverflow(30);
@@ -398,76 +403,100 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     yPos += 10;
     
     items.forEach((item) => {
-      checkPageOverflow(35);
+      checkPageOverflow(50); // Increased space for larger images
       
-      // Product box with actual image
+      // Product box with LARGER image
       pdf.setFillColor(255, 255, 255);
       pdf.setDrawColor(220, 220, 220);
       pdf.setLineWidth(0.3);
       
-      // Main product container
-      pdf.rect(margin, yPos, contentWidth, 25, 'FD');
+      // Main product container - increased height for larger image
+      pdf.rect(margin, yPos, contentWidth, 45, 'FD');
       
-      // Add actual product image if available
+      // Add LARGER product image if available (3x bigger)
+      const imageSize = 40; // Was ~13, now 40
       if (productImages[item.productName]) {
         try {
-          pdf.addImage(productImages[item.productName], 'JPEG', margin + 2, yPos + 2, 21, 21);
+          // Calculate aspect ratio to prevent distortion
+          const img = new Image();
+          img.src = productImages[item.productName];
+          const aspectRatio = img.width / img.height;
+          
+          let imgWidth = imageSize;
+          let imgHeight = imageSize;
+          
+          if (aspectRatio > 1) {
+            // Landscape image
+            imgHeight = imageSize / aspectRatio;
+          } else {
+            // Portrait image
+            imgWidth = imageSize * aspectRatio;
+          }
+          
+          // Center the image vertically in the box
+          const imgY = yPos + (45 - imgHeight) / 2;
+          
+          pdf.addImage(productImages[item.productName], 'JPEG', margin + 2, imgY, imgWidth, imgHeight);
         } catch (e) {
           // If image fails, show placeholder
           pdf.setFillColor(250, 250, 250);
-          pdf.rect(margin + 2, yPos + 2, 21, 21, 'FD');
+          pdf.rect(margin + 2, yPos + 2, imageSize, imageSize, 'FD');
         }
+      } else {
+        // Placeholder if no image
+        pdf.setFillColor(250, 250, 250);
+        pdf.rect(margin + 2, yPos + 2, imageSize, imageSize, 'FD');
       }
       
-      // Product details
-      const textX = margin + 27;
+      // Product details - adjusted position for larger image
+      const textX = margin + imageSize + 7;
       
       // Solution name
-      pdf.setFontSize(10);
+      pdf.setFontSize(11);
       pdf.setFont('helvetica', 'bold');
       pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-      pdf.text('Solution:', textX, yPos + 6);
+      pdf.text('Solution:', textX, yPos + 8);
       
       pdf.setFont('helvetica', 'normal');
       const productName = item.productName;
-      const maxProductLength = 45;
+      const maxProductLength = 35;
       const displayName = productName.length > maxProductLength 
         ? productName.substring(0, maxProductLength) + '...'
         : productName;
-      pdf.text(displayName, textX + 18, yPos + 6);
+      pdf.text(displayName, textX + 20, yPos + 8);
       
       // Product Details link
       pdf.setTextColor(0, 100, 200);
-      pdf.setFontSize(8);
-      pdf.text('Product Details', pageWidth - margin - 3, yPos + 6, { align: 'right' });
+      pdf.setFontSize(9);
+      pdf.text('Product Details', pageWidth - margin - 3, yPos + 8, { align: 'right' });
       
       // Impact rating if available
       if (item.impactRating) {
         pdf.setFillColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
-        pdf.roundedRect(textX, yPos + 10, 25, 6, 1, 1, 'F');
-        pdf.setFontSize(8);
+        pdf.roundedRect(textX, yPos + 15, 30, 8, 1, 1, 'F');
+        pdf.setFontSize(10);
         pdf.setFont('helvetica', 'bold');
         pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-        pdf.text(`${item.impactRating}J`, textX + 12.5, yPos + 14, { align: 'center' });
+        pdf.text(`${item.impactRating}J`, textX + 15, yPos + 20, { align: 'center' });
       }
       
       // Quantity and pricing
-      const priceY = yPos + 14;
-      pdf.setFontSize(8);
+      const priceY = yPos + 30;
+      pdf.setFontSize(9);
       pdf.setFont('helvetica', 'normal');
       pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
       
       const qtyText = `Qty: ${item.quantity} ${item.pricingType === 'linear_meter' ? 'meters' : 'units'}`;
-      pdf.text(qtyText, textX + 30, priceY);
+      pdf.text(qtyText, textX, priceY);
       
-      pdf.text(`Unit: ${formatPrice(item.unitPrice)}`, textX + 70, priceY);
+      pdf.text(`Unit: ${formatPrice(item.unitPrice)}`, textX + 50, priceY);
       
       // Total price
       pdf.setFont('helvetica', 'bold');
       pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
       pdf.text(`Total: ${formatPrice(item.totalPrice)}`, pageWidth - margin - 3, priceY, { align: 'right' });
       
-      yPos += 30;
+      yPos += 50; // Increased spacing for larger images
     });
     
     yPos += 5;
@@ -493,7 +522,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text(`Total (${orderData.currency})`, pageWidth - margin - 2, yPos + 5, { align: 'right' });
   yPos += 10;
 
-  // Table rows with alternating colors
+  // Table rows with alternating colors - FIXED currency display
   orderData.items.forEach((item, index) => {
     checkPageOverflow(8);
     
@@ -516,8 +545,14 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     pdf.text(itemName, margin + 2, yPos + 3);
     pdf.text(item.pricingType === 'linear_meter' ? item.quantity.toString() : '-', margin + 100, yPos + 3, { align: 'center' });
     pdf.text(item.quantity.toString(), margin + 120, yPos + 3, { align: 'center' });
-    pdf.text(`${orderData.currency} ${formatPrice(item.unitPrice).replace(orderData.currency, '').trim()}`, margin + 140, yPos + 3, { align: 'center' });
-    pdf.text(`${orderData.currency} ${formatPrice(item.totalPrice).replace(orderData.currency, '').trim()}`, pageWidth - margin - 2, yPos + 3, { align: 'right' });
+    
+    // Unit price - format without duplicate currency
+    const unitPriceValue = formatPrice(item.unitPrice).replace(orderData.currency, '').replace('AED', '').replace('SAR', '').trim();
+    pdf.text(`${orderData.currency} ${unitPriceValue}`, margin + 140, yPos + 3, { align: 'center' });
+    
+    // Total price - format without duplicate currency
+    const totalPriceValue = formatPrice(item.totalPrice).replace(orderData.currency, '').replace('AED', '').replace('SAR', '').trim();
+    pdf.text(`${orderData.currency} ${totalPriceValue}`, pageWidth - margin - 2, yPos + 3, { align: 'right' });
     
     yPos += 7;
   });
@@ -535,12 +570,17 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   // Summary items with proper spacing and no overflow
   pdf.setFontSize(10);
   
+  // Helper function to format price values without duplicate currency
+  const formatPriceValue = (value: number) => {
+    return formatPrice(value).replace(orderData.currency, '').replace('AED', '').replace('SAR', '').trim();
+  };
+  
   // Goods Total
   pdf.setFont('helvetica', 'bold');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   pdf.text('Goods Total', margin + 80, yPos);
   pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
-  pdf.text(formatPrice(orderData.subtotal).replace(orderData.currency, '').trim(), pageWidth - margin - 2, yPos, { align: 'right' });
+  pdf.text(formatPriceValue(orderData.subtotal), pageWidth - margin - 2, yPos, { align: 'right' });
   yPos += 10;
   
   // Discount if applicable
@@ -549,14 +589,14 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     pdf.text('Special Project Discount', margin + 80, yPos);
     pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
     pdf.setTextColor(34, 197, 94);
-    pdf.text('-' + formatPrice(orderData.discountAmount).replace(orderData.currency, '').trim(), pageWidth - margin - 2, yPos, { align: 'right' });
+    pdf.text('-' + formatPriceValue(orderData.discountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
     yPos += 10;
     
     pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
     pdf.setFont('helvetica', 'bold');
     pdf.text('Goods Total after Discount', margin + 80, yPos);
     pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
-    pdf.text(formatPrice(orderData.subtotal - orderData.discountAmount).replace(orderData.currency, '').trim(), pageWidth - margin - 2, yPos, { align: 'right' });
+    pdf.text(formatPriceValue(orderData.subtotal - orderData.discountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
     yPos += 10;
   }
   
@@ -565,7 +605,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     pdf.setFont('helvetica', 'normal');
     pdf.text(orderData.servicePackage || 'Service Package', margin + 80, yPos);
     pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
-    pdf.text(formatPrice(orderData.servicePackageCost).replace(orderData.currency, '').trim(), pageWidth - margin - 2, yPos, { align: 'right' });
+    pdf.text(formatPriceValue(orderData.servicePackageCost), pageWidth - margin - 2, yPos, { align: 'right' });
     yPos += 10;
   }
   
@@ -576,7 +616,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   yPos += 6;
   pdf.text('And Door to Door Delivery + Installation', margin + 50, yPos);
   const deliveryInstallTotal = orderData.deliveryCharge + orderData.installationCharge;
-  pdf.text(formatPrice(deliveryInstallTotal).replace(orderData.currency, '').trim(), pageWidth - margin - 2, yPos - 3, { align: 'right' });
+  pdf.text(formatPriceValue(deliveryInstallTotal), pageWidth - margin - 2, yPos - 3, { align: 'right' });
   yPos += 12;
   
   // Grand Total with highlighted background
@@ -588,7 +628,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   pdf.text('Grand Total (Ex. VAT)', margin + 50, yPos + 3);
   pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos + 3, { align: 'right' });
-  pdf.text(formatPrice(orderData.grandTotal).replace(orderData.currency, '').trim(), pageWidth - margin - 2, yPos + 3, { align: 'right' });
+  pdf.text(formatPriceValue(orderData.grandTotal), pageWidth - margin - 2, yPos + 3, { align: 'right' });
   
   // TERMS & CONDITIONS on new page
   pdf.addPage();
@@ -596,7 +636,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   addHeader();
   addSectionHeader('TERMS & CONDITIONS');
   
-  // Terms table with proper text wrapping
+  // Terms table with proper text wrapping - FIXED to prevent overflow
   const terms = [
     { label: 'Quotation Validity:', value: '30 Days', note: 'From date of quotation' },
     { label: 'Lead time:', value: '10-12 weeks', note: 'Subject to availability' },
@@ -605,10 +645,10 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   
   // Draw terms table with proper formatting
   pdf.setFillColor(asafeLightGray.r, asafeLightGray.g, asafeLightGray.b);
-  pdf.rect(margin, yPos, contentWidth, 40, 'F');
+  pdf.rect(margin, yPos, contentWidth, 50, 'F');
   pdf.setDrawColor(200, 200, 200);
   pdf.setLineWidth(0.3);
-  pdf.rect(margin, yPos, contentWidth, 40, 'S');
+  pdf.rect(margin, yPos, contentWidth, 50, 'S');
   
   let termY = yPos + 8;
   terms.forEach(term => {
@@ -623,23 +663,23 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     if (term.note) {
       pdf.setFontSize(8);
       pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
-      pdf.text(term.note, margin + 140, termY);
+      pdf.text(term.note, margin + 130, termY);
     }
     
     termY += 8;
   });
   
-  // Additional payment terms  
-  pdf.setFontSize(9);
+  // Additional payment terms - properly wrapped
+  pdf.setFontSize(8);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   pdf.text('Balance payment for material & carriage cost 30 days from date of', margin + 5, termY);
-  termY += 5;
+  termY += 4;
   pdf.text('material delivery', margin + 5, termY);
-  termY += 5;
+  termY += 4;
   pdf.text('100% installation due 30 days from installation completion', margin + 5, termY);
   
-  yPos += 45;
+  yPos += 55;
   
   // Warranty
   pdf.setFillColor(asafeLightGray.r, asafeLightGray.g, asafeLightGray.b);
@@ -648,17 +688,18 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.rect(margin, yPos, contentWidth, 10, 'S');
   
   pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(9);
   pdf.text('Warranty:', margin + 5, yPos + 7);
   pdf.setFont('helvetica', 'normal');
   pdf.text('24 Months', margin + 45, yPos + 7);
   pdf.setFontSize(8);
   pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
-  pdf.text('Against manufacturing defects', margin + 140, yPos + 7);
+  pdf.text('Against manufacturing defects', margin + 130, yPos + 7);
   
   yPos += 15;
   
-  // Standard conditions text
-  pdf.setFontSize(8);
+  // Standard conditions text - properly wrapped to avoid overflow
+  pdf.setFontSize(7.5);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   
@@ -682,17 +723,20 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   
   conditions.forEach(condition => {
     if (condition) {
-      checkPageOverflow(10);
+      checkPageOverflow(12);
       const lines = pdf.splitTextToSize(condition, contentWidth - 10);
-      pdf.text(lines, margin + 5, yPos);
-      yPos += lines.length * 3.5;
+      lines.forEach((line: string, idx: number) => {
+        pdf.text(line, margin + 5, yPos);
+        yPos += 3.5;
+      });
     } else {
       yPos += 2;
     }
   });
   
   // Additional conditions at bottom
-  checkPageOverflow(20);
+  checkPageOverflow(25);
+  yPos += 3;
   const additionalConditions = [
     'In the case where installation is unreasonably delayed by Client after delivery of products (>10days), A-Safe reserves the right to issue the final invoice for 100% of the order value.',
     '',
@@ -704,8 +748,10 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   additionalConditions.forEach(condition => {
     if (condition) {
       const lines = pdf.splitTextToSize(condition, contentWidth - 10);
-      pdf.text(lines, margin + 5, yPos);
-      yPos += lines.length * 3.5;
+      lines.forEach((line: string) => {
+        pdf.text(line, margin + 5, yPos);
+        yPos += 3.5;
+      });
     } else {
       yPos += 2;
     }
@@ -717,10 +763,27 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   addHeader();
   addSectionHeader('AUTHORIZATION & SIGN-OFF');
   
-  // Technical Approval Section with fillable fields
+  // Add instruction text for signing
+  pdf.setFontSize(10);
+  pdf.setFont('helvetica', 'normal');
+  pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+  const instructionText = [
+    'Please sign both the Technical and Commercial Approval sections below to confirm your order with A-SAFE.',
+    `Once signed, please email this completed form to ${returnEmail} for processing.`,
+    'Our team will initiate your order upon receipt of the signed authorization.'
+  ];
+  
+  instructionText.forEach(text => {
+    pdf.text(text, margin, yPos);
+    yPos += 6;
+  });
+  
+  yPos += 10;
+  
+  // Technical Approval Section with proper borders
   pdf.setFillColor(255, 255, 255);
   pdf.setDrawColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
-  pdf.setLineWidth(1);
+  pdf.setLineWidth(2);
   pdf.rect(margin, yPos, contentWidth, 45, 'FD');
   
   pdf.setFontSize(11);
@@ -730,7 +793,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   
   yPos += 15;
   
-  // Add form fields for Technical Approval
+  // Add form fields for Technical Approval - properly contained
   pdf.setFontSize(9);
   pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
   
@@ -738,32 +801,32 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text('Name:', margin + 5, yPos);
   pdf.setDrawColor(200, 200, 200);
   pdf.setLineWidth(0.3);
-  pdf.line(margin + 20, yPos + 1, margin + 80, yPos + 1);
+  pdf.line(margin + 25, yPos + 1, margin + 85, yPos + 1);
   
   // Job Title field
   pdf.text('Job Title:', margin + 95, yPos);
-  pdf.line(margin + 115, yPos + 1, margin + 175, yPos + 1);
+  pdf.line(margin + 115, yPos + 1, pageWidth - margin - 5, yPos + 1);
   yPos += 10;
   
   // Mobile field
   pdf.text('Mobile:', margin + 5, yPos);
-  pdf.line(margin + 20, yPos + 1, margin + 80, yPos + 1);
+  pdf.line(margin + 25, yPos + 1, margin + 85, yPos + 1);
   
   // Date field
   pdf.text('Date:', margin + 95, yPos);
-  pdf.line(margin + 115, yPos + 1, margin + 175, yPos + 1);
+  pdf.line(margin + 115, yPos + 1, pageWidth - margin - 5, yPos + 1);
   yPos += 10;
   
   // Signature field
   pdf.text('Signature:', margin + 5, yPos);
-  pdf.line(margin + 25, yPos + 1, margin + 170, yPos + 1);
+  pdf.line(margin + 30, yPos + 1, pageWidth - margin - 5, yPos + 1);
   
   yPos += 20;
   
-  // Commercial Approval Section with fillable fields
+  // Commercial Approval Section with proper borders
   pdf.setFillColor(255, 255, 255);
   pdf.setDrawColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
-  pdf.setLineWidth(1);
+  pdf.setLineWidth(2);
   pdf.rect(margin, yPos, contentWidth, 45, 'FD');
   
   pdf.setFontSize(11);
@@ -773,7 +836,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   
   yPos += 15;
   
-  // Add form fields for Commercial Approval
+  // Add form fields for Commercial Approval - properly contained
   pdf.setFontSize(9);
   pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
   
@@ -781,25 +844,25 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text('Name:', margin + 5, yPos);
   pdf.setDrawColor(200, 200, 200);
   pdf.setLineWidth(0.3);
-  pdf.line(margin + 20, yPos + 1, margin + 80, yPos + 1);
+  pdf.line(margin + 25, yPos + 1, margin + 85, yPos + 1);
   
   // Job Title field
   pdf.text('Job Title:', margin + 95, yPos);
-  pdf.line(margin + 115, yPos + 1, margin + 175, yPos + 1);
+  pdf.line(margin + 115, yPos + 1, pageWidth - margin - 5, yPos + 1);
   yPos += 10;
   
   // Mobile field
   pdf.text('Mobile:', margin + 5, yPos);
-  pdf.line(margin + 20, yPos + 1, margin + 80, yPos + 1);
+  pdf.line(margin + 25, yPos + 1, margin + 85, yPos + 1);
   
   // Date field
   pdf.text('Date:', margin + 95, yPos);
-  pdf.line(margin + 115, yPos + 1, margin + 175, yPos + 1);
+  pdf.line(margin + 115, yPos + 1, pageWidth - margin - 5, yPos + 1);
   yPos += 10;
   
   // Signature field
   pdf.text('Signature:', margin + 5, yPos);
-  pdf.line(margin + 25, yPos + 1, margin + 170, yPos + 1);
+  pdf.line(margin + 30, yPos + 1, pageWidth - margin - 5, yPos + 1);
   
   // Add footer and page number on last page
   addPageNumber();
