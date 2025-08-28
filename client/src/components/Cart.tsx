@@ -254,11 +254,6 @@ export function Cart() {
   // Helper functions
   const cartItems = Array.isArray(cartData) ? cartData : [];
   const totalAmount = cartItems.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0);
-  
-  // Calculate delivery and installation charges
-  const deliveryCharge = totalAmount * 0.096271916; // 9.6271916% of subtotal
-  const installationCharge = totalAmount * 0.235679237; // 23.5679237% of subtotal
-  const grandTotalExVat = totalAmount + deliveryCharge + installationCharge;
   // Fetch user's current service selection
   const { data: userServiceSelectionData } = useQuery<{serviceOptionId: string}>({
     queryKey: ["/api/user-service-selection"],
@@ -266,16 +261,62 @@ export function Cart() {
   });
 
   // Fetch service care options to get details
-  const { data: serviceOptions = [] } = useQuery<Array<{id: string, title: string}>>({
+  const { data: serviceOptions = [] } = useQuery<Array<{id: string, title: string, value: string, chargeable: boolean}>>({
     queryKey: ["/api/service-care-options"],
     enabled: !!user,
   });
 
+  // Fetch user discount selections
+  const { data: userDiscountSelectionsData = [] } = useQuery<Array<{
+    id: string;
+    discountOptionId: string;
+    isSelected: boolean;
+  }>>({
+    queryKey: ["/api/user-discount-selections"],
+    enabled: !!user,
+  });
+
+  // Fetch discount options to get details
+  const { data: discountOptions = [] } = useQuery<Array<{
+    id: string;
+    title: string;
+    discountPercent: number;
+    category: string;
+  }>>({
+    queryKey: ["/api/discount-options"],
+    enabled: !!user,
+  });
+
   // Get the selected service details
-  const userServiceSelection = userServiceSelectionData?.serviceOptionId 
-    ? serviceOptions.find((opt: any) => opt.id === userServiceSelectionData.serviceOptionId)?.title
+  const selectedServiceOption = userServiceSelectionData?.serviceOptionId 
+    ? serviceOptions.find((opt: any) => opt.id === userServiceSelectionData.serviceOptionId)
     : null;
-  const userDiscountSelections: any[] = [];
+  const userServiceSelection = selectedServiceOption?.title || null;
+  
+  // Calculate service package cost
+  const servicePackageRate = selectedServiceOption?.chargeable && selectedServiceOption?.value 
+    ? parseFloat(selectedServiceOption.value.replace('%', '')) 
+    : 0;
+  const servicePackageCost = totalAmount * (servicePackageRate / 100);
+  
+  // Get selected discounts
+  const selectedDiscounts = userDiscountSelectionsData
+    .filter(selection => selection.isSelected)
+    .map(selection => {
+      const option = discountOptions.find(opt => opt.id === selection.discountOptionId);
+      return option;
+    })
+    .filter(Boolean);
+  
+  const totalDiscountPercent = selectedDiscounts.reduce((sum, discount) => sum + (discount?.discountPercent || 0), 0);
+  const discountAmount = totalAmount * (Math.min(totalDiscountPercent, 23) / 100); // Cap at 23%
+  const userDiscountSelections = selectedDiscounts;
+  
+  // Calculate all charges and totals
+  const deliveryCharge = totalAmount * 0.096271916; // 9.6271916% of subtotal
+  const installationCharge = totalAmount * 0.235679237; // 23.5679237% of subtotal
+  const subtotalAfterDiscount = totalAmount - discountAmount;
+  const grandTotalExVat = subtotalAfterDiscount + deliveryCharge + installationCharge + servicePackageCost;
 
   const getProductImage = (productName: string): string | null => {
     const product = products?.find(p => p.name === productName);
@@ -532,6 +573,50 @@ export function Cart() {
 
               <Separator />
 
+              {/* Reciprocal Value Discounts */}
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 sm:p-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-0 mb-4">
+                  <h3 className="font-semibold text-gray-800 flex items-center gap-2">
+                    <Gift className="h-5 w-5 text-yellow-600" />
+                    Reciprocal Value Commitments
+                  </h3>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setDiscountModalOpen(true)}
+                    className="text-yellow-600 border-yellow-600 hover:bg-yellow-50"
+                    data-testid="button-manage-discounts"
+                  >
+                    <Settings className="h-4 w-4 mr-1" />
+                    Manage Discounts
+                  </Button>
+                </div>
+                
+                {selectedDiscounts.length > 0 ? (
+                  <div className="space-y-2">
+                    {selectedDiscounts.map((discount) => (
+                      <div key={discount?.id} className="flex items-center justify-between text-sm">
+                        <span className="text-gray-700">{discount?.title}</span>
+                        <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
+                          {discount?.discountPercent}% Off
+                        </Badge>
+                      </div>
+                    ))}
+                    <Separator className="my-2" />
+                    <div className="flex items-center justify-between font-medium">
+                      <span>Total Discount Applied:</span>
+                      <span className="text-green-600">{Math.min(totalDiscountPercent, 23)}%</span>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-sm text-gray-600">
+                    No discount commitments selected. Click "Manage Discounts" to explore available options.
+                  </p>
+                )}
+              </div>
+
+              <Separator />
+
               {/* Service Care Package Selection */}
               <div className="bg-white border rounded-lg p-3 sm:p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-0 mb-4">
@@ -583,24 +668,45 @@ export function Cart() {
                     <span>{formatPrice(totalAmount)}</span>
                   </div>
                   
+                  {discountAmount > 0 && (
+                    <div className="flex justify-between text-green-600">
+                      <span>Discount ({Math.min(totalDiscountPercent, 23)}%):</span>
+                      <span>-{formatPrice(discountAmount)}</span>
+                    </div>
+                  )}
+                  
+                  {discountAmount > 0 && (
+                    <div className="flex justify-between font-medium">
+                      <span>Subtotal after discount:</span>
+                      <span>{formatPrice(subtotalAfterDiscount)}</span>
+                    </div>
+                  )}
+                  
                   {deliveryCharge > 0 && (
                     <div className="flex justify-between text-gray-600">
-                      <span>Delivery Charges:</span>
+                      <span>Delivery Charges (9.63%):</span>
                       <span>{formatPrice(deliveryCharge)}</span>
                     </div>
                   )}
                   
                   {installationCharge > 0 && (
                     <div className="flex justify-between text-gray-600">
-                      <span>Installation Charges:</span>
+                      <span>Installation Charges (23.57%):</span>
                       <span>{formatPrice(installationCharge)}</span>
+                    </div>
+                  )}
+                  
+                  {servicePackageCost > 0 && (
+                    <div className="flex justify-between text-blue-600">
+                      <span>{userServiceSelection} ({servicePackageRate}%):</span>
+                      <span>{formatPrice(servicePackageCost)}</span>
                     </div>
                   )}
                   
                   <Separator />
                   
                   <div className="flex justify-between font-semibold text-lg">
-                    <span>Total (Ex. VAT):</span>
+                    <span>Grand Total (Ex. VAT):</span>
                     <span>{formatPrice(grandTotalExVat)}</span>
                   </div>
                 </div>
