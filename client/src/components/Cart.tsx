@@ -254,6 +254,11 @@ export function Cart() {
   // Helper functions
   const cartItems = Array.isArray(cartData) ? cartData : [];
   const totalAmount = cartItems.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0);
+  
+  // Calculate delivery and installation charges
+  const deliveryCharge = totalAmount * 0.096271916; // 9.6271916% of subtotal
+  const installationCharge = totalAmount * 0.235679237; // 23.5679237% of subtotal
+  const grandTotalExVat = totalAmount + deliveryCharge + installationCharge;
   // Fetch user's current service selection
   const { data: userServiceSelectionData } = useQuery<{serviceOptionId: string}>({
     queryKey: ["/api/user-service-selection"],
@@ -578,11 +583,25 @@ export function Cart() {
                     <span>{formatPrice(totalAmount)}</span>
                   </div>
                   
+                  {deliveryCharge > 0 && (
+                    <div className="flex justify-between text-gray-600">
+                      <span>Delivery Charges:</span>
+                      <span>{formatPrice(deliveryCharge)}</span>
+                    </div>
+                  )}
+                  
+                  {installationCharge > 0 && (
+                    <div className="flex justify-between text-gray-600">
+                      <span>Installation Charges:</span>
+                      <span>{formatPrice(installationCharge)}</span>
+                    </div>
+                  )}
+                  
                   <Separator />
                   
                   <div className="flex justify-between font-semibold text-lg">
-                    <span>Total:</span>
-                    <span>{formatPrice(totalAmount)}</span>
+                    <span>Total (Ex. VAT):</span>
+                    <span>{formatPrice(grandTotalExVat)}</span>
                   </div>
                 </div>
 
