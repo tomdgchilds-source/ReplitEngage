@@ -780,7 +780,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
   };
 
-  // Mouse wheel zoom handler for desktop
+  // Mouse wheel zoom handler for desktop - optimized for smooth zoom
   const handleWheel = (event: React.WheelEvent) => {
     event.preventDefault();
     
@@ -790,10 +790,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     const mouseX = event.clientX - containerRect.left;
     const mouseY = event.clientY - containerRect.top;
     
-    // Determine zoom direction and amount - much smaller steps for smooth zoom
-    const zoomFactor = event.deltaY > 0 ? 0.95 : 1.05;
+    // Much smaller zoom steps for smoother experience
+    const zoomDelta = event.deltaY > 0 ? -0.03 : 0.03; // Smaller increments
     
     if (isImageFile) {
+      // For images - smooth zoom
+      const zoomFactor = 1 + zoomDelta;
       const newZoom = Math.min(Math.max(zoomLevel * zoomFactor, 0.1), 50);
       if (newZoom !== zoomLevel) {
         // Zoom towards mouse cursor
@@ -809,15 +811,21 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         setZoomLevel(newZoom);
       }
     } else {
-      const newScale = Math.min(Math.max(pdfScale * zoomFactor, 0.1), 50);
-      if (newScale !== pdfScale) {
-        // Zoom towards mouse cursor
-        const unscaledX = (mouseX - imagePosition.x) / pdfScale;
-        const unscaledY = (mouseY - imagePosition.y) / pdfScale;
+      // For PDFs - smoother zoom with smaller increments
+      const currentScale = pdfScale;
+      // Use additive scaling for smoother zoom
+      const scaleDelta = currentScale * zoomDelta * 1.5; // Proportional scaling
+      const newScale = Math.min(Math.max(currentScale + scaleDelta, 0.5), 10);
+      
+      if (Math.abs(newScale - pdfScale) > 0.001) { // Avoid tiny changes
+        // Calculate zoom center point in document space
+        const docX = (mouseX - imagePosition.x) / pdfScale;
+        const docY = (mouseY - imagePosition.y) / pdfScale;
         
+        // Calculate new position to keep mouse point fixed
         const newPosition = {
-          x: mouseX - (unscaledX * newScale),
-          y: mouseY - (unscaledY * newScale)
+          x: mouseX - (docX * newScale),
+          y: mouseY - (docY * newScale)
         };
         
         setImagePosition(newPosition);
@@ -1082,7 +1090,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     });
   };
 
-  // Auto-align function to straighten lines and make corners exactly 90 degrees
+  // Auto-align function to straighten lines between corners WITHOUT moving endpoints
   const handleAutoAlign = async () => {
     if (!markups || markups.length === 0) return;
 
@@ -1091,6 +1099,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       for (const markup of markups) {
         const points = parsePathData(markup);
         if (points.length < 3) continue;
+
+        // Keep original start and end points
+        const originalStart = points[0];
+        const originalEnd = points[points.length - 1];
 
         // Identify corner points by analyzing angle changes
         const cornerIndices = [];
@@ -1127,82 +1139,76 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           }
         }
 
-        // Always include first and last points as corners
+        // Always include first and last points indices
         const allCorners = [0, ...cornerIndices, points.length - 1];
         const uniqueCorners = Array.from(new Set(allCorners)).sort((a, b) => a - b);
 
-        // Create aligned points by making each segment straight and corners 90 degrees
+        // Create aligned points by making each segment straight between corners
         const alignedPoints: { x: number; y: number }[] = [];
         
-        for (let i = 0; i < uniqueCorners.length; i++) {
+        // Start with original start point
+        alignedPoints.push(originalStart);
+        
+        // Process intermediate corners
+        for (let i = 1; i < uniqueCorners.length - 1; i++) {
           const currentCornerIndex = uniqueCorners[i];
           const currentCorner = points[currentCornerIndex];
+          const prevAligned = alignedPoints[alignedPoints.length - 1];
           
-          if (i === 0) {
-            // First corner - keep as is
-            alignedPoints.push(currentCorner);
+          // Determine if segment from previous to current should be horizontal or vertical
+          const deltaX = Math.abs(currentCorner.x - prevAligned.x);
+          const deltaY = Math.abs(currentCorner.y - prevAligned.y);
+          
+          if (deltaX > deltaY) {
+            // Make horizontal line to this corner
+            alignedPoints.push({ x: currentCorner.x, y: prevAligned.y });
           } else {
-            const prevCorner: { x: number; y: number } = alignedPoints[alignedPoints.length - 1];
-            
-            // Determine if this should be horizontal or vertical line
-            const deltaX = Math.abs(currentCorner.x - prevCorner.x);
-            const deltaY = Math.abs(currentCorner.y - prevCorner.y);
-            
+            // Make vertical line to this corner
+            alignedPoints.push({ x: prevAligned.x, y: currentCorner.y });
+          }
+        }
+        
+        // Connect to original end point with straight line
+        if (alignedPoints.length > 1) {
+          const lastAligned = alignedPoints[alignedPoints.length - 1];
+          const deltaX = Math.abs(originalEnd.x - lastAligned.x);
+          const deltaY = Math.abs(originalEnd.y - lastAligned.y);
+          
+          // Add intermediate point if needed for clean 90-degree connection
+          if (deltaX > 2 && deltaY > 2) {
             if (deltaX > deltaY) {
-              // Make horizontal line
-              alignedPoints.push({ x: currentCorner.x, y: prevCorner.y });
+              alignedPoints.push({ x: originalEnd.x, y: lastAligned.y });
             } else {
-              // Make vertical line  
-              alignedPoints.push({ x: prevCorner.x, y: currentCorner.y });
+              alignedPoints.push({ x: lastAligned.x, y: originalEnd.y });
             }
           }
         }
+        
+        // End with original end point
+        alignedPoints.push(originalEnd);
 
-        // Only close the shape if it was originally a truly closed shape (like a rectangle)
-        // Don't close U-shapes or other open shapes
-        const isActuallyClosedShape = points.length > 4 && 
-          Math.abs(points[0].x - points[points.length - 1].x) < 2 &&
-          Math.abs(points[0].y - points[points.length - 1].y) < 2;
-          
-        if (isActuallyClosedShape && alignedPoints.length > 3) {
-          // Only close if it's clearly meant to be a closed rectangle/square
-          const lastPoint = alignedPoints[alignedPoints.length - 1];
-          const firstPoint = alignedPoints[0];
-          
-          // Check if we need an intermediate point to maintain 90-degree corners
-          const needsIntermediatePoint = 
-            Math.abs(lastPoint.x - firstPoint.x) > 2 && 
-            Math.abs(lastPoint.y - firstPoint.y) > 2;
-            
-          if (needsIntermediatePoint) {
-            // Add intermediate point to create 90-degree corner back to start
-            if (Math.abs(lastPoint.x - firstPoint.x) > Math.abs(lastPoint.y - firstPoint.y)) {
-              alignedPoints.push({ x: firstPoint.x, y: lastPoint.y });
-            } else {
-              alignedPoints.push({ x: lastPoint.x, y: firstPoint.y });
-            }
+        // Remove duplicate consecutive points
+        const cleanedPoints = [alignedPoints[0]];
+        for (let i = 1; i < alignedPoints.length; i++) {
+          const prev = cleanedPoints[cleanedPoints.length - 1];
+          const curr = alignedPoints[i];
+          if (Math.abs(prev.x - curr.x) > 0.5 || Math.abs(prev.y - curr.y) > 0.5) {
+            cleanedPoints.push(curr);
           }
-          
-          // Close the shape
-          alignedPoints.push(firstPoint);
         }
 
-        // Calculate end coordinates
-        const maxX = Math.max(...alignedPoints.map(p => p.x));
-        const maxY = Math.max(...alignedPoints.map(p => p.y));
-
-        // Update the markup with aligned path data
+        // Update the markup with aligned path data, preserving original endpoints
         await updateMarkupMutation.mutateAsync({
           id: markup.id,
-          pathData: JSON.stringify(alignedPoints),
-          endX: maxX,
-          endY: maxY,
+          pathData: JSON.stringify(cleanedPoints),
+          endX: originalEnd.x,
+          endY: originalEnd.y,
         });
       }
 
       toast({
-        title: "Auto-Align Complete",
-        description: "Lines straightened and corners aligned to 90 degrees.",
+        title: "Auto-Calibrate Complete",
+        description: "Lines straightened between corners without moving endpoints.",
       });
     } catch (error) {
       toast({
