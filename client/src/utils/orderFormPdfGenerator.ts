@@ -68,7 +68,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     orientation: 'portrait',
     unit: 'mm',
     format: 'a4'
-  }) as any; // Type assertion to access extended methods
+  })
 
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
@@ -95,8 +95,13 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
 
   const divisionName = getCompanyName();
 
-  // Load logo image
-  const logoBase64 = await loadImageAsBase64('/attached_assets/A-SAFE_Logo_Strapline_Secondary_Version_1756418903354.jpg');
+  // Load logo image from public directory
+  let logoBase64 = '';
+  try {
+    logoBase64 = await loadImageAsBase64('/asafe-logo.jpeg');
+  } catch (error) {
+    console.log('Logo loading failed, using text fallback');
+  }
 
   // Load product images
   const productImages: { [key: string]: string } = {};
@@ -725,66 +730,33 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   
   yPos += 15;
   
-  // Add editable form fields for Technical Approval
+  // Add form fields for Technical Approval
   pdf.setFontSize(9);
   pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
   
   // Name field
   pdf.text('Name:', margin + 5, yPos);
-  const techNameField = pdf.textField({
-    fieldName: 'tech_name',
-    x: margin + 20,
-    y: yPos - 5,
-    width: 60,
-    height: 7,
-    fontSize: 9
-  });
+  pdf.setDrawColor(200, 200, 200);
+  pdf.setLineWidth(0.3);
+  pdf.line(margin + 20, yPos + 1, margin + 80, yPos + 1);
   
   // Job Title field
   pdf.text('Job Title:', margin + 95, yPos);
-  const techJobField = pdf.textField({
-    fieldName: 'tech_job',
-    x: margin + 115,
-    y: yPos - 5,
-    width: 60,
-    height: 7,
-    fontSize: 9
-  });
+  pdf.line(margin + 115, yPos + 1, margin + 175, yPos + 1);
   yPos += 10;
   
   // Mobile field
   pdf.text('Mobile:', margin + 5, yPos);
-  const techMobileField = pdf.textField({
-    fieldName: 'tech_mobile',
-    x: margin + 20,
-    y: yPos - 5,
-    width: 60,
-    height: 7,
-    fontSize: 9
-  });
+  pdf.line(margin + 20, yPos + 1, margin + 80, yPos + 1);
   
   // Date field
   pdf.text('Date:', margin + 95, yPos);
-  const techDateField = pdf.textField({
-    fieldName: 'tech_date',
-    x: margin + 115,
-    y: yPos - 5,
-    width: 60,
-    height: 7,
-    fontSize: 9
-  });
+  pdf.line(margin + 115, yPos + 1, margin + 175, yPos + 1);
   yPos += 10;
   
   // Signature field
   pdf.text('Signature:', margin + 5, yPos);
-  const techSignField = pdf.textField({
-    fieldName: 'tech_signature',
-    x: margin + 25,
-    y: yPos - 5,
-    width: 145,
-    height: 9,
-    fontSize: 9
-  });
+  pdf.line(margin + 25, yPos + 1, margin + 170, yPos + 1);
   
   yPos += 20;
   
@@ -801,66 +773,33 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   
   yPos += 15;
   
-  // Add editable form fields for Commercial Approval
+  // Add form fields for Commercial Approval
   pdf.setFontSize(9);
   pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
   
   // Name field
   pdf.text('Name:', margin + 5, yPos);
-  const commNameField = pdf.textField({
-    fieldName: 'comm_name',
-    x: margin + 20,
-    y: yPos - 5,
-    width: 60,
-    height: 7,
-    fontSize: 9
-  });
+  pdf.setDrawColor(200, 200, 200);
+  pdf.setLineWidth(0.3);
+  pdf.line(margin + 20, yPos + 1, margin + 80, yPos + 1);
   
   // Job Title field
   pdf.text('Job Title:', margin + 95, yPos);
-  const commJobField = pdf.textField({
-    fieldName: 'comm_job',
-    x: margin + 115,
-    y: yPos - 5,
-    width: 60,
-    height: 7,
-    fontSize: 9
-  });
+  pdf.line(margin + 115, yPos + 1, margin + 175, yPos + 1);
   yPos += 10;
   
   // Mobile field
   pdf.text('Mobile:', margin + 5, yPos);
-  const commMobileField = pdf.textField({
-    fieldName: 'comm_mobile',
-    x: margin + 20,
-    y: yPos - 5,
-    width: 60,
-    height: 7,
-    fontSize: 9
-  });
+  pdf.line(margin + 20, yPos + 1, margin + 80, yPos + 1);
   
   // Date field
   pdf.text('Date:', margin + 95, yPos);
-  const commDateField = pdf.textField({
-    fieldName: 'comm_date',
-    x: margin + 115,
-    y: yPos - 5,
-    width: 60,
-    height: 7,
-    fontSize: 9
-  });
+  pdf.line(margin + 115, yPos + 1, margin + 175, yPos + 1);
   yPos += 10;
   
   // Signature field
   pdf.text('Signature:', margin + 5, yPos);
-  const commSignField = pdf.textField({
-    fieldName: 'comm_signature',
-    x: margin + 25,
-    y: yPos - 5,
-    width: 145,
-    height: 9,
-    fontSize: 9
-  });
+  pdf.line(margin + 25, yPos + 1, margin + 170, yPos + 1);
   
   // Add footer and page number on last page
   addPageNumber();

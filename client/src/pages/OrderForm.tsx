@@ -300,11 +300,11 @@ export function OrderForm() {
         title: "PDF Downloaded",
         description: `Order form ${orderData.orderNumber} has been downloaded`,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error("PDF generation error:", error);
       toast({
         title: "Error",
-        description: "Failed to generate PDF. Please try again.",
+        description: error?.message || "Failed to generate PDF. Please try again.",
         variant: "destructive",
       });
     }
