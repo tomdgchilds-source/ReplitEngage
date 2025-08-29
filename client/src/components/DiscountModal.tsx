@@ -182,10 +182,13 @@ export function DiscountModal({ isOpen, onClose, user, cartItems }: DiscountModa
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Tag className="h-5 w-5" />
-            Avail Discounts
+            Unlock Savings
           </DialogTitle>
-          <DialogDescription>
-            Select discount options to apply to your cart{totalDiscount >= 23 ? '. Maximum total discount: 23%' : ''}
+          <DialogDescription className="space-y-3">
+            <span className="block">Select savings options to apply to your cart{totalDiscount >= 23 ? '. Maximum total savings: 23%' : ''}</span>
+            <span className="block text-sm text-gray-600 leading-relaxed">
+              At A-SAFE, we believe in creating partnerships that benefit both sides. That's why we offer added value through a reciprocal approach meaning if you share your safety successes, such as a testimonial, referrals, or a LinkedIn post, we can recognize your achievements, promote safer work practices, and celebrate your improvements while enhancing the overall value you receive on your project.
+            </span>
           </DialogDescription>
         </DialogHeader>
 
@@ -193,12 +196,12 @@ export function DiscountModal({ isOpen, onClose, user, cartItems }: DiscountModa
           {/* Available Options by Category */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold">Available Discount Options</h3>
+              <h3 className="text-lg font-semibold">Available Saving Options</h3>
               <Badge 
                 variant={totalDiscount >= 20 ? "destructive" : totalDiscount >= 15 ? "secondary" : "default"}
                 className="text-base px-3 py-1"
               >
-                Total: {totalDiscount}%{totalDiscount >= 23 && " / 23%"}
+                Total Savings: -{totalDiscount}%{totalDiscount >= 23 && " / 23% max"}
               </Badge>
             </div>
             
@@ -246,7 +249,7 @@ export function DiscountModal({ isOpen, onClose, user, cartItems }: DiscountModa
                                 variant={isSelected ? "default" : "outline"}
                                 className="ml-2"
                               >
-                                {option.discountPercent}%
+                                -{option.discountPercent}%
                               </Badge>
                             </div>
                             <p className="text-sm text-gray-600 mb-3">{option.description}</p>
@@ -305,7 +308,7 @@ export function DiscountModal({ isOpen, onClose, user, cartItems }: DiscountModa
               className="flex-1 bg-yellow-400 text-black hover:bg-yellow-500"
               data-testid="button-save-discounts"
             >
-              {saveSelectionsMutation.isPending ? "Saving..." : `Apply ${totalDiscount > 0 ? `${totalDiscount}% ` : ""}Discount${totalDiscount > 0 ? 's' : ''}`}
+              {saveSelectionsMutation.isPending ? "Saving..." : `Apply ${totalDiscount > 0 ? `-${totalDiscount}% ` : ""}Savings`}
             </Button>
           </div>
         </div>
