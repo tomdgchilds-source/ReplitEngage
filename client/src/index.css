@@ -2,17 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Mobile performance optimizations */
+@supports (-webkit-touch-callout: none) {
+  /* iOS specific optimizations */
+  * {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+  
+  /* Smooth scrolling on iOS */
+  html {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 /* Prevent horizontal scrolling on mobile */
 html, body {
   overflow-x: hidden;
   width: 100%;
   max-width: 100vw;
+  /* Improve text rendering */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 #root {
   overflow-x: hidden;
   width: 100%;
   max-width: 100vw;
+  min-height: 100vh;
+  /* Prevent layout shift on iOS */
+  min-height: -webkit-fill-available;
 }
 
 /* Ensure all containers stay within viewport */
@@ -20,9 +41,76 @@ html, body {
   box-sizing: border-box;
 }
 
+/* Optimize animations for mobile */
+@media (max-width: 768px) {
+  * {
+    /* Reduce motion for better performance */
+    animation-duration: 0.3s !important;
+    transition-duration: 0.2s !important;
+  }
+  
+  /* Disable hover effects on touch devices */
+  @media (hover: none) {
+    *:hover {
+      transform: none !important;
+      box-shadow: none !important;
+    }
+  }
+  
+  /* Optimize loading indicators for mobile */
+  .animate-spin {
+    animation-duration: 1s !important;
+  }
+  
+  /* Improve button tap targets */
+  button, a, [role="button"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Optimize images for mobile */
+img {
+  will-change: transform;
+  image-rendering: -webkit-optimize-contrast;
+}
+
+/* Reduce repaints on scroll */
+.fixed, .sticky {
+  will-change: transform;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
 .container {
   overflow-x: hidden;
   max-width: 100vw;
+}
+
+/* iOS Safari specific fixes */
+.ios-device {
+  /* Fix for iOS Safari viewport height */
+  min-height: 100vh;
+  min-height: calc(var(--vh, 1vh) * 100);
+}
+
+/* Prevent iOS bounce scrolling */
+.ios-device body {
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Fix for iOS input zoom */
+@supports (-webkit-touch-callout: none) {
+  input[type="text"],
+  input[type="email"],
+  input[type="number"],
+  input[type="tel"],
+  input[type="password"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
 /* Smart tooltip positioning utilities */
