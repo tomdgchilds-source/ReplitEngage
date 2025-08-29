@@ -222,28 +222,28 @@ export default function Profile() {
                     {!isEditExpanded ? (
                       // Compact View - Display only 
                       <div className="space-y-3">
-                        <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                        <div className="flex flex-col sm:flex-row items-center gap-6 p-6">
                           {profileImage && (
-                            <Avatar className="h-10 w-10">
-                              <AvatarImage src={profileImage} alt="Profile" />
-                              <AvatarFallback>
+                            <Avatar className="h-50 w-50 flex-shrink-0" style={{ height: '200px', width: '200px' }}>
+                              <AvatarImage src={profileImage} alt="Profile" className="object-cover" />
+                              <AvatarFallback className="text-6xl">
                                 {(profile as any)?.firstName?.[0]}{(profile as any)?.lastName?.[0]}
                               </AvatarFallback>
                             </Avatar>
                           )}
-                          <div>
-                            <p className="font-medium text-gray-900" data-testid="text-display-name">
+                          <div className="text-center sm:text-left">
+                            <p className="font-medium text-gray-900 text-xl mb-2" data-testid="text-display-name">
                               {form.watch('firstName')} {form.watch('lastName')}
                             </p>
                             {form.watch('jobTitle') && (
-                              <p className="text-sm text-gray-600 flex items-center gap-1" data-testid="text-display-job-title">
-                                <Briefcase className="h-3 w-3" />
+                              <p className="text-gray-600 flex items-center justify-center sm:justify-start gap-2 mb-1" data-testid="text-display-job-title">
+                                <Briefcase className="h-4 w-4" />
                                 {form.watch('jobTitle')}
                               </p>
                             )}
                             {form.watch('company') && (
-                              <p className="text-sm text-gray-600 flex items-center gap-1" data-testid="text-display-company">
-                                <Building className="h-3 w-3" />
+                              <p className="text-gray-600 flex items-center justify-center sm:justify-start gap-2" data-testid="text-display-company">
+                                <Building className="h-4 w-4" />
                                 {form.watch('company')}
                               </p>
                             )}
