@@ -317,6 +317,43 @@ export function DiscountTermsModal({ isOpen, onClose, discountType }: DiscountTe
           ]
         };
 
+      case "ADVANCE_PAYMENT":
+        return {
+          title: "100% Advance Payment Terms & Conditions",
+          discount: "5%",
+          icon: <DollarSign className="h-5 w-5" />,
+          timeframe: "7 days",
+          terms: [
+            {
+              title: "Client Obligations",
+              content: [
+                "Full payment of 100% project value before work commences",
+                "Payment must be made within 7 days of proforma invoice",
+                "Payment via bank transfer or approved payment methods only",
+                "No payment terms or credit facilities applicable"
+              ]
+            },
+            {
+              title: "Time Requirements",
+              content: [
+                "Payment confirmation within 7 days of invoice date",
+                "Bank transfer clearance must be confirmed before project starts",
+                "Any payment delays will affect project scheduling",
+                "Discount valid only with full advance payment"
+              ]
+            },
+            {
+              title: "Void Conditions",
+              content: [
+                "Failure to pay 100% within specified timeframe",
+                "Request for payment terms after discount activation",
+                "Partial payment or installment requests",
+                "If voided, full 5% discount amount becomes immediately chargeable"
+              ]
+            }
+          ]
+        };
+
       case "FLAGSHIP_SHOWCASE":
         return {
           title: "Flagship Showcase Project Terms & Conditions",
