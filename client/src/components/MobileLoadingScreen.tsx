@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import asafeLogo from '@assets/Square_logo_icon_INSTA_1756494194027.jpg';
 
 export function MobileLoadingScreen() {
   const [showSlowWarning, setShowSlowWarning] = useState(false);
@@ -17,12 +18,11 @@ export function MobileLoadingScreen() {
       <div className="text-center">
         {/* A-SAFE Logo */}
         <div className="mb-8">
-          <div className="inline-flex items-center">
-            <div className="bg-yellow-500 w-16 h-16 rounded-lg flex items-center justify-center">
-              <span className="text-black font-bold text-2xl">A</span>
-            </div>
-            <span className="ml-3 text-2xl font-bold text-black">A-SAFE</span>
-          </div>
+          <img 
+            src={asafeLogo} 
+            alt="A-SAFE" 
+            className="h-24 w-24 mx-auto"
+          />
         </div>
 
         {/* Loading spinner */}
