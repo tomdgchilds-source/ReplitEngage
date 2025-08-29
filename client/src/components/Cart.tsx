@@ -588,7 +588,7 @@ export function Cart() {
                     data-testid="button-manage-discounts"
                   >
                     <Settings className="h-4 w-4 mr-1" />
-                    Manage Discounts
+                    Unlock Savings
                   </Button>
                 </div>
                 
@@ -610,7 +610,7 @@ export function Cart() {
                   </div>
                 ) : (
                   <p className="text-sm text-gray-600 dark:text-gray-400">
-                    No discount commitments selected. Click "Manage Discounts" to explore available options.
+                    No discount commitments selected. Click "Unlock Savings" to explore available options.
                   </p>
                 )}
               </div>

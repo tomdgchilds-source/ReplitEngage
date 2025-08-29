@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Calculator, ChevronDown, ChevronUp, Edit } from "lucide-react";
 import { useAutoMinimize } from "@/hooks/useAutoMinimize";
 import { Link } from "wouter";
-import { AddToCartModal } from "@/components/AddToCartModal";
 
 interface CartItemProps {
   item: any;
@@ -37,7 +36,6 @@ export function CartItem({
   removeItemMutation
 }: CartItemProps) {
   const itemAutoMinimize = useAutoMinimize(true);
-  const [showAddToCartModal, setShowAddToCartModal] = useState(false);
   
   // Get product details to find the product ID
   const productDetails = getProductDetails(item.productName);
@@ -45,7 +43,9 @@ export function CartItem({
 
   const handleProductClick = () => {
     if (productDetails) {
-      setShowAddToCartModal(true);
+      // For now, editing cart items is done through quantity controls
+      // Future enhancement: open product details page for modification
+      window.location.href = `/products/${productDetails.id}`;
     }
   };
 
@@ -336,18 +336,6 @@ export function CartItem({
         </div>
       )}
       
-      {/* Add to Cart Modal */}
-      {productDetails && (
-        <AddToCartModal
-          isOpen={showAddToCartModal}
-          onClose={() => setShowAddToCartModal(false)}
-          product={productDetails}
-          initialQuantity={item.quantity}
-          initialPricingType={item.pricingType}
-          isEditMode={true}
-          editItemId={item.id}
-        />
-      )}
     </div>
   );
 }
