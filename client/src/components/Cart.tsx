@@ -684,21 +684,21 @@ export function Cart() {
                   
                   {deliveryCharge > 0 && (
                     <div className="flex justify-between text-gray-600 dark:text-gray-400">
-                      <span>Delivery Charges (9.63%):</span>
+                      <span>Delivery Charges:</span>
                       <span>{formatPrice(deliveryCharge)}</span>
                     </div>
                   )}
                   
                   {installationCharge > 0 && (
                     <div className="flex justify-between text-gray-600 dark:text-gray-400">
-                      <span>Installation Charges (23.57%):</span>
+                      <span>Installation Charges:</span>
                       <span>{formatPrice(installationCharge)}</span>
                     </div>
                   )}
                   
                   {userServiceSelection && (
                     <div className="flex justify-between text-blue-600">
-                      <span>{userServiceSelection} {servicePackageRate > 0 ? `(${servicePackageRate}%)` : '(Included)'}:</span>
+                      <span>{userServiceSelection}:</span>
                       <span>{servicePackageCost > 0 ? formatPrice(servicePackageCost) : formatPrice(0)}</span>
                     </div>
                   )}
