@@ -287,11 +287,11 @@ export function Cart() {
     enabled: !!user,
   });
 
-  // Get the selected service details
+  // Get the selected service details - default to Essential if none selected
   const selectedServiceOption = userServiceSelectionData?.serviceOptionId 
     ? serviceOptions.find((opt: any) => opt.id === userServiceSelectionData.serviceOptionId)
-    : null;
-  const userServiceSelection = selectedServiceOption?.title || null;
+    : serviceOptions.find((opt: any) => opt.id === 'SERVICE_ESSENTIAL');
+  const userServiceSelection = selectedServiceOption?.title || 'Essential Care';
   
   // Calculate service package cost
   const servicePackageRate = selectedServiceOption?.chargeable && selectedServiceOption?.value 
@@ -696,10 +696,10 @@ export function Cart() {
                     </div>
                   )}
                   
-                  {servicePackageCost > 0 && (
+                  {userServiceSelection && (
                     <div className="flex justify-between text-blue-600">
-                      <span>{userServiceSelection} ({servicePackageRate}%):</span>
-                      <span>{formatPrice(servicePackageCost)}</span>
+                      <span>{userServiceSelection} {servicePackageRate > 0 ? `(${servicePackageRate}%)` : '(Included)'}:</span>
+                      <span>{servicePackageCost > 0 ? formatPrice(servicePackageCost) : formatPrice(0)}</span>
                     </div>
                   )}
                   
