@@ -1363,7 +1363,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     <>
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent 
-        className="fixed inset-0 w-full h-full flex flex-col p-0 overflow-hidden rounded-none bg-white z-50 sm:inset-auto sm:max-w-[95vw] sm:max-h-[95vh] sm:rounded-lg [&>button]:hidden max-w-[100vw] max-h-[100vh]" 
+        className="fixed inset-2 sm:inset-auto w-auto h-auto flex flex-col p-0 overflow-hidden rounded-lg bg-white z-50 sm:max-w-[95vw] sm:max-h-[95vh] [&>button]:hidden max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)]" 
         onPointerDownOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}

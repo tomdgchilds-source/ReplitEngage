@@ -1117,7 +1117,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto" data-testid={`modal-add-to-cart-${product.id}`}>
+      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto add-to-cart-modal-content" data-testid={`modal-add-to-cart-${product.id}`}>
         <DialogHeader>
           <DialogTitle>Add to Cart</DialogTitle>
           <DialogDescription>

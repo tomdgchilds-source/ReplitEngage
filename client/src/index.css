@@ -1,3 +1,6 @@
+/* Import modal positioning fixes */
+@import './styles/modal-fixes.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
