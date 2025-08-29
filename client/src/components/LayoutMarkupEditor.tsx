@@ -1805,7 +1805,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             setIsInDrawMode(false);
           }
         }}>
-          <DialogContent className="max-w-[90vw] sm:max-w-md mx-auto fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] z-[100]">
+          <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto">
             <DialogHeader>
               <DialogTitle>Select Product for Drawing</DialogTitle>
             </DialogHeader>
@@ -1929,7 +1929,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
         {/* Add New Product Modal */}
         <Dialog open={showAddProductModal} onOpenChange={setShowAddProductModal}>
-          <DialogContent className="max-w-[85vw] sm:max-w-sm mx-auto fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] z-[100]">
+          <DialogContent className="w-[calc(100vw-2rem)] max-w-sm mx-4 sm:mx-auto">
             <DialogHeader>
               <DialogTitle>Add New Product</DialogTitle>
             </DialogHeader>
@@ -1999,7 +1999,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
     {/* Comprehensive Help Guide Dialog */}
     <Dialog open={showHelpGuide} onOpenChange={setShowHelpGuide}>
-      <DialogContent className="max-w-[90vw] sm:max-w-md w-full bg-gray-800 text-white border-gray-700 fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] z-[100]">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto bg-gray-800 text-white border-gray-700">
         <DialogHeader>
           <DialogTitle className="text-white">Drawing Tool Guide</DialogTitle>
         </DialogHeader>
@@ -2072,7 +2072,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
     {/* Scale Calibration Dialog */}
     <Dialog open={showScaleDialog} onOpenChange={setShowScaleDialog}>
-      <DialogContent className="max-w-[90vw] sm:max-w-md mx-auto fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] z-[100]">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Wand2 className="h-5 w-5 text-yellow-500" />
