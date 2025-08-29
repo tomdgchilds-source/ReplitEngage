@@ -36,6 +36,7 @@ interface OrderFormPdfData {
   technicalSignature?: SignatureField;
   commercialSignature?: SignatureField;
   impactCalculation?: any;
+  layoutDrawings?: any[];
   subtotal: number;
   discountAmount: number;
   servicePackageCost: number;
@@ -104,11 +105,46 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     console.log('Logo loading failed, using text fallback');
   }
 
-  // Load product images
+  // Load product images - handle authenticated URLs
   const productImages: { [key: string]: string } = {};
   for (const item of orderData.items) {
     if (item.imageUrl) {
-      productImages[item.productName] = await loadImageAsBase64(item.imageUrl);
+      try {
+        // Convert relative URLs to absolute and handle authenticated endpoints
+        let imageUrl = item.imageUrl;
+        if (imageUrl.startsWith('/')) {
+          // For relative URLs, prepend the origin
+          imageUrl = window.location.origin + imageUrl;
+        } else if (imageUrl.startsWith('blob:')) {
+          // For blob URLs, they should already be loaded
+          productImages[item.productName] = imageUrl;
+          continue;
+        }
+        
+        // For authenticated endpoints, fetch through the API
+        if (imageUrl.includes('/api/') || imageUrl.includes('/objects/')) {
+          const response = await fetch(imageUrl, {
+            credentials: 'include',
+            headers: {
+              'Accept': 'image/*'
+            }
+          });
+          if (response.ok) {
+            const blob = await response.blob();
+            const reader = new FileReader();
+            const base64 = await new Promise<string>((resolve) => {
+              reader.onloadend = () => resolve(reader.result as string);
+              reader.readAsDataURL(blob);
+            });
+            productImages[item.productName] = base64;
+          }
+        } else {
+          // For regular URLs, use the standard loading
+          productImages[item.productName] = await loadImageAsBase64(imageUrl);
+        }
+      } catch (error) {
+        console.log(`Failed to load image for ${item.productName}:`, error);
+      }
     }
   }
 
@@ -141,15 +177,15 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     pdf.text('www.asafe.ae | sales@asafe.ae | +971 4 884 2422', pageWidth / 2, footerY, { align: 'center' });
   };
 
-  // Helper function to add A-SAFE header to each page - with white background for logo
+  // Helper function to add A-SAFE header to each page - with clean white background
   const addHeader = () => {
-    // Yellow header bar
-    pdf.setFillColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+    // Clean white header background (no orange fill)
+    pdf.setFillColor(255, 255, 255);
     pdf.rect(0, 0, pageWidth, 35, 'F');
     
-    // White background for logo area
-    pdf.setFillColor(255, 255, 255);
-    pdf.rect(margin - 5, 5, 80, 25, 'F');
+    // Add yellow accent line at bottom of header
+    pdf.setFillColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+    pdf.rect(0, 33, pageWidth, 2, 'F');
     
     // Add actual A-SAFE logo image
     if (logoBase64) {
@@ -864,11 +900,188 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text('Signature:', margin + 5, yPos);
   pdf.line(margin + 30, yPos + 1, pageWidth - margin - 5, yPos + 1);
   
+  // Add Impact Calculation section if available
+  if (orderData.impactCalculation) {
+    pdf.addPage();
+    currentPage++;
+    addHeader();
+    addSectionHeader('IMPACT CALCULATION DETAILS');
+    
+    // Impact calculation details box
+    pdf.setFillColor(255, 255, 255);
+    pdf.setDrawColor(220, 220, 220);
+    pdf.setLineWidth(0.3);
+    pdf.rect(margin, yPos, contentWidth, 80, 'FD');
+    
+    const calcY = yPos + 10;
+    pdf.setFontSize(10);
+    
+    // Vehicle Information
+    pdf.setFont('helvetica', 'bold');
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text('Vehicle Type:', margin + 5, calcY);
+    pdf.setFont('helvetica', 'normal');
+    pdf.text(orderData.impactCalculation.vehicleType || 'Forklift', margin + 40, calcY);
+    
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('Vehicle Weight:', margin + 100, calcY);
+    pdf.setFont('helvetica', 'normal');
+    pdf.text(`${orderData.impactCalculation.vehicleWeight || 0} kg`, margin + 135, calcY);
+    
+    // Impact Information
+    const calcY2 = calcY + 10;
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('Impact Speed:', margin + 5, calcY2);
+    pdf.setFont('helvetica', 'normal');
+    pdf.text(`${orderData.impactCalculation.impactSpeed || 0} km/h`, margin + 40, calcY2);
+    
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('Impact Angle:', margin + 100, calcY2);
+    pdf.setFont('helvetica', 'normal');
+    pdf.text(`${orderData.impactCalculation.impactAngle || 90}°`, margin + 135, calcY2);
+    
+    // Calculated Impact Energy
+    const calcY3 = calcY2 + 15;
+    pdf.setFillColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+    pdf.rect(margin + 5, calcY3 - 5, contentWidth - 10, 15, 'F');
+    
+    pdf.setFontSize(12);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text('Calculated Impact Energy:', margin + 10, calcY3 + 3);
+    pdf.text(`${orderData.impactCalculation.impactEnergy || 0} Joules`, pageWidth - margin - 10, calcY3 + 3, { align: 'right' });
+    
+    // Safety Margin
+    const calcY4 = calcY3 + 20;
+    pdf.setFontSize(10);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('Safety Margin Applied:', margin + 5, calcY4);
+    pdf.setFont('helvetica', 'normal');
+    pdf.text(`${orderData.impactCalculation.safetyMargin || 30}%`, margin + 60, calcY4);
+    
+    pdf.setFont('helvetica', 'bold');
+    pdf.text('Required Rating:', margin + 100, calcY4);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setTextColor(34, 197, 94);
+    pdf.text(`${orderData.impactCalculation.requiredRating || 0} Joules`, margin + 135, calcY4);
+    
+    yPos += 90;
+  }
+  
+  // Add Layout Drawings section if available
+  if (orderData.layoutDrawings && orderData.layoutDrawings.length > 0) {
+    for (const drawing of orderData.layoutDrawings) {
+      pdf.addPage();
+      currentPage++;
+      addHeader();
+      addSectionHeader('LAYOUT DRAWING - PRODUCT PLACEMENT');
+      
+      // Drawing title
+      pdf.setFontSize(11);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+      pdf.text(drawing.name || 'Site Layout', margin, yPos);
+      yPos += 8;
+      
+      if (drawing.description) {
+        pdf.setFontSize(9);
+        pdf.setFont('helvetica', 'normal');
+        pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+        const descLines = pdf.splitTextToSize(drawing.description, contentWidth);
+        descLines.forEach((line: string) => {
+          pdf.text(line, margin, yPos);
+          yPos += 5;
+        });
+      }
+      
+      yPos += 5;
+      
+      // Load and display the marked up drawing image
+      if (drawing.markedUpImageUrl || drawing.imageUrl) {
+        try {
+          let drawingBase64 = '';
+          const imageUrl = drawing.markedUpImageUrl || drawing.imageUrl;
+          
+          // Handle authenticated URLs
+          if (imageUrl.startsWith('/')) {
+            const fullUrl = window.location.origin + imageUrl;
+            const response = await fetch(fullUrl, {
+              credentials: 'include',
+              headers: {
+                'Accept': 'image/*'
+              }
+            });
+            if (response.ok) {
+              const blob = await response.blob();
+              const reader = new FileReader();
+              drawingBase64 = await new Promise<string>((resolve) => {
+                reader.onloadend = () => resolve(reader.result as string);
+                reader.readAsDataURL(blob);
+              });
+            }
+          } else if (imageUrl.startsWith('blob:')) {
+            drawingBase64 = imageUrl;
+          } else {
+            drawingBase64 = await loadImageAsBase64(imageUrl);
+          }
+          
+          if (drawingBase64) {
+            // Calculate optimal size for full-page display
+            const maxWidth = contentWidth;
+            const maxHeight = pageHeight - yPos - 30; // Leave space for footer
+            
+            // Add the image with aspect ratio preservation
+            const img = new Image();
+            img.src = drawingBase64;
+            await new Promise(resolve => {
+              img.onload = resolve;
+            });
+            
+            const aspectRatio = img.width / img.height;
+            let imgWidth = maxWidth;
+            let imgHeight = maxWidth / aspectRatio;
+            
+            if (imgHeight > maxHeight) {
+              imgHeight = maxHeight;
+              imgWidth = maxHeight * aspectRatio;
+            }
+            
+            // Center the image horizontally
+            const xOffset = margin + (contentWidth - imgWidth) / 2;
+            
+            // Add border around image
+            pdf.setDrawColor(220, 220, 220);
+            pdf.setLineWidth(0.5);
+            pdf.rect(xOffset - 2, yPos - 2, imgWidth + 4, imgHeight + 4, 'D');
+            
+            // Add the image
+            pdf.addImage(drawingBase64, 'JPEG', xOffset, yPos, imgWidth, imgHeight);
+            
+            // Add scale information if available
+            if (drawing.scale) {
+              const scaleY = yPos + imgHeight + 8;
+              pdf.setFontSize(8);
+              pdf.setFont('helvetica', 'italic');
+              pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+              pdf.text(`Scale: ${drawing.scale}`, pageWidth / 2, scaleY, { align: 'center' });
+            }
+          }
+        } catch (error) {
+          console.log('Failed to load layout drawing:', error);
+          // Add placeholder text if image fails
+          pdf.setFontSize(10);
+          pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+          pdf.text('Layout drawing could not be loaded', pageWidth / 2, yPos + 50, { align: 'center' });
+        }
+      }
+    }
+  }
+  
   // Add footer and page number on last page
   addPageNumber();
   addFooter();
 
-  // Save the PDF with company-specific naming
+  // Save the PDF with company-specific naming - use actual currency from order
   const companyPrefix = orderData.currency === 'SAR' ? 'A-SAFE-KSA' : orderData.currency === 'AED' ? 'A-SAFE-UAE' : 'A-SAFE';
   pdf.save(`${companyPrefix}_Order_${orderData.orderNumber}_${new Date().toISOString().split('T')[0]}.pdf`);
 }

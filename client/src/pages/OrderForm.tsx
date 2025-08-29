@@ -234,7 +234,7 @@ export function OrderForm() {
       
       // Calculate service package cost
       let servicePackageCost = 0;
-      if (orderData.servicePackage && serviceCareOptions) {
+      if (orderData.servicePackage && serviceCareOptions && Array.isArray(serviceCareOptions)) {
         const serviceOption = serviceCareOptions.find((opt: any) => opt.title === orderData.servicePackage);
         if (serviceOption?.chargeable && serviceOption?.value) {
           const serviceRate = parseFloat(serviceOption.value.replace('%', ''));
@@ -278,13 +278,14 @@ export function OrderForm() {
         items: orderData.items,
         servicePackage: orderData.servicePackage,
         discountOptions: orderData.discountOptions?.map((opt: any) => 
-          discountOptions?.find((d: any) => d.id === opt)?.title || opt
+          Array.isArray(discountOptions) ? discountOptions.find((d: any) => d.id === opt)?.title || opt : opt
         ),
         totalAmount: parseFloat(orderData.totalAmount),
-        currency: orderData.currency,
+        currency: orderData.currency, // Use the currency from order data
         technicalSignature: orderData.technicalSignature,
         commercialSignature: orderData.commercialSignature,
         impactCalculation: orderData.impactCalculation,
+        layoutDrawings: orderLayoutDrawings, // Add layout drawings with markups
         subtotal,
         discountAmount,
         servicePackageCost,
