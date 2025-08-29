@@ -97,7 +97,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [dragStart, setDragStart] = useState({ x: 0, y: 0, clientX: 0, clientY: 0 });
   const [pdfNumPages, setPdfNumPages] = useState<number>(1);
   const [pdfPageNumber, setPdfPageNumber] = useState<number>(1);
-  const [pdfScale, setPdfScale] = useState<number>(2); // Start with 2x scale for better quality
+  const [pdfScale, setPdfScale] = useState<number>(1.5); // Optimized initial scale for performance
+  const [pdfRenderKey, setPdfRenderKey] = useState<number>(0); // Key to force re-render
+  const [isZooming, setIsZooming] = useState<boolean>(false); // Track zoom state
+  const zoomDebounceRef = useRef<NodeJS.Timeout | null>(null);
   const [isImageLoading, setIsImageLoading] = useState<boolean>(true);
   const [isPdfLoading, setIsPdfLoading] = useState<boolean>(true);
   const [lastPinchDistance, setLastPinchDistance] = useState<number>(0);
@@ -372,12 +375,23 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     setActiveTouches(touches);
 
     if (touches === 2) {
-      // Two fingers - start pinch gesture
+      // Two fingers - start pinch gesture and pan
+      event.preventDefault();
       setIsPinching(true);
       setIsDragging(false);
       setIsDrawing(false);
       const distance = getDistance(event.touches[0], event.touches[1]);
       setLastPinchDistance(distance);
+      
+      // Setup for two-finger pan
+      const centerX = (event.touches[0].clientX + event.touches[1].clientX) / 2;
+      const centerY = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+      setDragStart({
+        x: centerX - imagePosition.x,
+        y: centerY - imagePosition.y,
+        clientX: centerX,
+        clientY: centerY
+      });
     } else if (touches === 1 && !isPinching) {
       const touch = event.touches[0];
       
@@ -405,8 +419,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             color: color
           });
         }
-      } else {
-        // Start panning
+      } else if (!isInDrawMode) {
+        // Start panning - crucial for iOS/iPhone navigation
+        event.preventDefault(); // Prevent iOS bounce/scroll issues
         setIsDragging(true);
         setDragStart({
           x: touch.clientX - imagePosition.x,
@@ -419,11 +434,23 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   };
 
   const handleTouchMove = (event: React.TouchEvent) => {
-    event.preventDefault();
     
     if (event.touches.length === 2 && isPinching && containerRef.current) {
-      // Pinch zoom
+      event.preventDefault();
+      // Pinch zoom and two-finger pan
       const distance = getDistance(event.touches[0], event.touches[1]);
+      
+      // Calculate center for panning
+      const centerX = (event.touches[0].clientX + event.touches[1].clientX) / 2;
+      const centerY = (event.touches[0].clientY + event.touches[1].clientY) / 2;
+      
+      // Handle pan with two fingers
+      const newPanPosition = {
+        x: centerX - dragStart.x,
+        y: centerY - dragStart.y
+      };
+      setImagePosition(newPanPosition);
+      
       if (lastPinchDistance > 0) {
         const rawScale = distance / lastPinchDistance;
         // More responsive zoom with minimal smoothing
@@ -485,7 +512,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           }
         }
       } else if (isDragging && !isDrawing) {
-        // Pan the image
+        // Pan the image with single finger
+        event.preventDefault(); // Prevent scrolling issues on mobile
         const newPosition = {
           x: touch.clientX - dragStart.x,
           y: touch.clientY - dragStart.y,
@@ -1335,7 +1363,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     <>
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent 
-        className="fixed inset-0 w-full h-full flex flex-col p-0 overflow-hidden rounded-none bg-white z-50 sm:inset-auto sm:max-w-[95vw] sm:max-h-[95vh] sm:rounded-lg [&>button]:hidden" 
+        className="fixed inset-0 w-full h-full flex flex-col p-0 overflow-hidden rounded-none bg-white z-50 sm:inset-auto sm:max-w-[95vw] sm:max-h-[95vh] sm:rounded-lg [&>button]:hidden max-w-[100vw] max-h-[100vh]" 
         onPointerDownOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
@@ -1442,11 +1470,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     options={pdfOptions}
                   >
                     <Page
+                      key={`page-${pdfScale}`}
                       pageNumber={pdfPageNumber}
                       renderTextLayer={false}
                       renderAnnotationLayer={false}
-                      width={(containerRef.current?.offsetWidth || 800) * pdfScale}
-                      devicePixelRatio={window.devicePixelRatio || 1}
+                      renderMode="canvas"
+                      width={(containerRef.current?.offsetWidth || 800)}
                       scale={pdfScale}
                     />
                   </Document>
@@ -1776,7 +1805,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             setIsInDrawMode(false);
           }
         }}>
-          <DialogContent className="max-w-[90vw] sm:max-w-md mx-auto">
+          <DialogContent className="max-w-[90vw] sm:max-w-md mx-auto fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] z-[100]">
             <DialogHeader>
               <DialogTitle>Select Product for Drawing</DialogTitle>
             </DialogHeader>
@@ -1900,7 +1929,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
         {/* Add New Product Modal */}
         <Dialog open={showAddProductModal} onOpenChange={setShowAddProductModal}>
-          <DialogContent className="max-w-[85vw] sm:max-w-sm mx-auto">
+          <DialogContent className="max-w-[85vw] sm:max-w-sm mx-auto fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] z-[100]">
             <DialogHeader>
               <DialogTitle>Add New Product</DialogTitle>
             </DialogHeader>
@@ -1970,7 +1999,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
     {/* Comprehensive Help Guide Dialog */}
     <Dialog open={showHelpGuide} onOpenChange={setShowHelpGuide}>
-      <DialogContent className="max-w-[90vw] sm:max-w-md w-full bg-gray-800 text-white border-gray-700">
+      <DialogContent className="max-w-[90vw] sm:max-w-md w-full bg-gray-800 text-white border-gray-700 fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] z-[100]">
         <DialogHeader>
           <DialogTitle className="text-white">Drawing Tool Guide</DialogTitle>
         </DialogHeader>
@@ -2043,7 +2072,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
     {/* Scale Calibration Dialog */}
     <Dialog open={showScaleDialog} onOpenChange={setShowScaleDialog}>
-      <DialogContent className="max-w-[90vw] sm:max-w-md mx-auto">
+      <DialogContent className="max-w-[90vw] sm:max-w-md mx-auto fixed top-[50%] left-[50%] translate-x-[-50%] translate-y-[-50%] z-[100]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Wand2 className="h-5 w-5 text-yellow-500" />
