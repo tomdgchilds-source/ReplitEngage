@@ -417,7 +417,7 @@ export function Cart() {
                   size="sm"
                   onClick={() => setSaveDraftModalOpen(true)}
                   disabled={saveDraftMutation.isPending}
-                  className="flex items-center gap-2 bg-yellow-50 border-yellow-500 text-yellow-700 hover:bg-yellow-100"
+                  className="flex items-center gap-2 bg-yellow-50 dark:bg-yellow-900/20 border-yellow-500 dark:border-yellow-600 text-yellow-700 dark:text-yellow-400 hover:bg-yellow-100 dark:hover:bg-yellow-900/30"
                   data-testid="button-save-draft"
                 >
                   <Save className="h-4 w-4" />
@@ -443,9 +443,9 @@ export function Cart() {
 
           {/* Project Information Input */}
           {cartItems.length > 0 && (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-4">
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-semibold text-blue-900 flex items-center gap-2">
+                <h3 className="font-semibold text-blue-900 dark:text-blue-200 flex items-center gap-2">
                   <Building className="h-5 w-5" />
                   Project Information
                 </h3>
@@ -453,7 +453,7 @@ export function Cart() {
               
               <div className="grid gap-4 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                 <div>
-                  <Label htmlFor="company" className="text-sm font-medium text-blue-800">
+                  <Label htmlFor="company" className="text-sm font-medium text-blue-800 dark:text-blue-300">
                     Company Name
                   </Label>
                   <Input
@@ -470,7 +470,7 @@ export function Cart() {
                 </div>
                 
                 <div>
-                  <Label htmlFor="location" className="text-sm font-medium text-blue-800">
+                  <Label htmlFor="location" className="text-sm font-medium text-blue-800 dark:text-blue-300">
                     Project Location
                   </Label>
                   <Input
@@ -487,7 +487,7 @@ export function Cart() {
                 </div>
                 
                 <div>
-                  <Label htmlFor="project" className="text-sm font-medium text-blue-800">
+                  <Label htmlFor="project" className="text-sm font-medium text-blue-800 dark:text-blue-300">
                     Project Description
                   </Label>
                   <Input
@@ -559,7 +559,7 @@ export function Cart() {
                   <Button
                     asChild
                     variant="outline"
-                    className="flex items-center justify-center gap-2 border-2 border-blue-500 bg-blue-50 hover:bg-blue-100 text-blue-600 hover:text-blue-700 w-full sm:w-auto"
+                    className="flex items-center justify-center gap-2 border-2 border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 w-full sm:w-auto"
                     data-testid="button-use-calculator"
                   >
                     <Link href="/calculator">
@@ -574,7 +574,7 @@ export function Cart() {
               <Separator />
 
               {/* Reciprocal Value Discounts */}
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 sm:p-4">
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3 sm:p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-0 mb-4">
                   <h3 className="font-semibold text-gray-800 flex items-center gap-2">
                     <Gift className="h-5 w-5 text-yellow-600" />
@@ -584,7 +584,7 @@ export function Cart() {
                     variant="outline"
                     size="sm"
                     onClick={() => setDiscountModalOpen(true)}
-                    className="text-yellow-600 border-yellow-600 hover:bg-yellow-50"
+                    className="text-yellow-600 dark:text-yellow-400 border-yellow-600 dark:border-yellow-500 hover:bg-yellow-50 dark:hover:bg-yellow-900/20"
                     data-testid="button-manage-discounts"
                   >
                     <Settings className="h-4 w-4 mr-1" />

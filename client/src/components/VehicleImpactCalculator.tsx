@@ -424,7 +424,7 @@ export function VehicleImpactCalculator() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Calculator Input */}
-        <Card className="bg-gray-50">
+        <Card className="bg-gray-50 dark:bg-gray-800">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Calculator className="h-5 w-5" />
@@ -433,7 +433,7 @@ export function VehicleImpactCalculator() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <Label htmlFor="applicationArea" className="text-gray-700 font-semibold">
+              <Label htmlFor="applicationArea" className="text-gray-700 dark:text-gray-300 font-semibold">
                 Application Area *
               </Label>
               <Select
@@ -459,12 +459,12 @@ export function VehicleImpactCalculator() {
                   <SelectItem value="Other">Other</SelectItem>
                 </SelectContent>
               </Select>
-              <p className="text-sm text-gray-500 mt-1">Select the type of area requiring protection</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Select the type of area requiring protection</p>
             </div>
 
             {inputs.applicationArea === "Other" && (
               <div>
-                <Label htmlFor="customApplicationArea" className="text-gray-700 font-semibold">
+                <Label htmlFor="customApplicationArea" className="text-gray-700 dark:text-gray-300 font-semibold">
                   Custom Application Area *
                 </Label>
                 <Input
@@ -477,7 +477,7 @@ export function VehicleImpactCalculator() {
                   placeholder="Describe your specific application area..."
                   required
                 />
-                <p className="text-sm text-gray-500 mt-1">Please describe the specific area requiring protection</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Please describe the specific area requiring protection</p>
               </div>
             )}
 
@@ -507,7 +507,7 @@ export function VehicleImpactCalculator() {
 
             {/* Application Area Photo Upload */}
             <div>
-              <Label className="text-gray-700 font-semibold">
+              <Label className="text-gray-700 dark:text-gray-300 font-semibold">
                 Application Area Photos (Optional)
               </Label>
               <div className="mt-2">
@@ -519,7 +519,7 @@ export function VehicleImpactCalculator() {
                           <AuthenticatedImage 
                             src={imageUrl} 
                             alt={`Application Area ${index + 1}`} 
-                            className="w-full h-20 object-contain rounded-lg border border-gray-300 shadow-sm hover:shadow-md transition-shadow bg-gray-50"
+                            className="w-full h-20 object-contain rounded-lg border border-gray-300 shadow-sm hover:shadow-md transition-shadow bg-gray-50 dark:bg-gray-800"
                           />
                           <Button
                             type="button"
@@ -553,9 +553,9 @@ export function VehicleImpactCalculator() {
                     maxFileSize={10485760}
                     onGetUploadParameters={handleGetUploadParameters}
                     onComplete={handlePhotoUploadComplete}
-                    buttonClassName="w-full border-dashed border-2 border-gray-300 hover:border-yellow-400 bg-gray-50 hover:bg-yellow-50"
+                    buttonClassName="w-full border-dashed border-2 border-gray-300 hover:border-yellow-400 bg-gray-50 dark:bg-gray-800 hover:bg-yellow-50"
                   >
-                    <div className="flex items-center gap-2 text-gray-600">
+                    <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
                       <Camera className="h-4 w-4" />
                       <span>
                         {operationalZoneImageUrls.length > 0 
@@ -566,12 +566,12 @@ export function VehicleImpactCalculator() {
                     </div>
                   </ObjectUploader>
                 </div>
-                <p className="text-sm text-gray-500 mt-1">Upload photos to document the operational zone for this calculation (up to 5 photos)</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Upload photos to document the operational zone for this calculation (up to 5 photos)</p>
               </div>
             </div>
 
             <div>
-              <Label htmlFor="vehicleMass" className="text-gray-700 font-semibold">
+              <Label htmlFor="vehicleMass" className="text-gray-700 dark:text-gray-300 font-semibold">
                 Vehicle Mass (kg)
               </Label>
               <Input
@@ -583,11 +583,11 @@ export function VehicleImpactCalculator() {
                 data-testid="input-vehicle-mass"
                 placeholder="2000"
               />
-              <p className="text-sm text-gray-500 mt-1">Base vehicle weight</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Base vehicle weight</p>
             </div>
 
             <div>
-              <Label htmlFor="loadMass" className="text-gray-700 font-semibold">
+              <Label htmlFor="loadMass" className="text-gray-700 dark:text-gray-300 font-semibold">
                 Load Mass (kg)
               </Label>
               <Input
@@ -599,11 +599,11 @@ export function VehicleImpactCalculator() {
                 data-testid="input-load-mass"
                 placeholder="500"
               />
-              <p className="text-sm text-gray-500 mt-1">Maximum load capacity</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Maximum load capacity</p>
             </div>
 
             <div>
-              <Label className="text-gray-700 font-semibold">Vehicle Speed</Label>
+              <Label className="text-gray-700 dark:text-gray-300 font-semibold">Vehicle Speed</Label>
               <div className="flex space-x-2">
                 <Input
                   type="number"
@@ -630,7 +630,7 @@ export function VehicleImpactCalculator() {
             </div>
 
             <div>
-              <Label className="text-gray-700 font-semibold">Impact Angle</Label>
+              <Label className="text-gray-700 dark:text-gray-300 font-semibold">Impact Angle</Label>
               <Select
                 value={inputs.impactAngle.toString()}
                 onValueChange={(value) => handleInputChange("impactAngle", Number(value))}
@@ -670,7 +670,7 @@ export function VehicleImpactCalculator() {
                   <div className="text-4xl font-bold text-yellow-500 mb-2" data-testid="result-kinetic-energy">
                     {Math.round(result.kineticEnergy).toLocaleString()} J
                   </div>
-                  <p className="text-gray-600">Kinetic Energy Required</p>
+                  <p className="text-gray-600 dark:text-gray-400">Kinetic Energy Required</p>
                 </div>
 
                 <div className="mb-4">
@@ -705,7 +705,7 @@ export function VehicleImpactCalculator() {
                   </div>
                 </div>
 
-                <div className="bg-gray-50 p-4 rounded-lg">
+                <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
                   <div className="flex items-center gap-2 mb-2">
                     <AlertTriangle className="h-4 w-4 text-yellow-500" />
                     <p className="font-semibold text-sm">Risk Assessment:</p>
@@ -720,11 +720,11 @@ export function VehicleImpactCalculator() {
                       {result.riskLevel}
                     </span>
                   </div>
-                  <p className="text-sm text-gray-600">{result.riskDescription}</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">{result.riskDescription}</p>
                 </div>
               </div>
             ) : (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-gray-500 dark:text-gray-400">
                 <Calculator className="h-12 w-12 mx-auto mb-4 text-gray-300" />
                 <p>Enter parameters and click calculate to see results</p>
               </div>
@@ -743,11 +743,11 @@ export function VehicleImpactCalculator() {
             {loadingRecommendations ? (
               <div className="text-center py-4">
                 <div className="animate-spin h-6 w-6 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto"></div>
-                <p className="text-sm text-gray-500 mt-2">Loading recommendations...</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">Loading recommendations...</p>
               </div>
             ) : recommendations && recommendations.length > 0 ? (
               <div className="space-y-4">
-                <p className="text-sm text-gray-600 mb-4">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
                   Products suitable for {Math.floor(result.kineticEnergy * 1.2).toLocaleString()}J+ impact rating (with 20% safety margin):
                 </p>
                 <div className="grid grid-cols-1 gap-4">
@@ -768,7 +768,7 @@ export function VehicleImpactCalculator() {
                               </span>
                             )}
                           </div>
-                          <p className="text-sm text-gray-600 mt-1 mb-3">{product.description}</p>
+                          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 mb-3">{product.description}</p>
                           <div className="flex flex-wrap gap-2">
                             <span className="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded">
                               {product.category.replace('-', ' ').toUpperCase()}
@@ -834,7 +834,7 @@ export function VehicleImpactCalculator() {
                 </div>
               </div>
             ) : (
-              <p className="text-center text-gray-500 py-4">
+              <p className="text-center text-gray-500 dark:text-gray-400 py-4">
                 No specific product recommendations available for this energy level.
               </p>
             )}

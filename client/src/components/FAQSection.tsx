@@ -126,14 +126,14 @@ export function FAQSection({ selectedCategory, onCategoryChange }: FAQSectionPro
                 <CardContent className="p-0">
                   <Button
                     variant="ghost"
-                    className="w-full text-left p-4 hover:bg-gray-50 justify-between h-auto"
+                    className="w-full text-left p-4 hover:bg-gray-50 dark:hover:bg-gray-800 justify-between h-auto"
                     onClick={() => toggleExpanded(faq.id)}
                     data-testid={`faq-toggle-${faq.id}`}
                   >
                     <div className="flex-1 pr-4">
                       <div className="flex items-start gap-3">
                         <div className="flex-1">
-                          <h3 className="font-semibold text-black text-left" data-testid={`faq-question-${faq.id}`}>
+                          <h3 className="font-semibold text-black dark:text-white text-left" data-testid={`faq-question-${faq.id}`}>
                             {faq.question}
                           </h3>
                           {faq.category && (
@@ -152,9 +152,9 @@ export function FAQSection({ selectedCategory, onCategoryChange }: FAQSectionPro
                   </Button>
                   
                   {isExpanded && (
-                    <div className="px-4 pb-4 border-t bg-gray-50" data-testid={`faq-answer-${faq.id}`}>
+                    <div className="px-4 pb-4 border-t bg-gray-50 dark:bg-gray-800" data-testid={`faq-answer-${faq.id}`}>
                       <div className="pt-4">
-                        <p className="text-gray-700 whitespace-pre-wrap">{faq.answer}</p>
+                        <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{faq.answer}</p>
                       </div>
                     </div>
                   )}
@@ -166,14 +166,14 @@ export function FAQSection({ selectedCategory, onCategoryChange }: FAQSectionPro
       </div>
 
       {/* Contact Support */}
-      <Card className="mt-8 bg-yellow-50 border-yellow-200">
+      <Card className="mt-8 bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800">
         <CardContent className="p-6 text-center">
           <div className="flex items-center justify-center gap-2 mb-4">
-            <h3 className="font-bold text-black">Still have questions?</h3>
+            <h3 className="font-bold text-black dark:text-white">Still have questions?</h3>
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger>
-                  <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
+                  <Info className="h-4 w-4 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer" />
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>Our technical support team is here to help with any specific questions about A-SAFE products.</p>

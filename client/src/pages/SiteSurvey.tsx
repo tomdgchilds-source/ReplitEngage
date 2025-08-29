@@ -439,7 +439,7 @@ export default function SiteSurvey() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Site Survey</h1>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Site Survey</h1>
           <p className="text-gray-600 mt-2">
             Conduct facility walkthroughs and identify areas requiring safety protection
           </p>
@@ -603,7 +603,7 @@ export default function SiteSurvey() {
           <Card className="col-span-full">
             <CardContent className="text-center py-8">
               <ClipboardCheck className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No site surveys yet</h3>
+              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No site surveys yet</h3>
               <p className="text-gray-600 mb-4">
                 Create your first site survey to start identifying safety concerns in your facility.
               </p>
@@ -779,7 +779,7 @@ export default function SiteSurvey() {
                         </div>
                       </div>
 
-                      <p className="text-sm text-gray-700 mb-4">
+                      <p className="text-sm text-gray-700 dark:text-gray-300 mb-4">
                         {area.issueDescription}
                       </p>
 
@@ -802,7 +802,7 @@ export default function SiteSurvey() {
                         <div className="mb-4">
                           <div className="flex items-center mb-2">
                             <Camera className="h-4 w-4 text-gray-600 mr-2" />
-                            <span className="font-medium text-gray-900">Reference Images</span>
+                            <span className="font-medium text-gray-900 dark:text-white">Reference Images</span>
                           </div>
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                             {area.photosUrls.slice(0, 4).map((imageUrl: string, idx: number) => {
@@ -1096,7 +1096,7 @@ export default function SiteSurvey() {
                 <div className="flex items-start space-x-2">
                   <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-sm text-gray-900">Risk Assessment</p>
+                    <p className="font-medium text-sm text-gray-900 dark:text-white">Risk Assessment</p>
                     <p className="text-sm text-gray-600 mt-1">
                       {applicationAreaData[newArea.areaType as keyof typeof applicationAreaData].risk}
                     </p>
@@ -1105,7 +1105,7 @@ export default function SiteSurvey() {
                 <div className="flex items-start space-x-2">
                   <Shield className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
                   <div>
-                    <p className="font-medium text-sm text-gray-900">Safety Benefits</p>
+                    <p className="font-medium text-sm text-gray-900 dark:text-white">Safety Benefits</p>
                     <p className="text-sm text-gray-600 mt-1">
                       {applicationAreaData[newArea.areaType as keyof typeof applicationAreaData].benefit}
                     </p>
@@ -1213,9 +1213,9 @@ export default function SiteSurvey() {
             <div className="bg-gray-50 p-4 rounded-lg space-y-4">
               <div className="flex items-center">
                 <Camera className="h-5 w-5 text-gray-600 mr-2" />
-                <Label className="font-medium text-gray-900">Reference Images</Label>
+                <Label className="font-medium text-gray-900 dark:text-white">Reference Images</Label>
               </div>
-              <p className="text-sm text-gray-700">
+              <p className="text-sm text-gray-700 dark:text-gray-300">
                 Upload photos of the area to provide visual context for assessment
               </p>
               

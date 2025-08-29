@@ -312,7 +312,7 @@ export function OrderForm() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 p-4">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-4">
         <div className="max-w-4xl mx-auto space-y-4">
           <div className="h-8 bg-gray-200 rounded animate-pulse" />
           <div className="h-64 bg-gray-200 rounded animate-pulse" />
@@ -324,12 +324,12 @@ export function OrderForm() {
 
   if (!orderData) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <Card className="max-w-md">
           <CardContent className="p-8 text-center">
             <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
             <h2 className="text-xl font-semibold mb-2">Order Form Not Found</h2>
-            <p className="text-gray-600">The requested order form could not be found.</p>
+            <p className="text-gray-600 dark:text-gray-400">The requested order form could not be found.</p>
           </CardContent>
         </Card>
       </div>
@@ -433,7 +433,7 @@ export function OrderForm() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="max-w-4xl mx-auto p-4 space-y-6">
         {/* Header with Shareable Link */}
         <Card>
@@ -441,26 +441,26 @@ export function OrderForm() {
             <div className="flex items-center justify-center gap-2 mb-4">
               <img src="/asafe-logo.jpeg" alt="A-SAFE Logo" className="h-10" />
             </div>
-            <CardTitle className="text-2xl font-bold text-gray-900">
+            <CardTitle className="text-2xl font-bold text-gray-900 dark:text-white">
               {customer.company && (
-                <div className="text-xl text-gray-800 mb-1">
+                <div className="text-xl text-gray-800 dark:text-gray-200 mb-1">
                   <Building className="h-5 w-5 inline mr-2" />
                   {customer.company}
                 </div>
               )}
               {orderData.impactCalculation?.operatingZone && (
-                <div className="text-lg text-gray-700 mb-1">
+                <div className="text-lg text-gray-700 dark:text-gray-300 mb-1">
                   <MapPin className="h-4 w-4 inline mr-2" />
                   {orderData.impactCalculation.operatingZone}
                 </div>
               )}
               {orderData.notes && (
-                <div className="text-base text-gray-600 mb-2 font-normal">
+                <div className="text-base text-gray-600 dark:text-gray-400 mb-2 font-normal">
                   <FileText className="h-4 w-4 inline mr-2" />
                   {orderData.notes}
                 </div>
               )}
-              <div className="text-lg text-yellow-600 border-t border-gray-200 pt-2 mt-2">
+              <div className="text-lg text-yellow-600 dark:text-yellow-400 border-t border-gray-200 pt-2 mt-2">
                 ORDER FORM
               </div>
             </CardTitle>
@@ -468,8 +468,8 @@ export function OrderForm() {
             {/* Progress Bar */}
             <div className="mt-6 mb-4">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm font-medium text-gray-700">Order Progress</span>
-                <span className="text-sm text-gray-500">Step {currentStep} of 5</span>
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Order Progress</span>
+                <span className="text-sm text-gray-500 dark:text-gray-400">Step {currentStep} of 5</span>
               </div>
               
               {/* Progress Steps */}
@@ -495,9 +495,9 @@ export function OrderForm() {
                           className={`
                             flex items-center justify-center w-12 h-12 rounded-full border-2 transition-all duration-300
                             ${isCompleted 
-                              ? 'bg-green-100 border-green-500 text-green-600' 
+                              ? 'bg-green-100 border-green-500 text-green-600 dark:text-green-400' 
                               : isCurrent 
-                                ? 'bg-yellow-100 border-yellow-400 text-yellow-600'
+                                ? 'bg-yellow-100 border-yellow-400 text-yellow-600 dark:text-yellow-400'
                                 : 'bg-gray-100 border-gray-300 text-gray-400'
                             }
                           `}
@@ -512,13 +512,13 @@ export function OrderForm() {
                           <div 
                             className={`
                               text-xs font-medium leading-tight
-                              ${isCompleted || isCurrent ? 'text-gray-900' : 'text-gray-500'}
+                              ${isCompleted || isCurrent ? 'text-gray-900 dark:text-white' : 'text-gray-500 dark:text-gray-400'}
                             `}
                           >
                             {progressStep.label}
                           </div>
                           {isCurrent && (
-                            <div className="text-xs text-gray-600 mt-1 leading-tight">
+                            <div className="text-xs text-gray-600 dark:text-gray-400 mt-1 leading-tight">
                               {progressStep.description}
                             </div>
                           )}
@@ -535,7 +535,7 @@ export function OrderForm() {
                 <Badge variant="outline" className="text-lg px-4 py-2">
                   Order #{orderData.orderNumber}
                 </Badge>
-                <div className="text-sm text-gray-600 text-center sm:text-left">
+                <div className="text-sm text-gray-600 dark:text-gray-400 text-center sm:text-left">
                   Created: {new Date(orderData.createdAt).toLocaleDateString()}
                 </div>
               </div>
@@ -550,13 +550,13 @@ export function OrderForm() {
                 </Button>
               </div>
             </div>
-            <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-              <Label className="text-sm font-medium text-blue-800">Shareable Order Form URL:</Label>
+            <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+              <Label className="text-sm font-medium text-blue-800 dark:text-blue-300">Shareable Order Form URL:</Label>
               <div className="flex items-center gap-2 mt-1">
                 <Input 
                   value={shareableUrl} 
                   readOnly 
-                  className="text-sm bg-white border-blue-200"
+                  className="text-sm bg-white border-blue-200 dark:border-blue-800"
                 />
                 <Button onClick={copyShareableUrl} size="sm" variant="outline">
                   <Copy className="h-4 w-4" />
@@ -576,20 +576,20 @@ export function OrderForm() {
           </CardHeader>
           <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label className="text-sm font-medium text-gray-500">Customer Name</Label>
+              <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Customer Name</Label>
               <p className="text-lg font-medium">
                 {customer.firstName} {customer.lastName}
               </p>
             </div>
             {customer.jobTitle && (
               <div>
-                <Label className="text-sm font-medium text-gray-500">Job Title</Label>
+                <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Job Title</Label>
                 <p className="text-lg">{customer.jobTitle}</p>
               </div>
             )}
             {customer.company && (
               <div>
-                <Label className="text-sm font-medium text-gray-500">Company</Label>
+                <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Company</Label>
                 <p className="text-lg flex items-center gap-2">
                   <Building className="h-4 w-4" />
                   {customer.company}
@@ -597,7 +597,7 @@ export function OrderForm() {
               </div>
             )}
             <div>
-              <Label className="text-sm font-medium text-gray-500">Email</Label>
+              <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Email</Label>
               <p className="text-lg flex items-center gap-2">
                 <Mail className="h-4 w-4" />
                 {customer.email}
@@ -605,7 +605,7 @@ export function OrderForm() {
             </div>
             {customer.phone && (
               <div>
-                <Label className="text-sm font-medium text-gray-500">Mobile</Label>
+                <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Mobile</Label>
                 <p className="text-lg flex items-center gap-2">
                   <Phone className="h-4 w-4" />
                   {customer.phone}
@@ -613,7 +613,7 @@ export function OrderForm() {
               </div>
             )}
             <div>
-              <Label className="text-sm font-medium text-gray-500">Order Date</Label>
+              <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Order Date</Label>
               <p className="text-lg">
                 {new Date(orderData.createdAt).toLocaleDateString()}
               </p>
@@ -633,21 +633,21 @@ export function OrderForm() {
             <CardContent className="space-y-3">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <Label className="text-sm font-medium text-gray-500">Operating Zone</Label>
+                  <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Operating Zone</Label>
                   <p className="text-lg font-medium">{orderData.impactCalculation.operatingZone}</p>
                 </div>
                 <div>
-                  <Label className="text-sm font-medium text-gray-500">Impact Rating</Label>
+                  <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Impact Rating</Label>
                   <p className="text-lg font-medium">{orderData.impactCalculation.impactRating}J</p>
                 </div>
                 <div>
-                  <Label className="text-sm font-medium text-gray-500">Speed</Label>
+                  <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Speed</Label>
                   <p className="text-lg">{orderData.impactCalculation.speed} km/h</p>
                 </div>
               </div>
               {orderData.impactCalculation.vehicleType && (
                 <div>
-                  <Label className="text-sm font-medium text-gray-500">Vehicle Type</Label>
+                  <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Vehicle Type</Label>
                   <p className="text-lg">{orderData.impactCalculation.vehicleType}</p>
                 </div>
               )}
@@ -686,7 +686,7 @@ export function OrderForm() {
                         <div className={`w-full h-full flex items-center justify-center text-gray-400 ${item.imageUrl ? 'hidden' : ''}`}>
                           <div className="text-center">
                             <Package className="h-8 w-8 mx-auto mb-2 text-gray-300" />
-                            <p className="text-xs text-gray-500">A-SAFE Product</p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400">A-SAFE Product</p>
                           </div>
                         </div>
                       </div>
@@ -695,82 +695,82 @@ export function OrderForm() {
                     {/* Product Details */}
                     <div className="flex-1 space-y-4">
                       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
-                        <h3 className="font-semibold text-xl text-gray-900">{item.productName}</h3>
+                        <h3 className="font-semibold text-xl text-gray-900 dark:text-white">{item.productName}</h3>
                         <Badge variant="outline" className="w-fit">{item.category}</Badge>
                       </div>
                       
                       {/* Product Specifications & Impact Test Results */}
                       <div className="space-y-3">
-                        <div className="p-3 bg-gray-50 rounded-lg">
-                          <Label className="text-gray-700 text-sm font-medium mb-2 block">Product Specifications:</Label>
+                        <div className="p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                          <Label className="text-gray-700 dark:text-gray-300 text-sm font-medium mb-2 block">Product Specifications:</Label>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                             <div className="flex justify-between">
-                              <span className="text-gray-600">Impact Rating:</span>
-                              <span className="font-medium text-yellow-600 bg-yellow-100 px-2 py-1 rounded font-bold">
+                              <span className="text-gray-600 dark:text-gray-400">Impact Rating:</span>
+                              <span className="font-medium text-yellow-600 dark:text-yellow-400 bg-yellow-100 px-2 py-1 rounded font-bold">
                                 {item.impactRating ? `${item.impactRating.toLocaleString()}J` : 'N/A'}
                               </span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-gray-600">Material:</span>
-                              <span className="font-medium text-gray-900">Memaplex™</span>
+                              <span className="text-gray-600 dark:text-gray-400">Material:</span>
+                              <span className="font-medium text-gray-900 dark:text-white">Memaplex™</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-gray-600">Category:</span>
-                              <span className="font-medium text-gray-900">{item.category?.replace('-', ' ').toUpperCase()}</span>
+                              <span className="text-gray-600 dark:text-gray-400">Category:</span>
+                              <span className="font-medium text-gray-900 dark:text-white">{item.category?.replace('-', ' ').toUpperCase()}</span>
                             </div>
                             <div className="flex justify-between">
-                              <span className="text-gray-600">Pricing Tier:</span>
-                              <span className="font-medium text-gray-900">{item.pricingTier}</span>
+                              <span className="text-gray-600 dark:text-gray-400">Pricing Tier:</span>
+                              <span className="font-medium text-gray-900 dark:text-white">{item.pricingTier}</span>
                             </div>
                           </div>
                         </div>
                         
                         {/* Impact Test Results */}
                         {item.calculationContext && (
-                          <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                            <Label className="text-blue-800 text-sm font-medium mb-3 flex items-center gap-2 block">
+                          <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                            <Label className="text-blue-800 dark:text-blue-300 text-sm font-medium mb-3 flex items-center gap-2 block">
                               <Zap className="h-4 w-4" />
                               Impact Test Results:
                             </Label>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                               <div className="flex justify-between">
-                                <span className="text-blue-600">Test Speed:</span>
-                                <span className="font-medium text-blue-900">
+                                <span className="text-blue-600 dark:text-blue-400">Test Speed:</span>
+                                <span className="font-medium text-blue-900 dark:text-blue-200">
                                   {item.calculationContext.speed} {item.calculationContext.speedUnit}
                                 </span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-blue-600">Vehicle Mass:</span>
-                                <span className="font-medium text-blue-900">
+                                <span className="text-blue-600 dark:text-blue-400">Vehicle Mass:</span>
+                                <span className="font-medium text-blue-900 dark:text-blue-200">
                                   {typeof item.calculationContext.vehicleMass === 'string' 
                                     ? parseFloat(item.calculationContext.vehicleMass).toLocaleString() 
                                     : item.calculationContext.vehicleMass?.toLocaleString() || 'N/A'} kg
                                 </span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-blue-600">Load Mass:</span>
-                                <span className="font-medium text-blue-900">
+                                <span className="text-blue-600 dark:text-blue-400">Load Mass:</span>
+                                <span className="font-medium text-blue-900 dark:text-blue-200">
                                   {typeof item.calculationContext.loadMass === 'string' 
                                     ? parseFloat(item.calculationContext.loadMass).toLocaleString() 
                                     : item.calculationContext.loadMass?.toLocaleString() || 'N/A'} kg
                                 </span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-blue-600">Total Mass:</span>
-                                <span className="font-medium text-blue-900">
+                                <span className="text-blue-600 dark:text-blue-400">Total Mass:</span>
+                                <span className="font-medium text-blue-900 dark:text-blue-200">
                                   {item.calculationContext.totalMass?.toLocaleString() || 'N/A'} kg
                                 </span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-blue-600">Kinetic Energy:</span>
-                                <span className="font-medium text-blue-900">
+                                <span className="text-blue-600 dark:text-blue-400">Kinetic Energy:</span>
+                                <span className="font-medium text-blue-900 dark:text-blue-200">
                                   {item.calculationContext.kineticEnergy 
                                     ? Math.round(item.calculationContext.kineticEnergy).toLocaleString() 
                                     : 'N/A'} J
                                 </span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-blue-600">Risk Level:</span>
+                                <span className="text-blue-600 dark:text-blue-400">Risk Level:</span>
                                 <span className={`font-medium px-2 py-1 rounded text-xs ${
                                   item.calculationContext.riskLevel === 'High Risk' 
                                     ? 'bg-red-100 text-red-800' 
@@ -785,11 +785,11 @@ export function OrderForm() {
                             
                             {/* Application Zone */}
                             {item.calculationContext.operatingZone && (
-                              <div className="mt-3 pt-3 border-t border-blue-200">
+                              <div className="mt-3 pt-3 border-t border-blue-200 dark:border-blue-800">
                                 <div className="flex items-start gap-2">
-                                  <MapPin className="h-4 w-4 text-blue-600 mt-0.5" />
+                                  <MapPin className="h-4 w-4 text-blue-600 dark:text-blue-400 mt-0.5" />
                                   <div>
-                                    <Label className="text-blue-800 text-xs font-medium">Application Zone:</Label>
+                                    <Label className="text-blue-800 dark:text-blue-300 text-xs font-medium">Application Zone:</Label>
                                     <p className="text-blue-700 text-sm mt-1">{item.calculationContext.operatingZone}</p>
                                   </div>
                                 </div>
@@ -797,9 +797,9 @@ export function OrderForm() {
                             )}
                             
                             {/* Safety Compliance */}
-                            <div className="mt-3 pt-3 border-t border-blue-200">
+                            <div className="mt-3 pt-3 border-t border-blue-200 dark:border-blue-800">
                               <div className="flex items-center gap-2 text-xs text-blue-700">
-                                <CheckCircle className="h-4 w-4 text-blue-600" />
+                                <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                                 <span className="font-medium">Verified to exceed required impact rating by 20% safety margin</span>
                               </div>
                             </div>
@@ -811,31 +811,31 @@ export function OrderForm() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
                           <div className="flex justify-between">
-                            <Label className="text-gray-600 text-sm">Quantity</Label>
-                            <p className="font-medium text-gray-900">
+                            <Label className="text-gray-600 dark:text-gray-400 text-sm">Quantity</Label>
+                            <p className="font-medium text-gray-900 dark:text-white">
                               {item.quantity} {item.pricingType === 'linear_meter' ? 'm' : 'units'}
                             </p>
                           </div>
                           <div className="flex justify-between">
-                            <Label className="text-gray-600 text-sm">Unit Price</Label>
-                            <p className="font-medium text-gray-900">{formatPrice(item.unitPrice)}</p>
+                            <Label className="text-gray-600 dark:text-gray-400 text-sm">Unit Price</Label>
+                            <p className="font-medium text-gray-900 dark:text-white">{formatPrice(item.unitPrice)}</p>
                           </div>
                         </div>
                         <div className="space-y-2">
                           <div className="flex justify-between items-center">
-                            <Label className="text-gray-600 text-sm">Delivery</Label>
+                            <Label className="text-gray-600 dark:text-gray-400 text-sm">Delivery</Label>
                             <div className="flex items-center gap-1">
-                              {item.requiresDelivery && <Truck className="h-3 w-3 text-green-600" />}
-                              <p className="text-sm font-medium text-gray-900">
+                              {item.requiresDelivery && <Truck className="h-3 w-3 text-green-600 dark:text-green-400" />}
+                              <p className="text-sm font-medium text-gray-900 dark:text-white">
                                 {item.requiresDelivery ? 'Included' : 'Not required'}
                               </p>
                             </div>
                           </div>
                           <div className="flex justify-between items-center">
-                            <Label className="text-gray-600 text-sm">Installation</Label>
+                            <Label className="text-gray-600 dark:text-gray-400 text-sm">Installation</Label>
                             <div className="flex items-center gap-1">
-                              {item.requiresInstallation && <Wrench className="h-3 w-3 text-blue-600" />}
-                              <p className="text-sm font-medium text-gray-900">
+                              {item.requiresInstallation && <Wrench className="h-3 w-3 text-blue-600 dark:text-blue-400" />}
+                              <p className="text-sm font-medium text-gray-900 dark:text-white">
                                 {item.requiresInstallation ? 'Included' : 'Not required'}
                               </p>
                             </div>
@@ -849,14 +849,14 @@ export function OrderForm() {
                           <div className="flex-1">
                             {item.applicationArea && (
                               <div>
-                                <Label className="text-gray-600 text-sm">Application Area:</Label>
-                                <p className="text-sm font-medium text-gray-900 mt-1">{item.applicationArea}</p>
+                                <Label className="text-gray-600 dark:text-gray-400 text-sm">Application Area:</Label>
+                                <p className="text-sm font-medium text-gray-900 dark:text-white mt-1">{item.applicationArea}</p>
                               </div>
                             )}
                           </div>
                           <div className="text-right">
-                            <Label className="text-gray-600 text-sm block">Item Total</Label>
-                            <p className="text-2xl font-bold text-green-600 mt-1">{formatPrice(item.totalPrice)}</p>
+                            <Label className="text-gray-600 dark:text-gray-400 text-sm block">Item Total</Label>
+                            <p className="text-2xl font-bold text-green-600 dark:text-green-400 mt-1">{formatPrice(item.totalPrice)}</p>
                           </div>
                         </div>
                       </div>
@@ -907,7 +907,7 @@ export function OrderForm() {
                       <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-opacity flex items-center justify-center opacity-0 group-hover:opacity-100">
                         <Button
                           size="sm"
-                          className="bg-white text-black hover:bg-gray-100"
+                          className="bg-white dark:bg-gray-800 text-black dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700"
                           onClick={() => openFullScreen(drawing.fileUrl)}
                         >
                           <Eye className="h-4 w-4 mr-1" />
@@ -918,20 +918,20 @@ export function OrderForm() {
                     <div className="space-y-2">
                       <h4 className="font-medium text-sm truncate">{drawing.fileName}</h4>
                       {drawing.projectName && (
-                        <p className="text-xs text-gray-600">Project: {drawing.projectName}</p>
+                        <p className="text-xs text-gray-600 dark:text-gray-400">Project: {drawing.projectName}</p>
                       )}
                       {drawing.location && (
-                        <p className="text-xs text-gray-600">Location: {drawing.location}</p>
+                        <p className="text-xs text-gray-600 dark:text-gray-400">Location: {drawing.location}</p>
                       )}
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
                         Uploaded: {new Date(drawing.createdAt).toLocaleDateString()}
                       </p>
                     </div>
                   </div>
                 ))}
               </div>
-              <div className="mt-4 p-3 bg-blue-50 rounded-lg">
-                <p className="text-sm text-blue-800">
+              <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                <p className="text-sm text-blue-800 dark:text-blue-300">
                   <Eye className="h-4 w-4 inline mr-1" />
                   Click on any drawing thumbnail to view in full screen with zoom capabilities
                 </p>
@@ -966,37 +966,37 @@ export function OrderForm() {
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
-                          {orderData.servicePackage.serviceOptionId === "SERVICE_ENHANCED" && <CheckCircle className="h-5 w-5 text-blue-600" />}
+                          {orderData.servicePackage.serviceOptionId === "SERVICE_ENHANCED" && <CheckCircle className="h-5 w-5 text-blue-600 dark:text-blue-400" />}
                           {orderData.servicePackage.serviceOptionId === "SERVICE_ELITE" && <Star className="h-5 w-5 text-purple-600" />}
-                          {orderData.servicePackage.serviceOptionId === "SERVICE_ESSENTIAL" && <Shield className="h-5 w-5 text-green-600" />}
+                          {orderData.servicePackage.serviceOptionId === "SERVICE_ESSENTIAL" && <Shield className="h-5 w-5 text-green-600 dark:text-green-400" />}
                           <h3 className="font-medium text-lg">
                             {selectedServiceOption?.title || 'Enhanced Care'}
                           </h3>
                         </div>
-                        <p className="text-gray-600 mb-3">
+                        <p className="text-gray-600 dark:text-gray-400 mb-3">
                           {selectedServiceOption?.description || 'Bi-annual maintenance, staff training, priority repairs, preferential parts pricing. Chargeable service package.'}
                         </p>
                         
                         {/* Service Features */}
-                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                          <Label className="text-blue-800 font-semibold mb-3 block">Included Features:</Label>
+                        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                          <Label className="text-blue-800 dark:text-blue-300 font-semibold mb-3 block">Included Features:</Label>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                             {orderData.servicePackage.serviceOptionId === "SERVICE_ENHANCED" && (
                               <>
                                 <div className="flex items-center gap-2 text-sm text-blue-700">
-                                  <CheckCircle className="h-4 w-4 text-blue-600" />
+                                  <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                                   <span>Bi-annual maintenance visits</span>
                                 </div>
                                 <div className="flex items-center gap-2 text-sm text-blue-700">
-                                  <CheckCircle className="h-4 w-4 text-blue-600" />
+                                  <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                                   <span>Staff training sessions</span>
                                 </div>
                                 <div className="flex items-center gap-2 text-sm text-blue-700">
-                                  <CheckCircle className="h-4 w-4 text-blue-600" />
+                                  <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                                   <span>Priority repair service</span>
                                 </div>
                                 <div className="flex items-center gap-2 text-sm text-blue-700">
-                                  <CheckCircle className="h-4 w-4 text-blue-600" />
+                                  <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                                   <span>Preferential parts pricing</span>
                                 </div>
                               </>
@@ -1024,11 +1024,11 @@ export function OrderForm() {
                             {orderData.servicePackage.serviceOptionId === "SERVICE_ESSENTIAL" && (
                               <>
                                 <div className="flex items-center gap-2 text-sm text-green-700">
-                                  <CheckCircle className="h-4 w-4 text-green-600" />
+                                  <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
                                   <span>Annual inspection included</span>
                                 </div>
                                 <div className="flex items-center gap-2 text-sm text-green-700">
-                                  <CheckCircle className="h-4 w-4 text-green-600" />
+                                  <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
                                   <span>Basic technical support</span>
                                 </div>
                               </>
@@ -1071,11 +1071,11 @@ export function OrderForm() {
                   );
                   
                   return (
-                    <div key={index} className="border rounded-lg p-4 bg-green-50 border-green-200">
+                    <div key={index} className="border rounded-lg p-4 bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-2">
-                            <CheckCircle className="h-5 w-5 text-green-600" />
+                            <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
                             <h4 className="font-medium text-green-900">
                               {discountDetail?.title || 'Discount Applied'}
                             </h4>
@@ -1085,7 +1085,7 @@ export function OrderForm() {
                           </p>
                           
                           {/* Commitment Details */}
-                          <div className="bg-white border border-green-200 rounded p-3">
+                          <div className="bg-white border border-green-200 dark:border-green-800 rounded p-3">
                             <Label className="text-green-800 font-semibold text-xs mb-2 block">Commitment Category:</Label>
                             <Badge variant="outline" className="text-xs bg-white border-green-300 text-green-800">
                               {discountDetail?.category || 'Customer Partnership'}
@@ -1122,8 +1122,8 @@ export function OrderForm() {
                 
                 {/* Total Discount Summary */}
                 <div className="border-t border-gray-200 pt-3">
-                  <div className="flex justify-between items-center bg-gray-50 p-3 rounded">
-                    <span className="font-medium text-gray-900">Total Discount Applied:</span>
+                  <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-900 p-3 rounded">
+                    <span className="font-medium text-gray-900 dark:text-white">Total Discount Applied:</span>
                     <Badge variant="default" className="bg-green-600 text-white text-lg px-3 py-1">
                       {orderData.discountOptions.reduce((total: number, selection: any) => {
                         const discount = discountOptions?.find((opt: any) => opt.id === selection.discountOptionId);
@@ -1144,7 +1144,7 @@ export function OrderForm() {
           </CardHeader>
           <CardContent>
             <div className="text-right">
-              <p className="text-2xl font-bold text-green-600">
+              <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                 Total: {formatPrice(orderData.totalAmount)}
               </p>
             </div>
@@ -1168,20 +1168,20 @@ export function OrderForm() {
                     <PenTool className="h-4 w-4" />
                     Technical Approval
                   </h3>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
                     I confirm the technical specifications meet our requirements
                   </p>
                 </div>
                 {orderData.technicalSignature?.signed && (
-                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
                 )}
               </div>
               
               {orderData.technicalSignature?.signed ? (
-                <div className="bg-green-50 border border-green-200 rounded p-4">
+                <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded p-4">
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
-                      <CheckCircle className="h-4 w-4 text-green-600" />
+                      <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
                       <span className="text-green-800 font-medium">Technical Approval Completed</span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
@@ -1261,20 +1261,20 @@ export function OrderForm() {
                     <Crown className="h-4 w-4" />
                     Commercial Approval
                   </h3>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
                     I approve the commercial terms and pricing
                   </p>
                 </div>
                 {orderData.commercialSignature?.signed && (
-                  <CheckCircle className="h-5 w-5 text-green-600" />
+                  <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
                 )}
               </div>
               
               {orderData.commercialSignature?.signed ? (
-                <div className="bg-green-50 border border-green-200 rounded p-4">
+                <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded p-4">
                   <div className="space-y-2">
                     <div className="flex items-center gap-2">
-                      <CheckCircle className="h-4 w-4 text-green-600" />
+                      <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
                       <span className="text-green-800 font-medium">Commercial Approval Completed</span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
@@ -1359,21 +1359,21 @@ export function OrderForm() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
               <div className="flex items-center gap-2">
-                <MapPin className="h-4 w-4 text-yellow-600" />
+                <MapPin className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
                 <div>
                   <p className="font-medium">Dubai Office</p>
                   <p>Office 220, Dubai South Business Park, Dubai, UAE</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Phone className="h-4 w-4 text-yellow-600" />
+                <Phone className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
                 <div>
                   <p className="font-medium">Phone</p>
                   <p>+971 4884 2422</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-yellow-600" />
+                <Mail className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
                 <div>
                   <p className="font-medium">Email</p>
                   <p>support@asafe.ae</p>
@@ -1387,7 +1387,7 @@ export function OrderForm() {
                     href="https://maps.app.goo.gl/55wf4FPkAe2NfKDHA?g_st=ipc" 
                     target="_blank" 
                     rel="noopener noreferrer"
-                    className="text-blue-600 hover:underline"
+                    className="text-blue-600 dark:text-blue-400 hover:underline"
                   >
                     View on Google Maps
                   </a>
@@ -1399,7 +1399,7 @@ export function OrderForm() {
 
         {/* Footer */}
         <Card>
-          <CardContent className="text-center py-6 text-gray-500">
+          <CardContent className="text-center py-6 text-gray-500 dark:text-gray-400">
             <div className="flex items-center justify-center gap-2 mb-2">
               <img src="/asafe-logo.jpeg" alt="A-SAFE Logo" className="h-6" />
               <p className="font-medium">A-SAFE ENGAGE Portal</p>
@@ -1455,7 +1455,7 @@ export function OrderForm() {
                 {fullScreenImage.includes('.pdf') ? (
                   <div className="text-center">
                     <FileText className="h-20 w-20 mx-auto mb-4 text-gray-400" />
-                    <p className="text-lg font-medium text-gray-700 mb-2">PDF Document</p>
+                    <p className="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">PDF Document</p>
                     <Button 
                       onClick={() => window.open(fullScreenImage, '_blank')}
                       className="flex items-center gap-2"
@@ -1480,7 +1480,7 @@ export function OrderForm() {
               </div>
             )}
           </div>
-          <div className="pt-2 text-center text-sm text-gray-600">
+          <div className="pt-2 text-center text-sm text-gray-600 dark:text-gray-400">
             <p className="flex items-center justify-center gap-2">
               <ZoomIn className="h-4 w-4" />
               Use zoom controls above to get a closer look at marking details

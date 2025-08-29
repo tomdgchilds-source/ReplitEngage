@@ -1640,7 +1640,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 <div className="absolute inset-0 flex items-center justify-center bg-gray-100" style={{ zIndex: 15000 }}>
                   <div className="text-center">
                     <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-                    <p className="text-sm text-gray-600">Loading...</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Loading...</p>
                   </div>
                 </div>
               )}
@@ -1663,7 +1663,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   }
                 }}
                 className={`h-12 w-12 rounded-full shadow-lg ${
-                  isInDrawMode ? 'bg-red-600 hover:bg-red-700' : 'bg-white hover:bg-gray-100 text-gray-700'
+                  isInDrawMode ? 'bg-red-600 hover:bg-red-700' : 'bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300'
                 }`}
                 data-testid="toggle-draw-mode"
               >
@@ -1684,7 +1684,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
             {/* PDF Controls - Must be above drawing layer */}
             {!isImageFile && (
-              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex items-center gap-2 bg-white rounded-full shadow-lg px-3 py-2" style={{ zIndex: 10000 }}>
+              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex items-center gap-2 bg-white dark:bg-gray-800 rounded-full shadow-lg px-3 py-2" style={{ zIndex: 10000 }}>
                 <Button
                   variant="outline"
                   size="sm"
@@ -1717,8 +1717,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             <div className="absolute bottom-2 right-2 sm:bottom-6 sm:right-4" style={{ zIndex: 10000 }}>
               {isMarkupsExpanded ? (
                 // Expanded View - Mobile Responsive
-                <div className="bg-white rounded-lg shadow-lg border max-w-[85vw] sm:max-w-[90vw] w-max max-h-36 sm:max-h-48 overflow-y-auto">
-                  <div className="flex items-center justify-between p-2 sm:p-3 border-b bg-gray-50 rounded-t-lg">
+                <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg border dark:border-gray-700 max-w-[85vw] sm:max-w-[90vw] w-max max-h-36 sm:max-h-48 overflow-y-auto">
+                  <div className="flex items-center justify-between p-2 sm:p-3 border-b dark:border-gray-700 bg-gray-50 dark:bg-gray-900 rounded-t-lg">
                     <h3 className="text-xs sm:text-sm font-medium">Markings ({markups.length})</h3>
                     <Button 
                       variant="ghost" 
@@ -1768,7 +1768,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDeleteClick(markup.id)}
-                            className="h-6 w-6 p-0 text-red-500 hover:bg-red-50"
+                            className="h-6 w-6 p-0 text-red-500 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
                           >
                             <Trash2 className="h-3 w-3" />
                           </Button>
@@ -1812,7 +1812,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             
             <div className="space-y-4">
               {/* Instructions */}
-              <div className="bg-blue-50 border-blue-200 border rounded-lg p-3">
+              <div className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 border rounded-lg p-3">
                 <p className="text-sm text-blue-800">
                   <strong>Step 1:</strong> Choose a product from your cart<br/>
                   <strong>Step 2:</strong> Draw barrier placement on the layout<br/>
@@ -2054,7 +2054,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           <div className="pt-4 border-t border-gray-700 flex gap-3">
             <Button 
               onClick={() => setShowHelpGuide(false)} 
-              className="flex-1 bg-yellow-600 hover:bg-yellow-700 text-black font-medium"
+              className="flex-1 bg-yellow-600 hover:bg-yellow-700 text-black dark:text-black font-medium"
             >
               ✏️ Start Drawing
             </Button>
@@ -2081,7 +2081,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         </DialogHeader>
         
         <div className="space-y-4">
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+          <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
             <p className="text-sm text-blue-900">
               To enable accurate barrier length calculations, please calibrate your drawing scale by marking a known dimension.
             </p>
@@ -2099,7 +2099,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     description: "Click on the start point of a known dimension"
                   });
                 }}
-                className="bg-yellow-500 hover:bg-yellow-600 text-black"
+                className="bg-yellow-500 hover:bg-yellow-600 text-black dark:text-black"
               >
                 <Wand2 className="h-4 w-4 mr-2" />
                 Start Calibration
@@ -2150,7 +2150,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
           {!isSettingScale && isScaleSet && (
             <div className="space-y-3">
-              <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+              <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-3">
                 <p className="text-sm text-green-900">
                   ✓ Scale is set. Barrier lengths will be calculated automatically.
                 </p>

@@ -132,7 +132,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
           {product.price && Number(product.price) > 0 ? (
             <div className="text-center">
               <div className="text-sm font-medium text-gray-600 mb-1">Price:</div>
-              <div className="text-lg font-bold text-green-600" data-testid={`product-price-${product.id}`}>
+              <div className="text-lg font-bold text-green-600 dark:text-green-400" data-testid={`product-price-${product.id}`}>
                 {(product as any).hasVariants ? (
                   `${formatPrice((product as any).minPrice)} - ${formatPrice((product as any).maxPrice)}`
                 ) : (
@@ -151,7 +151,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
               )}
             </div>
           ) : (
-            <div className="text-sm text-gray-500 text-center">Contact for pricing</div>
+            <div className="text-sm text-gray-500 dark:text-gray-400 text-center">Contact for pricing</div>
           )}
           
           <Button
@@ -180,7 +180,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
               variant="outline"
               size="sm"
               onClick={handleDownloadSpec}
-              className="w-full hover:bg-yellow-50 text-xs sm:text-sm"
+              className="w-full hover:bg-yellow-50 dark:hover:bg-yellow-900/20 text-xs sm:text-sm"
               data-testid={`button-download-spec-${product.id}`}
             >
               <Download className="h-3 w-3 mr-1" />

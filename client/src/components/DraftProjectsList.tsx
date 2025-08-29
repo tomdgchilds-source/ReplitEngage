@@ -99,8 +99,8 @@ export function DraftProjectsList() {
     return (
       <div className="text-center py-12">
         <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <h3 className="text-lg font-medium text-gray-900 mb-2">No Draft Projects</h3>
-        <p className="text-gray-500 mb-4">
+        <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">No Draft Projects</h3>
+        <p className="text-gray-500 dark:text-gray-400 mb-4">
           Save your cart as a draft project to continue working on it later.
         </p>
       </div>
@@ -154,7 +154,7 @@ export function DraftProjectsList() {
           </CardHeader>
 
           <CardContent className="pt-0">
-            <div className="flex items-center gap-4 text-sm text-gray-600">
+            <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
               <div className="flex items-center gap-1">
                 <ShoppingCart className="h-4 w-4" />
                 <span>{Array.isArray(draft.cartData) ? draft.cartData.length : 0} items</span>
