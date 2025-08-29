@@ -49,6 +49,7 @@ const solutionRequestSchema = z.object({
   industry: z.string().optional(),
   workplaceType: z.string().optional(),
   vehicleTypes: z.array(z.string()).optional(),
+  otherVehicleType: z.string().optional(),
   vehicleWeight: z.number().min(0).optional(),
   vehicleSpeed: z.number().min(0).optional(),
   urgency: z.enum(["low", "medium", "high"]).optional()
@@ -89,7 +90,8 @@ const vehicleTypes = [
   "car",
   "pedestrian",
   "trolley",
-  "conveyor"
+  "conveyor",
+  "other"
 ];
 
 export function SolutionFinder() {
@@ -97,6 +99,7 @@ export function SolutionFinder() {
   const [recommendations, setRecommendations] = useState<any>(null);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
   const [showRequestHistory, setShowRequestHistory] = useState(false);
+  const [showOtherVehicleInput, setShowOtherVehicleInput] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -108,6 +111,7 @@ export function SolutionFinder() {
       industry: undefined,
       workplaceType: undefined,
       vehicleTypes: [],
+      otherVehicleType: "",
       vehicleWeight: undefined,
       vehicleSpeed: undefined,
       urgency: "medium"
@@ -178,6 +182,7 @@ export function SolutionFinder() {
         description: `Found ${data.recommendedProducts?.length || 0} product matches and ${data.recommendedCaseStudies?.length || 0} relevant case studies.`
       });
       form.reset();
+      setShowOtherVehicleInput(false);
       // Show request history section after successful submission
       setShowRequestHistory(true);
     },
@@ -194,7 +199,15 @@ export function SolutionFinder() {
   const onSubmit = async (data: SolutionRequestForm) => {
     setIsSubmitting(true);
     try {
-      await submitProblem.mutateAsync(data);
+      // If "other" is selected and otherVehicleType is provided, add it to the data
+      const submitData = { ...data };
+      if (data.vehicleTypes?.includes("other") && data.otherVehicleType) {
+        // Include the custom vehicle type in the submission
+        submitData.vehicleTypes = data.vehicleTypes.map(v => 
+          v === "other" ? data.otherVehicleType : v
+        );
+      }
+      await submitProblem.mutateAsync(submitData);
     } finally {
       setIsSubmitting(false);
     }
@@ -349,6 +362,12 @@ export function SolutionFinder() {
                                         <Checkbox
                                           checked={field.value?.includes(vehicle)}
                                           onCheckedChange={(checked) => {
+                                            if (vehicle === "other") {
+                                              setShowOtherVehicleInput(checked as boolean);
+                                              if (!checked) {
+                                                form.setValue("otherVehicleType", "");
+                                              }
+                                            }
                                             return checked
                                               ? field.onChange([...(field.value || []), vehicle])
                                               : field.onChange(
@@ -367,6 +386,25 @@ export function SolutionFinder() {
                               />
                             ))} 
                           </div>
+                          {/* Other Vehicle Type Input */}
+                          {showOtherVehicleInput && (
+                            <FormField
+                              control={form.control}
+                              name="otherVehicleType"
+                              render={({ field }) => (
+                                <FormItem className="mt-3">
+                                  <FormControl>
+                                    <Input 
+                                      placeholder="Please specify the vehicle type"
+                                      {...field}
+                                      data-testid="input-other-vehicle-type"
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+                          )}
                         </FormItem>
                       )}
                     />
