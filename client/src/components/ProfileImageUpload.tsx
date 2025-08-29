@@ -4,8 +4,8 @@ import 'react-image-crop/dist/ReactCrop.css';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Camera, Upload, RotateCcw, Info } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Camera, Upload, RotateCcw } from 'lucide-react';
+import { InfoPopover } from '@/components/ui/info-popover';
 import { useToast } from '@/hooks/use-toast';
 import { useHapticFeedback } from '@/hooks/useHapticFeedback';
 import defaultAvatar from '@/assets/default-avatar.svg';
@@ -224,16 +224,10 @@ export function ProfileImageUpload({ currentImage, onImageUpdate }: ProfileImage
             <DialogTitle>Crop Profile Picture</DialogTitle>
             <div className="flex items-center gap-2">
               <span className="text-sm text-gray-500">Adjust crop settings for the perfect picture</span>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger>
-                    <Info className="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer" />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>Adjust the crop area, scale, and rotation to get the perfect profile picture.</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <InfoPopover
+                content="Adjust the crop area, scale, and rotation to get the perfect profile picture."
+                iconClassName="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-pointer"
+              />
             </div>
           </DialogHeader>
           

@@ -3,8 +3,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { ChevronDown, ChevronUp, Search, Info } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { ChevronDown, ChevronUp, Search } from "lucide-react";
+import { InfoPopover } from "@/components/ui/info-popover";
 import { useQuery } from "@tanstack/react-query";
 import type { Faq } from "@shared/schema";
 
@@ -52,16 +52,10 @@ export function FAQSection({ selectedCategory, onCategoryChange }: FAQSectionPro
       <div className="text-center mb-8">
         <div className="flex items-center justify-center gap-2 mb-4">
           <h2 className="text-3xl font-bold text-gray-900 dark:text-white">Frequently Asked Questions</h2>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger>
-                <Info className="h-5 w-5 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer" />
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Find answers to common questions about A-SAFE products and services</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <InfoPopover
+            content="Find answers to common questions about A-SAFE products and services"
+            iconClassName="h-5 w-5 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer"
+          />
         </div>
       </div>
 
@@ -170,16 +164,10 @@ export function FAQSection({ selectedCategory, onCategoryChange }: FAQSectionPro
         <CardContent className="p-6 text-center">
           <div className="flex items-center justify-center gap-2 mb-4">
             <h3 className="font-bold text-black dark:text-white">Still have questions?</h3>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Info className="h-4 w-4 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer" />
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Our technical support team is here to help with any specific questions about A-SAFE products.</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <InfoPopover
+              content="Our technical support team is here to help with any specific questions about A-SAFE products."
+              iconClassName="h-4 w-4 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer"
+            />
           </div>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Button asChild className="bg-black text-white hover:bg-gray-800">

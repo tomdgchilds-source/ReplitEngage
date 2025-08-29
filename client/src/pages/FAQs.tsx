@@ -8,7 +8,6 @@ import {
   HelpCircle, 
   ChevronDown, 
   ChevronUp,
-  Info,
   Shield,
   Settings,
   Wrench,
@@ -18,7 +17,7 @@ import {
   Zap,
   Smartphone
 } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { InfoPopover } from "@/components/ui/info-popover";
 
 interface FAQ {
   question: string;
@@ -400,16 +399,10 @@ export default function FAQs() {
             <h1 className="text-3xl font-bold text-black" data-testid="faqs-title">
               Frequently Asked Questions
             </h1>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Info className="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer" />
-                </TooltipTrigger>
-                <TooltipContent className="max-w-[90vw] w-max">
-                  <p>Find answers to common questions about A-SAFE barrier systems, installation, and safety solutions.</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <InfoPopover
+              content="Find answers to common questions about A-SAFE barrier systems, installation, and safety solutions."
+              iconClassName="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer"
+            />
           </div>
         </div>
 

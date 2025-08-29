@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { InfoPopover } from "@/components/ui/info-popover";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
@@ -15,7 +15,6 @@ import {
   Clock,
   Package,
   FileText,
-  Info,
   Bot
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
@@ -149,16 +148,10 @@ export default function Dashboard() {
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white" data-testid="welcome-title">
               Welcome back, {(user as any)?.firstName || 'User'}!
             </h1>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Info className="h-5 w-5 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer" />
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>Here's an overview of your A-SAFE account and recent activity.</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+            <InfoPopover
+              content="Here's an overview of your A-SAFE account and recent activity."
+              iconClassName="h-5 w-5 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer"
+            />
           </div>
         </div>
 
