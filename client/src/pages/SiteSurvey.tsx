@@ -9,12 +9,13 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
-import { ClipboardCheck, MapPin, Camera, AlertTriangle, FileText, Plus, Edit, Trash2, Upload, ShoppingCart } from 'lucide-react';
+import { ClipboardCheck, MapPin, Camera, AlertTriangle, FileText, Plus, Edit, Trash2, Upload, ShoppingCart, Download, Shield, AlertCircle } from 'lucide-react';
+import { generateSiteSurveyPdf } from '@/utils/siteSurveyPdfGenerator';
 import { useToast } from '@/hooks/use-toast';
 import { ObjectUploader } from '@/components/ObjectUploader';
 import type { UploadResult } from '@uppy/core';
 
-// Application areas from the impact calculator
+// Application areas from the impact calculator with risk & benefit data
 const APPLICATION_AREAS = [
   'WorkStation(s)',
   'Pedestrian Walkways', 
@@ -29,6 +30,58 @@ const APPLICATION_AREAS = [
   'Processing Machines',
   'Electrical DBs'
 ];
+
+// Risk & Benefit data for each application area
+const applicationAreaData = {
+  "WorkStation(s)": {
+    risk: "Employees seated close to vehicle routes remain exposed while distracted. Basic, non-tested barriers are easily damaged and ineffective against real impacts.",
+    benefit: "Impact-rated barriers shield staff, reduce repeat maintenance, and prevent costly downtime from accidents."
+  },
+  "Pedestrian Walkways": {
+    risk: "Painted lines alone offer no protection. Pedestrians are exposed to vehicles, blocked routes, and poor driver visibility.",
+    benefit: "Physical barriers safely segregate pedestrians, maintain evacuation routes, and improve MHE efficiency with fewer obstacles."
+  },
+  "Crossing Points / Entry & Exits": {
+    risk: "Staff crossing high-traffic or blind spots are vulnerable. Painted markings fail to stop vehicles or distracted pedestrians.",
+    benefit: "Guided crossings and barriers provide safe, visible, and controlled movement across vehicle zones."
+  },
+  "Racking": {
+    risk: "Vehicle impacts compromise racking integrity, risking collapse, product loss, and costly replacement.",
+    benefit: "Barriers preserve racking stability, prevent collapse, and protect both staff and stored goods."
+  },
+  "Shutter Doors": {
+    risk: "Vehicle damage disrupts workflows, reduces loading capacity, and compromises environmental control.",
+    benefit: "Robust barriers protect doors, maintain security, efficiency, and climate control, while avoiding repair downtime."
+  },
+  "Cold Store Walls": {
+    risk: "Insulated panels are easily damaged, causing temperature loss, product spoilage, and high repair costs.",
+    benefit: "Barriers prevent panel damage, preserve goods, reduce energy waste, and avoid operational disruption."
+  },
+  "Fire Hose Cabinets": {
+    risk: "Impact damage can render firefighting equipment unusable, delaying emergency response.",
+    benefit: "Barriers ensure cabinets remain accessible and operational, protecting staff, assets, and compliance."
+  },
+  "Columns (Structural / Mezzanine)": {
+    risk: "Impacts from vehicles can damage structural or mezzanine columns, threatening building integrity.",
+    benefit: "Impact-rated barriers absorb collisions, protect structures, and prevent costly facility repairs."
+  },
+  "Overhead Pipework / Cables": {
+    risk: "Overhead utilities are often overlooked. Impacts can disrupt power, processing, or CCTV, causing downtime.",
+    benefit: "Barriers protect critical infrastructure, ensuring uninterrupted power and operations."
+  },
+  "Loading Docks": {
+    risk: "Forklifts risk falling 1–2m from raised docks, endangering operators and damaging equipment.",
+    benefit: "Barriers eliminate fall hazards, safeguard operators, and maintain safe, continuous loading operations."
+  },
+  "Processing Machines": {
+    risk: "Vehicle collisions can cause severe equipment damage, downtime, and injury or fatalities.",
+    benefit: "Barriers protect machinery, prevent production halts, and safeguard employees from life-threatening risks."
+  },
+  "Electrical DBs": {
+    risk: "Impact damage risks short circuits, outages, fires, and prolonged downtime from complex repairs.",
+    benefit: "Barriers maintain power continuity, reduce outage risks, and mitigate fire hazards."
+  }
+};
 
 const RISK_LEVELS = [
   { value: 'low', label: 'Low Risk', color: 'bg-green-100 text-green-800' },
@@ -70,6 +123,40 @@ export default function SiteSurvey() {
   const [editingArea, setEditingArea] = useState<any>(null);
   const [selectedProducts, setSelectedProducts] = useState<{[areaId: string]: string[]}>({});
   const [showProductSelection, setShowProductSelection] = useState<string | null>(null);
+  const [generatingPdf, setGeneratingPdf] = useState(false);
+
+  // Handle PDF download
+  const handleDownloadPdf = async (survey: any) => {
+    if (!survey) return;
+    
+    setGeneratingPdf(true);
+    try {
+      // Fetch the areas for this survey if not already loaded
+      const areasResponse = await fetch(`/api/site-surveys/${survey.id}/areas`, {
+        credentials: 'include'
+      });
+      
+      if (areasResponse.ok) {
+        const areas = await areasResponse.json();
+        await generateSiteSurveyPdf(survey, areas);
+        toast({
+          title: 'PDF Generated',
+          description: 'Your site survey report has been downloaded successfully.'
+        });
+      } else {
+        throw new Error('Failed to fetch survey areas');
+      }
+    } catch (error) {
+      console.error('Failed to generate PDF:', error);
+      toast({
+        title: 'PDF Generation Failed',
+        description: 'There was an error generating the PDF report. Please try again.',
+        variant: 'destructive'
+      });
+    } finally {
+      setGeneratingPdf(false);
+    }
+  };
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -543,10 +630,26 @@ export default function SiteSurvey() {
             {/* Survey Info */}
             <div className="flex justify-between items-center">
               <div className="space-y-3">
-                <div>
+                <div className="flex items-center space-x-2">
                   <Badge className={getRiskBadgeClass(selectedSurvey?.overallRiskLevel || 'low')}>
                     Overall {selectedSurvey?.overallRiskLevel || 'No'} Risk
                   </Badge>
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    onClick={() => handleDownloadPdf(selectedSurvey)}
+                    disabled={generatingPdf}
+                    data-testid="button-download-survey-pdf"
+                  >
+                    {generatingPdf ? (
+                      <>Generating PDF...</>
+                    ) : (
+                      <>
+                        <Download className="h-4 w-4 mr-1" />
+                        Download PDF Report
+                      </>
+                    )}
+                  </Button>
                 </div>
                 
                 <div className="grid grid-cols-2 gap-3 text-sm">
@@ -984,6 +1087,30 @@ export default function SiteSurvey() {
                   placeholder="Describe the custom application area"
                   data-testid="input-custom-area"
                 />
+              </div>
+            )}
+
+            {/* Risk & Benefit Details */}
+            {newArea.areaType && newArea.areaType !== 'Other' && applicationAreaData[newArea.areaType as keyof typeof applicationAreaData] && (
+              <div className="space-y-3 p-4 bg-gray-50 rounded-lg border">
+                <div className="flex items-start space-x-2">
+                  <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="font-medium text-sm text-gray-900">Risk Assessment</p>
+                    <p className="text-sm text-gray-600 mt-1">
+                      {applicationAreaData[newArea.areaType as keyof typeof applicationAreaData].risk}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start space-x-2">
+                  <Shield className="h-5 w-5 text-green-500 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="font-medium text-sm text-gray-900">Safety Benefits</p>
+                    <p className="text-sm text-gray-600 mt-1">
+                      {applicationAreaData[newArea.areaType as keyof typeof applicationAreaData].benefit}
+                    </p>
+                  </div>
+                </div>
               </div>
             )}
 
