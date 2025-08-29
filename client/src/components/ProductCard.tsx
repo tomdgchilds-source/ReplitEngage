@@ -56,7 +56,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
             <div className="w-full h-full flex items-center justify-center text-gray-400 bg-gray-100">
               <div className="text-center">
                 <ShoppingCart className="h-12 w-12 mx-auto mb-2 text-gray-300" />
-                <p className="text-xs text-gray-500">Awaiting Authentic Image</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Awaiting Authentic Image</p>
               </div>
             </div>
           )}
@@ -96,14 +96,14 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
       </CardHeader>
       
       <CardContent className="pt-0 px-3 sm:px-4 pb-3 sm:pb-4">
-        <p className="text-gray-600 text-xs sm:text-sm mb-2 sm:mb-3 line-clamp-2" data-testid={`product-description-${product.id}`}>
+        <p className="text-gray-600 dark:text-gray-400 text-xs sm:text-sm mb-2 sm:mb-3 line-clamp-2" data-testid={`product-description-${product.id}`}>
           {product.description}
         </p>
 
         {product.features && Array.isArray(product.features) && product.features.length > 0 && (
           <div className="mb-3 sm:mb-4">
             <h4 className="font-semibold text-xs sm:text-sm mb-1 sm:mb-2">Key Features:</h4>
-            <ul className="text-xs text-gray-600 space-y-1">
+            <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
               {(product.features as string[]).slice(0, 3).map((feature, index) => (
                 <li key={index} className="flex items-center">
                   <span className="w-1 h-1 bg-yellow-400 rounded-full mr-2"></span>
@@ -131,7 +131,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
           {/* Show pricing for all products - no calculator needed */}
           {product.price && Number(product.price) > 0 ? (
             <div className="text-center">
-              <div className="text-sm font-medium text-gray-600 mb-1">Price:</div>
+              <div className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Price:</div>
               <div className="text-lg font-bold text-green-600 dark:text-green-400" data-testid={`product-price-${product.id}`}>
                 {(product as any).hasVariants ? (
                   `${formatPrice((product as any).minPrice)} - ${formatPrice((product as any).maxPrice)}`
@@ -145,7 +145,7 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
                 {(product.basePricePerMeter && product.basePricePerMeter > 0) ? '/m' : ''}
               </div>
               {(product as any).hasVariants && (product as any).productVariants && (
-                <div className="text-xs text-gray-500 mt-1">
+                <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                   {(product as any).productVariants.length} variants available
                 </div>
               )}

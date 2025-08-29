@@ -56,7 +56,7 @@ export function CartItem({
       data-testid={`cart-item-${item.id}`}
     >
       {/* Minimized Header - Always Visible */}
-      <div className="p-3 sm:p-4 flex items-center justify-between bg-gray-50 border-b">
+      <div className="p-3 sm:p-4 flex items-center justify-between bg-gray-50 dark:bg-gray-800 border-b dark:border-gray-700">
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <div className="w-10 h-10 rounded-lg overflow-hidden bg-gray-100 border flex-shrink-0">
             {getProductImage(item.productName) ? (
@@ -85,7 +85,7 @@ export function CartItem({
                 {item.productName}
               </h4>
             )}
-            <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
+            <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
               <span>{item.quantity}{item.pricingType === "linear_meter" ? "m" : " items"}</span>
               <span>•</span>
               <span className="font-medium">{formatPrice(item.totalPrice)}</span>
@@ -155,7 +155,7 @@ export function CartItem({
               <div className="flex-1 min-w-0">
                 {productDetails ? (
                   <h4 
-                    className="font-semibold text-gray-900 leading-tight mb-2 text-sm sm:text-base break-words line-clamp-2 hover:text-primary transition-colors cursor-pointer" 
+                    className="font-semibold text-gray-900 dark:text-white leading-tight mb-2 text-sm sm:text-base break-words line-clamp-2 hover:text-primary transition-colors cursor-pointer" 
                     data-testid={`text-product-name-${item.id}`}
                     title={`${item.productName} - Click to modify`}
                     onClick={handleProductClick}
@@ -163,7 +163,7 @@ export function CartItem({
                     {item.productName}
                   </h4>
                 ) : (
-                  <h4 className="font-semibold text-gray-900 leading-tight mb-2 text-sm sm:text-base break-words line-clamp-2" 
+                  <h4 className="font-semibold text-gray-900 dark:text-white leading-tight mb-2 text-sm sm:text-base break-words line-clamp-2" 
                       data-testid={`text-product-name-${item.id}`}
                       title={item.productName}>
                     {item.productName}
@@ -177,12 +177,12 @@ export function CartItem({
                     return (
                       <>
                         {product?.impactRating && (
-                          <p className="text-xs sm:text-sm text-gray-600">
+                          <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
                             <span className="font-medium">{product.impactRating.toLocaleString()}J</span> Impact Rating
                           </p>
                         )}
                         {product?.category && (
-                          <p className="text-xs sm:text-sm text-gray-500 capitalize">
+                          <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 capitalize">
                             {product.category.replace(/-/g, ' ')}
                           </p>
                         )}
@@ -237,8 +237,8 @@ export function CartItem({
             {/* Quantity Controls - MD+: 3 columns */}
             <div className="md:col-span-3 flex flex-col justify-center">
               <div className="flex items-center justify-between md:justify-center md:flex-col md:gap-2">
-                <span className="text-sm font-medium text-gray-700 md:mb-1">Quantity:</span>
-                <div className="flex items-center gap-1 bg-gray-50 rounded-lg p-1.5">
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300 md:mb-1">Quantity:</span>
+                <div className="flex items-center gap-1 bg-gray-50 dark:bg-gray-800 rounded-lg p-1.5">
                   <Button
                     variant="outline"
                     size="sm"
@@ -275,7 +275,7 @@ export function CartItem({
                   </Button>
                 </div>
               </div>
-              <div className="text-xs text-gray-500 text-center mt-1">
+              <div className="text-xs text-gray-500 dark:text-gray-400 text-center mt-1">
                 {item.pricingType === "linear_meter" ? "meters" : "items"}
               </div>
             </div>
@@ -283,15 +283,15 @@ export function CartItem({
             {/* Price and Actions - MD+: 3 columns */}
             <div className="md:col-span-3 flex flex-row justify-between items-center md:flex-col md:justify-center">
               <div className="text-right md:text-center">
-                <div className="font-bold text-lg sm:text-xl text-gray-900 mb-1" 
+                <div className="font-bold text-lg sm:text-xl text-gray-900 dark:text-white mb-1" 
                      data-testid={`text-total-price-${item.id}`}>
                   {formatPrice(item.totalPrice)}
                 </div>
-                <div className="text-sm text-gray-600 mb-1" 
+                <div className="text-sm text-gray-600 dark:text-gray-400 mb-1" 
                      data-testid={`text-unit-price-${item.id}`}>
                   {formatPrice(item.unitPrice)}/{item.pricingType === "linear_meter" ? "m" : "item"}
                 </div>
-                <div className="text-xs text-gray-500 mb-2">
+                <div className="text-xs text-gray-500 dark:text-gray-400 mb-2">
                   {item.quantity}{item.pricingType === "linear_meter" ? "m" : " items"} total
                 </div>
               </div>
@@ -319,8 +319,8 @@ export function CartItem({
           {/* Delivery Address */}
           {item.requiresDelivery && item.deliveryAddress && (
             <div className="pt-3 border-t">
-              <p className="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg break-words leading-relaxed">
-                <strong className="text-gray-800">Delivery to:</strong> {item.deliveryAddress}
+              <p className="text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 p-3 rounded-lg break-words leading-relaxed">
+                <strong className="text-gray-800 dark:text-gray-200">Delivery to:</strong> {item.deliveryAddress}
               </p>
             </div>
           )}
@@ -328,8 +328,8 @@ export function CartItem({
           {/* Notes */}
           {item.notes && (
             <div className="pt-3 border-t">
-              <p className="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg break-words leading-relaxed">
-                <strong className="text-gray-800">Notes:</strong> {item.notes}
+              <p className="text-sm text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 p-3 rounded-lg break-words leading-relaxed">
+                <strong className="text-gray-800 dark:text-gray-200">Notes:</strong> {item.notes}
               </p>
             </div>
           )}

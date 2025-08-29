@@ -576,7 +576,7 @@ export function Cart() {
               {/* Reciprocal Value Discounts */}
               <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3 sm:p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-0 mb-4">
-                  <h3 className="font-semibold text-gray-800 flex items-center gap-2">
+                  <h3 className="font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
                     <Gift className="h-5 w-5 text-yellow-600" />
                     Reciprocal Value Commitments
                   </h3>
@@ -596,7 +596,7 @@ export function Cart() {
                   <div className="space-y-2">
                     {selectedDiscounts.map((discount) => (
                       <div key={discount?.id} className="flex items-center justify-between text-sm">
-                        <span className="text-gray-700">{discount?.title}</span>
+                        <span className="text-gray-700 dark:text-gray-300">{discount?.title}</span>
                         <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
                           {discount?.discountPercent}% Off
                         </Badge>
@@ -609,7 +609,7 @@ export function Cart() {
                     </div>
                   </div>
                 ) : (
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
                     No discount commitments selected. Click "Manage Discounts" to explore available options.
                   </p>
                 )}
@@ -620,7 +620,7 @@ export function Cart() {
               {/* Service Care Package Selection */}
               <div className="bg-white border rounded-lg p-3 sm:p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-0 mb-4">
-                  <h3 className="font-semibold text-gray-800 flex items-center gap-2">
+                  <h3 className="font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
                     <Shield className="h-5 w-5 text-blue-600" />
                     Service Care Package
                   </h3>
@@ -648,7 +648,7 @@ export function Cart() {
                 </div>
                 
                 {!isServiceCareExpanded && (
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
                     Selected: {userServiceSelection ? (
                       <span className="font-medium text-blue-600">{userServiceSelection}</span>
                     ) : (
@@ -660,7 +660,7 @@ export function Cart() {
 
               {/* Cart Summary */}
               <div className="bg-gray-50 rounded-lg p-4 space-y-3">
-                <h3 className="font-semibold text-gray-800">Order Summary</h3>
+                <h3 className="font-semibold text-gray-800 dark:text-gray-200">Order Summary</h3>
                 
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
@@ -683,14 +683,14 @@ export function Cart() {
                   )}
                   
                   {deliveryCharge > 0 && (
-                    <div className="flex justify-between text-gray-600">
+                    <div className="flex justify-between text-gray-600 dark:text-gray-400">
                       <span>Delivery Charges (9.63%):</span>
                       <span>{formatPrice(deliveryCharge)}</span>
                     </div>
                   )}
                   
                   {installationCharge > 0 && (
-                    <div className="flex justify-between text-gray-600">
+                    <div className="flex justify-between text-gray-600 dark:text-gray-400">
                       <span>Installation Charges (23.57%):</span>
                       <span>{formatPrice(installationCharge)}</span>
                     </div>
@@ -788,7 +788,7 @@ export function Cart() {
               <Save className="h-5 w-5 text-yellow-500" />
               Save Cart as Draft Project
             </h3>
-            <p className="text-sm text-gray-600 mb-4">
+            <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
               Save your current cart ({cartItems.length} items) as a draft project. Your cart will be cleared after saving.
             </p>
             <div className="space-y-4">
