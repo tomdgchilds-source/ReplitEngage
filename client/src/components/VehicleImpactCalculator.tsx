@@ -12,6 +12,7 @@ import { AddToCartModal } from "@/components/AddToCartModal";
 import { ObjectUploader } from "@/components/ObjectUploader";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useToast } from "@/hooks/use-toast";
+import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 import type { Product } from "@shared/schema";
 import type { UploadResult } from "@uppy/core";
 
@@ -156,6 +157,7 @@ const applicationAreaData = {
 export function VehicleImpactCalculator() {
   const { formatPrice } = useCurrency();
   const { toast } = useToast();
+  const haptic = useHapticFeedback();
   const [inputs, setInputs] = useState<CalculationInputs>({
     applicationArea: "",
     customApplicationArea: "",
@@ -310,12 +312,14 @@ export function VehicleImpactCalculator() {
 
     // Validate application area is provided
     if (!applicationArea.trim()) {
+      haptic.error();
       alert("Application area is required for impact calculations");
       return;
     }
 
     // If "Other" is selected, validate custom application area
     if (applicationArea === "Other" && !customApplicationArea.trim()) {
+      haptic.error();
       alert("Please describe your custom application area");
       return;
     }
@@ -358,6 +362,7 @@ export function VehicleImpactCalculator() {
     };
 
     setResult(calculationResult);
+    haptic.calculation();
 
     // Save calculation for logged-in users
     const finalApplicationArea = applicationArea === "Other" ? customApplicationArea : applicationArea;
@@ -374,6 +379,10 @@ export function VehicleImpactCalculator() {
       onSuccess: async (response) => {
         const data = await response.json();
         setSavedCalculationId(data.id);
+        haptic.success();
+      },
+      onError: () => {
+        haptic.error();
       }
     });
   };
