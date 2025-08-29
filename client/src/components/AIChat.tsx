@@ -239,7 +239,7 @@ export function AIChat({ children, className }: AIChatProps) {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-4xl w-full h-[80vh] flex flex-col">
+      <DialogContent className="max-w-[95vw] sm:max-w-4xl w-full h-[80vh] flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Bot className="h-5 w-5 text-yellow-600" />

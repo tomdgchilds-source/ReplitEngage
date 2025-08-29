@@ -1335,28 +1335,28 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     <>
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent 
-        className="max-w-[100vw] w-full max-h-[100vh] h-full flex flex-col p-0 overflow-hidden rounded-none sm:rounded-lg sm:max-w-[95vw] sm:max-h-[95vh] sm:p-1 [&>button]:hidden" 
+        className="fixed inset-0 w-full h-full flex flex-col p-0 overflow-hidden rounded-none bg-white z-50 sm:inset-auto sm:max-w-[95vw] sm:max-h-[95vh] sm:rounded-lg [&>button]:hidden" 
         onPointerDownOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
       >
-        {/* Header - Clean and Minimal */}
-        <div className="p-3 pb-2 flex-shrink-0 border-b bg-white">
-          <div className="flex items-center justify-between gap-3">
+        {/* Header - Mobile Optimized */}
+        <div className="p-2 sm:p-3 pb-2 flex-shrink-0 border-b bg-white">
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
             <div className="flex items-center gap-2 flex-1 min-w-0">
-              <Pen className="h-4 w-4" />
-              <h2 className="text-sm truncate font-medium">
+              <Pen className="h-4 w-4 flex-shrink-0" />
+              <h2 className="text-xs sm:text-sm truncate font-medium">
                 {drawing.fileName}
               </h2>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 sm:gap-2">
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
                       variant={isScaleSet ? "ghost" : "outline"}
                       size="sm"
-                      className={`h-8 w-8 p-0 ${!isScaleSet ? 'border-yellow-500' : ''}`}
+                      className={`h-7 w-7 sm:h-8 sm:w-8 p-0 ${!isScaleSet ? 'border-yellow-500' : ''}`}
                       onClick={() => setShowScaleDialog(true)}
                       data-testid="button-scale-calibration"
                     >
@@ -1371,13 +1371,13 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="h-8 w-8 p-0"
+                className="h-7 w-7 sm:h-8 sm:w-8 p-0"
                 onClick={() => setShowHelpGuide(true)}
                 data-testid="button-drawing-help"
               >
                 <Info className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="sm" onClick={handleClose} className="h-8 w-8 p-0">
+              <Button variant="ghost" size="sm" onClick={handleClose} className="h-7 w-7 sm:h-8 sm:w-8 p-0">
                 <X className="h-4 w-4" />
               </Button>
             </div>
@@ -1617,8 +1617,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               )}
             </div>
 
-            {/* Floating Action Buttons - Must be above drawing layer */}
-            <div className="absolute top-4 left-4 flex flex-col gap-2" style={{ zIndex: 10000 }}>
+            {/* Floating Action Buttons - Mobile Optimized */}
+            <div className="absolute top-2 left-2 sm:top-4 sm:left-4 flex flex-col gap-1 sm:gap-2" style={{ zIndex: 10000 }}>
               <Button
                 onClick={() => {
                   if (!isInDrawMode) {
@@ -1683,14 +1683,14 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
           </div>
 
-          {/* Minimizable Markups List - Must be above drawing layer */}
+          {/* Minimizable Markups List - Mobile Optimized */}
           {markups && markups.length > 0 && (
-            <div className="absolute bottom-6 right-4" style={{ zIndex: 10000 }}>
+            <div className="absolute bottom-2 right-2 sm:bottom-6 sm:right-4" style={{ zIndex: 10000 }}>
               {isMarkupsExpanded ? (
-                // Expanded View - Full List
-                <div className="bg-white rounded-lg shadow-lg border max-w-[90vw] w-max max-h-48 overflow-y-auto">
-                  <div className="flex items-center justify-between p-3 border-b bg-gray-50 rounded-t-lg">
-                    <h3 className="text-sm font-medium">Barrier Markings ({markups.length})</h3>
+                // Expanded View - Mobile Responsive
+                <div className="bg-white rounded-lg shadow-lg border max-w-[85vw] sm:max-w-[90vw] w-max max-h-36 sm:max-h-48 overflow-y-auto">
+                  <div className="flex items-center justify-between p-2 sm:p-3 border-b bg-gray-50 rounded-t-lg">
+                    <h3 className="text-xs sm:text-sm font-medium">Markings ({markups.length})</h3>
                     <Button 
                       variant="ghost" 
                       size="sm" 
@@ -1776,7 +1776,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             setIsInDrawMode(false);
           }
         }}>
-          <DialogContent className="max-w-md">
+          <DialogContent className="max-w-[90vw] sm:max-w-md mx-auto">
             <DialogHeader>
               <DialogTitle>Select Product for Drawing</DialogTitle>
             </DialogHeader>
@@ -1900,7 +1900,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
         {/* Add New Product Modal */}
         <Dialog open={showAddProductModal} onOpenChange={setShowAddProductModal}>
-          <DialogContent className="max-w-sm">
+          <DialogContent className="max-w-[85vw] sm:max-w-sm mx-auto">
             <DialogHeader>
               <DialogTitle>Add New Product</DialogTitle>
             </DialogHeader>
@@ -1970,7 +1970,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
     {/* Comprehensive Help Guide Dialog */}
     <Dialog open={showHelpGuide} onOpenChange={setShowHelpGuide}>
-      <DialogContent className="max-w-md w-full bg-gray-800 text-white border-gray-700">
+      <DialogContent className="max-w-[90vw] sm:max-w-md w-full bg-gray-800 text-white border-gray-700">
         <DialogHeader>
           <DialogTitle className="text-white">Drawing Tool Guide</DialogTitle>
         </DialogHeader>
@@ -2043,7 +2043,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
     {/* Scale Calibration Dialog */}
     <Dialog open={showScaleDialog} onOpenChange={setShowScaleDialog}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-[90vw] sm:max-w-md mx-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Wand2 className="h-5 w-5 text-yellow-500" />

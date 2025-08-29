@@ -306,7 +306,7 @@ export function QuoteListModal({ isOpen, onClose }: QuoteListModalProps) {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl h-[90vh] flex flex-col overflow-hidden" data-testid="dialog-quote-list">
+      <DialogContent className="max-w-[95vw] sm:max-w-6xl h-[90vh] flex flex-col overflow-hidden" data-testid="dialog-quote-list">
         <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5" />
