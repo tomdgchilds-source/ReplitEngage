@@ -103,6 +103,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const zoomDebounceRef = useRef<NodeJS.Timeout | null>(null);
   const [isImageLoading, setIsImageLoading] = useState<boolean>(true);
   const [isPdfLoading, setIsPdfLoading] = useState<boolean>(true);
+  const [imageBlobUrl, setImageBlobUrl] = useState<string | null>(null);
   const [lastPinchDistance, setLastPinchDistance] = useState<number>(0);
   const [isPinching, setIsPinching] = useState<boolean>(false);
   const [activeTouches, setActiveTouches] = useState<number>(0);
@@ -1331,14 +1332,66 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     if (autoCollapseTimer) {
       clearTimeout(autoCollapseTimer);
     }
+    // Clean up blob URL when closing
+    if (imageBlobUrl) {
+      URL.revokeObjectURL(imageBlobUrl);
+      setImageBlobUrl(null);
+    }
     onClose();
   };
 
+  // Determine if the file is an image (before the early return)
+  const isImageFile = drawing?.fileType === 'image' || 
+    (drawing?.fileName?.toLowerCase().match(/\.(jpg|jpeg|png|gif|webp)$/) !== null);
+
+  // Fetch authenticated image and convert to blob URL
+  useEffect(() => {
+    if (!isOpen || !drawing?.fileUrl || !isImageFile) {
+      setImageBlobUrl(null);
+      return;
+    }
+
+    let cancelled = false;
+    setIsImageLoading(true);
+
+    const fetchImage = async () => {
+      try {
+        const response = await fetch(drawing.fileUrl, {
+          credentials: 'include',
+          headers: {
+            'Accept': 'image/*',
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error(`Failed to load image: ${response.status}`);
+        }
+
+        const blob = await response.blob();
+        if (!cancelled) {
+          const url = URL.createObjectURL(blob);
+          setImageBlobUrl(url);
+        }
+      } catch (error) {
+        console.error('Error loading image:', error);
+        if (!cancelled) {
+          setIsImageLoading(false);
+        }
+      }
+    };
+
+    fetchImage();
+
+    return () => {
+      cancelled = true;
+      if (imageBlobUrl) {
+        URL.revokeObjectURL(imageBlobUrl);
+      }
+    };
+  }, [isOpen, drawing?.fileUrl, isImageFile, imageBlobUrl]);
+
   // Early return AFTER all hooks are called
   if (!drawing) return null;
-
-  const isImageFile = drawing.fileType === 'image' || 
-    drawing.fileName.toLowerCase().match(/\.(jpg|jpeg|png|gif|webp)$/);
 
   // Calculate marked quantities for each cart item
   const getMarkedQuantity = (cartItemId: string) => {
@@ -1437,23 +1490,32 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             >
               {/* Image/PDF Display */}
               {isImageFile ? (
-                <img
-                  ref={imageRef}
-                  src={drawing.fileUrl}
-                  alt={drawing.fileName}
-                  className="max-w-none pointer-events-none layout-drawing-image"
-                  style={{
-                    transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${zoomLevel})`,
-                    transformOrigin: '0 0',
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'contain',
-                    imageRendering: '-webkit-optimize-contrast',
-                  }}
-                  onLoad={handleImageLoad}
-                  onError={handleImageError}
-                  draggable={false}
-                />
+                imageBlobUrl ? (
+                  <img
+                    ref={imageRef}
+                    src={imageBlobUrl}
+                    alt={drawing.fileName}
+                    className="max-w-none pointer-events-none layout-drawing-image"
+                    style={{
+                      transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${zoomLevel})`,
+                      transformOrigin: '0 0',
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'contain',
+                      imageRendering: '-webkit-optimize-contrast',
+                    }}
+                    onLoad={handleImageLoad}
+                    onError={handleImageError}
+                    draggable={false}
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="text-center">
+                      <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+                      <p className="text-sm text-gray-600">Loading image...</p>
+                    </div>
+                  </div>
+                )
               ) : (
                 <div
                   ref={pdfContainerRef}
