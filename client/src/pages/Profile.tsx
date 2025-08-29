@@ -186,6 +186,10 @@ export default function Profile() {
                 <div className="flex items-center gap-2">
                   <User className="h-4 w-4 sm:h-5 sm:w-5" />
                   Personal Information
+                  <InfoPopover 
+                    content={isEditExpanded ? 'Update your contact details and company information' : 'Basic profile information'}
+                    iconClassName="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-help"
+                  />
                 </div>
                 <Button
                   variant="ghost"
@@ -197,9 +201,6 @@ export default function Profile() {
                   <Edit3 className="h-4 w-4" />
                 </Button>
               </CardTitle>
-              <CardDescription>
-                {isEditExpanded ? 'Update your contact details and company information' : 'Basic profile information'}
-              </CardDescription>
             </CardHeader>
             <CardContent>
               <Form {...form}>

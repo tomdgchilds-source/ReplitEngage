@@ -16,6 +16,7 @@ import {
   Star,
   ExternalLink
 } from "lucide-react";
+import { InfoPopover } from "@/components/ui/info-popover";
 import { SiFacebook, SiLinkedin, SiX, SiYoutube, SiTiktok } from "react-icons/si";
 
 export default function Contact() {
@@ -73,12 +74,13 @@ export default function Contact() {
       <div className="container mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4" data-testid="contact-title">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4 flex items-center justify-center" data-testid="contact-title">
             Contact A-SAFE Middle East
+            <InfoPopover 
+              content="Get in touch with our Dubai-based team for expert safety solutions, technical support, and consultation services."
+              iconClassName="h-5 w-5 ml-2 text-gray-400 hover:text-gray-600 cursor-help"
+            />
           </h1>
-          <p className="text-gray-600 dark:text-gray-300 text-lg max-w-2xl mx-auto">
-            Get in touch with our Dubai-based team for expert safety solutions, technical support, and consultation services.
-          </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">

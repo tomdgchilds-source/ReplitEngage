@@ -29,6 +29,7 @@ import {
   Calendar,
   ShoppingCart
 } from "lucide-react";
+import { InfoPopover } from "@/components/ui/info-popover";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -209,11 +210,11 @@ export function SolutionFinder() {
               <Lightbulb className="h-6 w-6 sm:h-8 sm:w-8 text-black" />
             </div>
             <h1 className="text-2xl sm:text-4xl font-bold text-gray-900">Solution Finder</h1>
+            <InfoPopover 
+              content="Describe your workplace safety challenge and get intelligent recommendations for A-SAFE products and proven case studies from similar situations."
+              iconClassName="h-5 w-5 ml-2 text-gray-400 hover:text-gray-600 cursor-help"
+            />
           </div>
-          <p className="text-base sm:text-xl text-gray-600 max-w-3xl mx-auto">
-            Describe your workplace safety challenge and get intelligent recommendations 
-            for A-SAFE products and proven case studies from similar situations.
-          </p>
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
@@ -224,10 +225,11 @@ export function SolutionFinder() {
                 <CardTitle className="flex items-center text-base sm:text-lg">
                   <Search className="h-4 w-4 sm:h-5 sm:w-5 mr-2 text-primary" />
                   Describe Your Safety Challenge
+                  <InfoPopover 
+                    content="Provide details about your workplace safety problem for personalized recommendations"
+                    iconClassName="h-4 w-4 ml-2 text-gray-400 hover:text-gray-600 cursor-help"
+                  />
                 </CardTitle>
-                <CardDescription>
-                  Provide details about your workplace safety problem for personalized recommendations
-                </CardDescription>
               </CardHeader>
               <CardContent>
                 <Form {...form}>
@@ -578,9 +580,6 @@ export function SolutionFinder() {
                   Hide
                 </Button>
               </CardTitle>
-              <CardDescription>
-                Your complete history of safety challenge analyses with recommendations
-              </CardDescription>
             </CardHeader>
             <CardContent className="pt-6">
               <div className="space-y-4">
@@ -978,10 +977,11 @@ export function SolutionFinder() {
                     <CardTitle className="flex items-center">
                       <ClipboardList className="h-5 w-5 mr-2 text-green-600" />
                       Implementation Guidance
+                      <InfoPopover 
+                        content="Professional recommendations for implementing your safety solution"
+                        iconClassName="h-4 w-4 ml-2 text-gray-400 hover:text-gray-600 cursor-help"
+                      />
                     </CardTitle>
-                    <CardDescription>
-                      Professional recommendations for implementing your safety solution
-                    </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -15,6 +15,7 @@ import {
   Download,
   Shield 
 } from "lucide-react";
+import { InfoPopover } from "@/components/ui/info-popover";
 import { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "../lib/authUtils";
@@ -71,8 +72,11 @@ export default function Admin() {
             <CardTitle className="flex items-center gap-2">
               <Shield className="h-5 w-5 text-red-500" />
               Access Denied
+              <InfoPopover 
+                content="You don't have administrator permissions to access this area."
+                iconClassName="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-help"
+              />
             </CardTitle>
-            <CardDescription>You don't have administrator permissions to access this area.</CardDescription>
           </CardHeader>
           <CardContent>
             <Button onClick={() => window.location.href = "/"} className="w-full">
@@ -172,8 +176,13 @@ export default function Admin() {
         <TabsContent value="users" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>User Management</CardTitle>
-              <CardDescription>Manage user accounts and permissions</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+              User Management
+              <InfoPopover 
+                content="Manage user accounts and permissions"
+                iconClassName="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-help"
+              />
+            </CardTitle>
             </CardHeader>
             <CardContent>
               {usersLoading ? (
@@ -214,8 +223,13 @@ export default function Admin() {
         <TabsContent value="products" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Product Management</CardTitle>
-              <CardDescription>Manage A-SAFE product catalog with authentic products and impact ratings</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+              Product Management
+              <InfoPopover 
+                content="Manage A-SAFE product catalog with authentic products and impact ratings"
+                iconClassName="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-help"
+              />
+            </CardTitle>
             </CardHeader>
             <CardContent>
               {productsLoading ? (
@@ -262,8 +276,11 @@ export default function Admin() {
               <CardTitle className="flex items-center gap-2">
                 <Package className="h-5 w-5" />
                 Order Management
+                <InfoPopover 
+                  content="View and manage customer orders with signature status"
+                  iconClassName="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-help"
+                />
               </CardTitle>
-              <CardDescription>View and manage customer orders with signature status</CardDescription>
             </CardHeader>
             <CardContent>
               <AdminOrdersTable />
@@ -274,8 +291,13 @@ export default function Admin() {
         <TabsContent value="calculations" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Impact Calculations</CardTitle>
-              <CardDescription>View and analyze customer impact calculations with exact recommendations (no safety factor)</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+              Impact Calculations
+              <InfoPopover 
+                content="View and analyze customer impact calculations with exact recommendations (no safety factor)"
+                iconClassName="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-help"
+              />
+            </CardTitle>
             </CardHeader>
             <CardContent>
               {calculationsLoading ? (
@@ -311,8 +333,13 @@ export default function Admin() {
         <TabsContent value="content" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Content Management</CardTitle>
-              <CardDescription>Manage case studies, resources, and FAQs</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+              Content Management
+              <InfoPopover 
+                content="Manage case studies, resources, and FAQs"
+                iconClassName="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-help"
+              />
+            </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -359,8 +386,13 @@ export default function Admin() {
         <TabsContent value="reports" className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Reports & Analytics</CardTitle>
-              <CardDescription>Generate comprehensive reports and view system analytics</CardDescription>
+              <CardTitle className="flex items-center gap-2">
+              Reports & Analytics
+              <InfoPopover 
+                content="Generate comprehensive reports and view system analytics"
+                iconClassName="h-4 w-4 text-gray-400 hover:text-gray-600 cursor-help"
+              />
+            </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

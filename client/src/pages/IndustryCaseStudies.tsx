@@ -158,9 +158,6 @@ export default function IndustryCaseStudies() {
               </Tooltip>
             </TooltipProvider>
           </div>
-          <p className="text-gray-600 text-lg">
-            Real-world safety transformations and success stories from the {displayName.toLowerCase()} industry
-          </p>
         </div>
 
         {/* Search and Filters */}

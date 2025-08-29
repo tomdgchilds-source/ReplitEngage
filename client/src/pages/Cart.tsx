@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { Link } from "wouter";
 import { DraftProjectDialog } from "@/components/DraftProjectDialog";
+import { InfoPopover } from "@/components/ui/info-popover";
 
 export default function CartPage() {
   const { toast } = useToast();
@@ -51,8 +52,13 @@ export default function CartPage() {
           <div className="mb-4 sm:mb-6">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4">
               <div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-black mb-1 sm:mb-2">Project Cart</h1>
-                <p className="text-gray-600">Review your selected safety barrier solutions</p>
+                <h1 className="text-2xl sm:text-3xl font-bold text-black mb-1 sm:mb-2 flex items-center">
+                  Project Cart
+                  <InfoPopover 
+                    content="Review your selected safety barrier solutions"
+                    iconClassName="h-5 w-5 ml-2 text-gray-400 hover:text-gray-600 cursor-help"
+                  />
+                </h1>
               </div>
               
               {user ? (
