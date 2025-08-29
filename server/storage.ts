@@ -39,8 +39,14 @@ import {
   contracts,
   siteSurveys,
   siteSurveyAreas,
+  adminUsers,
+  userActivityLogs,
   type User,
   type UpsertUser,
+  type AdminUser,
+  type InsertAdminUser,
+  type UserActivityLog,
+  type InsertUserActivityLog,
   type SiteSurvey,
   type InsertSiteSurvey,
   type SiteSurveyArea,
@@ -121,6 +127,16 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   updateUser(id: string, updates: Partial<InsertUser>): Promise<User>;
+  
+  // Admin user operations
+  getAdminByUsername(username: string): Promise<AdminUser | undefined>;
+  updateAdminLastLogin(id: string): Promise<void>;
+  getAllUsers(): Promise<User[]>;
+  
+  // User activity logging
+  logUserActivity(log: InsertUserActivityLog): Promise<UserActivityLog>;
+  getUserActivities(userId: string): Promise<UserActivityLog[]>;
+  getAllUserActivities(): Promise<UserActivityLog[]>;
   
   // Order operations
   getUserOrders(userId: string): Promise<Order[]>;
@@ -381,6 +397,34 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return user;
+  }
+  
+  // Admin user operations
+  async getAdminByUsername(username: string): Promise<AdminUser | undefined> {
+    const [admin] = await db.select().from(adminUsers).where(eq(adminUsers.username, username));
+    return admin;
+  }
+  
+  async updateAdminLastLogin(id: string): Promise<void> {
+    await db.update(adminUsers).set({ lastLogin: new Date() }).where(eq(adminUsers.id, id));
+  }
+  
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users).orderBy(desc(users.createdAt));
+  }
+  
+  // User activity logging
+  async logUserActivity(log: InsertUserActivityLog): Promise<UserActivityLog> {
+    const [activity] = await db.insert(userActivityLogs).values(log).returning();
+    return activity;
+  }
+  
+  async getUserActivities(userId: string): Promise<UserActivityLog[]> {
+    return await db.select().from(userActivityLogs).where(eq(userActivityLogs.userId, userId)).orderBy(desc(userActivityLogs.createdAt));
+  }
+  
+  async getAllUserActivities(): Promise<UserActivityLog[]> {
+    return await db.select().from(userActivityLogs).orderBy(desc(userActivityLogs.createdAt)).limit(1000);
   }
 
   // Order operations

@@ -26,6 +26,8 @@ const Contact = lazy(() => import("@/pages/Contact"));
 const Profile = lazy(() => import("@/pages/Profile"));
 const FAQs = lazy(() => import("@/pages/FAQs"));
 const Admin = lazy(() => import("@/pages/Admin"));
+const AdminLogin = lazy(() => import("@/pages/AdminLogin"));
+const AdminDashboard = lazy(() => import("@/pages/AdminDashboard"));
 const Cart = lazy(() => import("@/pages/Cart"));
 const CalculationsHistory = lazy(() => import("@/pages/CalculationsHistory"));
 const OrderForm = lazy(() => import("@/pages/OrderForm").then(m => ({ default: m.OrderForm })));
@@ -53,6 +55,9 @@ function Router() {
             <Route path="/calculator" component={Calculator} />
             <Route path="/products" component={Products} />
             <Route path="/industry-case-studies/:industry" component={IndustryCaseStudies} />
+            <Route path="/admin" component={Admin} />
+            <Route path="/admin/login" component={AdminLogin} />
+            <Route path="/admin/dashboard" component={AdminDashboard} />
             <Route path="/privacy-policy" component={PrivacyPolicy} />
             <Route path="/terms-of-service" component={TermsOfService} />
           </>
@@ -75,6 +80,8 @@ function Router() {
             <Route path="/contact" component={Contact} />
             <Route path="/profile" component={Profile} />
             <Route path="/admin" component={Admin} />
+            <Route path="/admin/login" component={AdminLogin} />
+            <Route path="/admin/dashboard" component={AdminDashboard} />
             <Route path="/privacy-policy" component={PrivacyPolicy} />
             <Route path="/terms-of-service" component={TermsOfService} />
           </>

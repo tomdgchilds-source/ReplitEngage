@@ -979,6 +979,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Auth middleware
   await setupAuth(app);
+  
+  // Activity logging middleware
+  app.use(async (req: any, res, next) => {
+    // Only log authenticated user activities
+    if (req.user?.claims?.sub && req.method === 'GET' && !req.path.startsWith('/api/admin')) {
+      try {
+        const section = req.path.split('/')[2]; // Extract section from path
+        const activityType = 'page_view';
+        
+        // Don't log certain paths
+        const ignorePaths = ['/api/auth', '/api/notifications', '/api/currency'];
+        if (!ignorePaths.some(path => req.path.startsWith(path))) {
+          await storage.logUserActivity({
+            userId: req.user.claims.sub,
+            activityType,
+            section: section || 'unknown',
+            details: { path: req.path, query: req.query },
+            ipAddress: req.ip,
+            userAgent: req.get('user-agent'),
+            sessionId: req.sessionID
+          });
+        }
+      } catch (error) {
+        // Don't fail the request if logging fails
+        console.error('Activity logging error:', error);
+      }
+    }
+    next();
+  });
 
   // Auth routes
   app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
@@ -1173,21 +1202,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin routes require admin role
-  app.get('/api/admin/stats', isAuthenticated, async (req: any, res) => {
+  // Admin authentication routes
+  app.post('/api/admin/login', async (req, res) => {
     try {
-      if (req.user?.claims?.role !== 'admin') {
-        return res.status(403).json({ message: "Admin access required" });
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ message: "Username and password required" });
       }
       
-      // Get admin statistics - using placeholder values for now
+      const admin = await storage.getAdminByUsername(username);
+      if (!admin) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+      
+      const bcrypt = require('bcryptjs');
+      const isValidPassword = await bcrypt.compare(password, admin.passwordHash);
+      
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+      
+      if (!admin.isActive) {
+        return res.status(403).json({ message: "Account disabled" });
+      }
+      
+      // Update last login
+      await storage.updateAdminLastLogin(admin.id);
+      
+      // Store admin session
+      (req as any).session.adminUser = {
+        id: admin.id,
+        username: admin.username,
+        fullName: admin.fullName,
+        email: admin.email,
+        role: admin.role
+      };
+      
       res.json({
-        totalUsers: 1,
-        totalProducts: 40,
-        totalCalculations: 5,
-        productCategories: 8,
-        newUsersThisMonth: 1,
-        calculationsThisMonth: 3
+        id: admin.id,
+        username: admin.username,
+        fullName: admin.fullName,
+        email: admin.email,
+        role: admin.role
+      });
+    } catch (error) {
+      console.error("Admin login error:", error);
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
+  
+  app.post('/api/admin/logout', (req, res) => {
+    (req as any).session.adminUser = null;
+    res.json({ message: "Logged out successfully" });
+  });
+  
+  app.get('/api/admin/session', (req, res) => {
+    const adminUser = (req as any).session?.adminUser;
+    if (!adminUser) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    res.json(adminUser);
+  });
+  
+  // Admin middleware
+  const isAdmin = (req: any, res: any, next: any) => {
+    if (!req.session?.adminUser) {
+      return res.status(401).json({ message: "Admin authentication required" });
+    }
+    next();
+  };
+
+  // Admin routes require admin authentication
+  app.get('/api/admin/stats', isAdmin, async (req: any, res) => {
+    try {
+      const allUsers = await storage.getAllUsers();
+      const allOrders = await storage.getAllOrders();
+      const allCalculations = await storage.getAllCalculations();
+      const allProducts = await storage.getProducts();
+      
+      // Calculate stats
+      const now = new Date();
+      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      
+      const newUsersThisMonth = allUsers.filter(u => 
+        u.createdAt && new Date(u.createdAt) >= startOfMonth
+      ).length;
+      
+      const calculationsThisMonth = allCalculations.filter(c => 
+        c.createdAt && new Date(c.createdAt) >= startOfMonth
+      ).length;
+      
+      const productCategories = [...new Set(allProducts.map(p => p.category))].length;
+      
+      res.json({
+        totalUsers: allUsers.length,
+        totalProducts: allProducts.length,
+        totalCalculations: allCalculations.length,
+        totalOrders: allOrders.length,
+        productCategories,
+        newUsersThisMonth,
+        calculationsThisMonth
       });
     } catch (error) {
       console.error("Error fetching admin stats:", error);
@@ -1195,13 +1310,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/admin/users', isAuthenticated, async (req: any, res) => {
+  app.get('/api/admin/users', isAdmin, async (req: any, res) => {
     try {
-      if (req.user?.claims?.role !== 'admin') {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-      
-      const users = [req.user.claims]; // For now, just return current user
+      const users = await storage.getAllUsers();
       res.json(users);
     } catch (error) {
       console.error("Error fetching users:", error);
@@ -1209,11 +1320,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/admin/products', isAuthenticated, async (req: any, res) => {
+  app.get('/api/admin/products', isAdmin, async (req: any, res) => {
     try {
-      if (req.user?.claims?.role !== 'admin') {
-        return res.status(403).json({ message: "Admin access required" });
-      }
       
       const products = await storage.getProducts();
       res.json(products);
@@ -1223,17 +1331,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/admin/calculations', isAuthenticated, async (req: any, res) => {
+  app.get('/api/admin/calculations', isAdmin, async (req: any, res) => {
     try {
-      if (req.user?.claims?.role !== 'admin') {
-        return res.status(403).json({ message: "Admin access required" });
-      }
-      
-      const calculations = await storage.getUserCalculations(req.user.claims.sub);
+      const calculations = await storage.getAllCalculations();
       res.json(calculations);
     } catch (error) {
       console.error("Error fetching admin calculations:", error);
       res.status(500).json({ message: "Failed to fetch admin calculations" });
+    }
+  });
+  
+  // Admin user activity routes
+  app.get('/api/admin/activities', isAdmin, async (req: any, res) => {
+    try {
+      const activities = await storage.getAllUserActivities();
+      res.json(activities);
+    } catch (error) {
+      console.error("Error fetching activities:", error);
+      res.status(500).json({ message: "Failed to fetch activities" });
+    }
+  });
+  
+  app.get('/api/admin/users/:userId/activities', isAdmin, async (req: any, res) => {
+    try {
+      const { userId } = req.params;
+      const activities = await storage.getUserActivities(userId);
+      res.json(activities);
+    } catch (error) {
+      console.error("Error fetching user activities:", error);
+      res.status(500).json({ message: "Failed to fetch user activities" });
+    }
+  });
+  
+  app.get('/api/admin/users/:userId/details', isAdmin, async (req: any, res) => {
+    try {
+      const { userId } = req.params;
+      
+      // Fetch all user data
+      const user = await storage.getUser(userId);
+      const orders = await storage.getUserOrders(userId);
+      const calculations = await storage.getUserCalculations(userId);
+      const activities = await storage.getUserActivities(userId);
+      const quoteRequests = await storage.getUserQuoteRequests(userId);
+      const solutionRequests = await storage.getUserSolutionRequests(userId);
+      const siteSurveys = await storage.getUserSiteSurveys(userId);
+      
+      res.json({
+        user,
+        orders,
+        calculations,
+        activities,
+        quoteRequests,
+        solutionRequests,
+        siteSurveys
+      });
+    } catch (error) {
+      console.error("Error fetching user details:", error);
+      res.status(500).json({ message: "Failed to fetch user details" });
+    }
+  });
+  
+  app.get('/api/admin/orders', isAdmin, async (req: any, res) => {
+    try {
+      const { status } = req.query;
+      let orders;
+      
+      if (status === 'draft') {
+        orders = await storage.getOrdersByStatus('draft');
+      } else if (status === 'submitted') {
+        orders = await storage.getOrdersByStatus('submitted_for_review');
+      } else {
+        orders = await storage.getAllOrders();
+      }
+      
+      res.json(orders);
+    } catch (error) {
+      console.error("Error fetching admin orders:", error);
+      res.status(500).json({ message: "Failed to fetch orders" });
     }
   });
 
