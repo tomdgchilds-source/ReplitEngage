@@ -253,10 +253,37 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       // Reset help guide state so it doesn't show again after completing actions
       setHasShownHelpGuide(true);
       
-      toast({
-        title: "Drawing Saved!",
-        description: "Barrier placement marking has been saved.",
-      });
+      // Check if all quantity is marked for this product
+      const savedCartItemId = newMarkupData.cartItemId as string;
+      const cartItem = cartItems.find(item => item.id === savedCartItemId);
+      if (cartItem) {
+        const updatedMarkings = getCartItemWithMarkings(savedCartItemId);
+        const newMarkedCount = (updatedMarkings?.markedCount || 0) + 1;
+        
+        if (newMarkedCount >= cartItem.quantity) {
+          // All items marked - notify and clear selection
+          toast({
+            title: "Product Fully Marked!",
+            description: `All ${cartItem.quantity} units of ${cartItem.productName} have been marked. Please select another product.`,
+            duration: 5000,
+          });
+          setPreSelectedProduct("");
+          setIsInDrawMode(false);
+        } else {
+          // More items remain - keep product selected
+          toast({
+            title: "Drawing Saved!",
+            description: `Marked ${newMarkedCount}/${cartItem.quantity} ${cartItem.productName}. Continue drawing.`,
+          });
+          // Keep the same product selected for next drawing
+          setIsInDrawMode(true);
+        }
+      } else {
+        toast({
+          title: "Drawing Saved!",
+          description: "Barrier placement marking has been saved.",
+        });
+      }
     },
     onError: () => {
       haptic.error();
@@ -341,7 +368,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     },
   });
 
-  // Convert screen coordinates to SVG coordinates that match the actual content position
+  // Convert screen coordinates to SVG coordinates that are locked to the image
   const getRelativeCoordinates = (clientX: number, clientY: number) => {
     const containerRect = containerRef.current?.getBoundingClientRect();
     if (!containerRect) return { x: 0, y: 0 };
@@ -351,29 +378,29 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     const screenY = clientY - containerRect.top;
     
     if (isImageFile && imageRef.current) {
-      // For images: account for zoom level and image position
-      const imageWidth = (imageRef.current.naturalWidth || imageRef.current.clientWidth || 800) * zoomLevel;
-      const imageHeight = (imageRef.current.naturalHeight || imageRef.current.clientHeight || 600) * zoomLevel;
+      // For images: Convert to image's natural coordinate system
+      const naturalWidth = imageRef.current.naturalWidth || 800;
+      const naturalHeight = imageRef.current.naturalHeight || 600;
       
-      // Convert to relative coordinates within the actual image bounds
-      const relativeX = (screenX - imagePosition.x) / imageWidth;
-      const relativeY = (screenY - imagePosition.y) / imageHeight;
+      // Account for zoom and position to get coordinates in image space
+      const imageX = (screenX - imagePosition.x) / zoomLevel;
+      const imageY = (screenY - imagePosition.y) / zoomLevel;
       
-      // Convert to SVG viewBox coordinates (0-100)
+      // Return coordinates in the image's natural dimensions
       return {
-        x: Math.max(0, Math.min(100, relativeX * 100)),
-        y: Math.max(0, Math.min(100, relativeY * 100))
+        x: Math.max(0, Math.min(naturalWidth, imageX)),
+        y: Math.max(0, Math.min(naturalHeight, imageY))
       };
     } else {
-      // For PDFs: account for PDF scale and position
-      const pdfWidth = (containerRef.current?.offsetWidth || 800);
-      const pdfHeight = (containerRef.current?.offsetHeight || 600);
+      // For PDFs: Use normalized 0-100 coordinates
+      const pdfWidth = containerRef.current?.offsetWidth || 800;
+      const pdfHeight = containerRef.current?.offsetHeight || 600;
       
-      // Convert to relative coordinates within the actual PDF bounds
+      // Convert to relative coordinates within the PDF bounds
       const relativeX = (screenX - imagePosition.x) / (pdfWidth * pdfScale);
       const relativeY = (screenY - imagePosition.y) / (pdfHeight * pdfScale);
       
-      // Convert to SVG viewBox coordinates (0-100)
+      // Convert to viewBox coordinates (0-100)
       return {
         x: Math.max(0, Math.min(100, relativeX * 100)),
         y: Math.max(0, Math.min(100, relativeY * 100))
@@ -437,7 +464,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           return;
         }
         
-        if (coords.x >= 0 && coords.x <= 100 && coords.y >= 0 && coords.y <= 100) {
+        // Check bounds based on coordinate system
+        const maxX = isImageFile && imageRef.current ? imageRef.current.naturalWidth : 100;
+        const maxY = isImageFile && imageRef.current ? imageRef.current.naturalHeight : 100;
+        if (coords.x >= 0 && coords.x <= maxX && coords.y >= 0 && coords.y <= maxY) {
           setIsDrawing(true);
           const color = getProductColor(preSelectedProduct);
           setCurrentPath({
@@ -525,7 +555,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         const coords = getRelativeCoordinates(touch.clientX, touch.clientY);
         
         // Only add valid coordinates within bounds
-        if (coords.x >= 0 && coords.x <= 100 && coords.y >= 0 && coords.y <= 100) {
+        const maxX = isImageFile && imageRef.current ? imageRef.current.naturalWidth : 100;
+        const maxY = isImageFile && imageRef.current ? imageRef.current.naturalHeight : 100;
+        if (coords.x >= 0 && coords.x <= maxX && coords.y >= 0 && coords.y <= maxY) {
           const lastPoint = currentPath.points[currentPath.points.length - 1];
           const distance = Math.sqrt(
             Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
@@ -587,12 +619,29 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 description: `${cornerCount} corner posts automatically added for ${cartItem.productName}`,
               });
             }
+            
+            // Check if more items remain after this one
+            const itemWithMarkings = getCartItemWithMarkings(preSelectedProduct);
+            if (itemWithMarkings && (itemWithMarkings.markedCount + 1) < cartItem.quantity) {
+              // More items to mark - keep product selected and stay in draw mode
+              setIsInDrawMode(true);
+              setCurrentPath(null);
+            } else {
+              // All items will be marked after this - clear selection
+              setPreSelectedProduct("");
+              setIsInDrawMode(false);
+              setCurrentPath(null);
+            }
+          } else {
+            setIsDrawing(false);
+            setCurrentPath(null);
+            setIsInDrawMode(false);
+            setPreSelectedProduct("");
           }
+        } else {
+          setIsDrawing(false);
+          setCurrentPath(null);
         }
-        setIsDrawing(false);
-        setCurrentPath(null);
-        setIsInDrawMode(false);
-        setPreSelectedProduct("");
       }
       
       setIsDragging(false);
@@ -750,7 +799,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       const coords = getRelativeCoordinates(event.clientX, event.clientY);
       
       // Only add valid coordinates within bounds
-      if (coords.x >= 0 && coords.x <= 100 && coords.y >= 0 && coords.y <= 100) {
+      const maxX = isImageFile && imageRef.current ? imageRef.current.naturalWidth : 100;
+      const maxY = isImageFile && imageRef.current ? imageRef.current.naturalHeight : 100;
+      if (coords.x >= 0 && coords.x <= maxX && coords.y >= 0 && coords.y <= maxY) {
         const lastPoint = currentPath.points[currentPath.points.length - 1];
         const distance = Math.sqrt(
           Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
@@ -860,6 +911,20 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 title: "Corner Posts Added",
                 description: `${cornerCount} corner posts automatically added for ${cartItem.productName}`,
               });
+            }
+            
+            // Check if more items remain after this one
+            const itemWithMarkings = getCartItemWithMarkings(preSelectedProduct);
+            if (itemWithMarkings && (itemWithMarkings.markedCount + 1) < cartItem.quantity) {
+              // More items to mark - keep product selected and stay in draw mode
+              setIsInDrawMode(true);
+              setCurrentPath(null);
+              // Don't clear preSelectedProduct - keep it selected
+              return; // Early return to prevent clearing states below
+            } else {
+              // All items will be marked after this - clear selection
+              setPreSelectedProduct("");
+              setIsInDrawMode(false);
             }
           }
         }
@@ -1667,27 +1732,31 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 </div>
               )}
 
-              {/* SVG Drawing Overlay - perfectly aligned with content */}
+              {/* SVG Drawing Overlay - locked to image/PDF for proper transformation */}
               <svg
                 className="absolute"
                 style={isImageFile ? {
-                  left: `${imagePosition.x}px`,
-                  top: `${imagePosition.y}px`,
-                  width: `${(imageRef.current?.naturalWidth || imageRef.current?.clientWidth || 800) * zoomLevel}px`,
-                  height: `${(imageRef.current?.naturalHeight || imageRef.current?.clientHeight || 600) * zoomLevel}px`,
+                  left: 0,
+                  top: 0,
+                  width: '100%',
+                  height: '100%',
+                  transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${zoomLevel})`,
                   transformOrigin: '0 0',
                   zIndex: 50000,
                   pointerEvents: isInDrawMode ? 'auto' : 'none'
                 } : {
-                  left: `${imagePosition.x}px`,
-                  top: `${imagePosition.y}px`,
-                  width: `${(containerRef.current?.offsetWidth || 800) * pdfScale}px`,
-                  height: `${(containerRef.current?.offsetHeight || 600) * pdfScale}px`,
+                  left: 0,
+                  top: 0,
+                  width: '100%',
+                  height: '100%',
+                  transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${pdfScale})`,
                   transformOrigin: '0 0',
                   zIndex: 50000,
                   pointerEvents: isInDrawMode ? 'auto' : 'none'
                 }}
-                viewBox="0 0 100 100"
+                viewBox={isImageFile && imageRef.current ? 
+                  `0 0 ${imageRef.current.naturalWidth || 100} ${imageRef.current.naturalHeight || 100}` : 
+                  "0 0 100 100"}
                 preserveAspectRatio="none"
               >
                 {/* Scale calibration line - real-time preview */}
