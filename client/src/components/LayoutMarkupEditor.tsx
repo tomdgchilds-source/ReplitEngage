@@ -95,6 +95,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [imagePosition, setImagePosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0, clientX: 0, clientY: 0 });
+  const [velocity, setVelocity] = useState({ x: 0, y: 0 });
+  const animationRef = useRef<number | null>(null);
   const [pdfNumPages, setPdfNumPages] = useState<number>(1);
   const [pdfPageNumber, setPdfPageNumber] = useState<number>(1);
   const [pdfScale, setPdfScale] = useState<number>(1.5); // Optimized initial scale for performance
@@ -404,9 +406,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       const imageY = (screenY - imagePosition.y) / zoomLevel;
       
       // Return coordinates in the image's natural dimensions
+      // Allow coordinates to extend beyond bounds for unified canvas behavior
       return {
-        x: Math.max(0, Math.min(naturalWidth, imageX)),
-        y: Math.max(0, Math.min(naturalHeight, imageY))
+        x: imageX,
+        y: imageY
       };
     } else {
       // For PDFs: Use the actual PDF dimensions for coordinate mapping
@@ -427,8 +430,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       const normalizedY = (pdfY / renderedPdfHeight) * pdfDimensions.height;
       
       return {
-        x: Math.max(0, Math.min(pdfDimensions.width, normalizedX)),
-        y: Math.max(0, Math.min(pdfDimensions.height, normalizedY))
+        x: normalizedX,
+        y: normalizedY
       };
     }
   };
@@ -619,11 +622,41 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           y: dragStart.y + deltaY,
         };
         
+        // Track velocity for momentum scrolling
+        setVelocity({
+          x: deltaX * 0.05,
+          y: deltaY * 0.05
+        });
+        
         // Direct state update for immediate response on mobile
         setImagePosition(newPosition);
       }
     }
   }, [isPinching, dragStart, zoomLevel, pdfScale, imagePosition, isDrawing, isDragging, currentPath, isImageFile, imageRef, lastPinchDistance]);
+
+  // Add smooth inertial scrolling effect
+  useEffect(() => {
+    if (!isDragging && (Math.abs(velocity.x) > 0.5 || Math.abs(velocity.y) > 0.5)) {
+      animationRef.current = requestAnimationFrame(() => {
+        setImagePosition(prev => ({
+          x: prev.x + velocity.x,
+          y: prev.y + velocity.y
+        }));
+        setVelocity(prev => ({
+          x: prev.x * 0.95, // Friction
+          y: prev.y * 0.95
+        }));
+      });
+    } else if (animationRef.current) {
+      cancelAnimationFrame(animationRef.current);
+    }
+    
+    return () => {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current);
+      }
+    };
+  }, [velocity, isDragging]);
 
   const handleTouchEnd = (event: React.TouchEvent) => {
     const touches = event.touches.length;
@@ -1739,15 +1772,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     ref={imageRef}
                     src={imageBlobUrl}
                     alt={drawing.fileName}
-                    className="max-w-none pointer-events-none layout-drawing-image"
+                    className="absolute pointer-events-none layout-drawing-image"
                     style={{
+                      left: 0,
+                      top: 0,
                       transform: `translate3d(${imagePosition.x}px, ${imagePosition.y}px, 0) scale(${zoomLevel})`,
                       WebkitTransform: `translate3d(${imagePosition.x}px, ${imagePosition.y}px, 0) scale(${zoomLevel})`,
                       transformOrigin: '0 0',
                       WebkitTransformOrigin: '0 0',
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'contain',
+                      width: 'auto',
+                      height: 'auto',
+                      maxWidth: 'none',
                       imageRendering: '-webkit-optimize-contrast',
                       willChange: 'transform',
                       backfaceVisibility: 'hidden',
@@ -1798,21 +1833,25 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 style={isImageFile ? {
                   left: 0,
                   top: 0,
-                  width: '100%',
-                  height: '100%',
-                  transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${zoomLevel})`,
+                  width: imageRef.current ? `${imageRef.current.naturalWidth}px` : '100%',
+                  height: imageRef.current ? `${imageRef.current.naturalHeight}px` : '100%',
+                  transform: `translate3d(${imagePosition.x}px, ${imagePosition.y}px, 0) scale(${zoomLevel})`,
+                  WebkitTransform: `translate3d(${imagePosition.x}px, ${imagePosition.y}px, 0) scale(${zoomLevel})`,
                   transformOrigin: '0 0',
-                  zIndex: 50000,
-                  pointerEvents: isInDrawMode ? 'auto' : 'none'
+                  WebkitTransformOrigin: '0 0',
+                  zIndex: 10,
+                  pointerEvents: 'none'
                 } : {
                   left: 0,
                   top: 0,
                   width: `${(containerRef.current?.offsetWidth || 800) * pdfScale}px`,
                   height: `${((containerRef.current?.offsetWidth || 800) * pdfScale * pdfDimensions.height / pdfDimensions.width)}px`,
-                  transform: `translate(${imagePosition.x}px, ${imagePosition.y}px)`,
+                  transform: `translate3d(${imagePosition.x}px, ${imagePosition.y}px, 0)`,
+                  WebkitTransform: `translate3d(${imagePosition.x}px, ${imagePosition.y}px, 0)`,
                   transformOrigin: '0 0',
-                  zIndex: 50000,
-                  pointerEvents: isInDrawMode ? 'auto' : 'none'
+                  WebkitTransformOrigin: '0 0',
+                  zIndex: 10,
+                  pointerEvents: 'none'
                 }}
                 viewBox={isImageFile && imageRef.current ? 
                   `0 0 ${imageRef.current.naturalWidth || 100} ${imageRef.current.naturalHeight || 100}` : 
