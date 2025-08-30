@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -162,8 +162,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       if (drawing.scale && drawing.isScaleSet) {
         setDrawingScale(drawing.scale);
         setIsScaleSet(true);
-        if (drawing.scaleLine) {
-          setScaleZoomLevel(drawing.scaleLine.zoomLevel || 1);
+        if (drawing.scaleLine && typeof drawing.scaleLine === 'object' && 'zoomLevel' in drawing.scaleLine) {
+          setScaleZoomLevel((drawing.scaleLine as any).zoomLevel || 1);
         }
       } else if (!isScaleSet && !hasShownHelpGuide) {
         // Don't automatically show scale dialog - let user trigger it
@@ -1505,13 +1505,20 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     <>
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent 
-        className="fixed inset-2 sm:inset-auto w-auto h-auto flex flex-col p-0 overflow-hidden rounded-lg bg-white z-50 sm:max-w-[95vw] sm:max-h-[95vh] [&>button]:hidden max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)]" 
+        className="fixed inset-0 sm:inset-4 w-full h-full sm:w-[calc(100vw-2rem)] sm:h-[calc(100vh-2rem)] flex flex-col p-0 overflow-hidden rounded-lg bg-white dark:bg-gray-900 z-[100000] max-w-none" 
         onPointerDownOutside={(e) => e.preventDefault()}
-        onEscapeKeyDown={(e) => e.preventDefault()}
+        onEscapeKeyDown={handleClose}
         onInteractOutside={(e) => e.preventDefault()}
+        aria-describedby="layout-markup-editor-description"
       >
+        {/* Hidden Title for accessibility */}
+        <DialogTitle className="sr-only">Layout Drawing Editor</DialogTitle>
+        <DialogDescription id="layout-markup-editor-description" className="sr-only">
+          Edit and markup your layout drawing. Use the drawing tools to mark barrier placements.
+        </DialogDescription>
+        
         {/* Header - Mobile Optimized */}
-        <div className="p-2 sm:p-3 pb-2 flex-shrink-0 border-b bg-white">
+        <div className="p-2 sm:p-3 pb-2 flex-shrink-0 border-b bg-white dark:bg-gray-900 dark:border-gray-700">
           <div className="flex items-center justify-between gap-2 sm:gap-3">
             <div className="flex items-center gap-2 flex-1 min-w-0">
               <Pen className="h-4 w-4 flex-shrink-0" />
@@ -1547,17 +1554,23 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               >
                 <Info className="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="sm" onClick={handleClose} className="h-7 w-7 sm:h-8 sm:w-8 p-0">
-                <X className="h-4 w-4" />
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={handleClose} 
+                className="h-7 w-7 sm:h-8 sm:w-8 p-0 hover:bg-red-100 dark:hover:bg-red-900/20"
+                data-testid="close-drawing-editor"
+              >
+                <X className="h-4 w-4 text-red-600 dark:text-red-400" />
               </Button>
             </div>
           </div>
         </div>
 
         {/* Main Content - Full Screen Drawing Area */}
-        <div className="flex-1 flex flex-col min-h-0">
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
           {/* Large Drawing Canvas */}
-          <div className="flex-1 relative bg-gray-50 overflow-hidden">
+          <div className="flex-1 relative bg-gray-50 dark:bg-gray-800 overflow-hidden">
             <div 
               ref={containerRef}
               className="w-full h-full relative overflow-hidden select-none"
@@ -1788,10 +1801,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
               {/* Loading states - Must be above everything */}
               {(isImageLoading || isPdfLoading) && (
-                <div className="absolute inset-0 flex items-center justify-center bg-gray-100" style={{ zIndex: 15000 }}>
+                <div className="absolute inset-0 flex items-center justify-center bg-white dark:bg-gray-900" style={{ zIndex: 15000 }}>
                   <div className="text-center">
                     <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">Loading...</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">Loading drawing...</p>
                   </div>
                 </div>
               )}
