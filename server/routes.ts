@@ -2742,6 +2742,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Project Case Study endpoints
+  app.get('/api/project-case-studies', isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    
+    try {
+      const projectCaseStudies = await storage.getProjectCaseStudies(userId);
+      res.json(projectCaseStudies);
+    } catch (error) {
+      console.error("Error fetching project case studies:", error);
+      res.status(500).json({ message: "Failed to fetch project case studies" });
+    }
+  });
+
+  app.post('/api/project-case-studies', isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const { caseStudyIds } = req.body;
+    
+    if (!Array.isArray(caseStudyIds)) {
+      return res.status(400).json({ message: "caseStudyIds must be an array" });
+    }
+    
+    try {
+      const updatedSelections = await storage.updateProjectCaseStudies(userId, caseStudyIds);
+      res.json(updatedSelections);
+    } catch (error) {
+      console.error("Error updating project case studies:", error);
+      res.status(500).json({ message: "Failed to update project case studies" });
+    }
+  });
+
   // Object Storage routes for operational zone images
   app.post("/api/objects/upload", isAuthenticated, async (req, res) => {
     try {

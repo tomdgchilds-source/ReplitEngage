@@ -20,11 +20,12 @@ import { ServiceCareModal } from "@/components/ServiceCareModal";
 import { CreateOrderModal } from "@/components/CreateOrderModal";
 import { LayoutDrawingUpload } from "@/components/LayoutDrawingUpload";
 import { LayoutMarkupEditor } from "@/components/LayoutMarkupEditor";
+import { CaseStudySelector } from "@/components/CaseStudySelector";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 import { useCurrency } from "@/contexts/CurrencyContext";
-import type { Product, LayoutDrawing } from "@shared/schema";
+import type { Product, LayoutDrawing, CaseStudy, ProjectCaseStudy } from "@shared/schema";
 import { Link } from "wouter";
 
 interface CartItemType {
@@ -113,6 +114,8 @@ export function Cart() {
   const [selectedDiscountType, setSelectedDiscountType] = useState<'commitment' | 'quantity' | 'partnership' | 'seasonal'>('commitment');
   const [saveDraftModalOpen, setSaveDraftModalOpen] = useState(false);
   const [draftNameInput, setDraftNameInput] = useState('');
+  const [isCaseStudySelectorOpen, setIsCaseStudySelectorOpen] = useState(false);
+  const [selectedCaseStudyIds, setSelectedCaseStudyIds] = useState<string[]>([]);
 
   // Fetch cart data
   const { data: cartData, isLoading } = useQuery<CartItemType[]>({
@@ -123,6 +126,18 @@ export function Cart() {
   // Fetch products data for details
   const { data: products } = useQuery<Product[]>({
     queryKey: ['/api/products'],
+    enabled: !!user
+  });
+
+  // Fetch case studies for reference
+  const { data: caseStudies = [] } = useQuery<CaseStudy[]>({
+    queryKey: ['/api/case-studies'],
+    enabled: !!user
+  });
+
+  // Fetch user's selected project case studies
+  const { data: projectCaseStudies = [] } = useQuery<ProjectCaseStudy[]>({
+    queryKey: ['/api/project-case-studies'],
     enabled: !!user
   });
 
@@ -141,6 +156,13 @@ export function Cart() {
       setProjectDescription(projectInfo.projectDescription || '');
     }
   }, [projectInfo]);
+
+  // Load saved case study selections
+  useEffect(() => {
+    if (projectCaseStudies && projectCaseStudies.length > 0) {
+      setSelectedCaseStudyIds(projectCaseStudies.map(pcs => pcs.caseStudyId));
+    }
+  }, [projectCaseStudies]);
 
   // Auto-save project information mutation
   const saveProjectInfoMutation = useMutation({
@@ -165,6 +187,27 @@ export function Cart() {
       saveProjectInfoMutation.mutate(data);
     }, 500);
   };
+
+  // Case study selection mutation
+  const updateCaseStudySelectionMutation = useMutation({
+    mutationFn: async (caseStudyIds: string[]) => {
+      return apiRequest('/api/project-case-studies', 'POST', { caseStudyIds });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/project-case-studies'] });
+      toast({
+        title: "Case Studies Updated",
+        description: "Your case study references have been saved"
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update case study selections",
+        variant: "destructive"
+      });
+    }
+  });
 
   // Draft project mutation
   const saveDraftMutation = useMutation({
@@ -383,6 +426,16 @@ export function Cart() {
     setIsMarkupEditorOpen(true);
   };
 
+  const handleCaseStudySelectionChange = (selectedIds: string[]) => {
+    setSelectedCaseStudyIds(selectedIds);
+    updateCaseStudySelectionMutation.mutate(selectedIds);
+  };
+
+  // Get selected case study details
+  const selectedCaseStudyDetails = caseStudies.filter(cs => 
+    selectedCaseStudyIds.includes(cs.id)
+  );
+
   const handleMarkupEditorClose = () => {
     setIsMarkupEditorOpen(false);
     setSelectedLayoutDrawing(null);
@@ -514,6 +567,99 @@ export function Cart() {
               projectName={projectDescription}
               onDrawingSelect={handleDrawingSelect}
             />
+          )}
+
+          {/* Case Study References Section */}
+          {cartItems.length > 0 && (
+            <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg p-4 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold text-green-900 dark:text-green-200 flex items-center gap-2">
+                  <FileText className="h-5 w-5" />
+                  Case Study References
+                </h3>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setIsCaseStudySelectorOpen(true)}
+                  className="text-green-600 dark:text-green-400 border-green-600 dark:border-green-500 hover:bg-green-50 dark:hover:bg-green-900/20"
+                  data-testid="button-select-case-studies"
+                >
+                  <Search className="h-4 w-4 mr-1" />
+                  Select Case Studies
+                </Button>
+              </div>
+              
+              {selectedCaseStudyDetails.length > 0 ? (
+                <div className="space-y-3">
+                  {selectedCaseStudyDetails.map((caseStudy) => (
+                    <div key={caseStudy.id} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3">
+                      <div className="flex items-start space-x-3">
+                        {caseStudy.imageUrl ? (
+                          <img
+                            src={caseStudy.imageUrl}
+                            alt={caseStudy.title}
+                            className="w-16 h-16 object-cover rounded"
+                          />
+                        ) : (
+                          <div className="w-16 h-16 bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center">
+                            {caseStudy.contentType === "video" ? (
+                              <Video className="h-6 w-6 text-gray-400" />
+                            ) : (
+                              <FileText className="h-6 w-6 text-gray-400" />
+                            )}
+                          </div>
+                        )}
+                        
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-sm text-gray-900 dark:text-gray-100">
+                            {caseStudy.title}
+                          </h4>
+                          {caseStudy.company && (
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                              {caseStudy.company} • {caseStudy.industry}
+                            </p>
+                          )}
+                          <p className="text-xs text-gray-600 dark:text-gray-300 mt-1 line-clamp-2">
+                            {caseStudy.description}
+                          </p>
+                          <div className="flex items-center gap-2 mt-2">
+                            {caseStudy.pdfUrl && (
+                              <a
+                                href={caseStudy.pdfUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+                              >
+                                <FileText className="h-3 w-3" />
+                                View Document
+                              </a>
+                            )}
+                            {caseStudy.videoUrl && (
+                              <a
+                                href={caseStudy.videoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+                              >
+                                <Video className="h-3 w-3" />
+                                Watch Video
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  <p className="text-xs text-gray-500 dark:text-gray-400 italic">
+                    These case studies will be included as references in your project documentation
+                  </p>
+                </div>
+              ) : (
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  No case studies selected. Click "Select Case Studies" to add relevant references to your project.
+                </p>
+              )}
+            </div>
           )}
 
           {cartItems.length === 0 ? (
@@ -830,6 +976,13 @@ export function Cart() {
           </div>
         </div>
       )}
+
+      <CaseStudySelector
+        open={isCaseStudySelectorOpen}
+        onOpenChange={setIsCaseStudySelectorOpen}
+        selectedCaseStudies={selectedCaseStudyIds}
+        onSelectionChange={handleCaseStudySelectionChange}
+      />
 
     </>
   );

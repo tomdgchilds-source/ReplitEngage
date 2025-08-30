@@ -561,6 +561,15 @@ export const cartProjectInfo = pgTable("cart_project_info", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Project Case Studies table - for associating case studies with user projects
+export const projectCaseStudies = pgTable("project_case_studies", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  caseStudyId: varchar("case_study_id").notNull().references(() => caseStudies.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Chat conversations table
 export const chatConversations = pgTable("chat_conversations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -629,6 +638,12 @@ export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({
 
 export const insertCartProjectInfoSchema = createInsertSchema(cartProjectInfo).omit({
   id: true,
+  updatedAt: true,
+});
+
+export const insertProjectCaseStudySchema = createInsertSchema(projectCaseStudies).omit({
+  id: true,
+  createdAt: true,
   updatedAt: true,
 });
 
@@ -1022,6 +1037,8 @@ export type InsertDraftProject = z.infer<typeof insertDraftProjectSchema>;
 export type DraftProject = typeof draftProjects.$inferSelect;
 export type InsertSolutionRequest = z.infer<typeof insertSolutionRequestSchema>;
 export type SolutionRequest = typeof solutionRequests.$inferSelect;
+export type InsertProjectCaseStudy = z.infer<typeof insertProjectCaseStudySchema>;
+export type ProjectCaseStudy = typeof projectCaseStudies.$inferSelect;
 
 // New type exports for advanced features
 export type Notification = typeof notifications.$inferSelect;

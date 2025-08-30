@@ -15,6 +15,7 @@ import {
   serviceCareOptions,
   userServiceSelections,
   cartProjectInfo,
+  projectCaseStudies,
   layoutDrawings,
   layoutMarkups,
   draftProjects,
@@ -82,6 +83,8 @@ import {
   type InsertUserServiceSelection,
   type InsertCartProjectInfo,
   type CartProjectInfo,
+  type ProjectCaseStudy,
+  type InsertProjectCaseStudy,
   type LayoutDrawing,
   type LayoutMarkup,
   type DraftProject,
@@ -1203,6 +1206,40 @@ export class DatabaseStorage implements IStorage {
         .returning();
       return newProjectInfo;
     }
+  }
+
+  // Project Case Study operations
+  async getProjectCaseStudies(userId: string): Promise<ProjectCaseStudy[]> {
+    return await db
+      .select()
+      .from(projectCaseStudies)
+      .where(eq(projectCaseStudies.userId, userId))
+      .orderBy(desc(projectCaseStudies.createdAt));
+  }
+
+  async updateProjectCaseStudies(userId: string, caseStudyIds: string[]): Promise<ProjectCaseStudy[]> {
+    // Delete existing selections
+    await db
+      .delete(projectCaseStudies)
+      .where(eq(projectCaseStudies.userId, userId));
+    
+    // If no case studies selected, return empty array
+    if (caseStudyIds.length === 0) {
+      return [];
+    }
+    
+    // Insert new selections
+    const newSelections = await db
+      .insert(projectCaseStudies)
+      .values(
+        caseStudyIds.map(caseStudyId => ({
+          userId,
+          caseStudyId,
+        }))
+      )
+      .returning();
+    
+    return newSelections;
   }
 
   // Layout Drawing operations
