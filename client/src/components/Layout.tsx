@@ -1,9 +1,11 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useState, useEffect, useMemo } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "../hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Breadcrumbs } from "./Breadcrumbs";
 import { 
   Home, 
   Package, 
@@ -27,7 +29,10 @@ import {
   Compass,
   Building,
   Factory,
-  ClipboardCheck
+  ClipboardCheck,
+  ChevronRight,
+  X,
+  Bell
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { CurrencySelector } from "@/components/CurrencySelector";
@@ -42,6 +47,22 @@ export function Layout({ children }: LayoutProps) {
   const { user, isAuthenticated } = useAuth();
   const [location] = useLocation();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [showMobileSearch, setShowMobileSearch] = useState(false);
+  
+  // Track scroll position for header effects
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 10);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+  
+  // Close mobile menu on route change
+  useEffect(() => {
+    setIsSheetOpen(false);
+  }, [location]);
 
   // Fetch cart data to show item count
   const { data: cartData } = useQuery({
@@ -129,8 +150,11 @@ export function Layout({ children }: LayoutProps) {
 
   return (
     <div className="min-h-screen bg-background transition-colors">
-      {/* Header */}
-      <header className="bg-card text-foreground shadow-lg fixed top-0 left-0 right-0 z-40 border-b border-border">
+      {/* Enhanced Sticky Header with Scroll Effects */}
+      <header className={cn(
+        "bg-card text-foreground fixed top-0 left-0 right-0 z-40 border-b border-border transition-all duration-300",
+        scrolled ? "shadow-lg backdrop-blur-md bg-card/95" : "shadow-sm"
+      )}>
         <div className="container mx-auto px-1 sm:px-2 md:px-4">
           <div className="flex items-center justify-between h-14 sm:h-16 w-full">
             {/* Logo and Menu - Left Section */}
@@ -142,11 +166,21 @@ export function Layout({ children }: LayoutProps) {
                     <Menu className="h-4 w-4" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-80 p-0">
+                <SheetContent side="left" className="w-80 p-0 transition-transform duration-300 ease-out">
                   <div className="flex flex-col h-full">
-                    {/* Header */}
-                    <div className="p-6 border-b border-border">
-                      <h2 className="text-lg font-semibold text-foreground">Navigation</h2>
+                    {/* Enhanced Mobile Header */}
+                    <div className="p-4 border-b border-border bg-gradient-to-r from-primary/10 to-transparent">
+                      <div className="flex items-center justify-between">
+                        <h2 className="text-lg font-semibold text-foreground">Navigation</h2>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setIsSheetOpen(false)}
+                          className="p-1"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </div>
                     
                     {/* Navigation Items */}
@@ -266,6 +300,9 @@ export function Layout({ children }: LayoutProps) {
         </nav>
       </div>
 
+      {/* Breadcrumb Navigation */}
+      <Breadcrumbs />
+      
       {/* Main Content Area */}
       <main className="md:ml-56 lg:ml-64 pt-16 min-h-screen bg-background transition-colors">
         {children}

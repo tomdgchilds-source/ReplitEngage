@@ -13,6 +13,7 @@ import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModa
 import { AddToCartModal } from "@/components/AddToCartModal";
 import { useAuth } from "../hooks/useAuth";
 import { useCurrency } from "@/contexts/CurrencyContext";
+import { ProductCardSkeleton } from "@/components/ui/skeleton";
 import type { Product } from "@shared/schema";
 
 export default function Products() {
@@ -712,11 +713,12 @@ export default function Products() {
 
 
 
-        {/* Products Grid */}
+        {/* Products Grid with Skeleton Loading */}
         {isLoading ? (
-          <div className="text-center py-12">
-            <div className="animate-spin h-8 w-8 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto mb-4"></div>
-            <p className="text-gray-500">Loading products...</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {[...Array(12)].map((_, i) => (
+              <ProductCardSkeleton key={i} />
+            ))}
           </div>
         ) : products && Array.isArray(products) && products.length > 0 ? (
           <>
