@@ -433,9 +433,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
   };
 
-  // Touch and drawing handlers with pinch-to-zoom
+  // Touch and drawing handlers with pinch-to-zoom - Optimized for iOS
   const handleTouchStart = (event: React.TouchEvent) => {
-    event.preventDefault();
+    // Only prevent default for multi-touch to allow better iOS handling
     const touches = event.touches.length;
     setActiveTouches(touches);
 
@@ -448,12 +448,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       const distance = getDistance(event.touches[0], event.touches[1]);
       setLastPinchDistance(distance);
       
-      // Setup for two-finger pan
+      // Setup for two-finger pan - store current position for smoother movement
       const centerX = (event.touches[0].clientX + event.touches[1].clientX) / 2;
       const centerY = (event.touches[0].clientY + event.touches[1].clientY) / 2;
       setDragStart({
-        x: centerX - imagePosition.x,
-        y: centerY - imagePosition.y,
+        x: imagePosition.x,
+        y: imagePosition.y,
         clientX: centerX,
         clientY: centerY
       });
@@ -506,8 +506,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         event.preventDefault(); // Prevent iOS bounce/scroll issues
         setIsDragging(true);
         setDragStart({
-          x: touch.clientX - imagePosition.x,
-          y: touch.clientY - imagePosition.y,
+          x: imagePosition.x,
+          y: imagePosition.y,
           clientX: touch.clientX,
           clientY: touch.clientY
         });
@@ -515,59 +515,71 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
   };
 
-  const handleTouchMove = (event: React.TouchEvent) => {
+  const handleTouchMove = useCallback((event: React.TouchEvent) => {
     
     if (event.touches.length === 2 && isPinching && containerRef.current) {
       event.preventDefault();
-      // Pinch zoom and two-finger pan
+      // Pinch zoom and two-finger pan - optimized for iOS
       const distance = getDistance(event.touches[0], event.touches[1]);
       
       // Calculate center for panning
       const centerX = (event.touches[0].clientX + event.touches[1].clientX) / 2;
       const centerY = (event.touches[0].clientY + event.touches[1].clientY) / 2;
       
-      // Handle pan with two fingers
+      // Improved pan calculation using deltas for smoother movement
+      const deltaX = centerX - dragStart.clientX;
+      const deltaY = centerY - dragStart.clientY;
       const newPanPosition = {
-        x: centerX - dragStart.x,
-        y: centerY - dragStart.y
+        x: dragStart.x + deltaX,
+        y: dragStart.y + deltaY
       };
+      
+      // Update position immediately for responsive feel
       setImagePosition(newPanPosition);
       
       if (lastPinchDistance > 0) {
         const rawScale = distance / lastPinchDistance;
-        // More responsive zoom with minimal smoothing
-        const scale = 1 + (rawScale - 1) * 0.9;
+        // Direct scale for immediate response on mobile
+        const scale = rawScale;
         const containerRect = containerRef.current.getBoundingClientRect();
         const pinchCenterX = (event.touches[0].clientX + event.touches[1].clientX) / 2 - containerRect.left;
         const pinchCenterY = (event.touches[0].clientY + event.touches[1].clientY) / 2 - containerRect.top;
         
         if (isImageFile) {
-          const newZoom = Math.min(Math.max(zoomLevel * scale, 0.1), 50); // Much wider zoom range
-          if (newZoom !== zoomLevel) {
-            const unscaledX = (pinchCenterX - imagePosition.x) / zoomLevel;
-            const unscaledY = (pinchCenterY - imagePosition.y) / zoomLevel;
+          const newZoom = Math.min(Math.max(zoomLevel * scale, 0.1), 50);
+          // Add threshold to reduce jitter and improve performance
+          if (Math.abs(newZoom - zoomLevel) > 0.01) {
+            const unscaledX = (pinchCenterX - newPanPosition.x) / zoomLevel;
+            const unscaledY = (pinchCenterY - newPanPosition.y) / zoomLevel;
             
-            const newPosition = {
+            const zoomedPosition = {
               x: pinchCenterX - (unscaledX * newZoom),
               y: pinchCenterY - (unscaledY * newZoom)
             };
 
-            setImagePosition(newPosition);
-            setZoomLevel(newZoom);
+            // Use RAF for smooth updates without blank screens
+            requestAnimationFrame(() => {
+              setImagePosition(zoomedPosition);
+              setZoomLevel(newZoom);
+            });
           }
         } else {
-          const newScale = Math.min(Math.max(pdfScale * scale, 0.1), 50); // Much wider zoom range
-          if (newScale !== pdfScale) {
-            const unscaledX = (pinchCenterX - imagePosition.x) / pdfScale;
-            const unscaledY = (pinchCenterY - imagePosition.y) / pdfScale;
+          const newScale = Math.min(Math.max(pdfScale * scale, 0.1), 50);
+          // Add threshold for PDF zoom too
+          if (Math.abs(newScale - pdfScale) > 0.01) {
+            const unscaledX = (pinchCenterX - newPanPosition.x) / pdfScale;
+            const unscaledY = (pinchCenterY - newPanPosition.y) / pdfScale;
             
-            const newPosition = {
+            const zoomedPosition = {
               x: pinchCenterX - (unscaledX * newScale),
               y: pinchCenterY - (unscaledY * newScale)
             };
 
-            setImagePosition(newPosition);
-            setPdfScale(newScale);
+            // Use RAF for PDF zoom as well
+            requestAnimationFrame(() => {
+              setImagePosition(zoomedPosition);
+              setPdfScale(newScale);
+            });
           }
         }
       }
@@ -596,16 +608,22 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           }
         }
       } else if (isDragging && !isDrawing) {
-        // Pan the image with single finger
+        // Pan the image with single finger - optimized for mobile
         event.preventDefault(); // Prevent scrolling issues on mobile
+        const deltaX = touch.clientX - dragStart.clientX;
+        const deltaY = touch.clientY - dragStart.clientY;
         const newPosition = {
-          x: touch.clientX - dragStart.x,
-          y: touch.clientY - dragStart.y,
+          x: dragStart.x + deltaX,
+          y: dragStart.y + deltaY,
         };
-        setImagePosition(newPosition);
+        
+        // Use RAF for smoother single-finger pan on mobile
+        requestAnimationFrame(() => {
+          setImagePosition(newPosition);
+        });
       }
     }
-  };
+  }, [isPinching, dragStart, zoomLevel, pdfScale, imagePosition, isDrawing, isDragging, currentPath, isImageFile, imageRef, lastPinchDistance]);
 
   const handleTouchEnd = (event: React.TouchEvent) => {
     const touches = event.touches.length;
@@ -1703,7 +1721,15 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                         isDragging || isPanMode || isShiftHeld || isMiddleMouseDown ? 'grabbing' : 'grab',
                 touchAction: 'none',
                 position: 'relative',
-                zIndex: 1
+                zIndex: 1,
+                // iOS hardware acceleration for smoother performance
+                transform: 'translateZ(0)',
+                WebkitTransform: 'translateZ(0)',
+                backfaceVisibility: 'hidden',
+                WebkitBackfaceVisibility: 'hidden',
+                perspective: 1000,
+                WebkitPerspective: 1000,
+                willChange: 'transform'
               }}
             >
               {/* Image/PDF Display */}
@@ -1715,12 +1741,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     alt={drawing.fileName}
                     className="max-w-none pointer-events-none layout-drawing-image"
                     style={{
-                      transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${zoomLevel})`,
+                      transform: `translate3d(${imagePosition.x}px, ${imagePosition.y}px, 0) scale(${zoomLevel})`,
+                      WebkitTransform: `translate3d(${imagePosition.x}px, ${imagePosition.y}px, 0) scale(${zoomLevel})`,
                       transformOrigin: '0 0',
+                      WebkitTransformOrigin: '0 0',
                       width: '100%',
                       height: '100%',
                       objectFit: 'contain',
                       imageRendering: '-webkit-optimize-contrast',
+                      willChange: 'transform',
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
                     }}
                     onLoad={handleImageLoad}
                     onError={handleImageError}
