@@ -363,8 +363,7 @@ export function Cart() {
 
   const getProductImage = (productName: string): string | null => {
     const product = products?.find(p => p.name === productName);
-    // Try multiple image fields in case of different data structures
-    return product?.imageUrl || product?.image || product?.thumbnail || null;
+    return product?.imageUrl || null;
   };
 
   const getProductDetails = (productName: string) => {

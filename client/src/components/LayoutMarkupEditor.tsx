@@ -129,16 +129,28 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
   // Dynamic stroke width calculation based on zoom level - ultra-thin lines for precision
   const getStrokeWidth = useCallback((baseWidth: number) => {
-    // Make lines much thinner - reduce base width dramatically
-    const dynamicWidth = (baseWidth * 0.15) / zoomLevel;
-    return Math.max(0.05, Math.min(dynamicWidth, 0.5));
-  }, [zoomLevel]);
+    if (isImageFile) {
+      // For images: scale inversely with zoom level
+      const dynamicWidth = (baseWidth * 0.15) / zoomLevel;
+      return Math.max(0.05, Math.min(dynamicWidth, 0.5));
+    } else {
+      // For PDFs: use consistent scaling based on PDF dimensions
+      const scaleFactor = pdfDimensions.width > 0 ? pdfDimensions.width / 800 : 1;
+      return baseWidth * scaleFactor;
+    }
+  }, [zoomLevel, isImageFile, pdfDimensions.width]);
 
   const getPointRadius = useCallback((baseRadius: number) => {
-    // Points should also scale with zoom level - much smaller
-    const dynamicRadius = (baseRadius * 0.2) / zoomLevel;
-    return Math.max(0.1, Math.min(dynamicRadius, 0.8));
-  }, [zoomLevel]);
+    if (isImageFile) {
+      // For images: scale inversely with zoom level  
+      const dynamicRadius = (baseRadius * 0.2) / zoomLevel;
+      return Math.max(0.1, Math.min(dynamicRadius, 0.8));
+    } else {
+      // For PDFs: use consistent scaling based on PDF dimensions
+      const scaleFactor = pdfDimensions.width > 0 ? pdfDimensions.width / 800 : 1;
+      return baseRadius * scaleFactor;
+    }
+  }, [zoomLevel, isImageFile, pdfDimensions.width]);
 
   // New product form states
   const [newProductName, setNewProductName] = useState("");
@@ -393,26 +405,26 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         y: Math.max(0, Math.min(naturalHeight, imageY))
       };
     } else {
-      // For PDFs: Use normalized 0-100 coordinates that stay locked to PDF content
-      // The PDF is rendered at a specific width with scale applied
+      // For PDFs: Use the actual PDF dimensions for coordinate mapping
+      // The PDF is rendered at width * scale, and SVG uses the same dimensions
       
-      // Get the base PDF rendering width (what's passed to the Page component)
-      const basePdfRenderWidth = containerRef.current?.offsetWidth || 800;
+      // Get the rendered PDF dimensions
+      const renderedPdfWidth = (containerRef.current?.offsetWidth || 800) * pdfScale;
+      const renderedPdfHeight = renderedPdfWidth * (pdfDimensions.height / pdfDimensions.width);
       
-      // Calculate the scaled dimensions based on the actual PDF aspect ratio
-      const aspectRatio = pdfDimensions.height / pdfDimensions.width;
-      const basePdfRenderHeight = basePdfRenderWidth * aspectRatio;
+      // Convert screen coordinates to PDF coordinates
+      // Remove the pan offset to get position relative to PDF origin
+      const pdfX = (screenX - imagePosition.x);
+      const pdfY = (screenY - imagePosition.y);
       
-      // Convert screen coordinates to PDF logical coordinates
-      // First remove the pan offset, then account for zoom scale
-      const pdfX = (screenX - imagePosition.x) / pdfScale;
-      const pdfY = (screenY - imagePosition.y) / pdfScale;
+      // Map to the PDF's actual coordinate system (using real PDF dimensions)
+      // The coordinates should be in the PDF's natural coordinate space
+      const normalizedX = (pdfX / renderedPdfWidth) * pdfDimensions.width;
+      const normalizedY = (pdfY / renderedPdfHeight) * pdfDimensions.height;
       
-      // Now normalize to 0-100 range based on the rendered PDF dimensions
-      // This ensures coordinates stay locked to the PDF content regardless of zoom
       return {
-        x: Math.max(0, Math.min(100, (pdfX / basePdfRenderWidth) * 100)),
-        y: Math.max(0, Math.min(100, (pdfY / basePdfRenderHeight) * 100))
+        x: Math.max(0, Math.min(pdfDimensions.width, normalizedX)),
+        y: Math.max(0, Math.min(pdfDimensions.height, normalizedY))
       };
     }
   };
@@ -1727,7 +1739,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   ref={pdfContainerRef}
                   className="w-full h-full relative"
                   style={{
-                    transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${pdfScale})`,
+                    transform: `translate(${imagePosition.x}px, ${imagePosition.y}px)`,
                     transformOrigin: '0 0',
                   }}
                 >
@@ -1743,8 +1755,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       renderTextLayer={false}
                       renderAnnotationLayer={false}
                       renderMode="canvas"
-                      width={(containerRef.current?.offsetWidth || 800)}
-                      scale={pdfScale}
+                      width={(containerRef.current?.offsetWidth || 800) * pdfScale}
                     />
                   </Document>
                 </div>
@@ -1765,16 +1776,16 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 } : {
                   left: 0,
                   top: 0,
-                  width: '100%',
-                  height: '100%',
-                  transform: `translate(${imagePosition.x}px, ${imagePosition.y}px) scale(${pdfScale})`,
+                  width: `${(containerRef.current?.offsetWidth || 800) * pdfScale}px`,
+                  height: `${((containerRef.current?.offsetWidth || 800) * pdfScale * pdfDimensions.height / pdfDimensions.width)}px`,
+                  transform: `translate(${imagePosition.x}px, ${imagePosition.y}px)`,
                   transformOrigin: '0 0',
                   zIndex: 50000,
                   pointerEvents: isInDrawMode ? 'auto' : 'none'
                 }}
                 viewBox={isImageFile && imageRef.current ? 
                   `0 0 ${imageRef.current.naturalWidth || 100} ${imageRef.current.naturalHeight || 100}` : 
-                  "0 0 100 100"}
+                  `0 0 ${pdfDimensions.width} ${pdfDimensions.height}`}
                 preserveAspectRatio="none"
               >
                 {/* Scale calibration line - real-time preview */}
