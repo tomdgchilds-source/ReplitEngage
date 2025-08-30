@@ -166,9 +166,14 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           setScaleZoomLevel(drawing.scaleLine.zoomLevel || 1);
         }
       } else if (!isScaleSet && !hasShownHelpGuide) {
-        // Show scale calibration dialog if scale hasn't been set
-        setShowScaleDialog(true);
+        // Don't automatically show scale dialog - let user trigger it
         setHasShownHelpGuide(true);
+        // Show a helpful toast instead
+        toast({
+          title: "Scale Not Set",
+          description: "Click the wand icon to calibrate the drawing scale for accurate barrier length calculations.",
+          duration: 5000,
+        });
       }
       
       // Only auto-show help guide when drawing tool first loads, not after saving markups
@@ -1371,6 +1376,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         if (!cancelled) {
           const url = URL.createObjectURL(blob);
           setImageBlobUrl(url);
+          setIsImageLoading(false);
         }
       } catch (error) {
         console.error('Error loading image:', error);
