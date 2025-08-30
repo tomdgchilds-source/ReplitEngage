@@ -1959,9 +1959,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           )}
 
         </div>
+      </DialogContent>
+    </Dialog>
 
-        {/* Product Selector Modal - Select Product BEFORE Drawing */}
-        <Dialog open={showProductSelector} onOpenChange={(open) => {
+    {/* Product Selector Modal - Select Product BEFORE Drawing - Moved outside main dialog */}
+    <Dialog open={showProductSelector} onOpenChange={(open) => {
           setShowProductSelector(open);
           // Clear selections if modal is closed without selecting
           if (!open && !preSelectedProduct) {
@@ -1969,9 +1971,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             setIsInDrawMode(false);
           }
         }}>
-          <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto">
+          <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto" aria-describedby="product-selector-description">
             <DialogHeader>
               <DialogTitle>Select Product for Drawing</DialogTitle>
+              <DialogDescription id="product-selector-description" className="sr-only">
+                Select a product from your cart to draw on the layout
+              </DialogDescription>
             </DialogHeader>
             
             <div className="space-y-4">
@@ -2113,9 +2118,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
         {/* Add New Product Modal - Enhanced with Product Catalog */}
         <Dialog open={showAddProductModal} onOpenChange={setShowAddProductModal}>
-          <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto">
+          <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto" aria-describedby="add-product-description">
             <DialogHeader>
               <DialogTitle>Add Product to Cart</DialogTitle>
+              <DialogDescription id="add-product-description" className="sr-only">
+                Add a new product to your cart for drawing
+              </DialogDescription>
             </DialogHeader>
             
             <div className="space-y-4">
@@ -2189,11 +2197,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               </div>
             </div>
           </DialogContent>
-        </Dialog>
-      </DialogContent>
     </Dialog>
 
-    {/* Delete Confirmation Dialog */}
+    {/* Delete Confirmation Dialog - Already outside main dialog */}
     <ConfirmationDialog
       open={showDeleteConfirm}
       onOpenChange={setShowDeleteConfirm}
@@ -2207,9 +2213,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
     {/* Comprehensive Help Guide Dialog */}
     <Dialog open={showHelpGuide} onOpenChange={setShowHelpGuide}>
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto bg-gray-800 text-white border-gray-700">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto bg-gray-800 text-white border-gray-700" aria-describedby="help-guide-description">
         <DialogHeader>
           <DialogTitle className="text-white">Drawing Tool Guide</DialogTitle>
+          <DialogDescription id="help-guide-description" className="sr-only">
+            Instructions for using the drawing tools
+          </DialogDescription>
         </DialogHeader>
         <div className="space-y-6 text-sm">
           
@@ -2280,12 +2289,15 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
     {/* Scale Calibration Dialog */}
     <Dialog open={showScaleDialog} onOpenChange={setShowScaleDialog}>
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto" aria-describedby="scale-dialog-description">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Wand2 className="h-5 w-5 text-yellow-500" />
             Set Drawing Scale
           </DialogTitle>
+          <DialogDescription id="scale-dialog-description" className="sr-only">
+            Set the drawing scale for accurate barrier length calculations
+          </DialogDescription>
         </DialogHeader>
         
         <div className="space-y-4">
