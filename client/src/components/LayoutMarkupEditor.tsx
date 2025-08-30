@@ -127,6 +127,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [isScaleSet, setIsScaleSet] = useState<boolean>(false);
   const [scaleZoomLevel, setScaleZoomLevel] = useState<number>(1);
 
+  // Determine if the file is an image (moved here to fix initialization error)
+  const isImageFile = drawing?.fileType === 'image' || 
+    (drawing?.fileName?.toLowerCase().match(/\.(jpg|jpeg|png|gif|webp)$/) !== null);
+
   // Dynamic stroke width calculation based on zoom level - ultra-thin lines for precision
   const getStrokeWidth = useCallback((baseWidth: number) => {
     if (isImageFile) {
@@ -1543,10 +1547,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
     onClose();
   };
-
-  // Determine if the file is an image (before the early return)
-  const isImageFile = drawing?.fileType === 'image' || 
-    (drawing?.fileName?.toLowerCase().match(/\.(jpg|jpeg|png|gif|webp)$/) !== null);
 
   // Fetch authenticated image and convert to blob URL
   useEffect(() => {
