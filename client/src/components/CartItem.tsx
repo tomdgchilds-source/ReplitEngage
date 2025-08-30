@@ -58,33 +58,28 @@ export function CartItem({
       {/* Minimized Header - Always Visible */}
       <div className="p-3 sm:p-4 flex items-center justify-between bg-gray-50 dark:bg-gray-800 border-b dark:border-gray-700">
         <div className="flex items-center gap-3 flex-1 min-w-0">
-          <div className="w-10 h-10 rounded-lg overflow-hidden bg-gray-100 border flex-shrink-0">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-gray-100 border flex-shrink-0">
             {getProductImage(item.productName) ? (
               <img
                 src={getProductImage(item.productName)!}
                 alt={item.productName}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-contain p-1"
+                loading="lazy"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-400">
-                <ShoppingCart className="h-4 w-4" />
+              <div className="w-full h-full flex items-center justify-center text-gray-400 bg-white">
+                <ShoppingCart className="h-8 w-8" />
               </div>
             )}
           </div>
           <div className="flex-1 min-w-0">
-            {productDetails ? (
-              <h4 
-                className="font-medium text-gray-900 dark:text-white text-sm truncate hover:text-primary transition-colors cursor-pointer" 
-                title={`${item.productName} - Click to modify`}
-                onClick={handleProductClick}
-              >
-                {item.productName}
-              </h4>
-            ) : (
-              <h4 className="font-medium text-gray-900 dark:text-white text-sm truncate" title={item.productName}>
-                {item.productName}
-              </h4>
-            )}
+            <h4 
+              className="font-medium text-gray-900 dark:text-white text-sm truncate hover:text-primary transition-colors cursor-pointer" 
+              title={`${item.productName} - Click to modify`}
+              onClick={handleProductClick}
+            >
+              {item.productName}
+            </h4>
             <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
               <span>{item.quantity}{item.pricingType === "linear_meter" ? "m" : " items"}</span>
               <span>•</span>
@@ -93,18 +88,16 @@ export function CartItem({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          {productDetails && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleProductClick}
-              className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 h-7 w-7 p-0"
-              data-testid={`button-edit-${item.id}`}
-              title="Modify item"
-            >
-              <Edit className="h-3 w-3" />
-            </Button>
-          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleProductClick}
+            className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 h-8 w-8 p-0"
+            data-testid={`button-edit-${item.id}`}
+            title="Modify item"
+          >
+            <Edit className="h-4 w-4" />
+          </Button>
           <Button
             variant="ghost"
             size="sm"
@@ -136,39 +129,32 @@ export function CartItem({
             {/* Product Image and Name - Mobile: full width, MD+: 6 columns */}
             <div className="md:col-span-6 flex items-start gap-3">
               <div className="flex-shrink-0">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden bg-gray-100 border">
+                <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-lg overflow-hidden bg-gray-100 border">
                   {getProductImage(item.productName) ? (
                     <img
                       src={getProductImage(item.productName)!}
                       alt={item.productName}
-                      className="w-full h-full object-contain"
+                      className="w-full h-full object-contain p-2"
                       data-testid={`img-product-thumbnail-${item.id}`}
+                      loading="lazy"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-gray-400">
-                      <ShoppingCart className="h-5 w-5" />
+                    <div className="w-full h-full flex items-center justify-center text-gray-400 bg-white">
+                      <ShoppingCart className="h-10 w-10" />
                     </div>
                   )}
                 </div>
               </div>
 
               <div className="flex-1 min-w-0">
-                {productDetails ? (
-                  <h4 
-                    className="font-semibold text-gray-900 dark:text-white leading-tight mb-2 text-sm sm:text-base break-words line-clamp-2 hover:text-primary transition-colors cursor-pointer" 
-                    data-testid={`text-product-name-${item.id}`}
-                    title={`${item.productName} - Click to modify`}
-                    onClick={handleProductClick}
-                  >
-                    {item.productName}
-                  </h4>
-                ) : (
-                  <h4 className="font-semibold text-gray-900 dark:text-white leading-tight mb-2 text-sm sm:text-base break-words line-clamp-2" 
-                      data-testid={`text-product-name-${item.id}`}
-                      title={item.productName}>
-                    {item.productName}
-                  </h4>
-                )}
+                <h4 
+                  className="font-semibold text-gray-900 dark:text-white leading-tight mb-2 text-sm sm:text-base break-words line-clamp-2 hover:text-primary transition-colors cursor-pointer" 
+                  data-testid={`text-product-name-${item.id}`}
+                  title={`${item.productName} - Click to modify`}
+                  onClick={handleProductClick}
+                >
+                  {item.productName}
+                </h4>
                 
                 {/* Product Details - Better spacing on all sizes */}
                 <div className="space-y-1.5">
