@@ -234,21 +234,49 @@ export function Cart() {
   });
 
 
-  // Cart mutations
+  // Cart mutations with optimistic updates for instant feedback
   const updateItemMutation = useMutation({
     mutationFn: async ({ id, quantity }: { id: string; quantity: number }) => {
       return apiRequest('/api/cart/items', 'PATCH', { id, quantity });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
-      haptic.light();
+    onMutate: async ({ id, quantity }) => {
+      // Cancel any outgoing refetches to prevent overwriting optimistic update
+      await queryClient.cancelQueries({ queryKey: ['/api/cart'] });
+      
+      // Snapshot the previous value
+      const previousCart = queryClient.getQueryData(['/api/cart']);
+      
+      // Optimistically update to the new value
+      queryClient.setQueryData(['/api/cart'], (old: any) => {
+        if (!Array.isArray(old)) return old;
+        return old.map((item: any) => {
+          if (item.id === id) {
+            // Calculate new total price instantly
+            const newTotalPrice = item.unitPrice * quantity;
+            return { ...item, quantity, totalPrice: newTotalPrice };
+          }
+          return item;
+        });
+      });
+      
+      // Return context with snapshot for potential rollback
+      return { previousCart };
     },
-    onError: () => {
+    onError: (err, variables, context) => {
+      // If mutation fails, rollback to previous state
+      if (context?.previousCart) {
+        queryClient.setQueryData(['/api/cart'], context.previousCart);
+      }
       toast({
         title: "Error",
         description: "Failed to update item quantity",
         variant: "destructive"
       });
+    },
+    onSettled: () => {
+      // Always refetch after error or success to sync with server
+      queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
+      haptic.light();
     }
   });
 
@@ -363,15 +391,40 @@ export function Cart() {
 
   const getProductImage = (productName: string): string | null => {
     const product = products?.find(p => p.name === productName);
-    return product?.imageUrl || null;
+    // Check multiple possible image fields
+    if (product?.imageUrl) return product.imageUrl;
+    // Check for other possible image fields using type assertion
+    const productAny = product as any;
+    if (productAny?.image) return productAny.image;
+    if (productAny?.thumbnail) return productAny.thumbnail;
+    // Generate a default image path based on product ID if available
+    if (product?.id) {
+      // Try common image paths
+      const possiblePaths = [
+        `/api/products/${product.id}/image`,
+        `/images/products/${product.id}.jpg`,
+        `/images/products/${product.id}.png`
+      ];
+      // Return the first path as a fallback
+      return possiblePaths[0];
+    }
+    return null;
   };
 
   const getProductDetails = (productName: string) => {
     return products?.find(p => p.name === productName);
   };
 
-  const updateQuantity = (id: string, quantity: number) => {
-    updateItemMutation.mutate({ id, quantity });
+  const updateQuantity = async (id: string, quantity: number) => {
+    // Ensure quantity is valid
+    const item = cartItems.find(i => i.id === id);
+    if (!item) return;
+    
+    const minQty = item.pricingType === 'linear_meter' ? 0.2 : 1;
+    const validQuantity = Math.max(minQty, quantity);
+    
+    // Update immediately in UI for better UX
+    updateItemMutation.mutate({ id, quantity: validQuantity });
   };
 
   const handleQuantityInputChange = (id: string, value: string) => {
