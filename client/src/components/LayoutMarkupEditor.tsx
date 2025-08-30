@@ -435,7 +435,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
   // Touch and drawing handlers with pinch-to-zoom - Optimized for iOS
   const handleTouchStart = (event: React.TouchEvent) => {
-    // Only prevent default for multi-touch to allow better iOS handling
     const touches = event.touches.length;
     setActiveTouches(touches);
 
@@ -460,7 +459,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     } else if (touches === 1 && !isPinching) {
       const touch = event.touches[0];
       
-      if (isInDrawMode) {
+      if (isInDrawMode && preSelectedProduct) {
         // Start drawing
         haptic.draw();
         const coords = getRelativeCoordinates(touch.clientX, touch.clientY);
@@ -501,10 +500,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             color: color
           });
         }
-      } else if (!isInDrawMode) {
+      } else {
         // Start panning - crucial for iOS/iPhone navigation
-        event.preventDefault(); // Prevent iOS bounce/scroll issues
+        // Set dragging state for pan functionality
         setIsDragging(true);
+        setIsDrawing(false);
         setDragStart({
           x: imagePosition.x,
           y: imagePosition.y,
@@ -607,9 +607,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             } : null);
           }
         }
-      } else if (isDragging && !isDrawing) {
+      } else if (isDragging && !isDrawing && !isPinching) {
         // Pan the image with single finger - optimized for mobile
-        event.preventDefault(); // Prevent scrolling issues on mobile
+        // Prevent default to stop page scrolling while panning
+        event.preventDefault();
+        
         const deltaX = touch.clientX - dragStart.clientX;
         const deltaY = touch.clientY - dragStart.clientY;
         const newPosition = {
@@ -617,10 +619,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           y: dragStart.y + deltaY,
         };
         
-        // Use RAF for smoother single-finger pan on mobile
-        requestAnimationFrame(() => {
-          setImagePosition(newPosition);
-        });
+        // Direct state update for immediate response on mobile
+        setImagePosition(newPosition);
       }
     }
   }, [isPinching, dragStart, zoomLevel, pdfScale, imagePosition, isDrawing, isDragging, currentPath, isImageFile, imageRef, lastPinchDistance]);
@@ -1719,7 +1719,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               style={{ 
                 cursor: isInDrawMode && !isPanMode && !isShiftHeld ? 'crosshair' : 
                         isDragging || isPanMode || isShiftHeld || isMiddleMouseDown ? 'grabbing' : 'grab',
-                touchAction: 'none',
+                touchAction: isInDrawMode ? 'none' : 'pan-x pan-y',
                 position: 'relative',
                 zIndex: 1,
                 // iOS hardware acceleration for smoother performance
