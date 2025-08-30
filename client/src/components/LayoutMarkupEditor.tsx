@@ -462,21 +462,13 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     } else if (touches === 1 && !isPinching) {
       const touch = event.touches[0];
       
-      if (isInDrawMode && preSelectedProduct) {
+      // Always allow panning as the default behavior
+      // Only start drawing if explicitly in draw mode AND have a product selected
+      if (isInDrawMode && preSelectedProduct && !isPanMode && !isShiftHeld) {
         // Start drawing
         haptic.draw();
         const coords = getRelativeCoordinates(touch.clientX, touch.clientY);
         
-        // Ensure we have a product selected and coordinates are valid
-        if (!preSelectedProduct) {
-          toast({
-            title: "Select Product First",
-            description: "Please select a product before drawing.",
-            variant: "destructive",
-          });
-          return;
-        }
-
         // Check if the selected product has available quantity
         const itemWithMarkings = getCartItemWithMarkings(preSelectedProduct);
         const cartItem = cartItems.find(item => item.id === preSelectedProduct);
@@ -491,21 +483,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           return;
         }
         
-        // Check bounds based on coordinate system
-        const maxX = isImageFile && imageRef.current ? imageRef.current.naturalWidth : 100;
-        const maxY = isImageFile && imageRef.current ? imageRef.current.naturalHeight : 100;
-        if (coords.x >= 0 && coords.x <= maxX && coords.y >= 0 && coords.y <= maxY) {
-          setIsDrawing(true);
-          const color = getProductColor(preSelectedProduct);
-          setCurrentPath({
-            points: [coords],
-            cartItemId: preSelectedProduct,
-            color: color
-          });
-        }
+        // Start drawing
+        setIsDrawing(true);
+        const color = getProductColor(preSelectedProduct);
+        setCurrentPath({
+          points: [coords],
+          cartItemId: preSelectedProduct,
+          color: color
+        });
       } else {
-        // Start panning - crucial for iOS/iPhone navigation
-        // Set dragging state for pan functionality
+        // Start panning - default behavior for navigation
+        // This ensures panning always works
         setIsDragging(true);
         setIsDrawing(false);
         setDragStart({
@@ -594,21 +582,16 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         // Continue drawing
         const coords = getRelativeCoordinates(touch.clientX, touch.clientY);
         
-        // Only add valid coordinates within bounds
-        const maxX = isImageFile && imageRef.current ? imageRef.current.naturalWidth : 100;
-        const maxY = isImageFile && imageRef.current ? imageRef.current.naturalHeight : 100;
-        if (coords.x >= 0 && coords.x <= maxX && coords.y >= 0 && coords.y <= maxY) {
-          const lastPoint = currentPath.points[currentPath.points.length - 1];
-          const distance = Math.sqrt(
-            Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
-          );
-          
-          if (distance > 0.1) { // Lower threshold for smoother real-time drawing
-            setCurrentPath(prev => prev ? {
-              ...prev,
-              points: [...prev.points, coords]
-            } : null);
-          }
+        const lastPoint = currentPath.points[currentPath.points.length - 1];
+        const distance = Math.sqrt(
+          Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
+        );
+        
+        if (distance > 0.1) { // Lower threshold for smoother real-time drawing
+          setCurrentPath(prev => prev ? {
+            ...prev,
+            points: [...prev.points, coords]
+          } : null);
         }
       } else if (isDragging && !isDrawing && !isPinching) {
         // Pan the image with single finger - optimized for mobile
@@ -810,11 +793,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
     // Left click behavior
     if (event.button === 0) {
-      if (isInDrawMode && !isPanMode && !isShiftHeld) {
+      if (isInDrawMode && !isPanMode && !isShiftHeld && preSelectedProduct) {
         haptic.draw();
         const coords = getRelativeCoordinates(event.clientX, event.clientY);
         
-        // Ensure we have a product selected and coordinates are valid
+        // Ensure we have a product selected
         if (!preSelectedProduct) {
           toast({
             title: "Select Product First",
@@ -824,20 +807,19 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           return;
         }
         
-        if (coords.x >= 0 && coords.x <= 100 && coords.y >= 0 && coords.y <= 100) {
-          setIsDrawing(true);
-          const color = getProductColor(preSelectedProduct);
-          setCurrentPath({
-            points: [coords],
-            cartItemId: preSelectedProduct,
-            color: color
-          });
-        }
-      } else if (isPanMode || isShiftHeld || (!isInDrawMode)) {
+        setIsDrawing(true);
+        const color = getProductColor(preSelectedProduct);
+        setCurrentPath({
+          points: [coords],
+          cartItemId: preSelectedProduct,
+          color: color
+        });
+      } else {
+        // Default to panning for better navigation
         setIsDragging(true);
         setDragStart({
-          x: event.clientX - imagePosition.x,
-          y: event.clientY - imagePosition.y,
+          x: imagePosition.x,
+          y: imagePosition.y,
           clientX: event.clientX,
           clientY: event.clientY
         });
@@ -874,26 +856,23 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       // Real-time drawing feedback - add points as user draws
       const coords = getRelativeCoordinates(event.clientX, event.clientY);
       
-      // Only add valid coordinates within bounds
-      const maxX = isImageFile && imageRef.current ? imageRef.current.naturalWidth : 100;
-      const maxY = isImageFile && imageRef.current ? imageRef.current.naturalHeight : 100;
-      if (coords.x >= 0 && coords.x <= maxX && coords.y >= 0 && coords.y <= maxY) {
-        const lastPoint = currentPath.points[currentPath.points.length - 1];
-        const distance = Math.sqrt(
-          Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
-        );
-        
-        if (distance > 0.1) { // Lower threshold for smoother drawing
-          setCurrentPath(prev => prev ? {
-            ...prev,
-            points: [...prev.points, coords]
-          } : null);
-        }
+      const lastPoint = currentPath.points[currentPath.points.length - 1];
+      const distance = Math.sqrt(
+        Math.pow(coords.x - lastPoint.x, 2) + Math.pow(coords.y - lastPoint.y, 2)
+      );
+      
+      if (distance > 0.1) { // Lower threshold for smoother drawing
+        setCurrentPath(prev => prev ? {
+          ...prev,
+          points: [...prev.points, coords]
+        } : null);
       }
     } else if (isDragging && !isDrawing) {
+      const deltaX = event.clientX - dragStart.clientX;
+      const deltaY = event.clientY - dragStart.clientY;
       const newPosition = {
-        x: event.clientX - dragStart.x,
-        y: event.clientY - dragStart.y,
+        x: dragStart.x + deltaX,
+        y: dragStart.y + deltaY,
       };
       setImagePosition(newPosition);
     }
@@ -1752,7 +1731,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               style={{ 
                 cursor: isInDrawMode && !isPanMode && !isShiftHeld ? 'crosshair' : 
                         isDragging || isPanMode || isShiftHeld || isMiddleMouseDown ? 'grabbing' : 'grab',
-                touchAction: isInDrawMode ? 'none' : 'pan-x pan-y',
+                touchAction: 'none', // Always prevent default touch behavior for custom handling
                 position: 'relative',
                 zIndex: 1,
                 // iOS hardware acceleration for smoother performance
