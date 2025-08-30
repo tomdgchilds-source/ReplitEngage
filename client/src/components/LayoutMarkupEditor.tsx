@@ -101,6 +101,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [pdfRenderKey, setPdfRenderKey] = useState<number>(0); // Key to force re-render
   const [isZooming, setIsZooming] = useState<boolean>(false); // Track zoom state
   const zoomDebounceRef = useRef<NodeJS.Timeout | null>(null);
+  const [pdfDimensions, setPdfDimensions] = useState<{ width: number; height: number }>({ width: 800, height: 1100 });
   const [isImageLoading, setIsImageLoading] = useState<boolean>(true);
   const [isPdfLoading, setIsPdfLoading] = useState<boolean>(true);
   const [imageBlobUrl, setImageBlobUrl] = useState<string | null>(null);
@@ -392,18 +393,26 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         y: Math.max(0, Math.min(naturalHeight, imageY))
       };
     } else {
-      // For PDFs: Use normalized 0-100 coordinates
-      const pdfWidth = containerRef.current?.offsetWidth || 800;
-      const pdfHeight = containerRef.current?.offsetHeight || 600;
+      // For PDFs: Use normalized 0-100 coordinates that stay locked to PDF content
+      // The PDF is rendered at a specific width with scale applied
       
-      // Convert to relative coordinates within the PDF bounds
-      const relativeX = (screenX - imagePosition.x) / (pdfWidth * pdfScale);
-      const relativeY = (screenY - imagePosition.y) / (pdfHeight * pdfScale);
+      // Get the base PDF rendering width (what's passed to the Page component)
+      const basePdfRenderWidth = containerRef.current?.offsetWidth || 800;
       
-      // Convert to viewBox coordinates (0-100)
+      // Calculate the scaled dimensions based on the actual PDF aspect ratio
+      const aspectRatio = pdfDimensions.height / pdfDimensions.width;
+      const basePdfRenderHeight = basePdfRenderWidth * aspectRatio;
+      
+      // Convert screen coordinates to PDF logical coordinates
+      // First remove the pan offset, then account for zoom scale
+      const pdfX = (screenX - imagePosition.x) / pdfScale;
+      const pdfY = (screenY - imagePosition.y) / pdfScale;
+      
+      // Now normalize to 0-100 range based on the rendered PDF dimensions
+      // This ensures coordinates stay locked to the PDF content regardless of zoom
       return {
-        x: Math.max(0, Math.min(100, relativeX * 100)),
-        y: Math.max(0, Math.min(100, relativeY * 100))
+        x: Math.max(0, Math.min(100, (pdfX / basePdfRenderWidth) * 100)),
+        y: Math.max(0, Math.min(100, (pdfY / basePdfRenderHeight) * 100))
       };
     }
   };
@@ -1049,10 +1058,19 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
   };
 
-  const onPdfLoadSuccess = ({ numPages }: { numPages: number }) => {
-    setPdfNumPages(numPages);
+  const onPdfLoadSuccess = (pdf: any) => {
+    setPdfNumPages(pdf.numPages);
     setPdfPageNumber(1);
     setIsPdfLoading(false);
+    
+    // Get the first page to determine PDF dimensions
+    pdf.getPage(1).then((page: any) => {
+      const viewport = page.getViewport({ scale: 1 });
+      setPdfDimensions({
+        width: viewport.width,
+        height: viewport.height
+      });
+    });
   };
 
   const handleImageLoad = () => {
