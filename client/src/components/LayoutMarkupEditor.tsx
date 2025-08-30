@@ -415,6 +415,20 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           });
           return;
         }
+
+        // Check if the selected product has available quantity
+        const itemWithMarkings = getCartItemWithMarkings(preSelectedProduct);
+        const cartItem = cartItems.find(item => item.id === preSelectedProduct);
+        if (itemWithMarkings && cartItem && itemWithMarkings.markedCount >= cartItem.quantity) {
+          toast({
+            title: "Quantity Limit Reached",
+            description: `All ${cartItem.quantity} units of ${cartItem.productName} have been marked. Add more to cart to continue.`,
+            variant: "destructive",
+          });
+          setIsInDrawMode(false);
+          setPreSelectedProduct("");
+          return;
+        }
         
         if (coords.x >= 0 && coords.x <= 100 && coords.y >= 0 && coords.y <= 100) {
           setIsDrawing(true);
@@ -756,34 +770,76 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     
     if (isDrawing) {
       if (currentPath && currentPath.points.length >= 2 && preSelectedProduct) {
-        // Save the drawing immediately with pre-selected product
+        // Check if this would exceed cart quantity before saving
         const cartItem = cartItems.find(item => item.id === preSelectedProduct);
         if (cartItem) {
-          const firstPoint = currentPath.points[0];
-          const cornerCount = detectCorners(currentPath.points);
+          const itemWithMarkings = getCartItemWithMarkings(preSelectedProduct);
           
-          const calculatedLength = calculateBarrierLength(currentPath.points);
-          createMarkupMutation.mutate({
-            cartItemId: preSelectedProduct,
-            productName: cartItem.productName,
-            xPosition: firstPoint.x,
-            yPosition: firstPoint.y,
-            pathData: JSON.stringify(currentPath.points),
-            comment: undefined,
-            calculatedLength: calculatedLength || undefined,
-          });
-          
-          // Add corner posts if detected
-          if (cornerCount > 0) {
-            addProductToCartMutation.mutate({
-              productName: `Corner Posts (${cartItem.productName})`,
-              quantity: cornerCount,
+          // Check if we're about to exceed the quantity
+          if (itemWithMarkings && itemWithMarkings.markedCount >= cartItem.quantity) {
+            // Ask user if they want to add more to cart
+            toast({
+              title: "Add More to Cart?",
+              description: `You've marked all ${cartItem.quantity} units of ${cartItem.productName}. Add more to continue drawing?`,
+              action: (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    // Add one more and then save the markup
+                    addProductToCartMutation.mutate({
+                      productName: cartItem.productName,
+                      quantity: 1,
+                    });
+                    // Save the markup after adding to cart
+                    setTimeout(() => {
+                      const firstPoint = currentPath.points[0];
+                      const cornerCount = detectCorners(currentPath.points);
+                      const calculatedLength = calculateBarrierLength(currentPath.points);
+                      createMarkupMutation.mutate({
+                        cartItemId: preSelectedProduct,
+                        productName: cartItem.productName,
+                        xPosition: firstPoint.x,
+                        yPosition: firstPoint.y,
+                        pathData: JSON.stringify(currentPath.points),
+                        comment: undefined,
+                        calculatedLength: calculatedLength || undefined,
+                      });
+                    }, 500);
+                  }}
+                >
+                  Add +1 & Save
+                </Button>
+              ),
+            });
+          } else {
+            // Save the drawing normally
+            const firstPoint = currentPath.points[0];
+            const cornerCount = detectCorners(currentPath.points);
+            
+            const calculatedLength = calculateBarrierLength(currentPath.points);
+            createMarkupMutation.mutate({
+              cartItemId: preSelectedProduct,
+              productName: cartItem.productName,
+              xPosition: firstPoint.x,
+              yPosition: firstPoint.y,
+              pathData: JSON.stringify(currentPath.points),
+              comment: undefined,
+              calculatedLength: calculatedLength || undefined,
             });
             
-            toast({
-              title: "Corner Posts Added",
-              description: `${cornerCount} corner posts automatically added for ${cartItem.productName}`,
-            });
+            // Add corner posts if detected
+            if (cornerCount > 0) {
+              addProductToCartMutation.mutate({
+                productName: `Corner Posts (${cartItem.productName})`,
+                quantity: cornerCount,
+              });
+              
+              toast({
+                title: "Corner Posts Added",
+                description: `${cornerCount} corner posts automatically added for ${cartItem.productName}`,
+              });
+            }
           }
         }
       } else if (wasClick && currentPath && currentPath.points.length === 1 && preSelectedProduct) {
@@ -1058,6 +1114,33 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
     const cartItem = cartItems.find(item => item.id === selectedCartItem);
     if (!cartItem) return;
+
+    // Check if this would exceed the cart quantity
+    const itemWithMarkings = getCartItemWithMarkings(selectedCartItem);
+    if (itemWithMarkings && itemWithMarkings.markedCount >= cartItem.quantity) {
+      // Prompt to add more to cart
+      toast({
+        title: "Quantity Exceeded",
+        description: `You've already marked all ${cartItem.quantity} units of ${cartItem.productName}. Please add more to your cart first.`,
+        variant: "destructive",
+        action: (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              // Add one more to cart
+              addProductToCartMutation.mutate({
+                productName: cartItem.productName,
+                quantity: 1,
+              });
+            }}
+          >
+            Add +1
+          </Button>
+        ),
+      });
+      return;
+    }
 
     const firstPoint = pendingPath.points[0];
     
@@ -1882,17 +1965,27 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               {/* Instructions */}
               <div className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 border rounded-lg p-3">
                 <p className="text-sm text-blue-800">
-                  <strong>Step 1:</strong> Choose a product from your cart<br/>
-                  <strong>Step 2:</strong> Draw barrier placement on the layout<br/>
-                  <strong>Step 3:</strong> Lines will be color-coded and numbered
+                  {cartItems.length > 0 ? (
+                    <>
+                      <strong>Option 1:</strong> Choose a product from your cart<br/>
+                      <strong>Option 2:</strong> Add a new product to draw<br/>
+                      <strong>Note:</strong> Lines will be color-coded and numbered
+                    </>
+                  ) : (
+                    <>
+                      <strong>No items in cart!</strong><br/>
+                      Click "Add New Product" below to add products directly to your cart, then draw them on the layout.
+                    </>
+                  )}
                 </p>
               </div>
 
-              <div>
-                <Label htmlFor="product-select">Select Product from Cart</Label>
-                <Select value={selectedCartItem} onValueChange={setSelectedCartItem}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Choose product...">
+              {cartItems.length > 0 && (
+                <div>
+                  <Label htmlFor="product-select">Select Product from Cart</Label>
+                  <Select value={selectedCartItem} onValueChange={setSelectedCartItem}>
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Choose product...">
                       {selectedCartItem && (() => {
                         const item = cartItems.find(i => i.id === selectedCartItem);
                         if (item) {
@@ -1930,16 +2023,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   </SelectContent>
                 </Select>
               </div>
+              )}
 
               <div className="text-center">
                 <Button
-                  variant="outline"
+                  variant={cartItems.length === 0 ? "default" : "outline"}
                   onClick={() => setShowAddProductModal(true)}
-                  className="w-full"
+                  className={cartItems.length === 0 ? "w-full bg-[#FFC72C] hover:bg-[#FFD54F] text-black" : "w-full"}
                   size="sm"
                 >
-                  <Wand2 className="h-4 w-4 mr-2" />
-                  Add New Product
+                  <Plus className="h-4 w-4 mr-2" />
+                  {cartItems.length === 0 ? "Add Product to Start" : "Add New Product"}
                 </Button>
               </div>
 
@@ -1974,16 +2068,25 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 <Button
                   onClick={() => {
                     if (selectedCartItem) {
+                      const item = getCartItemWithMarkings(selectedCartItem);
+                      if (item?.isFullyMarked) {
+                        toast({
+                          title: "Quantity Reached",
+                          description: `All ${item.quantity} units of ${item.productName} have been marked. Add more to cart if needed.`,
+                          variant: "destructive"
+                        });
+                        return;
+                      }
                       setPreSelectedProduct(selectedCartItem);
                       setIsInDrawMode(true);
                       setShowProductSelector(false);
                       toast({
                         title: "Draw Mode Enabled",
-                        description: "Click and drag to draw barrier placement on the layout.",
+                        description: `Drawing ${item?.productName} (${item?.markedCount || 0}/${item?.quantity} marked)`,
                       });
                     }
                   }}
-                  disabled={!selectedCartItem}
+                  disabled={!selectedCartItem || cartItems.length === 0}
                   className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
                   size="sm"
                 >
@@ -1995,21 +2098,27 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           </DialogContent>
         </Dialog>
 
-        {/* Add New Product Modal */}
+        {/* Add New Product Modal - Enhanced with Product Catalog */}
         <Dialog open={showAddProductModal} onOpenChange={setShowAddProductModal}>
-          <DialogContent className="w-[calc(100vw-2rem)] max-w-sm mx-4 sm:mx-auto">
+          <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto">
             <DialogHeader>
-              <DialogTitle>Add New Product</DialogTitle>
+              <DialogTitle>Add Product to Cart</DialogTitle>
             </DialogHeader>
             
             <div className="space-y-4">
+              <div className="bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 border rounded-lg p-3">
+                <p className="text-sm text-amber-800 dark:text-amber-200">
+                  <strong>Quick Add:</strong> Type a product name or browse the catalog to add items directly to your cart, then draw them on the layout.
+                </p>
+              </div>
+
               <div>
                 <Label htmlFor="product-name">Product Name</Label>
                 <Input
                   id="product-name"
                   value={newProductName}
                   onChange={(e) => setNewProductName(e.target.value)}
-                  placeholder="Enter product name..."
+                  placeholder="e.g. iFlex Double Rail Barrier"
                 />
               </div>
 
@@ -2023,6 +2132,24 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   onChange={(e) => setNewProductQuantity(e.target.value)}
                 />
               </div>
+
+              <div className="text-center py-2">
+                <p className="text-sm text-gray-500">or</p>
+              </div>
+
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowAddProductModal(false);
+                  // Open products page in new tab for catalog browsing
+                  window.open('/products', '_blank');
+                }}
+                className="w-full"
+                size="sm"
+              >
+                <ShoppingCart className="h-4 w-4 mr-2" />
+                Browse Product Catalog
+              </Button>
 
               <div className="flex gap-3">
                 <Button
@@ -2040,11 +2167,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 <Button
                   onClick={handleAddNewProduct}
                   disabled={!newProductName.trim()}
-                  className="flex-1"
+                  className="flex-1 bg-[#FFC72C] hover:bg-[#FFD54F] text-black"
                   size="sm"
                 >
-                  <ShoppingCart className="h-4 w-4 mr-2" />
-                  Add
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add to Cart
                 </Button>
               </div>
             </div>
