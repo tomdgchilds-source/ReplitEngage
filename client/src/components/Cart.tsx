@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator, Gift, Calendar, Star, Building, AlertCircle, CheckCircle2, Check, X, Search, Headphones, GraduationCap, ShieldCheck, Clock, DollarSign, Info, FileText, ExternalLink, ChevronDown, ChevronUp, ArrowRight, Save, FolderOpen, Download, Video } from "lucide-react";
 import { useAutoMinimize } from "@/hooks/useAutoMinimize";
 import { CartItem } from "@/components/CartItem";
+import { CartItemMobile } from "@/components/CartItemMobile";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
@@ -108,6 +109,14 @@ export function Cart() {
   const [serviceCareModalOpen, setServiceCareModalOpen] = useState(false);
   const [createOrderModalOpen, setCreateOrderModalOpen] = useState(false);
   const [isServiceCareExpanded, setIsServiceCareExpanded] = useState(false);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  
+  // Update mobile state on resize
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
   const [selectedLayoutDrawing, setSelectedLayoutDrawing] = useState<LayoutDrawing | null>(null);
   const [isMarkupEditorOpen, setIsMarkupEditorOpen] = useState(false);
   const [termsModalOpen, setTermsModalOpen] = useState(false);
@@ -391,23 +400,33 @@ export function Cart() {
 
   const getProductImage = (productName: string): string | null => {
     const product = products?.find(p => p.name === productName);
-    // Check multiple possible image fields
+    
+    // Primary: Check the standard imageUrl field
     if (product?.imageUrl) return product.imageUrl;
-    // Check for other possible image fields using type assertion
+    
+    // Secondary: Check for alternative image fields
     const productAny = product as any;
     if (productAny?.image) return productAny.image;
     if (productAny?.thumbnail) return productAny.thumbnail;
-    // Generate a default image path based on product ID if available
-    if (product?.id) {
-      // Try common image paths
-      const possiblePaths = [
-        `/api/products/${product.id}/image`,
-        `/images/products/${product.id}.jpg`,
-        `/images/products/${product.id}.png`
-      ];
-      // Return the first path as a fallback
-      return possiblePaths[0];
+    
+    // Tertiary: Try direct product image mapping
+    const productImageMap: { [key: string]: string } = {
+      "eFlex Pedestrian Barrier": "/images/eflex-pedestrian.jpg",
+      "Bollard, Flexible, Black": "/images/bollard-black.jpg",
+      "Bollard, Flexible, Yellow": "/images/bollard-yellow.jpg",
+      "Hydraulic Barrier": "/images/hydraulic-barrier.jpg",
+      "iFlex Rail Barrier": "/images/iflex-rail.jpg"
+    };
+    
+    if (productImageMap[productName]) {
+      return productImageMap[productName];
     }
+    
+    // Fallback: Generate API path if product ID exists
+    if (product?.id) {
+      return `/api/products/${product.id}/image`;
+    }
+    
     return null;
   };
 
@@ -729,23 +748,28 @@ export function Cart() {
             </div>
           ) : (
             <div className="space-y-4">
-              {cartItems.map((item) => (
-                <CartItem
-                  key={item.id}
-                  item={item}
-                  updateQuantity={updateQuantity}
-                  removeItem={() => removeItemMutation.mutate(item.id)}
-                  getProductImage={getProductImage}
-                  getProductDetails={getProductDetails}
-                  formatPrice={formatPrice}
-                  editingQuantity={editingQuantity}
-                  handleQuantityInputChange={handleQuantityInputChange}
-                  handleQuantityInputBlur={handleQuantityInputBlur}
-                  handleQuantityInputKeyPress={handleQuantityInputKeyPress}
-                  updateItemMutation={updateItemMutation}
-                  removeItemMutation={removeItemMutation}
-                />
-              ))}
+              {cartItems.map((item) => {
+                // Use mobile-optimized component on small screens
+                const Component = isMobile ? CartItemMobile : CartItem;
+                
+                return (
+                  <Component
+                    key={item.id}
+                    item={item}
+                    updateQuantity={updateQuantity}
+                    removeItem={() => removeItemMutation.mutate(item.id)}
+                    getProductImage={getProductImage}
+                    getProductDetails={getProductDetails}
+                    formatPrice={formatPrice}
+                    editingQuantity={editingQuantity}
+                    handleQuantityInputChange={handleQuantityInputChange}
+                    handleQuantityInputBlur={handleQuantityInputBlur}
+                    handleQuantityInputKeyPress={handleQuantityInputKeyPress}
+                    updateItemMutation={updateItemMutation}
+                    removeItemMutation={removeItemMutation}
+                  />
+                );
+              })}
 
               {/* Add More Products Button */}
               <div className="flex justify-center my-6">
