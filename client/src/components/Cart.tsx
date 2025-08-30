@@ -399,7 +399,50 @@ export function Cart() {
   const grandTotalExVat = subtotalAfterDiscount + deliveryCharge + installationCharge + servicePackageCost;
 
   const getProductImage = (productName: string): string | null => {
-    const product = products?.find(p => p.name === productName);
+    // First try exact match
+    let product = products?.find(p => p.name === productName);
+    
+    // If no exact match, try to find partial matches for products with variations
+    if (!product && products) {
+      // Handle bollard variations (e.g., "Bollard, Grey - 210 OD x 1200 mm" -> "Bollard, Grey")
+      if (productName.includes("Bollard")) {
+        if (productName.includes("Grey")) {
+          product = products.find(p => p.name === "Bollard, Grey");
+        } else if (productName.includes("Yellow")) {
+          product = products.find(p => p.name === "Bollard, Yellow");
+        } else if (productName.includes("Monoplex")) {
+          product = products.find(p => p.name === "Monoplex Bollard");
+        }
+      }
+      
+      // Handle eFlex variations
+      if (!product && productName.includes("eFlex")) {
+        if (productName.includes("Double Rack")) {
+          product = products.find(p => p.name === "eFlex Double Rack End Barrier");
+        } else if (productName.includes("Single Rack")) {
+          product = products.find(p => p.name === "eFlex Single Rack End Barrier");
+        } else if (productName.includes("Pedestrian")) {
+          product = products.find(p => p.name === "eFlex Pedestrian Barrier 3 Rail");
+        } else if (productName.includes("Single Traffic")) {
+          if (productName.includes("Plus")) {
+            product = products.find(p => p.name === "eFlex Single Traffic Barrier Plus");
+          } else {
+            product = products.find(p => p.name === "eFlex Single Traffic Barrier");
+          }
+        }
+      }
+      
+      // Handle other product variations
+      if (!product) {
+        // Try to match the base product name by removing specifications
+        const baseProductName = productName.split(' - ')[0].split(' – ')[0].trim();
+        product = products.find(p => 
+          p.name === baseProductName || 
+          p.name.startsWith(baseProductName) ||
+          baseProductName.startsWith(p.name)
+        );
+      }
+    }
     
     // Primary: Check the standard imageUrl field
     if (product?.imageUrl) return product.imageUrl;
@@ -408,19 +451,6 @@ export function Cart() {
     const productAny = product as any;
     if (productAny?.image) return productAny.image;
     if (productAny?.thumbnail) return productAny.thumbnail;
-    
-    // Tertiary: Try direct product image mapping
-    const productImageMap: { [key: string]: string } = {
-      "eFlex Pedestrian Barrier": "/images/eflex-pedestrian.jpg",
-      "Bollard, Flexible, Black": "/images/bollard-black.jpg",
-      "Bollard, Flexible, Yellow": "/images/bollard-yellow.jpg",
-      "Hydraulic Barrier": "/images/hydraulic-barrier.jpg",
-      "iFlex Rail Barrier": "/images/iflex-rail.jpg"
-    };
-    
-    if (productImageMap[productName]) {
-      return productImageMap[productName];
-    }
     
     // Fallback: Generate API path if product ID exists
     if (product?.id) {
