@@ -1648,21 +1648,23 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
               {/* SVG Drawing Overlay - perfectly aligned with content */}
               <svg
-                className="absolute pointer-events-none"
+                className="absolute"
                 style={isImageFile ? {
                   left: `${imagePosition.x}px`,
                   top: `${imagePosition.y}px`,
                   width: `${(imageRef.current?.naturalWidth || imageRef.current?.clientWidth || 800) * zoomLevel}px`,
                   height: `${(imageRef.current?.naturalHeight || imageRef.current?.clientHeight || 600) * zoomLevel}px`,
                   transformOrigin: '0 0',
-                  zIndex: 50000
+                  zIndex: 50000,
+                  pointerEvents: isInDrawMode ? 'auto' : 'none'
                 } : {
                   left: `${imagePosition.x}px`,
                   top: `${imagePosition.y}px`,
                   width: `${(containerRef.current?.offsetWidth || 800) * pdfScale}px`,
                   height: `${(containerRef.current?.offsetHeight || 600) * pdfScale}px`,
                   transformOrigin: '0 0',
-                  zIndex: 50000
+                  zIndex: 50000,
+                  pointerEvents: isInDrawMode ? 'auto' : 'none'
                 }}
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
@@ -1971,7 +1973,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             setIsInDrawMode(false);
           }
         }}>
-          <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto" aria-describedby="product-selector-description">
+          <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto z-[100010]" aria-describedby="product-selector-description" style={{ zIndex: 100010 }}>
             <DialogHeader>
               <DialogTitle>Select Product for Drawing</DialogTitle>
               <DialogDescription id="product-selector-description" className="sr-only">
@@ -2118,7 +2120,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
         {/* Add New Product Modal - Enhanced with Product Catalog */}
         <Dialog open={showAddProductModal} onOpenChange={setShowAddProductModal}>
-          <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto" aria-describedby="add-product-description">
+          <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto z-[100010]" aria-describedby="add-product-description" style={{ zIndex: 100010 }}>
             <DialogHeader>
               <DialogTitle>Add Product to Cart</DialogTitle>
               <DialogDescription id="add-product-description" className="sr-only">
@@ -2213,7 +2215,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
     {/* Comprehensive Help Guide Dialog */}
     <Dialog open={showHelpGuide} onOpenChange={setShowHelpGuide}>
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto bg-gray-800 text-white border-gray-700" aria-describedby="help-guide-description">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto bg-gray-800 text-white border-gray-700 z-[100010]" aria-describedby="help-guide-description" style={{ zIndex: 100010 }}>
         <DialogHeader>
           <DialogTitle className="text-white">Drawing Tool Guide</DialogTitle>
           <DialogDescription id="help-guide-description" className="sr-only">
@@ -2289,7 +2291,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
     {/* Scale Calibration Dialog */}
     <Dialog open={showScaleDialog} onOpenChange={setShowScaleDialog}>
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto" aria-describedby="scale-dialog-description">
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto z-[100010]" aria-describedby="scale-dialog-description" style={{ zIndex: 100010 }}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Wand2 className="h-5 w-5 text-yellow-500" />
