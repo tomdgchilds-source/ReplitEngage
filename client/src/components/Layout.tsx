@@ -31,8 +31,13 @@ import {
   Factory,
   ClipboardCheck,
   ChevronRight,
+  ChevronDown,
   X,
-  Bell
+  Bell,
+  Briefcase,
+  BookOpen,
+  Video,
+  Users
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { CurrencySelector } from "@/components/CurrencySelector";
@@ -49,6 +54,7 @@ export function Layout({ children }: LayoutProps) {
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [showMobileSearch, setShowMobileSearch] = useState(false);
+  const [expandedCategories, setExpandedCategories] = useState<string[]>([]);
   
   // Track scroll position for header effects
   useEffect(() => {
@@ -58,6 +64,16 @@ export function Layout({ children }: LayoutProps) {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Auto-expand the category containing the active page
+  useEffect(() => {
+    navigationCategories.forEach(category => {
+      const hasActiveItem = category.items.some(item => item.href === location);
+      if (hasActiveItem && !expandedCategories.includes(category.name)) {
+        setExpandedCategories(prev => [...prev, category.name]);
+      }
+    });
+  }, [location]);
   
   // Close mobile menu on route change
   useEffect(() => {
@@ -74,67 +90,145 @@ export function Layout({ children }: LayoutProps) {
     ? cartData.length 
     : 0;
 
-  const navigation = [
-    { name: "Profile", href: "/profile", icon: User },
-    { name: "Project Cart", href: "/cart", icon: ShoppingCart },
-    { name: "Dashboard", href: "/", icon: Home },
-    { name: "Start New Project", href: "/start-new-project", icon: Target },
-    { name: "Solution Finder", href: "/solution-finder", icon: Lightbulb },
-    { name: "Site Survey", href: "/site-survey", icon: ClipboardCheck },
-    { name: "Calculator", href: "/calculator", icon: Calculator },
-    { name: "Products", href: "/products", icon: Package },
-    { name: "Case Studies", href: "/case-studies", icon: FileText },
-    { name: "Resources", href: "/resources", icon: Download },
-    { name: "PAS 13 Videos", href: "https://youtube.com/playlist?list=PL0sD7WA0DgAPFKBTUeHfMIIWYI0z6KEXn&si=RII3MzaXu-0or1f9", icon: FileCheck, external: true },
-    { name: "Discovery Videos", href: "https://youtube.com/playlist?list=PL0sD7WA0DgAMH7v-4ujH3m9CABJvNYRCS&si=AYb8PIxWxd3TcvIL", icon: Compass, external: true },
-    { name: "Virtual Application Space", href: "https://www.asafe.com/ar-ae/virtual-a-safe/product-application-space/?utm_term=Vitual&utm_campaign=UK%20Marketing&utm_content=367233215&utm_medium=social&utm_source=linkedin&hss_channel=lcp-2416321", icon: Building, external: true },
-    { name: "Virtual Factory Tour", href: "https://www.asafe.com/ar-ae/virtual-a-safe/", icon: Factory, external: true },
-    { name: "FAQs", href: "/faqs", icon: HelpCircle },
-    { name: "About", href: "/about", icon: Info },
-    { name: "Contact", href: "/contact", icon: Phone },
-    { name: "Admin", href: "/admin", icon: Shield },
-  ];
+  const navigationCategories = useMemo(() => [
+    {
+      name: "Quick Access",
+      icon: Home,
+      items: [
+        { name: "Dashboard", href: "/", icon: Home, external: false },
+        { name: "Profile", href: "/profile", icon: User, external: false },
+        { name: "Project Cart", href: "/cart", icon: ShoppingCart, external: false },
+      ]
+    },
+    {
+      name: "Projects & Tools",
+      icon: Briefcase,
+      items: [
+        { name: "Start New Project", href: "/start-new-project", icon: Target, external: false },
+        { name: "Solution Finder", href: "/solution-finder", icon: Lightbulb, external: false },
+        { name: "Site Survey", href: "/site-survey", icon: ClipboardCheck, external: false },
+        { name: "Impact Calculator", href: "/calculator", icon: Calculator, external: false },
+      ]
+    },
+    {
+      name: "Products & Resources",
+      icon: Package,
+      items: [
+        { name: "Products", href: "/products", icon: Package, external: false },
+        { name: "Case Studies", href: "/case-studies", icon: FileText, external: false },
+        { name: "Resources", href: "/resources", icon: Download, external: false },
+      ]
+    },
+    {
+      name: "Virtual Experience",
+      icon: Video,
+      items: [
+        { name: "PAS 13 Videos", href: "https://youtube.com/playlist?list=PL0sD7WA0DgAPFKBTUeHfMIIWYI0z6KEXn&si=RII3MzaXu-0or1f9", icon: FileCheck, external: true },
+        { name: "Discovery Videos", href: "https://youtube.com/playlist?list=PL0sD7WA0DgAMH7v-4ujH3m9CABJvNYRCS&si=AYb8PIxWxd3TcvIL", icon: Compass, external: true },
+        { name: "Virtual Application Space", href: "https://www.asafe.com/ar-ae/virtual-a-safe/product-application-space/?utm_term=Vitual&utm_campaign=UK%20Marketing&utm_content=367233215&utm_medium=social&utm_source=linkedin&hss_channel=lcp-2416321", icon: Building, external: true },
+        { name: "Virtual Factory Tour", href: "https://www.asafe.com/ar-ae/virtual-a-safe/", icon: Factory, external: true },
+      ]
+    },
+    {
+      name: "Support & Info",
+      icon: HelpCircle,
+      items: [
+        { name: "FAQs", href: "/faqs", icon: HelpCircle, external: false },
+        { name: "About", href: "/about", icon: Info, external: false },
+        { name: "Contact", href: "/contact", icon: Phone, external: false },
+      ]
+    },
+    {
+      name: "Administration",
+      icon: Shield,
+      items: [
+        { name: "Admin", href: "/admin", icon: Shield, external: false },
+      ]
+    }
+  ], []);
+
+  const toggleCategory = (categoryName: string) => {
+    setExpandedCategories(prev => 
+      prev.includes(categoryName) 
+        ? prev.filter(name => name !== categoryName)
+        : [...prev, categoryName]
+    );
+  };
 
   const handleLogout = () => {
     window.location.href = "/api/logout";
   };
 
-  const NavItems = ({ onItemClick }: { onItemClick?: () => void }) => (
+  const NavItems = ({ onItemClick, isMobile = false }: { onItemClick?: () => void; isMobile?: boolean }) => (
     <>
-      {navigation.map((item) => {
-        const Icon = item.icon;
-        const isActive = location === item.href;
-        if (item.external) {
-          return (
-            <a key={item.name} href={item.href} target="_blank" rel="noopener noreferrer">
-              <Button
-                variant="ghost"
-                className="w-full justify-start text-foreground hover:bg-muted hover:text-primary h-auto py-2 px-3 text-left whitespace-normal transition-colors text-sm"
-                data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
-                onClick={onItemClick}
-              >
-                <Icon className="mr-2 h-4 w-4 flex-shrink-0" />
-                <span className="text-xs break-words leading-tight">{item.name}</span>
-              </Button>
-            </a>
-          );
-        }
+      {navigationCategories.map((category) => {
+        const CategoryIcon = category.icon;
+        const isExpanded = expandedCategories.includes(category.name);
+        
         return (
-          <Link key={item.name} href={item.href}>
+          <div key={category.name} className="mb-2">
+            {/* Category Header */}
             <Button
-              variant={isActive ? "default" : "ghost"}
-              className={`w-full justify-start transition-colors duration-100 h-auto py-2 px-3 text-left whitespace-normal text-sm ${
-                isActive 
-                  ? "bg-primary text-primary-foreground hover:bg-primary/90" 
-                  : "text-foreground hover:bg-muted hover:text-primary"
-              }`}
-              data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
-              onClick={onItemClick}
+              variant="ghost"
+              onClick={() => toggleCategory(category.name)}
+              className="w-full justify-between text-foreground hover:bg-muted/50 h-auto py-2 px-3 mb-1"
             >
-              <Icon className="mr-2 h-4 w-4 flex-shrink-0" />
-              <span className="text-xs break-words leading-tight">{item.name}</span>
+              <div className="flex items-center">
+                <CategoryIcon className="mr-2 h-4 w-4 text-muted-foreground" />
+                <span className="text-sm font-medium">{category.name}</span>
+              </div>
+              {isExpanded ? (
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+              )}
             </Button>
-          </Link>
+            
+            {/* Category Items */}
+            {isExpanded && (
+              <div className="ml-4 space-y-1 animate-in slide-in-from-top-2 duration-200">
+                {category.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = location === item.href;
+                  
+                  if (item.external) {
+                    return (
+                      <a key={item.name} href={item.href} target="_blank" rel="noopener noreferrer">
+                        <Button
+                          variant="ghost"
+                          className="w-full justify-start text-foreground hover:bg-muted hover:text-primary h-auto py-2 px-3 text-left whitespace-normal transition-colors"
+                          data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
+                          onClick={onItemClick}
+                        >
+                          <Icon className="mr-2 h-4 w-4 flex-shrink-0" />
+                          <span className="text-sm">{item.name}</span>
+                        </Button>
+                      </a>
+                    );
+                  }
+                  
+                  return (
+                    <Link key={item.name} href={item.href}>
+                      <Button
+                        variant={isActive ? "default" : "ghost"}
+                        className={cn(
+                          "w-full justify-start transition-colors duration-100 h-auto py-2 px-3 text-left whitespace-normal",
+                          isActive 
+                            ? "bg-primary text-primary-foreground hover:bg-primary/90" 
+                            : "text-foreground hover:bg-muted hover:text-primary"
+                        )}
+                        data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
+                        onClick={onItemClick}
+                      >
+                        <Icon className="mr-2 h-4 w-4 flex-shrink-0" />
+                        <span className="text-sm">{item.name}</span>
+                      </Button>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         );
       })}
     </>
@@ -184,9 +278,9 @@ export function Layout({ children }: LayoutProps) {
                     </div>
                     
                     {/* Navigation Items */}
-                    <nav className="flex-1 p-6 overflow-y-auto">
+                    <nav className="flex-1 p-4 overflow-y-auto">
                       <div className="space-y-1">
-                        <NavItems onItemClick={() => setIsSheetOpen(false)} />
+                        <NavItems onItemClick={() => setIsSheetOpen(false)} isMobile={true} />
                       </div>
                     </nav>
                     
@@ -295,7 +389,7 @@ export function Layout({ children }: LayoutProps) {
       <div className="hidden md:block fixed left-0 top-16 bottom-0 w-56 lg:w-64 bg-card shadow-lg border-r border-border z-30 overflow-y-auto">
         <nav className="p-3">
           <div className="space-y-1">
-            <NavItems />
+            <NavItems isMobile={false} />
           </div>
         </nav>
       </div>
