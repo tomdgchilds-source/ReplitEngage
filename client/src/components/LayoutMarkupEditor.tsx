@@ -120,6 +120,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [isSettingScale, setIsSettingScale] = useState<boolean>(false);
   const [scaleStartPoint, setScaleStartPoint] = useState<DrawingPoint | null>(null);
   const [scaleEndPoint, setScaleEndPoint] = useState<DrawingPoint | null>(null);
+  const [scaleTempEndPoint, setScaleTempEndPoint] = useState<DrawingPoint | null>(null); // For real-time line preview
   const [actualLength, setActualLength] = useState<string>("");
   const [drawingScale, setDrawingScale] = useState<number | null>(null);
   const [isScaleSet, setIsScaleSet] = useState<boolean>(false);
@@ -639,6 +640,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         });
       } else if (!scaleEndPoint) {
         setScaleEndPoint({ x: normalizedX, y: normalizedY });
+        setScaleTempEndPoint(null); // Clear the temporary end point
         setShowScaleDialog(true);
         setIsSettingScale(false);
         toast({
@@ -714,6 +716,19 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
   const handlePointerMove = (event: React.PointerEvent) => {
     if (event.pointerType === 'touch') return; // Handle with touch events
+    
+    // Handle scale calibration real-time line preview
+    if (isSettingScale && scaleStartPoint && !scaleEndPoint && containerRef.current) {
+      const rect = containerRef.current.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      
+      // Convert to normalized coordinates
+      const normalizedX = ((x - imagePosition.x) / (zoomLevel || pdfScale)) * 100 / (imageRef.current?.naturalWidth || containerRef.current?.offsetWidth || 800);
+      const normalizedY = ((y - imagePosition.y) / (zoomLevel || pdfScale)) * 100 / (imageRef.current?.naturalHeight || containerRef.current?.offsetHeight || 600);
+      
+      setScaleTempEndPoint({ x: normalizedX, y: normalizedY });
+    }
     
     // Calculate movement distance for click detection
     const moveDistance = Math.sqrt(
@@ -1669,16 +1684,43 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
               >
-                {/* Scale calibration line */}
+                {/* Scale calibration line - real-time preview */}
                 {isSettingScale && scaleStartPoint && !scaleEndPoint && (
-                  <circle
-                    cx={scaleStartPoint.x}
-                    cy={scaleStartPoint.y}
-                    r={getPointRadius(10)}
-                    fill="#10B981"
-                    stroke="white"
-                    strokeWidth={getStrokeWidth(2)}
-                  />
+                  <g>
+                    {/* Start point */}
+                    <circle
+                      cx={scaleStartPoint.x}
+                      cy={scaleStartPoint.y}
+                      r={getPointRadius(10)}
+                      fill="#10B981"
+                      stroke="white"
+                      strokeWidth={getStrokeWidth(2)}
+                    />
+                    {/* Real-time line preview */}
+                    {scaleTempEndPoint && (
+                      <>
+                        <line
+                          x1={scaleStartPoint.x}
+                          y1={scaleStartPoint.y}
+                          x2={scaleTempEndPoint.x}
+                          y2={scaleTempEndPoint.y}
+                          stroke="#10B981"
+                          strokeWidth={getStrokeWidth(2)}
+                          strokeDasharray="3 2"
+                          opacity={0.7}
+                        />
+                        <circle
+                          cx={scaleTempEndPoint.x}
+                          cy={scaleTempEndPoint.y}
+                          r={getPointRadius(8)}
+                          fill="#10B981"
+                          stroke="white"
+                          strokeWidth={getStrokeWidth(1.5)}
+                          opacity={0.7}
+                        />
+                      </>
+                    )}
+                  </g>
                 )}
                 
                 {scaleStartPoint && scaleEndPoint && (
@@ -2316,6 +2358,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   setIsSettingScale(true);
                   setShowScaleDialog(false);
                   setScaleZoomLevel(zoomLevel || pdfScale);
+                  setScaleTempEndPoint(null);
                   toast({
                     title: "Scale Calibration Mode",
                     description: "Click on the start point of a known dimension"
@@ -2383,6 +2426,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   setShowScaleDialog(false);
                   setScaleStartPoint(null);
                   setScaleEndPoint(null);
+                  setScaleTempEndPoint(null);
                   setScaleZoomLevel(zoomLevel || pdfScale);
                   toast({
                     title: "Recalibrate Scale",
