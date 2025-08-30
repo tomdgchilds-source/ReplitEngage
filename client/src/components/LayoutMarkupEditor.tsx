@@ -155,9 +155,15 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   // Track if help guide has been shown for this drawing session
   const [hasShownHelpGuide, setHasShownHelpGuide] = useState<boolean>(false);
 
+  // Sync existing markups from database with local state
+  useEffect(() => {
+    if (existingMarkups && existingMarkups.length > 0) {
+      setMarkups(existingMarkups);
+    }
+  }, [existingMarkups]);
+
   useEffect(() => {
     if (isOpen && drawing?.id) {
-      setMarkups(existingMarkups);
       
       // Set scale if it exists
       if (drawing.scale && drawing.isScaleSet) {
