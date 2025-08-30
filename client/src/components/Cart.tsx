@@ -422,8 +422,16 @@ export function Cart() {
   };
 
   const handleDrawingSelect = (drawing: LayoutDrawing) => {
-    setSelectedLayoutDrawing(drawing);
-    setIsMarkupEditorOpen(true);
+    if (drawing && drawing.id && drawing.fileUrl) {
+      setSelectedLayoutDrawing(drawing);
+      setIsMarkupEditorOpen(true);
+    } else {
+      toast({
+        title: "Error",
+        description: "Unable to open drawing editor. Drawing data is incomplete.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleCaseStudySelectionChange = (selectedIds: string[]) => {

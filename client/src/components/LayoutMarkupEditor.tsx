@@ -1801,7 +1801,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
               {/* Loading states - Must be above everything */}
               {(isImageLoading || isPdfLoading) && (
-                <div className="absolute inset-0 flex items-center justify-center bg-white dark:bg-gray-900" style={{ zIndex: 15000 }}>
+                <div className="absolute inset-0 flex items-center justify-center bg-white dark:bg-gray-900" style={{ zIndex: 60 }}>
                   <div className="text-center">
                     <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
                     <p className="text-sm text-gray-600 dark:text-gray-400">Loading drawing...</p>
@@ -1811,7 +1811,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             </div>
 
             {/* Floating Action Buttons - Mobile Optimized */}
-            <div className="absolute top-2 left-2 sm:top-4 sm:left-4 flex flex-col gap-1 sm:gap-2" style={{ zIndex: 10000 }}>
+            <div className="absolute top-2 left-2 sm:top-4 sm:left-4 flex flex-col gap-1 sm:gap-2" style={{ zIndex: 50 }}>
               <Button
                 onClick={() => {
                   if (!isInDrawMode) {
@@ -1848,7 +1848,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
             {/* PDF Controls - Must be above drawing layer */}
             {!isImageFile && (
-              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex items-center gap-2 bg-white dark:bg-gray-800 rounded-full shadow-lg px-3 py-2" style={{ zIndex: 10000 }}>
+              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex items-center gap-2 bg-white dark:bg-gray-800 rounded-full shadow-lg px-3 py-2" style={{ zIndex: 50 }}>
                 <Button
                   variant="outline"
                   size="sm"
@@ -1878,7 +1878,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
           {/* Minimizable Markups List - Mobile Optimized */}
           {markups && markups.length > 0 && (
-            <div className="absolute bottom-2 right-2 sm:bottom-6 sm:right-4" style={{ zIndex: 10000 }}>
+            <div className="absolute bottom-2 right-2 sm:bottom-6 sm:right-4" style={{ zIndex: 50 }}>
               {isMarkupsExpanded ? (
                 // Expanded View - Mobile Responsive
                 <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg border dark:border-gray-700 max-w-[85vw] sm:max-w-[90vw] w-max max-h-36 sm:max-h-48 overflow-y-auto">
