@@ -323,6 +323,19 @@ const pricingData = [
   {
     pricingType: "per_meter",
     currency: "AED",
+    productName: "iFlex Single Car Park Barrier",
+    tier1Price: "1617", // Per-meter pricing as requested
+    tier1Min: "0.8", tier1Max: "19.8",
+    tier2Price: "1580",
+    tier2Min: "20.0", tier2Max: "49.8",
+    tier3Price: "1540",
+    tier3Min: "50.0", tier3Max: "99.8",
+    tier4Price: "1500",
+    tier4Min: "100.0"
+  },
+  {
+    pricingType: "per_meter",
+    currency: "AED",
     productName: "Atlas Double Traffic Guardrail",
     tier1Price: "4200.00", // Premium airport-grade pricing
     tier1Min: "0.2", tier1Max: "19.8",
@@ -405,22 +418,28 @@ async function main() {
     console.log("Starting pricing data update...");
     
     for (const pricing of pricingData) {
+      // Add tier4_max if not present (unlimited)
+      const pricingWithTier4Max = {
+        ...pricing,
+        tier4Max: pricing.tier4Max || "999999" // Set to a large number if not specified
+      };
+      
       const [existingPricing] = await db
         .select()
         .from(productPricing)
-        .where(eq(productPricing.productName, pricing.productName));
+        .where(eq(productPricing.productName, pricingWithTier4Max.productName));
 
       if (existingPricing) {
         // Update existing pricing
         await db
           .update(productPricing)
-          .set(pricing)
-          .where(eq(productPricing.productName, pricing.productName));
-        console.log(`Updated pricing for: ${pricing.productName}`);
+          .set(pricingWithTier4Max)
+          .where(eq(productPricing.productName, pricingWithTier4Max.productName));
+        console.log(`Updated pricing for: ${pricingWithTier4Max.productName}`);
       } else {
         // Create new pricing
-        await db.insert(productPricing).values(pricing);
-        console.log(`Created pricing for: ${pricing.productName}`);
+        await db.insert(productPricing).values(pricingWithTier4Max);
+        console.log(`Created pricing for: ${pricingWithTier4Max.productName}`);
       }
     }
 
