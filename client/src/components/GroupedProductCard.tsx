@@ -191,7 +191,22 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
             {/* Show variant count below price */}
             {((variants && variants.length > 1) || (product as any).hasVariants) && (
               <div className="text-xs text-gray-500 mt-1">
-                {variants?.length || (product as any).productVariants?.length || 2} variants available
+                {(() => {
+                  // Priority: passed variants > spec variants > productVariants
+                  if (variants && variants.length > 1) return variants.length;
+                  
+                  // Check for variants in specifications (like Cold Storage Bollard)
+                  const specs = typeof product.specifications === 'string' 
+                    ? JSON.parse(product.specifications) 
+                    : product.specifications || {};
+                  if (specs.variants && specs.variants.length > 1) return specs.variants.length;
+                  
+                  // Finally check productVariants (grouped products)
+                  if ((product as any).productVariants?.length > 1) return (product as any).productVariants.length;
+                  
+                  // Default to 2 if hasVariants is true but we can't determine the count
+                  return 2;
+                })()} variants available
               </div>
             )}
           </div>

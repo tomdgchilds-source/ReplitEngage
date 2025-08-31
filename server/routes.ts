@@ -1894,7 +1894,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!product) {
         return res.status(404).json({ message: "Product not found" });
       }
-      res.json(product);
+      
+      // Calculate hasVariants based on specifications
+      let hasVariants = false;
+      if (product.specifications && product.specifications.variants && Array.isArray(product.specifications.variants)) {
+        hasVariants = product.specifications.variants.length > 1;
+      }
+      
+      res.json({
+        ...product,
+        hasVariants
+      });
     } catch (error) {
       console.error("Error fetching product:", error);
       res.status(500).json({ message: "Failed to fetch product" });
