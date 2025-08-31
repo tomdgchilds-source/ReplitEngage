@@ -534,7 +534,12 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
     if (isBollard) {
       // Group bollards by height, show color options
       const heightGroups = availableVariants.reduce((groups: any, variant: any) => {
-        const height = variant.height || 'Unknown';
+        // Extract height - could be string like "835mm" or just "835"
+        let height = variant.height || 'Unknown';
+        // If height is a string with "mm", extract just the number
+        if (typeof height === 'string' && height.includes('mm')) {
+          height = height.replace('mm', '');
+        }
         if (!groups[height]) {
           groups[height] = [];
         }
@@ -1187,7 +1192,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
           )}
 
           {/* Product Variant Selection - Show when product has variants from grouping (NOT for FlexiShield or iFlex Rail) */}
-          {!showVariantSelector && (product as any).hasVariants && (product as any).productVariants && !isFlexiShieldColumnGuard && !isIFlexRailColumnGuard && !((product as any).basePricePerMeter && (product as any).basePricePerMeter > 0) && (
+          {!showVariantSelector && (product as any).hasVariants && (product as any).productVariants && (product as any).productVariants.length > 1 && !isFlexiShieldColumnGuard && !isIFlexRailColumnGuard && !((product as any).basePricePerMeter && (product as any).basePricePerMeter > 0) && (
             <div className="space-y-3 border border-yellow-200 bg-yellow-50 p-4 rounded-lg">
               <div className="flex items-center gap-2">
                 <Package className="h-4 w-4 text-yellow-600" />
@@ -1835,7 +1840,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
           )}
 
           {/* Product-Specific Variant Selection - NOT for products with grouped variants, NOT FlexiShield and NOT per-meter products */}
-          {hasVariants && !((product as any).hasVariants && (product as any).productVariants) && !isFlexiShieldColumnGuard && !isLinearMeter && (
+          {hasVariants && !((product as any).productVariants && (product as any).productVariants.length > 1) && !isFlexiShieldColumnGuard && !isLinearMeter && (
             <div className="space-y-3 border border-yellow-200 bg-yellow-50 p-4 rounded-lg">
               <div className="flex items-center gap-2">
                 <Ruler className="h-4 w-4 text-yellow-600" />
