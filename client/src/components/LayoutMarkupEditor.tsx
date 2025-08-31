@@ -685,11 +685,14 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               // More items to mark - keep product selected and stay in draw mode
               setIsInDrawMode(true);
               setCurrentPath(null);
+              setIsDrawing(false); // Reset drawing state but keep in draw mode
+              // Keep preSelectedProduct - don't clear it
             } else {
               // All items will be marked after this - clear selection
               setPreSelectedProduct("");
               setIsInDrawMode(false);
               setCurrentPath(null);
+              setIsDrawing(false);
             }
           } else {
             setIsDrawing(false);
@@ -701,6 +704,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           setIsDrawing(false);
           setCurrentPath(null);
         }
+      } else {
+        // Not in drawing state
+        setIsDrawing(false);
       }
       
       setIsDragging(false);
@@ -974,15 +980,22 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               // More items to mark - keep product selected and stay in draw mode
               setIsInDrawMode(true);
               setCurrentPath(null);
+              setIsDrawing(false); // Reset drawing state but keep in draw mode
               // Don't clear preSelectedProduct - keep it selected
               return; // Early return to prevent clearing states below
             } else {
               // All items will be marked after this - clear selection
               setPreSelectedProduct("");
               setIsInDrawMode(false);
+              setCurrentPath(null);
+              setIsDrawing(false);
+              return; // Early return after clearing
             }
           }
         }
+        // Clear drawing state after handling markup
+        setIsDrawing(false);
+        setCurrentPath(null);
       } else if (wasClick && currentPath && currentPath.points.length === 1 && preSelectedProduct) {
         // Single click in draw mode - create a point marker
         const clickPoint = currentPath.points[0];
@@ -999,12 +1012,32 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             comment: undefined,
             calculatedLength: calculatedLength || undefined,
           });
+          
+          // Check if more items remain after this one
+          const itemWithMarkings = getCartItemWithMarkings(preSelectedProduct);
+          if (itemWithMarkings && (itemWithMarkings.markedCount + 1) < cartItem.quantity) {
+            // More items to mark - keep product selected and stay in draw mode
+            setIsInDrawMode(true);
+            setCurrentPath(null);
+            setIsDrawing(false);
+            // Keep preSelectedProduct - don't clear it
+            return;
+          } else {
+            // All items marked - clear selection
+            setPreSelectedProduct("");
+            setIsInDrawMode(false);
+            setCurrentPath(null);
+            setIsDrawing(false);
+            return;
+          }
         }
+        setIsDrawing(false);
+        setCurrentPath(null);
+      } else {
+        // Not a successful drawing - just clear the drawing state
+        setIsDrawing(false);
+        setCurrentPath(null);
       }
-      setIsDrawing(false);
-      setCurrentPath(null);
-      setIsInDrawMode(false);
-      setPreSelectedProduct("");
     } else {
       setIsDragging(false);
       setDragStart({ x: 0, y: 0, clientX: 0, clientY: 0 });
