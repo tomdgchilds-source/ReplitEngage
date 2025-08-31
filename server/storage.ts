@@ -157,6 +157,7 @@ export interface IStorage {
   updateProduct(id: string, updates: Partial<InsertProduct>): Promise<Product>;
   deleteProduct(id: string): Promise<void>;
   getProductRecommendations(jouleRating: number): Promise<Product[]>;
+  getProductVariants(baseName: string): Promise<Product[]>;
   
   // Case Study operations
   getCaseStudies(industry?: string): Promise<CaseStudy[]>;
@@ -537,6 +538,31 @@ export class DatabaseStorage implements IStorage {
     await db.update(products).set({ isActive: false }).where(eq(products.id, id));
   }
 
+  async getProductVariants(baseName: string): Promise<Product[]> {
+    // Get all products that match the base name pattern
+    const allProducts = await db
+      .select()
+      .from(products)
+      .where(eq(products.isActive, true))
+      .orderBy(products.name);
+    
+    // Filter products that match the base name
+    const variants = allProducts.filter(product => {
+      let productBaseName = product.name;
+      // Remove variant-specific parts
+      productBaseName = productBaseName.replace(/\s*[-–]\s*\d+\s*mm(\s*[-–]\s*\d+\s*mm)?/gi, '');
+      productBaseName = productBaseName.replace(/\s*[-–]\s*(standard|plus|heavy[-\s]?duty|light[-\s]?duty)/gi, '');
+      productBaseName = productBaseName.replace(/\s*[-–]\s*(single|double|triple|quad)/gi, '');
+      productBaseName = productBaseName.replace(/\s*[-–]\s*\d+\s*sides?/gi, '');
+      productBaseName = productBaseName.replace(/\s*\(\d+\s*rails?\)/gi, '');
+      productBaseName = productBaseName.trim();
+      
+      return productBaseName.toLowerCase() === baseName.toLowerCase();
+    });
+    
+    return variants;
+  }
+
   async getProductRecommendations(requiredImpactRating: number): Promise<Product[]> {
     console.log(`Getting product recommendations for ${requiredImpactRating}J impact rating`);
     
@@ -555,9 +581,15 @@ export class DatabaseStorage implements IStorage {
       )
       .orderBy(products.impactRating);
     
-    // Group products to get only unique base products (not all variants)
-    const uniqueProductMap = new Map<string, Product>();
-    const processedBaseNames = new Set<string>();
+    // Group products by base name to consolidate variants
+    const productGroups = new Map<string, {
+      baseProduct: Product,
+      variants: Product[],
+      baseName: string,
+      minPrice: number,
+      maxPrice: number,
+      variantCount: number
+    }>();
     
     for (const product of allProducts) {
       // Extract base product name by removing variant-specific parts
@@ -571,16 +603,56 @@ export class DatabaseStorage implements IStorage {
       baseName = baseName.replace(/\s*\(\d+\s*rails?\)/gi, ''); // Remove rail counts
       baseName = baseName.trim();
       
-      // Only add if we haven't seen this base product yet
-      if (!processedBaseNames.has(baseName)) {
-        processedBaseNames.add(baseName);
-        uniqueProductMap.set(baseName, product);
+      const price = product.price ? parseFloat(product.price) : 0;
+      
+      if (!productGroups.has(baseName)) {
+        productGroups.set(baseName, {
+          baseProduct: product,
+          variants: [product],
+          baseName: baseName,
+          minPrice: price,
+          maxPrice: price,
+          variantCount: 1
+        });
+      } else {
+        const group = productGroups.get(baseName)!;
+        group.variants.push(product);
+        group.variantCount++;
+        if (price < group.minPrice) group.minPrice = price;
+        if (price > group.maxPrice) group.maxPrice = price;
       }
     }
     
-    // Convert map to array and sort by impact rating
-    const recommendedProducts = Array.from(uniqueProductMap.values())
-      .sort((a, b) => (a.impactRating || 0) - (b.impactRating || 0));
+    // Create consolidated products with variant information
+    const recommendedProducts = Array.from(productGroups.values()).map(group => {
+      const baseProduct = { ...group.baseProduct };
+      
+      // Add variant information to the base product
+      (baseProduct as any).baseName = group.baseName;
+      (baseProduct as any).variantCount = group.variantCount;
+      (baseProduct as any).variants = group.variants.map(v => ({
+        id: v.id,
+        name: v.name,
+        price: v.price,
+        heightMax: v.heightMax,
+        widthMin: v.widthMin,
+        widthMax: v.widthMax
+      }));
+      
+      // Update name to show it's a group if there are variants
+      if (group.variantCount > 1) {
+        baseProduct.name = group.baseName;
+        // Show price range if variants have different prices
+        if (group.minPrice !== group.maxPrice) {
+          baseProduct.price = `${group.minPrice}-${group.maxPrice}`;
+        }
+      }
+      
+      return baseProduct;
+    });
+    
+    // Sort by impact rating
+    recommendedProducts.sort((a, b) => (a.impactRating || 0) - (b.impactRating || 0));
     
     console.log(`Found ${allProducts.length} total variants, returning ${recommendedProducts.length} unique base products`);
     return recommendedProducts;

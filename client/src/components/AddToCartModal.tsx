@@ -38,6 +38,8 @@ interface AddToCartModalProps {
   product: Product;
   children?: React.ReactNode;
   impactCalculationId?: string | null;
+  variants?: Product[];
+  showVariantSelector?: boolean;
   calculationContext?: {
     operatingZone: string;
     vehicleMass: number | string;
@@ -58,7 +60,7 @@ interface PricingData {
   tier: string;
 }
 
-export function AddToCartModal({ product, children, impactCalculationId, calculationContext }: AddToCartModalProps) {
+export function AddToCartModal({ product, children, impactCalculationId, calculationContext, variants, showVariantSelector }: AddToCartModalProps) {
   const [open, setOpen] = useState(false);
   const [quantity, setQuantity] = useState(0);
   const [notes, setNotes] = useState("");
@@ -1126,8 +1128,66 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         </DialogHeader>
 
         <div className="space-y-4">
+          {/* Product Variant Selection - Show when showVariantSelector is true */}
+          {showVariantSelector && variants && variants.length > 0 && (
+            <div className="space-y-3 border border-purple-200 bg-purple-50 p-4 rounded-lg">
+              <div className="flex items-center gap-2">
+                <Package className="h-4 w-4 text-purple-600" />
+                <Label className="text-base font-medium text-purple-800">Select Product Variant</Label>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="variant-select" className="text-sm">
+                  Choose specific model ({variants.length} variants available)
+                </Label>
+                <Select 
+                  value={selectedVariant?.id || ""} 
+                  onValueChange={(variantId) => {
+                    const variant = variants.find((v: any) => v.id === variantId);
+                    setSelectedVariant(variant);
+                    if (variant) {
+                      // Recalculate price for the selected variant
+                      calculatePriceMutation.mutate(quantity);
+                    }
+                  }}
+                  data-testid="variant-selector"
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choose a variant..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {variants.sort((a: any, b: any) => {
+                      // Extract numeric dimensions for sorting
+                      const extractDimension = (variant: any): number => {
+                        const name = variant.name || '';
+                        // Try to extract first number from name (usually the length)
+                        const match = name.match(/(\d+)\s*mm/);
+                        return match ? parseInt(match[1]) : 9999;
+                      };
+                      const dimA = extractDimension(a);
+                      const dimB = extractDimension(b);
+                      if (dimA !== dimB) return dimA - dimB;
+                      // If dimensions are equal, sort by price
+                      const priceA = parseFloat(a.price || '0');
+                      const priceB = parseFloat(b.price || '0');
+                      return priceA - priceB;
+                    }).map((variant: any) => (
+                      <SelectItem key={variant.id} value={variant.id}>
+                        <div className="flex justify-between items-center w-full">
+                          <span>{variant.name}</span>
+                          <span className="text-yellow-600 font-medium ml-4">
+                            {formatPrice(parseFloat(variant.price || '0'))}
+                          </span>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          )}
+
           {/* Product Variant Selection - Show when product has variants from grouping (NOT for FlexiShield or iFlex Rail) */}
-          {(product as any).hasVariants && (product as any).productVariants && !isFlexiShieldColumnGuard && !isIFlexRailColumnGuard && !((product as any).basePricePerMeter && (product as any).basePricePerMeter > 0) && (
+          {!showVariantSelector && (product as any).hasVariants && (product as any).productVariants && !isFlexiShieldColumnGuard && !isIFlexRailColumnGuard && !((product as any).basePricePerMeter && (product as any).basePricePerMeter > 0) && (
             <div className="space-y-3 border border-yellow-200 bg-yellow-50 p-4 rounded-lg">
               <div className="flex items-center gap-2">
                 <Package className="h-4 w-4 text-yellow-600" />

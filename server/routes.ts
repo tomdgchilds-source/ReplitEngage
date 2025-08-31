@@ -1896,6 +1896,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/products/variants/:baseName', async (req, res) => {
+    try {
+      const baseName = decodeURIComponent(req.params.baseName);
+      const variants = await storage.getProductVariants(baseName);
+      res.json(variants);
+    } catch (error) {
+      console.error("Error fetching product variants:", error);
+      res.status(500).json({ message: "Failed to fetch product variants" });
+    }
+  });
+
   // Case Study routes
   app.get('/api/case-studies', async (req, res) => {
     try {

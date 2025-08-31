@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calculator, AlertTriangle, ExternalLink, ShoppingCart, Camera, Image, XCircle } from "lucide-react";
+import { Calculator, AlertTriangle, ExternalLink, ShoppingCart, Camera, Image, XCircle, ChevronRight, Package } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Link } from "wouter";
@@ -15,6 +15,13 @@ import { useToast } from "@/hooks/use-toast";
 import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 import type { Product } from "@shared/schema";
 import type { UploadResult } from "@uppy/core";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 // Component to handle authenticated image loading
 function AuthenticatedImage({ src, alt, className }: { src: string; alt: string; className: string }) {
@@ -751,18 +758,24 @@ export function VehicleImpactCalculator() {
                   Products suitable for {Math.floor(result.kineticEnergy * 1.2).toLocaleString()}J+ impact rating (with 20% safety margin):
                 </p>
                 <div className="grid grid-cols-1 gap-4">
-                  {recommendations.map((product: Product) => (
+                  {recommendations.map((product: any) => (
                     <div key={product.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow bg-white" data-testid={`recommendation-${product.id}`}>
                       <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
                         <div className="flex-1">
                           <div className="flex flex-wrap items-center gap-2 mb-2">
                             <h4 className="font-semibold text-black">{product.name}</h4>
+                            {product.variantCount > 1 && (
+                              <span className="text-xs px-2 py-1 bg-purple-100 text-purple-800 rounded font-semibold">
+                                <Package className="w-3 h-3 inline mr-1" />
+                                {product.variantCount} variants available
+                              </span>
+                            )}
                             {product.impactRating && (
                               <span className="text-xs px-2 py-1 bg-yellow-400 text-black rounded font-bold">
                                 {product.impactRating.toLocaleString()}J
                               </span>
                             )}
-                            {product.heightMax && (
+                            {product.heightMax && product.variantCount <= 1 && (
                               <span className="text-xs px-2 py-1 bg-blue-500 text-white rounded font-bold">
                                 {product.heightMax}mm Height
                               </span>
@@ -788,7 +801,9 @@ export function VehicleImpactCalculator() {
                         <div className="flex-shrink-0 flex flex-row md:flex-col items-center md:items-end gap-2 md:gap-2 md:min-w-[120px]">
                           {product.price && (
                             <p className="font-bold text-black text-lg">
-                              {formatPrice(parseFloat(String(product.price)))}
+                              {typeof product.price === 'string' && product.price.includes('-') 
+                                ? `${formatPrice(parseFloat(product.price.split('-')[0]))} - ${formatPrice(parseFloat(product.price.split('-')[1]))}`
+                                : formatPrice(parseFloat(String(product.price)))}
                             </p>
                           )}
                           {product.imageUrl && (
@@ -799,27 +814,53 @@ export function VehicleImpactCalculator() {
                             />
                           )}
                           <div className="flex flex-col gap-2 w-full">
-                            <AddToCartModal 
-                              product={product as any}
-                              impactCalculationId={savedCalculationId}
-                              calculationContext={result ? {
-                                operatingZone: inputs.applicationArea === "Other" ? inputs.customApplicationArea : inputs.applicationArea,
-                                vehicleMass: inputs.vehicleMass,
-                                loadMass: inputs.loadMass,
-                                speed: inputs.speed,
-                                speedUnit: inputs.speedUnit,
-                                impactAngle: inputs.impactAngle,
-                                kineticEnergy: result.kineticEnergy,
-                                riskLevel: result.riskLevel,
-                                totalMass: result.totalMass,
-                                speedMs: result.speedMs
-                              } : undefined}
-                            >
-                              <Button size="sm" className="text-xs whitespace-nowrap w-full" data-testid={`add-to-cart-${product.id}`}>
-                                <ShoppingCart className="w-3 h-3 mr-1" />
-                                Add to Cart
-                              </Button>
-                            </AddToCartModal>
+                            {product.variantCount > 1 ? (
+                              <AddToCartModal 
+                                product={product.variants[0] as any}
+                                variants={product.variants}
+                                showVariantSelector={true}
+                                impactCalculationId={savedCalculationId}
+                                calculationContext={result ? {
+                                  operatingZone: inputs.applicationArea === "Other" ? inputs.customApplicationArea : inputs.applicationArea,
+                                  vehicleMass: inputs.vehicleMass,
+                                  loadMass: inputs.loadMass,
+                                  speed: inputs.speed,
+                                  speedUnit: inputs.speedUnit,
+                                  impactAngle: inputs.impactAngle,
+                                  kineticEnergy: result.kineticEnergy,
+                                  riskLevel: result.riskLevel,
+                                  totalMass: result.totalMass,
+                                  speedMs: result.speedMs
+                                } : undefined}
+                              >
+                                <Button size="sm" className="text-xs whitespace-nowrap w-full" data-testid={`add-to-cart-${product.id}`}>
+                                  <ChevronRight className="w-3 h-3 mr-1" />
+                                  Select Variant
+                                </Button>
+                              </AddToCartModal>
+                            ) : (
+                              <AddToCartModal 
+                                product={product as any}
+                                impactCalculationId={savedCalculationId}
+                                calculationContext={result ? {
+                                  operatingZone: inputs.applicationArea === "Other" ? inputs.customApplicationArea : inputs.applicationArea,
+                                  vehicleMass: inputs.vehicleMass,
+                                  loadMass: inputs.loadMass,
+                                  speed: inputs.speed,
+                                  speedUnit: inputs.speedUnit,
+                                  impactAngle: inputs.impactAngle,
+                                  kineticEnergy: result.kineticEnergy,
+                                  riskLevel: result.riskLevel,
+                                  totalMass: result.totalMass,
+                                  speedMs: result.speedMs
+                                } : undefined}
+                              >
+                                <Button size="sm" className="text-xs whitespace-nowrap w-full" data-testid={`add-to-cart-${product.id}`}>
+                                  <ShoppingCart className="w-3 h-3 mr-1" />
+                                  Add to Cart
+                                </Button>
+                              </AddToCartModal>
+                            )}
                             <Link href={`/products/${product.id}`}>
                               <Button variant="outline" size="sm" className="text-xs whitespace-nowrap w-full" data-testid={`view-product-${product.id}`}>
                                 <ExternalLink className="w-3 h-3 mr-1" />
