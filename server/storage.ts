@@ -479,7 +479,12 @@ export class DatabaseStorage implements IStorage {
     const whereConditions = [eq(products.isActive, true)];
     
     if (filters?.category) {
-      whereConditions.push(eq(products.category, filters.category));
+      // Special handling for cold-storage category - check applications JSONB field
+      if (filters.category === 'cold-storage') {
+        whereConditions.push(sql`${products.applications} ? 'cold-storage'`);
+      } else {
+        whereConditions.push(eq(products.category, filters.category));
+      }
     }
     
     if (filters?.industry) {

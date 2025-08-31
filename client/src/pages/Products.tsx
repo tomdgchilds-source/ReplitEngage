@@ -71,6 +71,7 @@ export default function Products() {
     { value: "wall-protection", label: "Wall Protection" },
     { value: "fork-protection", label: "Fork Protection" },
     { value: "charging-unit-protection", label: "Charging Unit Protection" },
+    { value: "cold-storage", label: "Cold Storage Protection" },
     { value: "bollards", label: "Bollards" },
     { value: "gates", label: "Gates & Access Control" },
   ];
