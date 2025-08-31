@@ -69,7 +69,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [isInDrawMode, setIsInDrawMode] = useState(false);
   const [showProductSelector, setShowProductSelector] = useState(false);
   const [pendingPath, setPendingPath] = useState<MarkupPath | null>(null);
-  const [showAddProductModal, setShowAddProductModal] = useState(false);
   const [preSelectedProduct, setPreSelectedProduct] = useState<string>("");
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [markupToDelete, setMarkupToDelete] = useState<string | null>(null);
@@ -162,9 +161,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
   }, [zoomLevel, isImageFile, pdfDimensions.width]);
 
-  // New product form states
-  const [newProductName, setNewProductName] = useState("");
-  const [newProductQuantity, setNewProductQuantity] = useState("1");
 
   // Desktop interaction states
   const [mouseClickStartTime, setMouseClickStartTime] = useState<number>(0);
@@ -369,9 +365,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     onSuccess: async (response) => {
       const newProduct = await response.json();
       queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
-      setNewProductName("");
-      setNewProductQuantity("1");
-      setShowAddProductModal(false);
       
       if (pendingPath) {
         setSelectedCartItem(newProduct.id);
@@ -1433,21 +1426,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     setAutoCollapseTimer(timer);
   };
 
-  const handleAddNewProduct = () => {
-    if (!newProductName.trim()) {
-      toast({
-        title: "Missing Information",
-        description: "Please enter a product name.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    addProductToCartMutation.mutate({
-      productName: newProductName.trim(),
-      quantity: parseInt(newProductQuantity) || 1,
-    });
-  };
 
   // Auto-align function to straighten lines between corners WITHOUT moving endpoints
   const handleAutoAlign = async () => {
@@ -1656,7 +1634,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     setIsInDrawMode(false);
     setIsDrawing(false);
     setShowProductSelector(false);
-    setShowAddProductModal(false);
     setIsMarkupsExpanded(false);
     setPreSelectedProduct("");
     if (autoCollapseTimer) {
@@ -2413,12 +2390,17 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               <div className="text-center">
                 <Button
                   variant={cartItems.length === 0 ? "default" : "outline"}
-                  onClick={() => setShowAddProductModal(true)}
+                  onClick={() => {
+                    // Close the product selector modal
+                    setShowProductSelector(false);
+                    // Navigate to products page to add items to cart
+                    window.location.href = '/products';
+                  }}
                   className={cartItems.length === 0 ? "w-full bg-[#FFC72C] hover:bg-[#FFD54F] text-black" : "w-full"}
                   size="sm"
                 >
                   <Plus className="h-4 w-4 mr-2" />
-                  {cartItems.length === 0 ? "Add Product to Start" : "Add New Product"}
+                  {cartItems.length === 0 ? "Browse Product Catalog" : "Add New Product"}
                 </Button>
               </div>
 
@@ -2483,88 +2465,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           </DialogContent>
         </Dialog>
 
-        {/* Add New Product Modal - Enhanced with Product Catalog */}
-        <Dialog open={showAddProductModal} onOpenChange={setShowAddProductModal}>
-          <DialogContent className="w-[calc(100vw-2rem)] max-w-md mx-4 sm:mx-auto z-[100010]" aria-describedby="add-product-description" style={{ zIndex: 100010 }}>
-            <DialogHeader>
-              <DialogTitle>Add Product to Cart</DialogTitle>
-              <DialogDescription id="add-product-description" className="sr-only">
-                Add a new product to your cart for drawing
-              </DialogDescription>
-            </DialogHeader>
-            
-            <div className="space-y-4">
-              <div className="bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 border rounded-lg p-3">
-                <p className="text-sm text-amber-800 dark:text-amber-200">
-                  <strong>Quick Add:</strong> Type a product name or browse the catalog to add items directly to your cart, then draw them on the layout.
-                </p>
-              </div>
-
-              <div>
-                <Label htmlFor="product-name">Product Name</Label>
-                <Input
-                  id="product-name"
-                  value={newProductName}
-                  onChange={(e) => setNewProductName(e.target.value)}
-                  placeholder="e.g. iFlex Double Rail Barrier"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="product-quantity">Quantity</Label>
-                <Input
-                  id="product-quantity"
-                  type="number"
-                  min="1"
-                  value={newProductQuantity}
-                  onChange={(e) => setNewProductQuantity(e.target.value)}
-                />
-              </div>
-
-              <div className="text-center py-2">
-                <p className="text-sm text-gray-500">or</p>
-              </div>
-
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setShowAddProductModal(false);
-                  // Open products page in new tab for catalog browsing
-                  window.open('/products', '_blank');
-                }}
-                className="w-full"
-                size="sm"
-              >
-                <ShoppingCart className="h-4 w-4 mr-2" />
-                Browse Product Catalog
-              </Button>
-
-              <div className="flex gap-3">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setShowAddProductModal(false);
-                    setNewProductName("");
-                    setNewProductQuantity("1");
-                  }}
-                  className="flex-1"
-                  size="sm"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  onClick={handleAddNewProduct}
-                  disabled={!newProductName.trim()}
-                  className="flex-1 bg-[#FFC72C] hover:bg-[#FFD54F] text-black"
-                  size="sm"
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add to Cart
-                </Button>
-              </div>
-            </div>
-          </DialogContent>
-    </Dialog>
 
     {/* Delete Confirmation Dialog - Portal to body for proper centering */}
     {showDeleteConfirm && (
