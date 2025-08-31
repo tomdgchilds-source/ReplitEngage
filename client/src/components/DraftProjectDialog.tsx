@@ -34,25 +34,27 @@ export function DraftProjectDialog({ open, onOpenChange, cartItemsCount }: Draft
       
       // Use the correct field names from API: 'company' and 'location'
       if (projectInfo?.company?.trim()) {
-        parts.push(projectInfo.company.trim());
+        parts.push(projectInfo.company.trim().replace(/\s+/g, ' '));
       }
       if (projectInfo?.location?.trim()) {
-        parts.push(projectInfo.location.trim());
+        parts.push(projectInfo.location.trim().replace(/\s+/g, ' '));
       }
       if (projectInfo?.projectDescription?.trim()) {
-        // Take first few words of description for the name
-        const descWords = projectInfo.projectDescription.trim().split(' ').slice(0, 4).join(' ');
-        parts.push(descWords);
+        // Use the full project description
+        parts.push(projectInfo.projectDescription.trim().replace(/\s+/g, ' '));
       }
       
-      // Add timestamp
+      // Add date stamp in format: MM/DD/YYYY
       const now = new Date();
-      const timestamp = `${now.getDate().toString().padStart(2, '0')}-${(now.getMonth() + 1).toString().padStart(2, '0')}-${now.getFullYear()}_${now.getHours().toString().padStart(2, '0')}-${now.getMinutes().toString().padStart(2, '0')}`;
+      const dateStamp = `${(now.getMonth() + 1).toString().padStart(2, '0')}/${now.getDate().toString().padStart(2, '0')}/${now.getFullYear()}`;
       
-      // Join with underscores and add timestamp
-      const generatedName = parts.length > 0 
-        ? `${parts.join('_')}_${timestamp}`
-        : `Draft_Project_${timestamp}`;
+      // Join with underscores and add date stamp
+      let generatedName = parts.length > 0 
+        ? `${parts.join('_')}_${dateStamp}`
+        : `Draft_Project_${dateStamp}`;
+      
+      // Replace spaces within each part with underscores for consistency
+      generatedName = generatedName.replace(/\s+/g, '_');
       
       setProjectName(generatedName);
     } else {
