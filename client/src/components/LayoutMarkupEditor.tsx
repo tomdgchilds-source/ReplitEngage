@@ -117,6 +117,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [isShiftHeld, setIsShiftHeld] = useState<boolean>(false);
   const [isCtrlHeld, setIsCtrlHeld] = useState<boolean>(false);
   const [showHelpGuide, setShowHelpGuide] = useState<boolean>(false);
+  const [selectedMarkupId, setSelectedMarkupId] = useState<string | null>(null);
+  const [showMarkupMenu, setShowMarkupMenu] = useState(false);
+  const [markupMenuPosition, setMarkupMenuPosition] = useState({ x: 0, y: 0 });
+  const [isRepositioning, setIsRepositioning] = useState(false);
+  const [repositionMarkupId, setRepositionMarkupId] = useState<string | null>(null);
   
   // Scale calibration states
   const [showScaleDialog, setShowScaleDialog] = useState<boolean>(false);
@@ -733,12 +738,67 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
   // Enhanced mouse handlers for desktop
   const handlePointerDown = (event: React.PointerEvent) => {
+    // Close context menu if clicking outside
+    if (showMarkupMenu) {
+      setShowMarkupMenu(false);
+      setSelectedMarkupId(null);
+    }
+    
     if (event.pointerType === 'touch') return; // Handle with touch events
     event.preventDefault();
 
     // Record click start time and position for click detection
     setMouseClickStartTime(Date.now());
     setMouseClickStartPos({x: event.clientX, y: event.clientY});
+
+    // Handle repositioning mode
+    if (isRepositioning && repositionMarkupId && event.button === 0) {
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (!rect) return;
+
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      
+      // Convert to normalized coordinates
+      const normalizedX = ((x - imagePosition.x) / (zoomLevel || pdfScale)) * 100 / (imageRef.current?.naturalWidth || containerRef.current?.offsetWidth || 800);
+      const normalizedY = ((y - imagePosition.y) / (zoomLevel || pdfScale)) * 100 / (imageRef.current?.naturalHeight || containerRef.current?.offsetHeight || 600);
+      
+      // Find the markup to reposition
+      const markupToReposition = markups.find(m => m.id === repositionMarkupId);
+      if (markupToReposition) {
+        const points = parsePathData(markupToReposition);
+        if (points.length > 0) {
+          // Calculate offset from the first point
+          const offsetX = normalizedX - points[0].x;
+          const offsetY = normalizedY - points[0].y;
+          
+          // Apply offset to all points
+          const newPoints = points.map(p => ({
+            x: p.x + offsetX,
+            y: p.y + offsetY
+          }));
+          
+          // Update the markup
+          updateMarkupMutation.mutate({
+            id: repositionMarkupId,
+            pathData: JSON.stringify(newPoints),
+            endX: newPoints[newPoints.length - 1].x,
+            endY: newPoints[newPoints.length - 1].y,
+          });
+          
+          toast({
+            title: "Markup Repositioned",
+            description: "The barrier placement has been moved to the new location",
+          });
+        }
+      }
+      
+      // Exit repositioning mode
+      setIsRepositioning(false);
+      setRepositionMarkupId(null);
+      setSelectedMarkupId(null);
+      return;
+    }
 
     // Handle scale calibration mode
     if (isSettingScale && event.button === 0) {
@@ -1957,14 +2017,28 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                         style={{ filter: 'drop-shadow(0 0 1px rgba(0,0,0,0.6))' }}
                       />
                       {points.length > 0 && (
-                        <g>
+                        <g
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (isRepositioning) return;
+                            const rect = containerRef.current?.getBoundingClientRect();
+                            if (!rect) return;
+                            setSelectedMarkupId(markup.id);
+                            setMarkupMenuPosition({
+                              x: e.clientX - rect.left,
+                              y: e.clientY - rect.top
+                            });
+                            setShowMarkupMenu(true);
+                          }}
+                          style={{ cursor: isRepositioning ? 'default' : 'pointer' }}
+                        >
                           <circle
                             cx={points[0].x}
                             cy={points[0].y}
-                            r={getPointRadius(8.0)}
-                            fill={color}
+                            r={getPointRadius(selectedMarkupId === markup.id ? 10.0 : 8.0)}
+                            fill={selectedMarkupId === markup.id ? '#EF4444' : color}
                             stroke="white"
-                            strokeWidth={getStrokeWidth(1.0)}
+                            strokeWidth={getStrokeWidth(selectedMarkupId === markup.id ? 2.0 : 1.0)}
                           />
                           <text
                             x={points[0].x}
@@ -1974,6 +2048,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                             fill="white"
                             fontSize={getStrokeWidth(8.0)}
                             fontWeight="bold"
+                            style={{ pointerEvents: 'none' }}
                           >
                             {markups.length - index}
                           </text>
@@ -2039,6 +2114,69 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 </div>
               )}
             </div>
+
+            {/* Repositioning Indicator */}
+            {isRepositioning && (
+              <div className="absolute top-20 left-1/2 -translate-x-1/2 bg-blue-600 text-white px-4 py-2 rounded-full shadow-lg" style={{ zIndex: 70 }}>
+                <div className="flex items-center gap-2">
+                  <Move className="h-4 w-4" />
+                  <span className="text-sm font-medium">Click to reposition markup</span>
+                </div>
+              </div>
+            )}
+
+            {/* Markup Context Menu */}
+            {showMarkupMenu && (
+              <div 
+                className="absolute bg-white dark:bg-gray-800 rounded-lg shadow-xl border dark:border-gray-700 py-2 min-w-[160px]"
+                style={{ 
+                  left: markupMenuPosition.x, 
+                  top: markupMenuPosition.y,
+                  zIndex: 70
+                }}
+              >
+                <button
+                  onClick={() => {
+                    setIsRepositioning(true);
+                    setRepositionMarkupId(selectedMarkupId);
+                    setShowMarkupMenu(false);
+                    toast({
+                      title: "Reposition Mode",
+                      description: "Click anywhere on the drawing to move this markup",
+                    });
+                  }}
+                  className="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
+                >
+                  <Move className="h-4 w-4" />
+                  Reposition
+                </button>
+                <button
+                  onClick={() => {
+                    if (selectedMarkupId) {
+                      setMarkupToDelete(selectedMarkupId);
+                      setShowDeleteConfirm(true);
+                    }
+                    setShowMarkupMenu(false);
+                    setSelectedMarkupId(null);
+                  }}
+                  className="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2 text-red-600 dark:text-red-400"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  Delete
+                </button>
+                <div className="border-t dark:border-gray-700 my-1"></div>
+                <button
+                  onClick={() => {
+                    setShowMarkupMenu(false);
+                    setSelectedMarkupId(null);
+                  }}
+                  className="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center gap-2"
+                >
+                  <X className="h-4 w-4" />
+                  Cancel
+                </button>
+              </div>
+            )}
 
             {/* Floating Action Buttons - Mobile Optimized */}
             <div className="absolute top-2 left-2 sm:top-4 sm:left-4 flex flex-col gap-1 sm:gap-2" style={{ zIndex: 50 }}>
