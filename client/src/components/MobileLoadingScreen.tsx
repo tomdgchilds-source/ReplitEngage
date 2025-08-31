@@ -29,9 +29,6 @@ export function MobileLoadingScreen() {
         <div className="mb-4">
           <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-200 border-t-yellow-500 mx-auto"></div>
         </div>
-
-        {/* Loading text */}
-        <p className="text-gray-600 mb-2">Loading A-SAFE ENGAGE</p>
         
         {/* Slow connection warning */}
         {showSlowWarning && (
