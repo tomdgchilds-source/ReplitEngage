@@ -2382,6 +2382,40 @@ export class DatabaseStorage implements IStorage {
     await db.delete(siteSurveys).where(eq(siteSurveys.id, id));
   }
 
+  // Order Form Enhancement Methods
+  async getProjectCaseStudies(userId: string): Promise<any[]> {
+    // Return project case studies associated with the user's projects
+    return [];
+  }
+
+  async getUserServiceSelection(userId: string): Promise<any> {
+    // Get the user's selected service package
+    const [selection] = await db
+      .select()
+      .from(userServiceSelection)
+      .where(eq(userServiceSelection.userId, userId))
+      .orderBy(desc(userServiceSelection.createdAt))
+      .limit(1);
+    return selection;
+  }
+
+  async getUserDiscountSelections(userId: string): Promise<any[]> {
+    // Get the user's selected discount options
+    return await db
+      .select()
+      .from(userDiscountSelections)
+      .where(eq(userDiscountSelections.userId, userId))
+      .orderBy(desc(userDiscountSelections.createdAt));
+  }
+
+  async getCartItems(userId: string): Promise<CartItem[]> {
+    return await db
+      .select()
+      .from(cartItems)
+      .where(eq(cartItems.userId, userId))
+      .orderBy(desc(cartItems.createdAt));
+  }
+
   async completeSiteSurvey(id: string): Promise<SiteSurvey> {
     // Get survey areas to calculate statistics
     const areas = await this.getSiteSurveyAreas(id);

@@ -3304,6 +3304,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // =============================================
+  // ORDER FORM ENHANCEMENT ROUTES
+  // =============================================
+
+  // Get project case studies for user
+  app.get('/api/project-case-studies', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const projectCaseStudies = await storage.getProjectCaseStudies(userId);
+      res.json(projectCaseStudies);
+    } catch (error) {
+      console.error('Error fetching project case studies:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Get user profile with extended information
+  app.get('/api/auth/profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+      
+      // Add consultant information
+      const profile = {
+        ...user,
+        department: user.department || 'Sales',
+        jobTitle: user.jobTitle || 'Sales Consultant',
+        company: user.company || 'A-SAFE Middle East',
+        phone: user.phone || '+971 4884 2422',
+        address: user.address || 'Office 220, Dubai South Business Park',
+        city: user.city || 'Dubai',
+        country: user.country || 'UAE',
+        profilePicture: user.profileImageUrl || null
+      };
+      
+      res.json(profile);
+    } catch (error) {
+      console.error('Error fetching user profile:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Get cart project information
+  app.get('/api/cart-project-info', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const cartItems = await storage.getCartItems(userId);
+      
+      // Get project information from cart
+      const projectInfo = {
+        projectName: cartItems[0]?.projectName || '',
+        projectLocation: cartItems[0]?.projectLocation || '',
+        projectDescription: cartItems[0]?.projectDescription || '',
+        totalItems: cartItems.length,
+        totalValue: cartItems.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0)
+      };
+      
+      res.json(projectInfo);
+    } catch (error) {
+      console.error('Error fetching cart project info:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Get user service selection
+  app.get('/api/user-service-selection', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const serviceSelection = await storage.getUserServiceSelection(userId);
+      res.json(serviceSelection || { serviceOptionId: null });
+    } catch (error) {
+      console.error('Error fetching user service selection:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Get user discount selections
+  app.get('/api/user-discount-selections', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const discountSelections = await storage.getUserDiscountSelections(userId);
+      res.json(discountSelections || []);
+    } catch (error) {
+      console.error('Error fetching user discount selections:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // =============================================
   // ADVANCED FEATURE ROUTES - MESSAGING
   // =============================================
 

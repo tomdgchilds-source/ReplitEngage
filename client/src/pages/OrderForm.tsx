@@ -90,11 +90,18 @@ export function OrderForm() {
   const [technicalSignerMobile, setTechnicalSignerMobile] = useState("");
   const [commercialSignerJobTitle, setCommercialSignerJobTitle] = useState("");
   const [commercialSignerMobile, setCommercialSignerMobile] = useState("");
+  const [marketingSignature, setMarketingSignature] = useState("");
+  const [marketingSignerJobTitle, setMarketingSignerJobTitle] = useState("");
+  const [marketingSignerMobile, setMarketingSignerMobile] = useState("");
+  const [technicalComments, setTechnicalComments] = useState("");
+  const [commercialComments, setCommercialComments] = useState("");
+  const [marketingComments, setMarketingComments] = useState("");
   const [shareableUrl, setShareableUrl] = useState("");
   const [fullScreenImage, setFullScreenImage] = useState<string | null>(null);
   const [zoomLevel, setZoomLevel] = useState(1);
   const technicalCanvasRef = useRef<HTMLCanvasElement>(null);
   const commercialCanvasRef = useRef<HTMLCanvasElement>(null);
+  const marketingCanvasRef = useRef<HTMLCanvasElement>(null);
 
   // Generate shareable URL
   useEffect(() => {
@@ -122,6 +129,36 @@ export function OrderForm() {
   // Fetch layout drawings for this order
   const { data: layoutDrawings } = useQuery({
     queryKey: ["/api/layout-drawings"],
+    enabled: !!orderData?.user?.id,
+  });
+
+  // Fetch project case studies
+  const { data: projectCaseStudies } = useQuery({
+    queryKey: ["/api/project-case-studies"],
+    enabled: !!orderData?.user?.id,
+  });
+
+  // Fetch user profile data for consultant section
+  const { data: userProfile } = useQuery({
+    queryKey: ["/api/auth/profile"],
+    enabled: !!orderData?.user?.id,
+  });
+
+  // Fetch cart project info
+  const { data: cartProjectInfo } = useQuery({
+    queryKey: ["/api/cart-project-info"],
+    enabled: !!orderData?.user?.id,
+  });
+
+  // Fetch user service selection
+  const { data: userServiceSelection } = useQuery({
+    queryKey: ["/api/user-service-selection"],
+    enabled: !!orderData?.user?.id,
+  });
+
+  // Fetch user discount selections
+  const { data: userDiscountSelections } = useQuery({
+    queryKey: ["/api/user-discount-selections"],
     enabled: !!orderData?.user?.id,
   });
   
@@ -168,10 +205,28 @@ export function OrderForm() {
     },
   });
 
-  const handleSignature = (type: 'technical' | 'commercial') => {
-    const signature = type === 'technical' ? technicalSignature : commercialSignature;
-    const signerJobTitle = type === 'technical' ? technicalSignerJobTitle : commercialSignerJobTitle;
-    const signerMobile = type === 'technical' ? technicalSignerMobile : commercialSignerMobile;
+  const handleSignature = (type: 'technical' | 'commercial' | 'marketing') => {
+    let signature = '';
+    let signerJobTitle = '';
+    let signerMobile = '';
+    let comments = '';
+    
+    if (type === 'technical') {
+      signature = technicalSignature;
+      signerJobTitle = technicalSignerJobTitle;
+      signerMobile = technicalSignerMobile;
+      comments = technicalComments;
+    } else if (type === 'commercial') {
+      signature = commercialSignature;
+      signerJobTitle = commercialSignerJobTitle;
+      signerMobile = commercialSignerMobile;
+      comments = commercialComments;
+    } else if (type === 'marketing') {
+      signature = marketingSignature;
+      signerJobTitle = marketingSignerJobTitle;
+      signerMobile = marketingSignerMobile;
+      comments = marketingComments;
+    }
 
     if (!signature.trim() || !signerJobTitle.trim() || !signerMobile.trim()) {
       toast({
@@ -187,6 +242,7 @@ export function OrderForm() {
       signature: signature.trim(),
       signerJobTitle: signerJobTitle.trim(),
       signerMobile: signerMobile.trim(),
+      comments: comments.trim(),
       signedAt: new Date().toISOString(),
     });
 
@@ -194,10 +250,17 @@ export function OrderForm() {
       setTechnicalSignature("");
       setTechnicalSignerJobTitle("");
       setTechnicalSignerMobile("");
-    } else {
+      setTechnicalComments("");
+    } else if (type === 'commercial') {
       setCommercialSignature("");
       setCommercialSignerJobTitle("");
       setCommercialSignerMobile("");
+      setCommercialComments("");
+    } else if (type === 'marketing') {
+      setMarketingSignature("");
+      setMarketingSignerJobTitle("");
+      setMarketingSignerMobile("");
+      setMarketingComments("");
     }
   };
 
@@ -622,6 +685,86 @@ export function OrderForm() {
           </CardContent>
         </Card>
 
+        {/* Your A-SAFE Consultant */}
+        {userProfile && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <User className="h-5 w-5" />
+                Your A-SAFE Consultant
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-col md:flex-row gap-6">
+                {/* Profile Picture */}
+                <div className="flex-shrink-0">
+                  <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700">
+                    {userProfile.profilePicture ? (
+                      <img 
+                        src={userProfile.profilePicture} 
+                        alt={`${userProfile.firstName} ${userProfile.lastName}`}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-gray-400">
+                        <User className="h-16 w-16" />
+                      </div>
+                    )}
+                  </div>
+                </div>
+                
+                {/* Consultant Information */}
+                <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Name</Label>
+                    <p className="text-lg font-medium">
+                      {userProfile.firstName} {userProfile.lastName}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Job Title</Label>
+                    <p className="text-lg">{userProfile.jobTitle || 'Sales Consultant'}</p>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Department</Label>
+                    <p className="text-lg">{userProfile.department || 'Sales'}</p>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Company</Label>
+                    <p className="text-lg flex items-center gap-2">
+                      <Building className="h-4 w-4" />
+                      {userProfile.company || 'A-SAFE Middle East'}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Email</Label>
+                    <p className="text-lg flex items-center gap-2">
+                      <Mail className="h-4 w-4" />
+                      {userProfile.email}
+                    </p>
+                  </div>
+                  <div>
+                    <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Phone</Label>
+                    <p className="text-lg flex items-center gap-2">
+                      <Phone className="h-4 w-4" />
+                      {userProfile.phone || '+971 4884 2422'}
+                    </p>
+                  </div>
+                  {userProfile.address && (
+                    <div className="md:col-span-2">
+                      <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Office Location</Label>
+                      <p className="text-lg flex items-center gap-2">
+                        <MapPin className="h-4 w-4" />
+                        {userProfile.address}, {userProfile.city}, {userProfile.country}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Impact Calculation Results */}
         {orderData.impactCalculation && (
           <Card>
@@ -941,6 +1084,66 @@ export function OrderForm() {
           </Card>
         )}
 
+        {/* Project Case Studies References */}
+        {projectCaseStudies && projectCaseStudies.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5" />
+                Case Study References
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {projectCaseStudies.map((studyRef: any) => {
+                  const study = studyRef.caseStudy;
+                  return (
+                    <div key={studyRef.id} className="border rounded-lg p-4 bg-gray-50 dark:bg-gray-800">
+                      <div className="flex items-start justify-between mb-2">
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-lg mb-1">{study?.title}</h4>
+                          {study?.company && (
+                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                              <Building className="h-4 w-4 inline mr-1" />
+                              {study.company}
+                            </p>
+                          )}
+                          <p className="text-sm text-gray-700 dark:text-gray-300 mb-3">
+                            {study?.description}
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {study?.tags?.map((tag: string, index: number) => (
+                              <Badge key={index} variant="outline" className="text-xs">
+                                {tag}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                        {study?.downloadUrl && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => window.open(study.downloadUrl, '_blank')}
+                          >
+                            <Download className="h-4 w-4 mr-1" />
+                            Download
+                          </Button>
+                        )}
+                      </div>
+                      {studyRef.notes && (
+                        <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+                          <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Reference Notes:</Label>
+                          <p className="text-sm text-gray-700 dark:text-gray-300 mt-1">{studyRef.notes}</p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Service Package */}
         {orderData.servicePackage && (
           <Card>
@@ -1138,16 +1341,101 @@ export function OrderForm() {
           </Card>
         )}
 
-        {/* Order Total */}
+        {/* Order Summary */}
         <Card>
           <CardHeader>
-            <CardTitle>Order Summary</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <Calculator className="h-5 w-5" />
+              Order Summary
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-right">
-              <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-                Total: {formatPrice(orderData.totalAmount)}
-              </p>
+            <div className="space-y-3">
+              {/* Products Subtotal */}
+              <div className="flex justify-between items-center">
+                <Label className="text-gray-600 dark:text-gray-400">Products Subtotal</Label>
+                <p className="font-medium">
+                  {formatPrice(orderData.items?.reduce((sum: number, item: any) => sum + (item.basePrice || 0), 0) || 0)}
+                </p>
+              </div>
+              
+              {/* Service Package */}
+              {orderData.servicePackage && (
+                <div className="flex justify-between items-center">
+                  <Label className="text-gray-600 dark:text-gray-400">
+                    Service Package 
+                    <span className="text-xs ml-1">({serviceCareOptions?.find((opt: any) => opt.id === orderData.servicePackage.serviceOptionId)?.title})</span>
+                  </Label>
+                  <p className="font-medium">
+                    {serviceCareOptions?.find((opt: any) => opt.id === orderData.servicePackage.serviceOptionId)?.value || '5%'}
+                  </p>
+                </div>
+              )}
+              
+              {/* Applied Discounts */}
+              {orderData.discountOptions && orderData.discountOptions.length > 0 && (
+                <>
+                  <Separator />
+                  <div className="space-y-2">
+                    {orderData.discountOptions.map((selection: any, index: number) => {
+                      const discount = discountOptions?.find((opt: any) => opt.id === selection.discountOptionId);
+                      return (
+                        <div key={index} className="flex justify-between items-center text-green-600 dark:text-green-400">
+                          <Label className="text-sm">
+                            {discount?.title}
+                          </Label>
+                          <p className="font-medium">-{discount?.discountPercent || 0}%</p>
+                        </div>
+                      );
+                    })}
+                    <div className="flex justify-between items-center font-semibold">
+                      <Label>Total Savings</Label>
+                      <p className="text-green-600 dark:text-green-400">
+                        -{orderData.discountOptions.reduce((total: number, sel: any) => {
+                          const discount = discountOptions?.find((opt: any) => opt.id === sel.discountOptionId);
+                          return total + (discount?.discountPercent || 0);
+                        }, 0)}%
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
+              
+              {/* Delivery & Installation */}
+              <Separator />
+              <div className="flex justify-between items-center">
+                <Label className="text-gray-600 dark:text-gray-400">Delivery (9.63%)</Label>
+                <p className="font-medium">
+                  {formatPrice(orderData.items?.reduce((sum: number, item: any) => {
+                    return sum + (item.requiresDelivery ? (item.totalPrice * 0.096271916) : 0);
+                  }, 0) || 0)}
+                </p>
+              </div>
+              <div className="flex justify-between items-center">
+                <Label className="text-gray-600 dark:text-gray-400">Installation (23.57%)</Label>
+                <p className="font-medium">
+                  {formatPrice(orderData.items?.reduce((sum: number, item: any) => {
+                    return sum + (item.requiresInstallation ? (item.totalPrice * 0.235679237) : 0);
+                  }, 0) || 0)}
+                </p>
+              </div>
+              
+              {/* VAT */}
+              <div className="flex justify-between items-center">
+                <Label className="text-gray-600 dark:text-gray-400">VAT (5%)</Label>
+                <p className="font-medium">
+                  {formatPrice((orderData.totalAmount || 0) * 0.05)}
+                </p>
+              </div>
+              
+              {/* Total */}
+              <Separator className="my-3" />
+              <div className="flex justify-between items-center">
+                <Label className="text-lg font-semibold">Total Amount</Label>
+                <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+                  {formatPrice((orderData.totalAmount || 0) * 1.05)}
+                </p>
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -1207,6 +1495,12 @@ export function OrderForm() {
                         <p className="text-green-900">{new Date(orderData.technicalSignature.signedAt).toLocaleString()}</p>
                       </div>
                     </div>
+                    {orderData.technicalSignature.comments && (
+                      <div className="mt-3 pt-3 border-t border-green-200 dark:border-green-700">
+                        <Label className="text-green-700 font-medium">Comments:</Label>
+                        <p className="text-green-900 mt-1">{orderData.technicalSignature.comments}</p>
+                      </div>
+                    )}
                   </div>
                 </div>
               ) : (
@@ -1254,6 +1548,118 @@ export function OrderForm() {
               )}
             </div>
 
+            {/* Marketing Approval - Only shown if discounts are selected */}
+            {orderData.discountOptions && orderData.discountOptions.length > 0 && (
+              <div className="border rounded-lg p-4 bg-yellow-50 dark:bg-yellow-900/10 border-yellow-200 dark:border-yellow-800">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 className="font-medium flex items-center gap-2">
+                      <Percent className="h-4 w-4" />
+                      Marketing Approval
+                    </h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      Marketing approval required for discount commitments
+                    </p>
+                  </div>
+                  {orderData.marketingSignature?.signed && (
+                    <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
+                  )}
+                </div>
+                
+                {orderData.marketingSignature?.signed ? (
+                  <div className="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded p-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
+                        <span className="text-green-800 font-medium">Marketing Approval Completed</span>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                        <div>
+                          <Label className="text-green-700 font-medium">Signed by:</Label>
+                          <p className="text-green-900 font-medium">{orderData.marketingSignature.signature}</p>
+                        </div>
+                        {orderData.marketingSignature.signerJobTitle && (
+                          <div>
+                            <Label className="text-green-700 font-medium">Job Position:</Label>
+                            <p className="text-green-900">{orderData.marketingSignature.signerJobTitle}</p>
+                          </div>
+                        )}
+                        {orderData.marketingSignature.signerMobile && (
+                          <div>
+                            <Label className="text-green-700 font-medium">Mobile Number:</Label>
+                            <p className="text-green-900">{orderData.marketingSignature.signerMobile}</p>
+                          </div>
+                        )}
+                        <div>
+                          <Label className="text-green-700 font-medium">Date & Time:</Label>
+                          <p className="text-green-900">{new Date(orderData.marketingSignature.signedAt).toLocaleString()}</p>
+                        </div>
+                      </div>
+                      {orderData.marketingSignature.comments && (
+                        <div className="mt-3 pt-3 border-t border-green-200 dark:border-green-700">
+                          <Label className="text-green-700 font-medium">Comments:</Label>
+                          <p className="text-green-900 mt-1">{orderData.marketingSignature.comments}</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <div>
+                      <Label htmlFor="marketing-signature">Your Signature</Label>
+                      <Textarea
+                        id="marketing-signature"
+                        value={marketingSignature}
+                        onChange={(e) => setMarketingSignature(e.target.value)}
+                        placeholder="Type your full name to sign"
+                        className="resize-none"
+                        rows={2}
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 gap-3">
+                      <div>
+                        <Label htmlFor="marketing-job-title">Job Position</Label>
+                        <Input
+                          id="marketing-job-title"
+                          value={marketingSignerJobTitle}
+                          onChange={(e) => setMarketingSignerJobTitle(e.target.value)}
+                          placeholder="Enter your job position"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="marketing-mobile">Mobile Number</Label>
+                        <Input
+                          id="marketing-mobile"
+                          value={marketingSignerMobile}
+                          onChange={(e) => setMarketingSignerMobile(e.target.value)}
+                          placeholder="Enter your mobile number"
+                          type="tel"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="marketing-comments">Comments (Optional)</Label>
+                      <Textarea
+                        id="marketing-comments"
+                        value={marketingComments}
+                        onChange={(e) => setMarketingComments(e.target.value)}
+                        placeholder="Add any marketing notes or comments about the discount commitments"
+                        className="resize-none"
+                        rows={3}
+                      />
+                    </div>
+                    <Button 
+                      onClick={() => handleSignature('marketing')}
+                      disabled={!marketingSignature.trim() || !marketingSignerJobTitle.trim() || !marketingSignerMobile.trim() || signOrderMutation.isPending}
+                      className="w-full"
+                    >
+                      Sign Marketing Approval
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Commercial Signature */}
             <div className="border rounded-lg p-4">
               <div className="flex items-center justify-between mb-4">
@@ -1300,6 +1706,12 @@ export function OrderForm() {
                         <p className="text-green-900">{new Date(orderData.commercialSignature.signedAt).toLocaleString()}</p>
                       </div>
                     </div>
+                    {orderData.commercialSignature.comments && (
+                      <div className="mt-3 pt-3 border-t border-green-200 dark:border-green-700">
+                        <Label className="text-green-700 font-medium">Comments:</Label>
+                        <p className="text-green-900 mt-1">{orderData.commercialSignature.comments}</p>
+                      </div>
+                    )}
                   </div>
                 </div>
               ) : (
