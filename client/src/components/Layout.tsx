@@ -385,20 +385,26 @@ export function Layout({ children }: LayoutProps) {
         </div>
       </header>
 
+      {/* Breadcrumb Navigation */}
+      <Breadcrumbs />
+      
       {/* Navigation Sidebar - Desktop */}
-      <div className="hidden md:block fixed left-0 top-16 bottom-0 w-56 lg:w-64 bg-card shadow-lg border-r border-border z-30 overflow-y-auto">
+      <div className={cn(
+        "hidden md:block fixed left-0 bottom-0 w-56 lg:w-64 bg-card shadow-lg border-r border-border z-20 overflow-y-auto transition-all duration-300",
+        location === '/' ? "top-16" : "top-24"
+      )}>
         <nav className="p-3">
           <div className="space-y-1">
             <NavItems isMobile={false} />
           </div>
         </nav>
       </div>
-
-      {/* Breadcrumb Navigation */}
-      <Breadcrumbs />
       
       {/* Main Content Area */}
-      <main className="md:ml-56 lg:ml-64 pt-16 min-h-screen bg-background transition-colors">
+      <main className={cn(
+        "md:ml-56 lg:ml-64 min-h-screen bg-background transition-all duration-300",
+        location === '/' ? "pt-16" : "pt-24"
+      )}>
         {children}
       </main>
     </div>

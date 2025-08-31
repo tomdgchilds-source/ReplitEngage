@@ -56,7 +56,7 @@ export function Breadcrumbs() {
   
   return (
     <nav 
-      className="flex items-center space-x-2 text-sm text-muted-foreground px-4 py-2 bg-background/50 backdrop-blur-sm border-b border-border sticky top-16 z-30"
+      className="flex items-center space-x-2 text-sm text-muted-foreground px-4 py-2 bg-card border-b border-border sticky top-16 z-30 md:ml-56 lg:ml-64"
       aria-label="Breadcrumb"
     >
       {breadcrumbs.map((crumb, index) => {
