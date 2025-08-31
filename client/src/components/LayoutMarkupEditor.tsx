@@ -8,7 +8,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { X, Pen, Save, Trash2, Check, Plus, ShoppingCart, Move, Info, Wand2, RotateCcw } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { Document, Page, pdfjs } from 'react-pdf';
 import { useToast } from "@/hooks/use-toast";
 import { useHapticFeedback } from "@/hooks/useHapticFeedback";
@@ -2567,17 +2566,37 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           </DialogContent>
     </Dialog>
 
-    {/* Delete Confirmation Dialog - Already outside main dialog */}
-    <ConfirmationDialog
-      open={showDeleteConfirm}
-      onOpenChange={setShowDeleteConfirm}
-      title="Delete Markup"
-      description="Are you sure you want to delete this barrier placement marking? This action cannot be undone."
-      confirmText="Delete"
-      cancelText="Cancel"
-      onConfirm={handleDeleteConfirm}
-      variant="destructive"
-    />
+    {/* Delete Confirmation Dialog - Portal to body for proper centering */}
+    {showDeleteConfirm && (
+      <div className="fixed inset-0 z-[100025] flex items-center justify-center">
+        <div 
+          className="fixed inset-0 bg-black/80 backdrop-blur-sm" 
+          onClick={() => setShowDeleteConfirm(false)}
+        />
+        <div className="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 m-4 max-w-md w-full animate-in fade-in-0 zoom-in-95 duration-200">
+          <h2 className="text-lg font-semibold mb-2">Delete Markup</h2>
+          <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">
+            Are you sure you want to delete this barrier placement marking? This action cannot be undone.
+          </p>
+          <div className="flex gap-3 justify-end">
+            <button
+              onClick={() => setShowDeleteConfirm(false)}
+              className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
+              data-testid="dialog-cancel"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleDeleteConfirm}
+              className="px-4 py-2 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+              data-testid="dialog-confirm"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
 
     {/* Comprehensive Help Guide Dialog */}
     <Dialog open={showHelpGuide} onOpenChange={setShowHelpGuide}>
