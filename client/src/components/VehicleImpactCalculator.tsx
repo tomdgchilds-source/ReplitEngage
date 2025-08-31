@@ -362,7 +362,7 @@ export function VehicleImpactCalculator() {
     };
 
     setResult(calculationResult);
-    haptic.calculation();
+    haptic.calculate();
 
     // Save calculation for logged-in users
     const finalApplicationArea = applicationArea === "Other" ? customApplicationArea : applicationArea;
@@ -780,7 +780,7 @@ export function VehicleImpactCalculator() {
                             )}
                             {product.applications && Array.isArray(product.applications) && product.applications.length > 0 && (
                               <span className="text-xs px-2 py-1 bg-green-100 text-green-800 rounded">
-                                {product.applications[0] as string}
+                                {String(product.applications[0])}
                               </span>
                             )}
                           </div>
