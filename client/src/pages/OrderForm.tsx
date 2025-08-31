@@ -1383,7 +1383,7 @@ export function OrderForm() {
               <div className="flex items-center gap-2">
                 <Star className="h-4 w-4 text-yellow-500" />
                 <div>
-                  <p className="font-medium">5.0 ⭐ Google Reviews</p>
+                  <p className="font-medium">5.0 ⭐ Written Testimonials</p>
                   <a 
                     href="https://maps.app.goo.gl/55wf4FPkAe2NfKDHA?g_st=ipc" 
                     target="_blank" 

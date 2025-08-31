@@ -106,7 +106,7 @@ export default function Contact() {
                         ))}
                       </div>
                       <span className="text-sm font-medium text-gray-700">5.0</span>
-                      <span className="text-sm text-gray-500">• Google Reviews</span>
+                      <span className="text-sm text-gray-500">• Written Testimonials</span>
                     </div>
                     <a 
                       href="https://maps.app.goo.gl/55wf4FPkAe2NfKDHA?g_st=ipc" 

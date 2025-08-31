@@ -177,7 +177,7 @@ export default function Landing() {
                     ))}
                   </div>
                   <span className="text-lg font-bold text-gray-800">5.0</span>
-                  <span className="text-gray-600">• Google Reviews</span>
+                  <span className="text-gray-600">• Written Testimonials</span>
                 </div>
                 <a 
                   href="https://maps.app.goo.gl/55wf4FPkAe2NfKDHA?g_st=ipc" 
@@ -317,7 +317,7 @@ export default function Landing() {
                       ))}
                     </div>
                     <span className="text-sm font-medium">5.0</span>
-                    <span className="text-xs text-gray-300">Google Reviews</span>
+                    <span className="text-xs text-gray-300">Written Testimonials</span>
                   </div>
                   <a 
                     href="https://maps.app.goo.gl/55wf4FPkAe2NfKDHA?g_st=ipc" 

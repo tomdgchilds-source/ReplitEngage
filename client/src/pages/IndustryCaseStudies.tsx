@@ -394,7 +394,7 @@ export default function IndustryCaseStudies() {
                       ))}
                     </div>
                     <span className="text-sm font-medium">5.0</span>
-                    <span className="text-xs text-gray-300">Google Reviews</span>
+                    <span className="text-xs text-gray-300">Written Testimonials</span>
                   </div>
                   <a 
                     href="https://maps.app.goo.gl/55wf4FPkAe2NfKDHA?g_st=ipc" 
