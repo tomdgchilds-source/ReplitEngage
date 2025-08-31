@@ -59,11 +59,11 @@ type SolutionRequestForm = z.infer<typeof solutionRequestSchema>;
 
 const industries = [
   "automotive",
-  "logistics",
+  "Warehousing & Logistics",
   "manufacturing",
   "retail",
   "healthcare",
-  "food-beverage",
+  "Food & Beverage",
   "aerospace",
   "oil-gas",
   "construction",

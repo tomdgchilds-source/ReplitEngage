@@ -526,9 +526,9 @@ function assessIndustryMatch(product: any, problemData: any, workplaceRisks: any
   
   // Since products have limited industry data, use workplace-type inference
   const workplaceIndustryMapping = {
-    'warehouse': ['logistics', 'retail', 'manufacturing'],
+    'warehouse': ['Warehousing & Logistics', 'retail', 'manufacturing'],
     'manufacturing': ['automotive', 'manufacturing', 'aerospace'],
-    'loading-dock': ['logistics', 'retail', 'food-beverage'],
+    'loading-dock': ['Warehousing & Logistics', 'retail', 'Food & Beverage'],
     'parking': ['retail', 'office', 'healthcare'],
     'office': ['public-sector', 'healthcare', 'education']
   };
@@ -672,11 +672,11 @@ function matchCaseStudiesIntelligently(
 // Helper function to check if industries are related
 function isRelatedIndustry(industry1: string, industry2: string): boolean {
   const relatedGroups = [
-    ['warehouse', 'logistics', 'distribution', 'fulfillment'],
+    ['warehouse', 'Warehousing & Logistics', 'distribution', 'fulfillment'],
     ['manufacturing', 'production', 'automotive', 'aerospace'],
     ['retail', 'shopping', 'commerce'],
     ['healthcare', 'hospital', 'medical'],
-    ['food-beverage', 'food', 'beverage', 'restaurant']
+    ['Food & Beverage', 'food', 'beverage', 'restaurant']
   ];
   
   for (const group of relatedGroups) {
@@ -736,7 +736,7 @@ function analyzeWorkplaceContextMatch(caseStudy: any, problemData: any, safetyCo
   
   // Workplace type matching
   const workplaceTerms = {
-    'warehouse': ['warehouse', 'storage', 'logistics', 'distribution'],
+    'warehouse': ['warehouse', 'storage', 'Warehousing & Logistics', 'distribution'],
     'manufacturing': ['manufacturing', 'production', 'factory', 'plant'],
     'loading-dock': ['loading', 'dock', 'shipping', 'receiving'],
     'parking': ['parking', 'garage', 'vehicle', 'car park'],
