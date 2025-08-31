@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
-import { ClipboardCheck, MapPin, Camera, AlertTriangle, FileText, Plus, Edit, Trash2, Upload, ShoppingCart, Download, Shield, AlertCircle } from 'lucide-react';
+import { ClipboardCheck, MapPin, Camera, AlertTriangle, FileText, Plus, Edit, Trash2, Upload, ShoppingCart, Download, Shield, AlertCircle, History } from 'lucide-react';
 import { InfoPopover } from '@/components/ui/info-popover';
 import { generateSiteSurveyPdf } from '@/utils/siteSurveyPdfGenerator';
 import { useToast } from '@/hooks/use-toast';
@@ -125,6 +125,7 @@ export default function SiteSurvey() {
   const [selectedProducts, setSelectedProducts] = useState<{[areaId: string]: string[]}>({});
   const [showProductSelection, setShowProductSelection] = useState<string | null>(null);
   const [generatingPdf, setGeneratingPdf] = useState(false);
+  const [selectedCalculation, setSelectedCalculation] = useState<string>('');
 
   // Handle PDF download
   const handleDownloadPdf = async (survey: any) => {
@@ -161,6 +162,12 @@ export default function SiteSurvey() {
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  
+  // Fetch previous impact calculations
+  const { data: previousCalculations } = useQuery({
+    queryKey: ['/api/calculations'],
+    retry: false
+  });
 
   // Image upload handlers
   const handleImageUpload = async () => {
@@ -385,6 +392,7 @@ export default function SiteSurvey() {
       impactAngle: area.impactAngle?.toString() || '90'
     });
     setUploadedImages(area.photosUrls || []);
+    setSelectedCalculation(''); // Reset calculation selection when editing
     setShowAreaDialog(true);
   };
 
@@ -1029,6 +1037,7 @@ export default function SiteSurvey() {
             impactAngle: '90'
           });
           setUploadedImages([]);
+          setSelectedCalculation('');
         }
       }}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -1168,6 +1177,59 @@ export default function SiteSurvey() {
               <p className="text-sm text-blue-800">
                 Add vehicle information to calculate impact energy and get product recommendations
               </p>
+              
+              {/* Previous Calculation Selection */}
+              {previousCalculations && (previousCalculations as any[]).length > 0 && (
+                <div className="space-y-2">
+                  <div className="flex items-center">
+                    <History className="h-4 w-4 text-blue-600 mr-2" />
+                    <Label htmlFor="previousCalculation" className="text-sm">Use Previous Calculation</Label>
+                  </div>
+                  <Select 
+                    value={selectedCalculation} 
+                    onValueChange={(value) => {
+                      setSelectedCalculation(value);
+                      if (value && value !== 'new') {
+                        // Find the selected calculation and populate fields
+                        const calc = (previousCalculations as any[]).find(c => c.id === value);
+                        if (calc) {
+                          setNewArea({
+                            ...newArea,
+                            vehicleWeight: calc.vehicleMass?.toString() || '',
+                            vehicleSpeed: calc.speed?.toString() || '',
+                            impactAngle: calc.impactAngle?.toString() || '90'
+                          });
+                          toast({
+                            title: 'Calculation Applied',
+                            description: `Using vehicle data from "${calc.applicationArea || 'Previous calculation'}"`
+                          });
+                        }
+                      } else if (value === 'new') {
+                        // Clear the fields for new calculation
+                        setNewArea({
+                          ...newArea,
+                          vehicleWeight: '',
+                          vehicleSpeed: '',
+                          impactAngle: '90'
+                        });
+                      }
+                    }}
+                  >
+                    <SelectTrigger data-testid="select-previous-calculation">
+                      <SelectValue placeholder="Select a previous calculation or enter new" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="new">Enter New Values</SelectItem>
+                      {(previousCalculations as any[]).slice(0, 10).map((calc: any) => (
+                        <SelectItem key={calc.id} value={calc.id}>
+                          {calc.applicationArea || 'Unnamed'} - {Math.round(calc.kineticEnergy)}J ({calc.vehicleMass}kg at {calc.speed}{calc.speedUnit || 'km/h'})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+              
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <Label htmlFor="vehicleWeight">Vehicle Weight (kg)</Label>
