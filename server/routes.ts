@@ -361,12 +361,17 @@ async function matchProductsIntelligently(
 ) {
   console.log('🔧 Analyzing products intelligently...');
   
-  // Group products by base product family to avoid showing duplicates
+  // Group products by base product family to consolidate variants
   const productFamilies = new Map();
   
   products.forEach(product => {
     // Extract base product name (without size/variant details)
-    const baseName = product.name.split(' - ')[0].replace(/\d+mm|\d+m|Plus|Standard/gi, '').trim();
+    // Look for patterns like "- 1800 mm", "– 2400 mm", sizes, Plus, Standard etc.
+    const baseName = product.name
+      .replace(/\s*[-–]\s*\d+\s*mm.*$/i, '') // Remove size variations
+      .replace(/\s*[-–]\s*\d+m.*$/i, '')      // Remove meter variations
+      .replace(/\s+(Plus|Standard|Heavy Duty|Light Duty)$/i, '') // Remove duty variations
+      .trim();
     
     if (!productFamilies.has(baseName)) {
       productFamilies.set(baseName, []);
@@ -374,38 +379,40 @@ async function matchProductsIntelligently(
     productFamilies.get(baseName).push(product);
   });
   
-  // Score each product family and pick the best representative
+  // Score each product family and return with all variants
   const matches = Array.from(productFamilies.entries()).map(([familyName, familyProducts]) => {
-    // Pick the product with median impact rating as representative
-    const sortedByImpact = familyProducts.sort((a, b) => 
+    // Sort variants by impact rating for better presentation
+    const sortedVariants = familyProducts.sort((a, b) => 
       (a.impactRating || 0) - (b.impactRating || 0)
     );
-    const product = sortedByImpact[Math.floor(sortedByImpact.length / 2)] || familyProducts[0];
+    
+    // Pick the product with median impact rating as representative for scoring
+    const representativeProduct = sortedVariants[Math.floor(sortedVariants.length / 2)] || familyProducts[0];
     let score = 0;
     const reasons = [];
     
     // Safety Engineering: Category relevance based on workplace hazards
-    const categoryRelevance = assessCategoryRelevance(product.category, workplaceRisks, safetyContext);
+    const categoryRelevance = assessCategoryRelevance(representativeProduct.category, workplaceRisks, safetyContext);
     score += categoryRelevance.score;
     if (categoryRelevance.reason) reasons.push(categoryRelevance.reason);
     
     // Impact Engineering: Advanced impact requirement matching
-    const impactMatch = assessImpactRequirement(product, problemData, vehicleAnalysis, safetyContext);
+    const impactMatch = assessImpactRequirement(representativeProduct, problemData, vehicleAnalysis, safetyContext);
     score += impactMatch.score;
     if (impactMatch.reason) reasons.push(impactMatch.reason);
     
     // Contextual Analysis: Product name and description analysis
-    const contextualScore = analyzeProductContext(product, keywords, safetyContext);
+    const contextualScore = analyzeProductContext(representativeProduct, keywords, safetyContext);
     score += contextualScore.score;
     if (contextualScore.reason) reasons.push(contextualScore.reason);
     
     // Industry Intelligence: Smart industry matching
-    const industryMatch = assessIndustryMatch(product, problemData, workplaceRisks);
+    const industryMatch = assessIndustryMatch(representativeProduct, problemData, workplaceRisks);
     score += industryMatch.score;
     if (industryMatch.reason) reasons.push(industryMatch.reason);
     
     // Vehicle-Product Compatibility
-    const vehicleCompatibility = assessVehicleCompatibility(product, vehicleAnalysis, safetyContext);
+    const vehicleCompatibility = assessVehicleCompatibility(representativeProduct, vehicleAnalysis, safetyContext);
     score += vehicleCompatibility.score;
     if (vehicleCompatibility.reason) reasons.push(vehicleCompatibility.reason);
     
@@ -415,10 +422,17 @@ async function matchProductsIntelligently(
       reasons.push('Priority recommendation for urgent safety concern');
     }
     
+    // Return the grouped product family with all variants
     return {
-      product,
+      product: representativeProduct, // Main product for display
+      variants: sortedVariants,        // All variants in the family
+      variantCount: sortedVariants.length,
       score: Math.round(score),
-      matchingReasons: reasons.slice(0, 4) // Top 4 reasons
+      matchingReasons: reasons.slice(0, 4), // Top 4 reasons
+      impactRange: {
+        min: Math.min(...sortedVariants.map(p => p.impactRating || 0)),
+        max: Math.max(...sortedVariants.map(p => p.impactRating || 0))
+      }
     };
   });
   
@@ -426,7 +440,7 @@ async function matchProductsIntelligently(
     .filter(match => match.score > 0)
     .sort((a, b) => b.score - a.score);
     
-  console.log(`Found ${validMatches.length} unique product family matches`);
+  console.log(`Found ${validMatches.length} unique product families with variants`);
   return validMatches;
 }
 

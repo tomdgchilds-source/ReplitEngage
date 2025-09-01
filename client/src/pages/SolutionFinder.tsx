@@ -30,6 +30,7 @@ import {
   ShoppingCart
 } from "lucide-react";
 import { InfoPopover } from "@/components/ui/info-popover";
+import { ConsolidatedProductCard } from "@/components/ConsolidatedProductCard";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -821,52 +822,27 @@ export function SolutionFinder() {
                   Recommended Products
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {recommendations.recommendedProducts.map((rec: any, index: number) => (
-                    <Card key={rec.product.id} className="hover:shadow-lg transition-shadow">
-                      <CardHeader className="pb-3">
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <CardTitle className="text-lg">{rec.product.name}</CardTitle>
-                            <div className="flex items-center mt-2">
-                              <Star className="h-4 w-4 text-primary mr-1" />
-                              <span className="font-medium text-sm">Score: {rec.score}</span>
-                            </div>
-                          </div>
-                          <Badge variant="secondary">{index + 1}</Badge>
-                        </div>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-sm text-gray-600 mb-4 line-clamp-3">{rec.product.description}</p>
-                        
-                        {rec.matchingReasons && rec.matchingReasons.length > 0 && (
-                          <div className="mb-4">
-                            <h5 className="font-medium text-sm mb-2">Why this matches:</h5>
-                            <ul className="space-y-1">
-                              {rec.matchingReasons.map((reason: string, idx: number) => (
-                                <li key={idx} className="flex items-center text-xs">
-                                  <CheckCircle className="h-3 w-3 text-green-500 mr-2 flex-shrink-0" />
-                                  {reason}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-
-                        <div className="flex items-center justify-between mt-4">
-                          <div className="text-sm">
-                            <span className="font-medium">Impact: </span>
-                            <span className="text-primary font-bold">{rec.product.impactRating?.toLocaleString()} J</span>
-                          </div>
-                          <Link href={`/products/${rec.product.id}`}>
-                            <Button size="sm" variant="outline" data-testid={`button-view-product-${rec.product.id}`}>
-                              View Details
-                              <ArrowRight className="h-3 w-3 ml-1" />
-                            </Button>
-                          </Link>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
+                  {recommendations.recommendedProducts.map((rec: any, index: number) => {
+                    // Extract base product name for cleaner display
+                    const baseProductName = rec.product.name
+                      .replace(/\s*[-–]\s*\d+\s*mm.*$/i, '')
+                      .replace(/\s*[-–]\s*\d+m.*$/i, '')
+                      .replace(/\s+(Plus|Standard|Heavy Duty|Light Duty)$/i, '')
+                      .trim();
+                    
+                    return (
+                      <ConsolidatedProductCard
+                        key={rec.product.id}
+                        baseProductName={baseProductName}
+                        product={rec.product}
+                        variants={rec.variants}
+                        score={rec.score}
+                        matchingReasons={rec.matchingReasons}
+                        impactRange={rec.impactRange}
+                        index={index}
+                      />
+                    );
+                  })}
                 </div>
               </div>
             )}
