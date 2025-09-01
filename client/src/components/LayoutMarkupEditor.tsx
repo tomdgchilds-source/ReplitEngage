@@ -2596,10 +2596,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             <div className="space-y-2 pl-4">
               <div>• <strong>Pinch & spread</strong> - Zoom in/out</div>
               <div>• <strong>Two fingers drag</strong> - Pan around layout</div>
-              <div>• <strong>Tap pen button</strong> - Start drawing mode</div>
-              <div>• <strong>Touch & drag</strong> - Draw naturally</div>
-              <div>• <strong>Single tap</strong> - Place point marker</div>
-              <div>• <strong>One finger drag</strong> - Pan when not drawing</div>
+              <div>• <strong>Tap pen button</strong> - Toggle drawing mode on/off</div>
+              <div>• <strong>Touch & drag</strong> - Draw barrier lines (when pen active)</div>
+              <div>• <strong>Single tap on 1-9</strong> - Place numbered product marker</div>
+              <div>• <strong>One finger drag</strong> - Pan layout (when pen inactive)</div>
+              <div>• <strong>Long press marker</strong> - Open marker menu (link/delete)</div>
             </div>
           </div>
 
@@ -2610,13 +2611,13 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             </h4>
             <div className="space-y-2 pl-4">
               <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Mouse Wheel</span> - Zoom in/out</div>
-              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Left Click + Drag</span> - Draw/Pan</div>
-              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Right Click</span> - Pan mode</div>
-              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Middle Click</span> - Pan mode</div>
-              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Shift + Drag</span> - Force pan</div>
-              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Space + Drag</span> - Pan mode</div>
-              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Escape</span> - Exit draw mode</div>
-              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Ctrl+Z</span> - Undo last markup</div>
+              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Click Pen Button</span> - Toggle drawing mode</div>
+              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Left Click + Drag</span> - Draw lines (pen active) / Pan (pen inactive)</div>
+              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Click 1-9 Button</span> - Place numbered product marker</div>
+              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Right Click Marker</span> - Open marker menu (link/delete)</div>
+              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Middle Click</span> - Temporary pan mode</div>
+              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Shift + Drag</span> - Force pan (even in draw mode)</div>
+              <div>• <span className="font-mono bg-gray-700 px-1 rounded text-yellow-300">Escape</span> - Exit drawing mode</div>
             </div>
           </div>
 
@@ -2626,11 +2627,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               ⚡ General Workflow
             </h4>
             <div className="space-y-2 pl-4">
-              <div>1. <strong>Navigate</strong> - Pan & zoom to explore your layout</div>
-              <div>2. <strong>Draw</strong> - Tap pen button, then draw barrier locations</div>
-              <div>3. <strong>Link</strong> - Connect drawings to products in your cart</div>
-              <div>4. <strong>Comment</strong> - Add notes for installation details</div>
-              <div>5. <strong className="text-yellow-300">Auto calibrate</strong> - Straighten lines & perfect corners (optional)</div>
+              <div>1. <strong>Upload/Create</strong> - Upload layout drawing or start with blank canvas</div>
+              <div>2. <strong>Set Scale</strong> - Calibrate drawing scale for accurate measurements</div>
+              <div>3. <strong>Draw Barriers</strong> - Use pen tool to mark barrier locations</div>
+              <div>4. <strong>Place Markers</strong> - Add numbered markers (1-9) for specific products</div>
+              <div>5. <strong>Link Products</strong> - Connect markers to products in your cart</div>
+              <div>6. <strong>Auto-Straighten</strong> - System automatically detects and straightens lines</div>
             </div>
           </div>
 
