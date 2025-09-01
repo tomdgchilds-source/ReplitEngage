@@ -39,6 +39,26 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
   };
 
   const getPriceRange = () => {
+    // Special handling for Cold Storage Bollard - check specification variants for prices
+    if (product.name === 'Cold Storage Bollard') {
+      const specs = typeof product.specifications === 'string' 
+        ? JSON.parse(product.specifications) 
+        : product.specifications || {};
+      const specVariants = specs.variants || [];
+      if (specVariants.length > 0) {
+        const prices = specVariants
+          .map((v: any) => parseFloat(String(v.price || '0')))
+          .filter((p: number) => p > 0)
+          .sort((a: number, b: number) => a - b);
+        
+        if (prices.length > 0) {
+          const minPrice = prices[0];
+          const maxPrice = prices[prices.length - 1];
+          return `${formatPrice(minPrice)} - ${formatPrice(maxPrice)}`;
+        }
+      }
+    }
+    
     // Check if product has server-provided min/max prices
     const serverProduct = product as any;
     if (serverProduct.hasVariants && serverProduct.minPrice && serverProduct.maxPrice) {
@@ -123,13 +143,35 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
             {product.name}
           </h3>
           {/* Show variant badge for products with variants */}
-          {((variants && variants.length > 1) || (product as any).hasVariants) && (
-            <div className="flex items-center gap-2 mt-1">
-              <Badge className="bg-blue-500 text-white text-xs">
-                {variants?.length || (product as any).productVariants?.length || 2} variants available
-              </Badge>
-            </div>
-          )}
+          {(() => {
+            // Special handling for Cold Storage Bollard - check specification variants
+            if (product.name === 'Cold Storage Bollard') {
+              const specs = typeof product.specifications === 'string' 
+                ? JSON.parse(product.specifications) 
+                : product.specifications || {};
+              const specVariants = specs.variants || [];
+              if (specVariants.length > 0) {
+                return (
+                  <div className="flex items-center gap-2 mt-1">
+                    <Badge className="bg-blue-500 text-white text-xs">
+                      {specVariants.length} variants available
+                    </Badge>
+                  </div>
+                );
+              }
+            }
+            // Regular variant handling for other products
+            if ((variants && variants.length > 1) || (product as any).hasVariants) {
+              return (
+                <div className="flex items-center gap-2 mt-1">
+                  <Badge className="bg-blue-500 text-white text-xs">
+                    {variants?.length || (product as any).productVariants?.length || 2} variants available
+                  </Badge>
+                </div>
+              );
+            }
+            return null;
+          })()}
           <div className="flex gap-1 sm:gap-2 flex-wrap items-center">
             {product.impactRating && product.impactRating > 0 && (
               <Badge className="bg-yellow-400 text-black hover:bg-yellow-500 shrink-0 text-xs px-2 py-1">

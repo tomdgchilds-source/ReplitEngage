@@ -1191,8 +1191,8 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
             </div>
           )}
 
-          {/* Product Variant Selection - Show when product has variants from grouping (NOT for FlexiShield or iFlex Rail) */}
-          {!showVariantSelector && (product as any).hasVariants && (product as any).productVariants && (product as any).productVariants.length > 1 && !isFlexiShieldColumnGuard && !isIFlexRailColumnGuard && !((product as any).basePricePerMeter && (product as any).basePricePerMeter > 0) && (
+          {/* Product Variant Selection - Show when product has variants from grouping OR from specifications (NOT for FlexiShield or iFlex Rail) */}
+          {!showVariantSelector && ((product as any).hasVariants && (product as any).productVariants && (product as any).productVariants.length > 1 || (availableVariants.length > 0 && product.name === 'Cold Storage Bollard')) && !isFlexiShieldColumnGuard && !isIFlexRailColumnGuard && !((product as any).basePricePerMeter && (product as any).basePricePerMeter > 0) && (
             <div className="space-y-3 border border-yellow-200 bg-yellow-50 p-4 rounded-lg">
               <div className="flex items-center gap-2">
                 <Package className="h-4 w-4 text-yellow-600" />
@@ -1200,12 +1200,13 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
               </div>
               <div className="space-y-2">
                 <Label htmlFor="variant-select" className="text-sm">
-                  Choose specific model ({(product as any).productVariants?.length} available)
+                  Choose specific model ({product.name === 'Cold Storage Bollard' ? availableVariants.length : (product as any).productVariants?.length} available)
                 </Label>
                 <Select 
                   value={selectedVariant?.id || ""} 
                   onValueChange={(variantId) => {
-                    const variant = (product as any).productVariants?.find((v: any) => v.id === variantId);
+                    const variantsToUse = product.name === 'Cold Storage Bollard' ? availableVariants : (product as any).productVariants;
+                    const variant = variantsToUse?.find((v: any) => v.id === variantId);
                     setSelectedVariant(variant);
                     if (variant) {
                       // Recalculate price for the selected variant
@@ -1218,7 +1219,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                     <SelectValue placeholder="Choose a variant..." />
                   </SelectTrigger>
                   <SelectContent>
-                    {(product as any).productVariants?.sort((a: any, b: any) => {
+                    {(product.name === 'Cold Storage Bollard' ? availableVariants : (product as any).productVariants)?.sort((a: any, b: any) => {
                       // Extract numeric dimensions for sorting
                       const extractDimension = (variant: any): number => {
                         const name = variant.name || '';
