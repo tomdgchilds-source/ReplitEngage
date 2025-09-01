@@ -357,9 +357,22 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings", drawing?.id, "markups"] });
       // Update local state to remove the deleted markup
       setMarkups(currentMarkups => currentMarkups.filter(m => m.id !== deletedId));
+      // Close the delete confirmation dialog after successful deletion
+      setShowDeleteConfirm(false);
+      setMarkupToDelete(null);
       toast({
         title: "Markup Deleted",
         description: "Barrier placement marking has been removed.",
+      });
+    },
+    onError: () => {
+      // Close dialog even on error
+      setShowDeleteConfirm(false);
+      setMarkupToDelete(null);
+      toast({
+        title: "Error",
+        description: "Failed to delete markup. Please try again.",
+        variant: "destructive",
       });
     },
   });
@@ -382,8 +395,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const handleDeleteConfirm = () => {
     if (markupToDelete) {
       deleteMarkupMutation.mutate(markupToDelete);
-      setShowDeleteConfirm(false);
-      setMarkupToDelete(null);
+      // Don't close dialog here - let the mutation handlers do it
     }
   };
 
