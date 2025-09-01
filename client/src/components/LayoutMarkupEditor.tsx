@@ -382,6 +382,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const handleDeleteConfirm = () => {
     if (markupToDelete) {
       deleteMarkupMutation.mutate(markupToDelete);
+      setShowDeleteConfirm(false);
+      setMarkupToDelete(null);
     }
   };
 
