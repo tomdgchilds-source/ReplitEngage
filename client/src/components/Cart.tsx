@@ -371,7 +371,9 @@ export function Cart() {
   const selectedServiceOption = userServiceSelectionData?.serviceOptionId 
     ? serviceOptions.find((opt: any) => opt.id === userServiceSelectionData.serviceOptionId)
     : serviceOptions.find((opt: any) => opt.id === 'SERVICE_ESSENTIAL');
-  const userServiceSelection = selectedServiceOption?.title || 'Essential Care';
+  const userServiceSelectionTitle = selectedServiceOption?.title || 'Essential Care';
+  // Keep the full selection object for CreateOrderModal
+  const userServiceSelection = userServiceSelectionData || { serviceOptionId: 'SERVICE_ESSENTIAL' };
   
   // Calculate service package cost
   const servicePackageRate = selectedServiceOption?.chargeable && selectedServiceOption?.value 
@@ -910,8 +912,8 @@ export function Cart() {
                 
                 {!isServiceCareExpanded && (
                   <p className="text-sm text-gray-600 dark:text-gray-400">
-                    Selected: {userServiceSelection ? (
-                      <span className="font-medium text-blue-600">{userServiceSelection}</span>
+                    Selected: {userServiceSelectionTitle ? (
+                      <span className="font-medium text-blue-600">{userServiceSelectionTitle}</span>
                     ) : (
                       <span className="text-gray-500">None selected</span>
                     )}
@@ -957,9 +959,9 @@ export function Cart() {
                     </div>
                   )}
                   
-                  {userServiceSelection && (
+                  {userServiceSelectionTitle && (
                     <div className="flex justify-between text-blue-600">
-                      <span>{userServiceSelection}:</span>
+                      <span>{userServiceSelectionTitle}:</span>
                       <span>{servicePackageCost > 0 ? formatPrice(servicePackageCost) : formatPrice(0)}</span>
                     </div>
                   )}
@@ -1023,7 +1025,7 @@ export function Cart() {
         onClose={() => setCreateOrderModalOpen(false)}
         user={user as any}
         cartItems={cartItems}
-        userServiceSelection={userServiceSelection}
+        userServiceSelection={selectedServiceOption}
         userDiscountSelections={userDiscountSelections}
         impactCalculationId={cartItems.find(item => item.impactCalculationId)?.impactCalculationId}
       />
