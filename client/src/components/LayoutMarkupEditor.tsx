@@ -161,6 +161,38 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
   }, [zoomLevel, isImageFile, pdfDimensions.width]);
 
+  // Scale-independent marker size functions for numbered product markers
+  // These maintain constant screen size regardless of zoom level
+  const getMarkerRadius = useCallback((baseRadius: number) => {
+    if (isImageFile) {
+      // Keep markers the same size on screen by scaling inversely with zoom
+      return baseRadius / zoomLevel;
+    } else {
+      // For PDFs: scale based on PDF scale to maintain consistency
+      return baseRadius / pdfScale;
+    }
+  }, [zoomLevel, isImageFile, pdfScale]);
+
+  const getMarkerFontSize = useCallback((baseFontSize: number) => {
+    if (isImageFile) {
+      // Keep font the same size on screen by scaling inversely with zoom
+      return baseFontSize / zoomLevel;
+    } else {
+      // For PDFs: scale based on PDF scale to maintain consistency
+      return baseFontSize / pdfScale;
+    }
+  }, [zoomLevel, isImageFile, pdfScale]);
+
+  const getMarkerStrokeWidth = useCallback((baseWidth: number) => {
+    if (isImageFile) {
+      // Keep stroke the same size on screen by scaling inversely with zoom
+      return baseWidth / zoomLevel;
+    } else {
+      // For PDFs: scale based on PDF scale to maintain consistency
+      return baseWidth / pdfScale;
+    }
+  }, [zoomLevel, isImageFile, pdfScale]);
+
 
   // Desktop interaction states
   const [mouseClickStartTime, setMouseClickStartTime] = useState<number>(0);
@@ -2011,10 +2043,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                           <circle
                             cx={points[0].x}
                             cy={points[0].y}
-                            r={getPointRadius(selectedMarkupId === markup.id ? 10.0 : 8.0)}
+                            r={getMarkerRadius(selectedMarkupId === markup.id ? 20 : 16)}
                             fill={selectedMarkupId === markup.id ? '#EF4444' : color}
                             stroke="white"
-                            strokeWidth={getStrokeWidth(selectedMarkupId === markup.id ? 2.0 : 1.0)}
+                            strokeWidth={getMarkerStrokeWidth(selectedMarkupId === markup.id ? 2 : 1.5)}
                           />
                           <text
                             x={points[0].x}
@@ -2022,7 +2054,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                             textAnchor="middle"
                             dominantBaseline="central"
                             fill="white"
-                            fontSize={getStrokeWidth(8.0)}
+                            fontSize={getMarkerFontSize(12)}
                             fontWeight="bold"
                             style={{ pointerEvents: 'none' }}
                           >
