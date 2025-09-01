@@ -352,9 +352,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     mutationFn: async (id: string) => {
       return apiRequest(`/api/layout-markups/${id}`, "DELETE");
     },
-    onSuccess: () => {
+    onSuccess: (_, deletedId) => {
       haptic.delete();
       queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings", drawing?.id, "markups"] });
+      // Update local state to remove the deleted markup
+      setMarkups(currentMarkups => currentMarkups.filter(m => m.id !== deletedId));
       toast({
         title: "Markup Deleted",
         description: "Barrier placement marking has been removed.",
