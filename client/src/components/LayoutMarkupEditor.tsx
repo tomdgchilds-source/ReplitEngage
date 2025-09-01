@@ -359,8 +359,6 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         title: "Markup Deleted",
         description: "Barrier placement marking has been removed.",
       });
-      setMarkupToDelete(null);
-      setShowDeleteConfirm(false);
     },
   });
 
@@ -2552,7 +2550,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       <div className="fixed inset-0 z-[100025] flex items-center justify-center">
         <div 
           className="fixed inset-0 bg-black/80 backdrop-blur-sm" 
-          onClick={() => setShowDeleteConfirm(false)}
+          onClick={() => {
+            setShowDeleteConfirm(false);
+            setMarkupToDelete(null);
+          }}
         />
         <div className="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 m-4 max-w-md w-full animate-in fade-in-0 zoom-in-95 duration-200">
           <h2 className="text-lg font-semibold mb-2">Delete Markup</h2>
@@ -2561,7 +2562,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           </p>
           <div className="flex gap-3 justify-end">
             <button
-              onClick={() => setShowDeleteConfirm(false)}
+              onClick={() => {
+                setShowDeleteConfirm(false);
+                setMarkupToDelete(null);
+              }}
               className="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
               data-testid="dialog-cancel"
             >
