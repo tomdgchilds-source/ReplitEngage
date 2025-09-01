@@ -749,19 +749,20 @@ export default function Products() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5" data-testid="products-grid">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 auto-rows-fr" data-testid="products-grid">
                     {groupedProducts.map((item, index) => {
                       // For products with variants from server, ensure proper data structure
                       const productData = item.product as any;
                       const hasServerVariants = productData.hasVariants && productData.productVariants;
                       
                       return (
-                        <GroupedProductCard
-                          key={item.product.id}
-                          product={item.product}
-                          variants={hasServerVariants ? productData.productVariants : item.variants}
-                          onViewDetails={handleProductDetails}
-                        />
+                        <div key={item.product.id} className="min-w-0">
+                          <GroupedProductCard
+                            product={item.product}
+                            variants={hasServerVariants ? productData.productVariants : item.variants}
+                            onViewDetails={handleProductDetails}
+                          />
+                        </div>
                       );
                     })}
                   </div>

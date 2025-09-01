@@ -118,8 +118,8 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
   };
 
   return (
-    <Card className="group hover:shadow-lg transition-all duration-300 hover:scale-[1.02]" data-testid={`product-card-${product.id}`}>
-      <CardHeader className="p-3 sm:p-4">
+    <Card className="group hover:shadow-lg transition-all duration-300 hover:scale-[1.02] h-full flex flex-col" data-testid={`product-card-${product.id}`}>
+      <CardHeader className="p-3 sm:p-4 flex-shrink-0">
         <div className="aspect-video rounded-lg overflow-hidden mb-2 bg-gray-100">
           {product.imageUrl ? (
             <img
@@ -138,8 +138,8 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
             </div>
           )}
         </div>
-        <div className="space-y-1">
-          <h3 className="font-bold text-gray-900 dark:text-white text-sm sm:text-base lg:text-lg leading-tight" data-testid={`product-name-${product.id}`}>
+        <div className="space-y-1 min-h-0">
+          <h3 className="font-bold text-gray-900 dark:text-white text-sm sm:text-base lg:text-lg leading-tight line-clamp-2" data-testid={`product-name-${product.id}`}>
             {product.name}
           </h3>
           {/* Show variant badge for products with variants */}
@@ -190,40 +190,41 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
         </div>
       </CardHeader>
       
-      <CardContent className="pt-0 px-3 sm:px-4 pb-3 sm:pb-4">
-        <p className="text-gray-600 text-xs sm:text-sm mb-2 sm:mb-3 line-clamp-2" data-testid={`product-description-${product.id}`}>
-          {product.description}
-        </p>
+      <CardContent className="pt-0 px-3 sm:px-4 pb-3 sm:pb-4 flex-1 flex flex-col">
+        <div className="flex-1">
+          <p className="text-gray-600 text-xs sm:text-sm mb-2 sm:mb-3 line-clamp-2" data-testid={`product-description-${product.id}`}>
+            {product.description}
+          </p>
 
-
-        {product.features && Array.isArray(product.features) && product.features.length > 0 && (
-          <div className="mb-3 sm:mb-4">
-            <h4 className="font-semibold text-xs sm:text-sm mb-1 sm:mb-2">Key Features:</h4>
-            <ul className="text-xs text-gray-600 space-y-1">
-              {product.features.slice(0, 3).map((feature, index) => (
-                <li key={index} className="flex items-center">
-                  <span className="w-1 h-1 bg-yellow-400 rounded-full mr-2"></span>
-                  <span>{String(feature)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {product.applications && Array.isArray(product.applications) && product.applications.length > 0 && (
-          <div className="mb-3 sm:mb-4">
-            <h4 className="font-semibold text-xs sm:text-sm mb-1 sm:mb-2">Applications:</h4>
-            <div className="flex flex-wrap gap-1">
-              {product.applications.slice(0, 3).map((application, index) => (
-                <Badge key={index} variant="secondary" className="text-xs px-2 py-1">
-                  {String(application)}
-                </Badge>
-              ))}
+          {product.features && Array.isArray(product.features) && product.features.length > 0 && (
+            <div className="mb-2 sm:mb-3">
+              <h4 className="font-semibold text-xs sm:text-sm mb-1">Key Features:</h4>
+              <ul className="text-xs text-gray-600 space-y-0.5">
+                {product.features.slice(0, 3).map((feature, index) => (
+                  <li key={index} className="flex items-start">
+                    <span className="w-1 h-1 bg-yellow-400 rounded-full mr-2 mt-1 flex-shrink-0"></span>
+                    <span className="line-clamp-1">{String(feature)}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-        )}
+          )}
 
-        <div className="space-y-2 sm:space-y-3 pt-3 sm:pt-4 border-t">
+          {product.applications && Array.isArray(product.applications) && product.applications.length > 0 && (
+            <div className="mb-2 sm:mb-3">
+              <h4 className="font-semibold text-xs sm:text-sm mb-1">Applications:</h4>
+              <div className="flex flex-wrap gap-1">
+                {product.applications.slice(0, 3).map((application, index) => (
+                  <Badge key={index} variant="secondary" className="text-xs px-1.5 py-0.5">
+                    {String(application)}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-2 sm:space-y-3 pt-2 sm:pt-3 border-t mt-auto">
           {/* Show pricing for all products - price range for variants */}
           <div className="text-center">
             <div className="text-sm font-medium text-gray-600 mb-1">Price:</div>
@@ -253,16 +254,16 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2">
+          <div className="flex flex-col lg:flex-row gap-1.5 sm:gap-2">
             <AddToCartModal 
               product={variants && variants.length > 0 ? { ...product, variants } as any : product as any}
             >
               <Button 
-                className="bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm px-3 sm:px-4 py-2 flex-1"
+                className="bg-green-600 hover:bg-green-700 text-white text-xs px-2 py-1.5 sm:px-3 sm:py-2 flex-1 min-w-0"
                 data-testid={`add-to-cart-${product.id}`}
               >
-                <ShoppingCart className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                Add to Cart
+                <ShoppingCart className="h-3 w-3 mr-1 flex-shrink-0" />
+                <span className="truncate">Add to Cart</span>
               </Button>
             </AddToCartModal>
 
@@ -270,11 +271,11 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
               variant="outline"
               size="sm"
               onClick={handleViewDetails}
-              className="text-xs sm:text-sm px-3 sm:px-4 py-2 flex-1"
+              className="text-xs px-2 py-1.5 sm:px-3 sm:py-2 flex-1 min-w-0"
               data-testid={`view-details-${product.id}`}
             >
-              <ExternalLink className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-              View Details
+              <ExternalLink className="h-3 w-3 mr-1 flex-shrink-0" />
+              <span className="truncate">View Details</span>
             </Button>
           </div>
 
@@ -283,11 +284,11 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
               variant="outline"
               size="sm"
               onClick={handleDownloadSpec}
-              className="w-full text-xs sm:text-sm"
+              className="w-full text-xs px-2 py-1.5 sm:px-3 sm:py-2"
               data-testid={`download-spec-${product.id}`}
             >
-              <Download className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-              Technical Sheet
+              <Download className="h-3 w-3 mr-1 flex-shrink-0" />
+              <span className="truncate">Technical Sheet</span>
             </Button>
           )}
         </div>
