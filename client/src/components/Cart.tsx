@@ -613,7 +613,7 @@ export function Cart() {
         haptic.success();
       } else {
         setPartnerDiscountPercent(0);
-        setPartnerDiscountError('Invalid code. Partner discounts range from 5% to 35%.');
+        setPartnerDiscountError('Invalid code.');
         haptic.error();
       }
     } else {
