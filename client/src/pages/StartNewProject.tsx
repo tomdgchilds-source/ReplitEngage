@@ -60,7 +60,7 @@ export default function StartNewProject() {
   const [isProjectInfoSaved, setIsProjectInfoSaved] = useState(false);
 
   // Fetch cart project info
-  const { data: cartProjectInfo } = useQuery({
+  const { data: cartProjectInfo } = useQuery<{ company?: string; location?: string; projectDescription?: string }>({
     queryKey: ['/api/cart-project-info'],
     enabled: !!user
   });
@@ -113,10 +113,7 @@ export default function StartNewProject() {
   // Save project info mutation
   const saveProjectInfoMutation = useMutation({
     mutationFn: async (data: { company: string; location: string; projectDescription: string }) => {
-      return apiRequest('/api/cart-project-info', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      });
+      return apiRequest('/api/cart-project-info', 'POST', data);
     },
     onSuccess: () => {
       setIsProjectInfoSaved(true);
@@ -144,12 +141,9 @@ export default function StartNewProject() {
         throw new Error("Project information is required");
       }
       
-      return apiRequest('/api/draft-projects', {
-        method: 'POST',
-        body: JSON.stringify({
-          projectName: `${projectCompany} - ${projectLocation || 'New Project'}`,
-          description: projectDescription,
-        }),
+      return apiRequest('/api/draft-projects', 'POST', {
+        projectName: `${projectCompany} - ${projectLocation || 'New Project'}`,
+        description: projectDescription,
       });
     },
     onSuccess: () => {
@@ -176,18 +170,15 @@ export default function StartNewProject() {
     mutationFn: async () => {
       // Clear all cart items
       const deletePromises = cartArray.map(item => 
-        apiRequest(`/api/cart/${item.id}`, { method: 'DELETE' })
+        apiRequest(`/api/cart/${item.id}`, 'DELETE')
       );
       await Promise.all(deletePromises);
       
       // Clear project info
-      return apiRequest('/api/cart-project-info', {
-        method: 'POST',
-        body: JSON.stringify({
-          company: '',
-          location: '',
-          projectDescription: '',
-        }),
+      return apiRequest('/api/cart-project-info', 'POST', {
+        company: '',
+        location: '',
+        projectDescription: '',
       });
     },
     onSuccess: () => {
