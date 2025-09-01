@@ -55,11 +55,19 @@ async function loadImageAsBase64(url: string): Promise<string> {
       canvas.width = img.width;
       canvas.height = img.height;
       const ctx = canvas.getContext('2d');
-      ctx?.drawImage(img, 0, 0);
-      const dataURL = canvas.toDataURL('image/jpeg');
-      resolve(dataURL);
+      if (ctx) {
+        ctx.drawImage(img, 0, 0);
+        // Try to preserve original format if possible
+        const dataURL = canvas.toDataURL('image/png', 1.0);
+        resolve(dataURL);
+      } else {
+        resolve('');
+      }
     };
-    img.onerror = () => resolve(''); // Return empty string if image fails
+    img.onerror = (error) => {
+      console.error('Failed to load image:', url, error);
+      resolve(''); // Return empty string if image fails
+    };
     img.src = url;
   });
 }
@@ -137,10 +145,25 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
               reader.readAsDataURL(blob);
             });
             productImages[item.productName] = base64;
+          } else {
+            console.log(`Failed to fetch authenticated image: ${imageUrl}`);
+          }
+        } else if (imageUrl.includes('/attached_assets/')) {
+          // For attached assets, load them directly
+          const base64 = await loadImageAsBase64(imageUrl);
+          if (base64) {
+            productImages[item.productName] = base64;
+          } else {
+            console.log(`Failed to load attached asset: ${imageUrl}`);
           }
         } else {
           // For regular URLs, use the standard loading
-          productImages[item.productName] = await loadImageAsBase64(imageUrl);
+          const base64 = await loadImageAsBase64(imageUrl);
+          if (base64) {
+            productImages[item.productName] = base64;
+          } else {
+            console.log(`Failed to load image: ${imageUrl}`);
+          }
         }
       } catch (error) {
         console.log(`Failed to load image for ${item.productName}:`, error);
@@ -453,35 +476,44 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
       const imageSize = 40; // Was ~13, now 40
       if (productImages[item.productName]) {
         try {
-          // Calculate aspect ratio to prevent distortion
-          const img = new Image();
-          img.src = productImages[item.productName];
-          const aspectRatio = img.width / img.height;
+          // Since the image is already loaded as base64, we can add it directly
+          // Use a fixed aspect ratio for product images (assuming most are roughly square)
+          // Center the image in a 40x40 box
+          const imgX = margin + 2;
+          const imgY = yPos + 2.5;
           
-          let imgWidth = imageSize;
-          let imgHeight = imageSize;
-          
-          if (aspectRatio > 1) {
-            // Landscape image
-            imgHeight = imageSize / aspectRatio;
-          } else {
-            // Portrait image
-            imgWidth = imageSize * aspectRatio;
+          // Try to detect the image format from the base64 string
+          let imageFormat = 'JPEG';
+          if (productImages[item.productName].includes('data:image/png')) {
+            imageFormat = 'PNG';
+          } else if (productImages[item.productName].includes('data:image/jpeg') || 
+                     productImages[item.productName].includes('data:image/jpg')) {
+            imageFormat = 'JPEG';
           }
           
-          // Center the image vertically in the box
-          const imgY = yPos + (45 - imgHeight) / 2;
-          
-          pdf.addImage(productImages[item.productName], 'JPEG', margin + 2, imgY, imgWidth, imgHeight);
+          // Add the image with fixed dimensions
+          // Most product images are roughly square, so we use the full imageSize
+          pdf.addImage(productImages[item.productName], imageFormat, imgX, imgY, imageSize, imageSize);
         } catch (e) {
+          console.log(`Failed to add image for ${item.productName}:`, e);
           // If image fails, show placeholder
           pdf.setFillColor(250, 250, 250);
           pdf.rect(margin + 2, yPos + 2, imageSize, imageSize, 'FD');
+          pdf.setDrawColor(200, 200, 200);
+          pdf.setLineWidth(0.3);
+          pdf.setFontSize(8);
+          pdf.setTextColor(150, 150, 150);
+          pdf.text('Image', margin + imageSize/2 + 2, yPos + imageSize/2 + 2, { align: 'center' });
         }
       } else {
         // Placeholder if no image
         pdf.setFillColor(250, 250, 250);
         pdf.rect(margin + 2, yPos + 2, imageSize, imageSize, 'FD');
+        pdf.setDrawColor(200, 200, 200);
+        pdf.setLineWidth(0.3);
+        pdf.setFontSize(8);
+        pdf.setTextColor(150, 150, 150);
+        pdf.text('No Image', margin + imageSize/2 + 2, yPos + imageSize/2 + 2, { align: 'center' });
       }
       
       // Product details - adjusted position for larger image
