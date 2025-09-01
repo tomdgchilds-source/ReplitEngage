@@ -1451,7 +1451,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         customerJobTitle,
         customerCompany,
         customerMobile,
-        customerEmail
+        customerEmail,
+        // Revision tracking fields
+        revisionInfo,
+        projectName,
+        projectLocation,
+        projectDescription
       } = req.body;
 
       // Generate order number
@@ -1511,6 +1516,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         servicePackage,
         discountOptions,
         impactCalculationId,
+        // Include revision tracking if this is a revision
+        ...(revisionInfo ? {
+          originalOrderId: revisionInfo.originalOrderId,
+          previousOrderId: revisionInfo.previousOrderId,
+          revisionCount: revisionInfo.revisionCount,
+          isRevision: true
+        } : {}),
+        // Include project information
+        ...(projectName ? { projectName } : {}),
+        ...(projectLocation ? { projectLocation } : {}),
+        ...(projectDescription ? { projectDescription } : {}),
         ...(isForUser ? {} : {
           customerName,
           customerJobTitle,
@@ -1687,7 +1703,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Restore order to cart - allows users to revise an existing order
+  // Restore order to cart for revision - allows users to revise an existing order
   app.post('/api/orders/:id/restore-to-cart', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
@@ -1702,7 +1718,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Not authorized to access this order" });
       }
 
-      console.log('Restoring order:', order.id, 'for user:', userId);
+      console.log('Restoring order:', order.id, 'for user:', userId, 'as revision');
 
       // Clear existing cart items first
       const existingCartItems = await storage.getCartItems(userId);
@@ -1789,19 +1805,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Restore project information
+      // Restore project information including all fields
       const projectInfo = {
         userId,
         company: order.customerCompany || '',
-        location: '',
-        projectDescription: ''
+        location: order.projectLocation || '',
+        projectDescription: order.projectDescription || '',
+        projectName: order.projectName || ''
       };
       
       await storage.saveCartProjectInfo(projectInfo);
 
+      // Store revision tracking info in session/local storage via response
+      const revisionInfo = {
+        originalOrderId: order.originalOrderId || order.id,
+        previousOrderId: order.id,
+        revisionCount: (order.revisionCount || 0) + 1
+      };
+
       res.json({ 
-        message: "Order successfully restored to cart",
-        cartItemsCount: orderItems.length 
+        message: "Order successfully restored to cart for revision",
+        cartItemsCount: orderItems.length,
+        revisionInfo: revisionInfo
       });
     } catch (error) {
       console.error("Error restoring order to cart:", error);

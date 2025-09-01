@@ -77,6 +77,15 @@ export const orders = pgTable("orders", {
   // Signature tracking
   technicalSignature: jsonb("technical_signature"), // {signed: boolean, signedAt: timestamp, signedBy: string}
   commercialSignature: jsonb("commercial_signature"), // {signed: boolean, signedAt: timestamp, signedBy: string}
+  // Revision tracking
+  revisionCount: integer("revision_count").notNull().default(0),
+  originalOrderId: varchar("original_order_id"), // Points to the original order if this is a revision
+  previousOrderId: varchar("previous_order_id"), // Points to the immediate previous version
+  isRevision: boolean("is_revision").notNull().default(false),
+  // Project information for restoration
+  projectName: varchar("project_name"),
+  projectLocation: varchar("project_location"),
+  projectDescription: text("project_description"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

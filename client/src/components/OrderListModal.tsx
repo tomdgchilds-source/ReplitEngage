@@ -15,10 +15,14 @@ import {
   Calendar, 
   Search,
   Eye,
-  ExternalLink
+  ExternalLink,
+  RefreshCw
 } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import type { Order } from "@shared/schema";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 interface OrderListModalProps {
   isOpen: boolean;
@@ -28,10 +32,45 @@ interface OrderListModalProps {
 export function OrderListModal({ isOpen, onClose }: OrderListModalProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: orders = [], isLoading } = useQuery<Order[]>({
     queryKey: ["/api/orders"],
     enabled: isOpen,
+  });
+
+  // Mutation to restore order to cart for revision
+  const restoreToCartMutation = useMutation({
+    mutationFn: async (orderId: string) => {
+      return await apiRequest(`/api/orders/${orderId}/restore-to-cart`, 'POST');
+    },
+    onSuccess: (data: any, orderId) => {
+      // Store revision info in session storage
+      if (data?.revisionInfo) {
+        sessionStorage.setItem('orderRevisionInfo', JSON.stringify(data.revisionInfo));
+      }
+      
+      toast({
+        title: "Order loaded for revision",
+        description: `Order has been loaded into your cart. You can now modify it and submit as a revision.`,
+      });
+      
+      // Navigate to cart
+      onClose();
+      setLocation('/cart');
+      
+      // Invalidate cart query to refresh cart items
+      queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to load order",
+        description: error?.message || "There was an error loading the order for revision.",
+        variant: "destructive",
+      });
+    },
   });
 
   const getStatusColor = (status: string) => {
@@ -183,12 +222,17 @@ export function OrderListModal({ isOpen, onClose }: OrderListModalProps) {
                       </div>
                     </div>
 
-                    {/* Items Summary */}
+                    {/* Items Summary and Revision Info */}
                     <div className="mt-2 text-xs text-gray-600">
                       {Array.isArray(order.items) && order.items.length > 0 && (
                         <span>
                           {order.items.length} item{order.items.length !== 1 ? 's' : ''} • 
                           {order.items.reduce((sum: number, item: any) => sum + (item.quantity || 0), 0)} total quantity
+                        </span>
+                      )}
+                      {order.revisionCount > 0 && (
+                        <span className="ml-2 text-blue-600 font-medium">
+                          • Revision #{order.revisionCount}
                         </span>
                       )}
                     </div>
@@ -200,6 +244,16 @@ export function OrderListModal({ isOpen, onClose }: OrderListModalProps) {
                         <Eye className="h-4 w-4 mr-1" />
                         View Details
                       </Link>
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={() => restoreToCartMutation.mutate(order.id)}
+                      disabled={restoreToCartMutation.isPending}
+                      data-testid={`button-revise-order-${order.id}`}
+                    >
+                      <RefreshCw className="h-4 w-4 mr-1" />
+                      {restoreToCartMutation.isPending ? 'Loading...' : 'Revise Order'}
                     </Button>
                     <Button variant="outline" size="sm" asChild>
                       <a 

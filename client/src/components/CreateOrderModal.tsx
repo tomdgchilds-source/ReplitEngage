@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
@@ -16,6 +16,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { User, UserPlus, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useHapticFeedback } from "@/hooks/useHapticFeedback";
+import { Badge } from "@/components/ui/badge";
 
 interface CreateOrderModalProps {
   isOpen: boolean;
@@ -45,11 +46,20 @@ export function CreateOrderModal({
     customerMobile: '',
     customerEmail: ''
   });
+  const [revisionInfo, setRevisionInfo] = useState<any>(null);
   
   const { toast } = useToast();
   const haptic = useHapticFeedback();
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
+
+  // Check for revision info in session storage
+  useEffect(() => {
+    const storedRevisionInfo = sessionStorage.getItem('orderRevisionInfo');
+    if (storedRevisionInfo) {
+      setRevisionInfo(JSON.parse(storedRevisionInfo));
+    }
+  }, [isOpen]);
 
   const createOrderMutation = useMutation({
     mutationFn: async (orderData: any) => {
@@ -60,9 +70,15 @@ export function CreateOrderModal({
       console.log('Order creation response:', data);
       haptic.success();
       queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
+      
+      // Clear revision info from session storage after successful order creation
+      sessionStorage.removeItem('orderRevisionInfo');
+      
       toast({
-        title: "Order Form Created",
-        description: "Your order form has been created successfully",
+        title: revisionInfo ? "Order Revision Created" : "Order Form Created",
+        description: revisionInfo 
+          ? `Revision #${revisionInfo.revisionCount} has been created successfully`
+          : "Your order form has been created successfully",
       });
       
       // Redirect to the order form page
@@ -111,6 +127,8 @@ export function CreateOrderModal({
       servicePackage: userServiceSelection,
       discountOptions: userDiscountSelections,
       impactCalculationId,
+      // Include revision info if this is a revision
+      ...(revisionInfo ? { revisionInfo } : {}),
       ...(!forUser && details)
     };
 
@@ -148,13 +166,21 @@ export function CreateOrderModal({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5" />
-            Create Order Form
+            {revisionInfo ? 'Create Order Revision' : 'Create Order Form'}
+            {revisionInfo && (
+              <Badge variant="secondary" className="ml-2">
+                Revision #{revisionInfo.revisionCount}
+              </Badge>
+            )}
           </DialogTitle>
           <DialogDescription>
-            {step === 'selection' 
-              ? "Who is this order for?"
-              : "Enter customer information for the order form"
-            }
+            {revisionInfo ? (
+              `Creating revision ${revisionInfo.revisionCount} of the original order`
+            ) : (
+              step === 'selection' 
+                ? "Who is this order for?"
+                : "Enter customer information for the order form"
+            )}
           </DialogDescription>
         </DialogHeader>
 
