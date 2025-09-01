@@ -668,11 +668,28 @@ export class DatabaseStorage implements IStorage {
     try {
       console.log(`Fetching case studies with filters - industry: ${industry || 'none'}, contentType: ${contentType || 'none'}`);
       
+      // Map frontend industry filters to database values
+      const industryMapping: Record<string, string> = {
+        'food-and-drink': 'Food & Beverage',
+        'food-and-beverage': 'Food & Beverage',
+        'warehousing-distribution': 'Warehousing & Logistics',
+        'warehousing-logistics': 'Warehousing & Logistics',
+        'automotive': 'automotive',
+        'manufacturing': 'manufacturing',
+        'airports': 'airports',
+        'parking-lot': 'parking-lot',
+        'parking': 'parking-lot',
+        'recycling-packaging': 'recycling-packaging',
+        'multiple': 'multiple'
+      };
+      
       // Build the where conditions
       const conditions = [eq(caseStudies.isPublished, true)];
       
       if (industry) {
-        conditions.push(eq(caseStudies.industry, industry));
+        // Use the mapped value or the original if no mapping exists
+        const mappedIndustry = industryMapping[industry] || industry;
+        conditions.push(eq(caseStudies.industry, mappedIndustry));
       }
       
       if (contentType) {
