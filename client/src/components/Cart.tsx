@@ -1004,7 +1004,7 @@ export function Cart() {
                   <div className="flex flex-col sm:flex-row gap-2">
                     <Input
                       type="text"
-                      placeholder="Enter partner code (e.g., Engage20!)"
+                      placeholder="Enter partner code"
                       value={partnerDiscountCode}
                       onChange={(e) => {
                         const code = e.target.value;
