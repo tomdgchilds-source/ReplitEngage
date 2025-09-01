@@ -481,10 +481,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     const screenX = clientX - containerRect.left;
     const screenY = clientY - containerRect.top;
     
-    if (isImageFile && imageRef.current) {
-      // For images: Convert to image's natural coordinate system
-      const naturalWidth = imageRef.current.naturalWidth || 800;
-      const naturalHeight = imageRef.current.naturalHeight || 600;
+    if ((isImageFile || isBlankCanvas) && imageRef.current) {
+      // For images and blank canvas: Convert to image's natural coordinate system
+      const naturalWidth = imageRef.current.naturalWidth || 4000; // 4000 for blank canvas
+      const naturalHeight = imageRef.current.naturalHeight || 4000;
       
       // Account for zoom and position to get coordinates in image space
       const imageX = (screenX - imagePosition.x) / zoomLevel;
@@ -839,9 +839,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
       
-      // Convert to normalized coordinates
-      const normalizedX = ((x - imagePosition.x) / (zoomLevel || pdfScale)) * 100 / (imageRef.current?.naturalWidth || containerRef.current?.offsetWidth || 800);
-      const normalizedY = ((y - imagePosition.y) / (zoomLevel || pdfScale)) * 100 / (imageRef.current?.naturalHeight || containerRef.current?.offsetHeight || 600);
+      // Convert to normalized coordinates - use the same system as getRelativeCoordinates
+      const coords = getRelativeCoordinates(event.clientX, event.clientY);
+      const normalizedX = coords.x;
+      const normalizedY = coords.y;
       
       // Find the markup to reposition
       const markupToReposition = markups.find(m => m.id === repositionMarkupId);
@@ -888,9 +889,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
       
-      // Convert to normalized coordinates
-      const normalizedX = ((x - imagePosition.x) / (zoomLevel || pdfScale)) * 100 / (imageRef.current?.naturalWidth || containerRef.current?.offsetWidth || 800);
-      const normalizedY = ((y - imagePosition.y) / (zoomLevel || pdfScale)) * 100 / (imageRef.current?.naturalHeight || containerRef.current?.offsetHeight || 600);
+      // Convert to normalized coordinates - use the same system as getRelativeCoordinates
+      const coords = getRelativeCoordinates(event.clientX, event.clientY);
+      const normalizedX = coords.x;
+      const normalizedY = coords.y;
       
       if (!scaleStartPoint) {
         setScaleStartPoint({ x: normalizedX, y: normalizedY });
@@ -982,9 +984,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
       
-      // Convert to normalized coordinates
-      const normalizedX = ((x - imagePosition.x) / (zoomLevel || pdfScale)) * 100 / (imageRef.current?.naturalWidth || containerRef.current?.offsetWidth || 800);
-      const normalizedY = ((y - imagePosition.y) / (zoomLevel || pdfScale)) * 100 / (imageRef.current?.naturalHeight || containerRef.current?.offsetHeight || 600);
+      // Convert to normalized coordinates - use the same system as getRelativeCoordinates
+      const coords = getRelativeCoordinates(event.clientX, event.clientY);
+      const normalizedX = coords.x;
+      const normalizedY = coords.y;
       
       setScaleTempEndPoint({ x: normalizedX, y: normalizedY });
     }
@@ -2114,8 +2117,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   zIndex: 10,
                   pointerEvents: 'none'
                 }}
-                viewBox={(isImageFile || isBlankCanvas) && imageRef.current ? 
-                  `0 0 ${imageRef.current.naturalWidth || 100} ${imageRef.current.naturalHeight || 100}` : 
+                viewBox={(isImageFile || isBlankCanvas) ? 
+                  `0 0 ${imageRef.current?.naturalWidth || 4000} ${imageRef.current?.naturalHeight || 4000}` : 
                   `0 0 ${pdfDimensions.width} ${pdfDimensions.height}`}
                 preserveAspectRatio="none"
               >
