@@ -1129,22 +1129,22 @@ export class DatabaseStorage implements IStorage {
     const tier3Max = parseFloat(pricing.tier3Max);
     const tier4Min = parseFloat(pricing.tier4Min);
     
-    if (quantity >= tier1Min && quantity <= tier1Max) {
+    if (quantity >= tier1Min && quantity < tier2Min) {
       unitPrice = parseFloat(pricing.tier1Price);
-      tier = "Tier 1";
-    } else if (quantity >= tier2Min && quantity <= tier2Max) {
+      tier = `Tier 1 (${tier1Min}-${tier1Max}m)`;
+    } else if (quantity >= tier2Min && quantity < tier3Min) {
       unitPrice = parseFloat(pricing.tier2Price);
-      tier = "Tier 2";
-    } else if (quantity >= tier3Min && quantity <= tier3Max) {
+      tier = `Tier 2 (${tier2Min}-${tier2Max}m)`;
+    } else if (quantity >= tier3Min && quantity < tier4Min) {
       unitPrice = parseFloat(pricing.tier3Price);
-      tier = "Tier 3";
+      tier = `Tier 3 (${tier3Min}-${tier3Max}m)`;
     } else if (quantity >= tier4Min) {
       unitPrice = parseFloat(pricing.tier4Price);
-      tier = "Tier 4";
+      tier = `Tier 4 (${tier4Min}m+)`;
     } else {
       // Default to tier 1 if quantity doesn't fit any tier
       unitPrice = parseFloat(pricing.tier1Price);
-      tier = "Tier 1";
+      tier = `Tier 1 (${tier1Min}-${tier1Max}m)`;
     }
     
     const totalPrice = unitPrice * quantity;

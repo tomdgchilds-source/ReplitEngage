@@ -19,9 +19,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp, Package, Calculator, Ruler, AlertCircle, CheckCircle } from "lucide-react";
+import { ShoppingCart, Plus, Minus, MapPin, Wrench, ChevronDown, ChevronUp, Package, Calculator, Ruler, AlertCircle, CheckCircle, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useHapticFeedback } from "@/hooks/useHapticFeedback";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { GoogleMapSelector } from "./GoogleMapSelector";
 
@@ -1115,22 +1116,23 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   }, [toppleHeight, toppleWidth, quantity, isToppleBarrier, open]);
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        {children || (
-          <Button variant="outline" size="sm" data-testid={`button-add-to-cart-${product.id}`}>
-            <ShoppingCart className="h-4 w-4 mr-2" />
-            Add to Cart
-          </Button>
-        )}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto add-to-cart-modal-content" data-testid={`modal-add-to-cart-${product.id}`}>
-        <DialogHeader>
-          <DialogTitle>Add to Cart</DialogTitle>
-          <DialogDescription>
-            Configure quantity and options for {product.name}
-          </DialogDescription>
-        </DialogHeader>
+    <TooltipProvider>
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <DialogTrigger asChild>
+          {children || (
+            <Button variant="outline" size="sm" data-testid={`button-add-to-cart-${product.id}`}>
+              <ShoppingCart className="h-4 w-4 mr-2" />
+              Add to Cart
+            </Button>
+          )}
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto add-to-cart-modal-content" data-testid={`modal-add-to-cart-${product.id}`}>
+          <DialogHeader>
+            <DialogTitle>Add to Cart</DialogTitle>
+            <DialogDescription>
+              Configure quantity and options for {product.name}
+            </DialogDescription>
+          </DialogHeader>
 
         <div className="space-y-4">
           {/* Product Variant Selection - Show when showVariantSelector is true */}
@@ -2172,6 +2174,21 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
 
           {pricingData && (
             <div className="space-y-2 sm:space-y-3 p-3 sm:p-4 bg-muted rounded-lg" data-testid="pricing-info">
+              {/* Show dynamic pricing tier message for Cold Storage products */}
+              {(product.name?.includes('Cold Storage') && pricingData.tier?.includes('Tier')) && (
+                <div className="bg-green-100 border border-green-300 rounded-lg p-2 mb-3">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="h-4 w-4 text-green-600" />
+                    <span className="text-sm font-medium text-green-800">
+                      Volume Discount Active!
+                    </span>
+                  </div>
+                  <p className="text-xs text-green-700 mt-1">
+                    You're in {pricingData.tier} - Order more meters to unlock better pricing
+                  </p>
+                </div>
+              )}
+              
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 sm:gap-0">
                 <span className="text-sm sm:text-base">Unit Price:</span>
                 <span className="font-medium text-sm sm:text-base" data-testid="text-unit-price">
@@ -2182,8 +2199,33 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                 </span>
               </div>
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 sm:gap-0">
-                <span className="text-sm sm:text-base">Pricing Tier:</span>
-                <Badge variant="secondary" data-testid="badge-pricing-tier" className="text-xs">
+                <div className="flex items-center gap-1">
+                  <span className="text-sm sm:text-base">Pricing Tier:</span>
+                  {product.name?.includes('Cold Storage') && pricingData.tier?.includes('Tier') && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Info className="h-3 w-3 text-muted-foreground cursor-help" />
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-xs">
+                        <div className="space-y-2 text-xs">
+                          <p className="font-semibold">Volume Pricing Tiers:</p>
+                          <ul className="space-y-1">
+                            <li>• Tier 1 (1-2m): Base pricing</li>
+                            <li>• Tier 2 (2-10m): ~18% discount</li>
+                            <li>• Tier 3 (10-20m): ~26% discount</li>
+                            <li>• Tier 4 (20m+): ~29% discount</li>
+                          </ul>
+                          <p className="text-muted-foreground mt-2">Order more meters to automatically unlock better pricing!</p>
+                        </div>
+                      </TooltipContent>
+                    </Tooltip>
+                  )}
+                </div>
+                <Badge 
+                  variant={pricingData.tier?.includes('Tier 4') ? 'default' : 'secondary'} 
+                  className={`text-xs ${pricingData.tier?.includes('Tier 4') ? 'bg-green-600' : ''}`}
+                  data-testid="badge-pricing-tier"
+                >
                   {pricingData.tier}
                 </Badge>
               </div>
@@ -2397,5 +2439,6 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         </div>
       </DialogContent>
     </Dialog>
+    </TooltipProvider>
   );
 }
