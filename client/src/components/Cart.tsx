@@ -125,6 +125,9 @@ export function Cart() {
   const [draftNameInput, setDraftNameInput] = useState('');
   const [isCaseStudySelectorOpen, setIsCaseStudySelectorOpen] = useState(false);
   const [selectedCaseStudyIds, setSelectedCaseStudyIds] = useState<string[]>([]);
+  const [partnerDiscountCode, setPartnerDiscountCode] = useState('');
+  const [partnerDiscountPercent, setPartnerDiscountPercent] = useState(0);
+  const [partnerDiscountError, setPartnerDiscountError] = useState('');
 
   // Fetch cart data
   const { data: cartData, isLoading } = useQuery<CartItemType[]>({
@@ -424,7 +427,11 @@ export function Cart() {
     .filter(Boolean);
   
   const totalDiscountPercent = selectedDiscounts.reduce((sum, discount) => sum + (discount?.discountPercent || 0), 0);
-  const discountAmount = totalAmount * (Math.min(totalDiscountPercent, 23) / 100); // Cap at 23%
+  
+  // Include partner discount in total discount calculation
+  const combinedDiscountPercent = totalDiscountPercent + partnerDiscountPercent;
+  const effectiveDiscountPercent = Math.min(combinedDiscountPercent, 35); // Cap at 35% for partner rates
+  const discountAmount = totalAmount * (effectiveDiscountPercent / 100);
   const userDiscountSelections = selectedDiscounts;
   
   // Calculate all charges and totals
@@ -584,6 +591,38 @@ export function Cart() {
   const handleMarkupEditorClose = () => {
     setIsMarkupEditorOpen(false);
     setSelectedLayoutDrawing(null);
+  };
+
+  // Validate partner discount code
+  const validatePartnerCode = (code: string) => {
+    // Reset if code is empty
+    if (!code) {
+      setPartnerDiscountPercent(0);
+      setPartnerDiscountError('');
+      return;
+    }
+
+    // Check if code matches the pattern EngageXX! where XX is 5-35
+    const match = code.match(/^Engage(\d{1,2})!$/);
+    
+    if (match) {
+      const percent = parseInt(match[1]);
+      if (percent >= 5 && percent <= 35) {
+        setPartnerDiscountPercent(percent);
+        setPartnerDiscountError('');
+        haptic.success();
+      } else {
+        setPartnerDiscountPercent(0);
+        setPartnerDiscountError('Invalid code. Partner discounts range from 5% to 35%.');
+        haptic.error();
+      }
+    } else {
+      setPartnerDiscountPercent(0);
+      if (code.length > 0) {
+        setPartnerDiscountError('Invalid partner code format. Use format: EngageXX! (e.g., Engage20!)');
+        haptic.error();
+      }
+    }
   };
 
   if (isLoading) {
@@ -954,6 +993,50 @@ export function Cart() {
                 )}
               </div>
 
+              {/* Partner Rates Discount Box */}
+              <div className="bg-white border rounded-lg p-3 sm:p-4">
+                <div className="flex flex-col gap-3">
+                  <h3 className="font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
+                    <Gift className="h-5 w-5 text-purple-600" />
+                    Partner Rates
+                  </h3>
+                  
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <Input
+                      type="text"
+                      placeholder="Enter partner code (e.g., Engage20!)"
+                      value={partnerDiscountCode}
+                      onChange={(e) => {
+                        const code = e.target.value;
+                        setPartnerDiscountCode(code);
+                        validatePartnerCode(code);
+                      }}
+                      className="flex-1"
+                      data-testid="input-partner-code"
+                    />
+                    {partnerDiscountPercent > 0 && (
+                      <div className="flex items-center gap-2">
+                        <CheckCircle2 className="h-5 w-5 text-green-600" />
+                        <span className="text-sm font-medium text-green-600">
+                          {partnerDiscountPercent}% discount applied
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  
+                  {partnerDiscountError && (
+                    <p className="text-sm text-red-600 flex items-center gap-1">
+                      <AlertCircle className="h-4 w-4" />
+                      {partnerDiscountError}
+                    </p>
+                  )}
+                  
+                  <p className="text-xs text-gray-500">
+                    Enter your exclusive partner discount code to apply special rates to your order
+                  </p>
+                </div>
+              </div>
+
               {/* Cart Summary */}
               <div className="bg-gray-50 rounded-lg p-4 space-y-3">
                 <h3 className="font-semibold text-gray-800 dark:text-gray-200">Order Summary</h3>
@@ -964,14 +1047,21 @@ export function Cart() {
                     <span>{formatPrice(totalAmount)}</span>
                   </div>
                   
-                  {discountAmount > 0 && (
+                  {totalDiscountPercent > 0 && (
                     <div className="flex justify-between text-green-600">
-                      <span>Discount ({Math.min(totalDiscountPercent, 23)}%):</span>
-                      <span>-{formatPrice(discountAmount)}</span>
+                      <span>Reciprocal Discounts ({totalDiscountPercent}%):</span>
+                      <span>-{formatPrice(totalAmount * (totalDiscountPercent / 100))}</span>
                     </div>
                   )}
                   
-                  {discountAmount > 0 && (
+                  {partnerDiscountPercent > 0 && (
+                    <div className="flex justify-between text-purple-600">
+                      <span>Partner Rate ({partnerDiscountPercent}%):</span>
+                      <span>-{formatPrice(totalAmount * (partnerDiscountPercent / 100))}</span>
+                    </div>
+                  )}
+                  
+                  {(totalDiscountPercent > 0 || partnerDiscountPercent > 0) && (
                     <div className="flex justify-between font-medium">
                       <span>Subtotal after discount:</span>
                       <span>{formatPrice(subtotalAfterDiscount)}</span>
