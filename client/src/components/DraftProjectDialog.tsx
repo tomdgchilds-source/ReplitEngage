@@ -44,17 +44,14 @@ export function DraftProjectDialog({ open, onOpenChange, cartItemsCount }: Draft
         parts.push(projectInfo.projectDescription.trim().replace(/\s+/g, ' '));
       }
       
-      // Add date stamp in format: MM/DD/YYYY
+      // Add date stamp in format: M/D/YYYY (no leading zeros)
       const now = new Date();
-      const dateStamp = `${(now.getMonth() + 1).toString().padStart(2, '0')}/${now.getDate().toString().padStart(2, '0')}/${now.getFullYear()}`;
+      const dateStamp = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
       
       // Join with underscores and add date stamp
       let generatedName = parts.length > 0 
         ? `${parts.join('_')}_${dateStamp}`
-        : `Draft_Project_${dateStamp}`;
-      
-      // Replace spaces within each part with underscores for consistency
-      generatedName = generatedName.replace(/\s+/g, '_');
+        : `Draft Project ${dateStamp}`;
       
       setProjectName(generatedName);
     } else {
