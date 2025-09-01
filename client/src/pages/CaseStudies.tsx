@@ -35,7 +35,7 @@ export default function CaseStudies() {
 
   const industries = [
     { value: "automotive", label: "Automotive", color: "bg-red-100 text-red-800" },
-    { value: "food-drink", label: "Food & Drink", color: "bg-orange-100 text-orange-800" },
+    { value: "food-and-drink", label: "Food & Beverage", color: "bg-orange-100 text-orange-800" },
     { value: "warehousing-distribution", label: "Warehousing & Distribution", color: "bg-green-100 text-green-800" },
     { value: "manufacturing", label: "Manufacturing", color: "bg-blue-100 text-blue-800" },
     { value: "airports", label: "Airports", color: "bg-indigo-100 text-indigo-800" },
