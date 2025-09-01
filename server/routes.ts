@@ -1673,6 +1673,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Restore order to cart - allows users to revise an existing order
+  app.post('/api/orders/:id/restore-to-cart', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const order = await storage.getOrder(req.params.id);
+      
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      
+      // Check if user owns this order
+      if (order.userId !== userId) {
+        return res.status(403).json({ message: "Not authorized to access this order" });
+      }
+
+      // Clear existing cart items first
+      const existingCartItems = await storage.getCartItems(userId);
+      for (const item of existingCartItems) {
+        await storage.removeFromCart(item.id);
+      }
+
+      // Restore each order item to cart
+      const orderItems = order.items as any[];
+      for (const orderItem of orderItems) {
+        const cartItem = {
+          userId,
+          productName: orderItem.productName,
+          quantity: orderItem.quantity,
+          unitPrice: orderItem.unitPrice,
+          totalPrice: orderItem.totalPrice,
+          category: orderItem.category,
+          impactRating: orderItem.impactRating,
+          pricingType: orderItem.pricingType,
+          pricingTier: orderItem.pricingTier,
+          imageUrl: orderItem.imageUrl,
+          applicationArea: orderItem.applicationArea,
+          columnLength: orderItem.columnLength,
+          columnWidth: orderItem.columnWidth,
+          lengthSpacers: orderItem.lengthSpacers,
+          widthSpacers: orderItem.widthSpacers,
+          sidesToProtect: orderItem.sidesToProtect,
+          requiresDelivery: orderItem.requiresDelivery,
+          deliveryAddress: orderItem.deliveryAddress,
+          deliveryLatitude: orderItem.deliveryLatitude,
+          deliveryLongitude: orderItem.deliveryLongitude,
+          impactCalculationId: orderItem.impactCalculationId,
+          calculationContext: orderItem.calculationContext,
+          notes: orderItem.notes
+        };
+        await storage.addToCart(cartItem);
+      }
+
+      // Restore service package selection if exists
+      const orderServicePackage = order.servicePackage as any;
+      if (orderServicePackage) {
+        await storage.saveUserServiceSelection({
+          userId,
+          serviceOptionId: orderServicePackage.id || orderServicePackage.serviceOptionId,
+          additionalInfo: orderServicePackage.additionalInfo
+        });
+      }
+
+      // Restore discount selections if exist
+      const orderDiscountOptions = order.discountOptions as any[];
+      if (orderDiscountOptions && orderDiscountOptions.length > 0) {
+        // Clear existing discount selections
+        const existingDiscounts = await storage.getUserDiscountSelections(userId);
+        for (const discount of existingDiscounts) {
+          await storage.deleteUserDiscountSelection(discount.id);
+        }
+        
+        // Add new discount selections  
+        for (const discount of orderDiscountOptions) {
+          await storage.saveUserDiscountSelection({
+            userId,
+            discountOptionId: discount.id || discount.discountOptionId,
+            additionalInfo: discount.additionalInfo
+          });
+        }
+      }
+
+      // Restore project information
+      const projectInfo = {
+        userId,
+        company: order.customerCompany || '',
+        location: '',
+        projectDescription: ''
+      };
+      
+      await storage.saveCartProjectInfo(projectInfo);
+
+      res.json({ 
+        message: "Order successfully restored to cart",
+        cartItemsCount: orderItems.length 
+      });
+    } catch (error) {
+      console.error("Error restoring order to cart:", error);
+      res.status(500).json({ message: "Failed to restore order to cart" });
+    }
+  });
+
   // Product routes
   app.get('/api/products', async (req, res) => {
     try {

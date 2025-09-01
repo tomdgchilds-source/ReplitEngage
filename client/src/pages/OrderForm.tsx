@@ -54,6 +54,7 @@ import { useCurrency } from "@/contexts/CurrencyContext";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { generateOrderFormPDF } from "@/utils/orderFormPdfGenerator";
+import { useLocation } from "wouter";
 
 interface OrderFormData {
   id: string;
@@ -81,6 +82,7 @@ interface OrderFormData {
 
 export function OrderForm() {
   const { id } = useParams();
+  const [, setLocation] = useLocation();
   console.log('OrderForm ID from useParams:', id);
   const { formatPrice } = useCurrency();
   const { toast } = useToast();
@@ -109,6 +111,43 @@ export function OrderForm() {
       setShareableUrl(window.location.href);
     }
   }, [id]);
+
+  // Handle Revise Order - restore order data back to cart
+  const handleReviseOrder = async () => {
+    if (!orderData) return;
+
+    try {
+      // Show loading toast
+      toast({
+        title: "Restoring Order to Cart",
+        description: "Please wait while we load your order data...",
+      });
+
+      // Call API to restore order to cart
+      await apiRequest(`/api/orders/${id}/restore-to-cart`, 'POST');
+
+      // Invalidate cart queries to refresh data
+      await queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
+      await queryClient.invalidateQueries({ queryKey: ['/api/cart-project-info'] });
+      await queryClient.invalidateQueries({ queryKey: ['/api/user-service-selection'] });
+      await queryClient.invalidateQueries({ queryKey: ['/api/user-discount-selections'] });
+
+      toast({
+        title: "Order Restored",
+        description: "Your order has been loaded into the cart. You can now make revisions.",
+      });
+
+      // Navigate to cart
+      setLocation('/cart');
+    } catch (error) {
+      console.error('Error restoring order:', error);
+      toast({
+        title: "Error",
+        description: "Failed to restore order. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
 
   // Fetch order data
   const { data: orderData, isLoading, error } = useQuery<OrderFormData>({
@@ -611,6 +650,10 @@ export function OrderForm() {
                 <Button onClick={downloadPDF} variant="outline" size="sm">
                   <Download className="h-4 w-4 mr-2" />
                   Download PDF
+                </Button>
+                <Button onClick={handleReviseOrder} variant="outline" size="sm" className="bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/20 dark:hover:bg-blue-900/30 border-blue-200 dark:border-blue-800">
+                  <Edit3 className="h-4 w-4 mr-2" />
+                  Revise Order
                 </Button>
               </div>
             </div>
