@@ -2447,6 +2447,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // PATCH endpoint for cart item quantity updates (used by frontend)
+  app.patch('/api/cart/items', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id, quantity } = req.body;
+      if (!id || quantity === undefined) {
+        return res.status(400).json({ message: "ID and quantity are required" });
+      }
+      const updatedItem = await storage.updateCartItem(id, { quantity });
+      res.json(updatedItem);
+    } catch (error) {
+      console.error("Error updating cart item quantity:", error);
+      res.status(500).json({ message: "Failed to update cart item quantity" });
+    }
+  });
+
   app.put('/api/cart/:id', isAuthenticated, async (req: any, res) => {
     try {
       const updatedItem = await storage.updateCartItem(req.params.id, req.body);
