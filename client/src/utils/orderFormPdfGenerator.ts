@@ -472,7 +472,19 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
       // Main product container - increased height for larger image
       pdf.rect(margin, yPos, contentWidth, 45, 'FD');
       
-PNG';
+      // Product image positioning with larger size (3x original)
+      const imageSize = 35; // Increased from ~12 to 35
+      const imgX = margin + 2;
+      const imgY = yPos + 2;
+      
+      // Add product image if available
+      if (productImages && productImages[item.productName]) {
+        try {
+          let imageFormat = 'PNG'; // Default format
+          
+          // Determine image format from data URL
+          if (productImages[item.productName].includes('data:image/png')) {
+            imageFormat = 'PNG';
           } else if (productImages[item.productName].includes('data:image/jpeg') || 
                      productImages[item.productName].includes('data:image/jpg')) {
             imageFormat = 'JPEG';
