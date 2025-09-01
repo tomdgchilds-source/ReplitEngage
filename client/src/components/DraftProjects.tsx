@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,45 @@ export function DraftProjects() {
   const [draftNameInput, setDraftNameInput] = useState('');
   const [draftDescription, setDraftDescription] = useState('');
   const [saveDraftModalOpen, setSaveDraftModalOpen] = useState(false);
+  
+  // Fetch project info to prepopulate the project name
+  const { data: projectInfo } = useQuery<any>({
+    queryKey: ['/api/cart-project-info'],
+    enabled: !!user
+  });
+  
+  // Auto-populate project name when modal opens
+  useEffect(() => {
+    if (saveDraftModalOpen && projectInfo) {
+      const parts = [];
+      
+      // Add company name
+      if (projectInfo.company?.trim()) {
+        parts.push(projectInfo.company.trim());
+      }
+      
+      // Add location
+      if (projectInfo.location?.trim()) {
+        parts.push(projectInfo.location.trim());
+      }
+      
+      // Add project description
+      if (projectInfo.projectDescription?.trim()) {
+        parts.push(projectInfo.projectDescription.trim());
+      }
+      
+      // Add date in format M/D/YYYY (no leading zeros)
+      const now = new Date();
+      const dateStamp = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
+      
+      // Join with underscores and add date
+      const generatedName = parts.length > 0 
+        ? `${parts.join('_')}_${dateStamp}`
+        : `Draft Project ${dateStamp}`;
+      
+      setDraftNameInput(generatedName);
+    }
+  }, [saveDraftModalOpen, projectInfo]);
 
   // Fetch cart data to determine if save button should be shown
   const { data: cartData } = useQuery<CartItemType[]>({
