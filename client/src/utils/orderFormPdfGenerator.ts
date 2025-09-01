@@ -472,20 +472,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
       // Main product container - increased height for larger image
       pdf.rect(margin, yPos, contentWidth, 45, 'FD');
       
-      // Add LARGER product image if available (3x bigger)
-      const imageSize = 40; // Was ~13, now 40
-      if (productImages[item.productName]) {
-        try {
-          // Since the image is already loaded as base64, we can add it directly
-          // Use a fixed aspect ratio for product images (assuming most are roughly square)
-          // Center the image in a 40x40 box
-          const imgX = margin + 2;
-          const imgY = yPos + 2.5;
-          
-          // Try to detect the image format from the base64 string
-          let imageFormat = 'JPEG';
-          if (productImages[item.productName].includes('data:image/png')) {
-            imageFormat = 'PNG';
+PNG';
           } else if (productImages[item.productName].includes('data:image/jpeg') || 
                      productImages[item.productName].includes('data:image/jpg')) {
             imageFormat = 'JPEG';
