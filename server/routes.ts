@@ -1688,6 +1688,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Not authorized to access this order" });
       }
 
+      console.log('Restoring order:', order.id, 'for user:', userId);
+
       // Clear existing cart items first
       const existingCartItems = await storage.getCartItems(userId);
       for (const item of existingCartItems) {
@@ -1695,7 +1697,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Restore each order item to cart
-      const orderItems = order.items as any[];
+      const orderItems = (order.items || []) as any[];
+      console.log('Restoring', orderItems.length, 'items to cart');
+      
       for (const orderItem of orderItems) {
         const cartItem = {
           userId,
@@ -1728,11 +1732,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Restore service package selection if exists
       const orderServicePackage = order.servicePackage as any;
       if (orderServicePackage) {
-        await storage.saveUserServiceSelection({
-          userId,
-          serviceOptionId: orderServicePackage.id || orderServicePackage.serviceOptionId,
-          additionalInfo: orderServicePackage.additionalInfo
-        });
+        // Extract serviceOptionId - handle various possible field names from old orders
+        const serviceOptionId = orderServicePackage.id || 
+                                orderServicePackage.serviceOptionId || 
+                                orderServicePackage.title || 
+                                'SERVICE_STANDARD'; // Default to standard if not found
+        
+        // Only save if we have a valid serviceOptionId
+        if (serviceOptionId) {
+          await storage.saveUserServiceSelection({
+            userId,
+            serviceOptionId: serviceOptionId,
+            additionalInfo: orderServicePackage.additionalInfo || ''
+          });
+        }
       }
 
       // Restore discount selections if exist
@@ -1746,11 +1759,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Add new discount selections  
         for (const discount of orderDiscountOptions) {
-          await storage.saveUserDiscountSelection({
-            userId,
-            discountOptionId: discount.id || discount.discountOptionId,
-            additionalInfo: discount.additionalInfo
-          });
+          // Extract discountOptionId - handle various possible field names
+          const discountOptionId = discount.id || 
+                                   discount.discountOptionId || 
+                                   discount.title;
+          
+          // Only save if we have a valid discountOptionId
+          if (discountOptionId) {
+            await storage.saveUserDiscountSelection({
+              userId,
+              discountOptionId: discountOptionId,
+              additionalInfo: discount.additionalInfo || ''
+            });
+          }
         }
       }
 
@@ -1770,7 +1791,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error restoring order to cart:", error);
-      res.status(500).json({ message: "Failed to restore order to cart" });
+      
+      // Provide more specific error messages
+      let errorMessage = "Failed to restore order to cart";
+      if (error instanceof Error) {
+        if (error.message.includes('service_option_id')) {
+          errorMessage = "Failed to restore service package. Please reconfigure it in the cart.";
+        } else if (error.message.includes('discount_option_id')) {
+          errorMessage = "Failed to restore discount options. Please reconfigure them in the cart.";
+        }
+      }
+      
+      res.status(500).json({ message: errorMessage });
     }
   });
 
