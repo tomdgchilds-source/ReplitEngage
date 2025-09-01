@@ -426,6 +426,11 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       // we don't want to show them as selectable options
       // Check if these are actual product variants or just pricing tiers
       if (product.variants && Array.isArray(product.variants)) {
+        // Cold Storage Bollard has actual variants with height/diameter properties
+        if (product.name === 'Cold Storage Bollard') {
+          return product.variants;
+        }
+        
         // If all items have pricing fields like minQuantity, maxQuantity, these are pricing tiers, not variants
         const isPricingTier = product.variants.every((v: any) => 
           v.hasOwnProperty('minQuantity') || v.hasOwnProperty('tier') || v.hasOwnProperty('measurement')
