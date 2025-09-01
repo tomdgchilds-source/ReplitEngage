@@ -1688,16 +1688,40 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       return;
     }
 
-    // For blank canvas, create a white canvas blob
+    // For blank canvas, create a grid canvas blob
     if (isBlankCanvas) {
-      setIsImageLoading(true);
       const canvas = document.createElement('canvas');
-      canvas.width = 2000; // Standard A3 size proportions
-      canvas.height = 1414;
+      canvas.width = 4000; // Large canvas for infinite-like scroll
+      canvas.height = 4000;
       const ctx = canvas.getContext('2d');
       if (ctx) {
+        // Fill with white background
         ctx.fillStyle = 'white';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw grid lines
+        ctx.strokeStyle = '#e5e5e5'; // Faint grey color
+        ctx.lineWidth = 1;
+        
+        // Grid spacing (50px)
+        const gridSize = 50;
+        
+        // Draw vertical lines
+        for (let x = 0; x <= canvas.width; x += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, canvas.height);
+          ctx.stroke();
+        }
+        
+        // Draw horizontal lines
+        for (let y = 0; y <= canvas.height; y += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvas.width, y);
+          ctx.stroke();
+        }
+        
         canvas.toBlob((blob) => {
           if (blob) {
             const url = URL.createObjectURL(blob);
@@ -2136,7 +2160,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               </svg>
 
               {/* Loading states - Must be above everything */}
-              {(isImageLoading || isPdfLoading) && (
+              {(isImageLoading || isPdfLoading) && !isBlankCanvas && (
                 <div className="absolute inset-0 flex items-center justify-center bg-white dark:bg-gray-900" style={{ zIndex: 60 }}>
                   <div className="text-center">
                     <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
