@@ -15,7 +15,8 @@ import {
   TrendingUp,
   Users,
   Zap,
-  Smartphone
+  Smartphone,
+  Info
 } from "lucide-react";
 import { InfoPopover } from "@/components/ui/info-popover";
 
