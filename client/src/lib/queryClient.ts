@@ -29,16 +29,36 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey.join("/") as string, {
-      credentials: "include",
-    });
-
-    if (unauthorizedBehavior === "returnNull" && res.status === 401) {
-      return null;
+    // Join the queryKey parts properly
+    const url = queryKey.join("/") as string;
+    
+    // Validate that the URL is a valid API endpoint
+    if (!url.startsWith('/api/') && !url.startsWith('http')) {
+      console.error('Invalid query key:', queryKey);
+      throw new Error(`Invalid API endpoint: ${url}`);
     }
+    
+    // Don't try to fetch blob URLs or data URLs
+    if (url.startsWith('blob:') || url.startsWith('data:')) {
+      console.error('Attempted to fetch from invalid URL type:', url);
+      throw new Error('Cannot fetch from blob or data URLs');
+    }
+    
+    try {
+      const res = await fetch(url, {
+        credentials: "include",
+      });
 
-    await throwIfResNotOk(res);
-    return await res.json();
+      if (unauthorizedBehavior === "returnNull" && res.status === 401) {
+        return null;
+      }
+
+      await throwIfResNotOk(res);
+      return await res.json();
+    } catch (error) {
+      console.error('Fetch error for URL:', url, error);
+      throw error;
+    }
   };
 
 export const queryClient = new QueryClient({
