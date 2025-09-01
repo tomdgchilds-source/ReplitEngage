@@ -2465,30 +2465,7 @@ export class DatabaseStorage implements IStorage {
     return [];
   }
 
-  async getUserServiceSelection(userId: string): Promise<any> {
-    // Get the user's selected service package from cart or orders
-    // For now, return a default service selection
-    return {
-      id: 'SERVICE_CARE',
-      userId: userId,
-      servicePlan: 'SERVICE_CARE',
-      createdAt: new Date()
-    };
-  }
 
-  async getUserDiscountSelections(userId: string): Promise<any[]> {
-    // Get the user's selected discount options from orders or return defaults
-    // For now, return any active discount selections
-    return [
-      {
-        id: 'LOGO_USAGE',
-        userId: userId,
-        discountType: 'LOGO_USAGE',
-        percentage: 1,
-        createdAt: new Date()
-      }
-    ];
-  }
 
   async getCartItems(userId: string): Promise<CartItem[]> {
     return await db

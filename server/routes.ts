@@ -2733,20 +2733,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/user-service-selection', async (req, res) => {
-    const userId = (req as any).user?.claims?.sub;
-    if (!userId) {
-      return res.status(401).json({ message: "Authentication required" });
-    }
-
-    try {
-      const selection = await storage.getUserServiceSelection(userId);
-      res.json(selection || null);
-    } catch (error) {
-      console.error("Error fetching user service selection:", error);
-      res.status(500).json({ message: "Failed to fetch service selection" });
-    }
-  });
 
   app.post('/api/user-service-selection', async (req, res) => {
     const userId = (req as any).user?.claims?.sub;
