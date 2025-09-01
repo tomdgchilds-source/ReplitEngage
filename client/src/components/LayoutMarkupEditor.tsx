@@ -2576,7 +2576,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         setMarkupToDelete(null);
       }
     }}>
-      <AlertDialogContent className="fixed left-[50%] top-[50%] z-[100025] translate-x-[-50%] translate-y-[-50%] max-w-lg">
+      <AlertDialogContent className="z-[100025]">
         <AlertDialogHeader>
           <AlertDialogTitle>Delete Markup</AlertDialogTitle>
           <AlertDialogDescription>
