@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Calculator, ChevronDown, ChevronUp, Edit } from "lucide-react";
+import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Calculator, ChevronDown, ChevronUp, Edit, ImagePlus, X, Image } from "lucide-react";
 import { useAutoMinimize } from "@/hooks/useAutoMinimize";
 import { Link } from "wouter";
 
@@ -36,10 +36,49 @@ export function CartItem({
   removeItemMutation
 }: CartItemProps) {
   const itemAutoMinimize = useAutoMinimize(true);
+  const [referenceImages, setReferenceImages] = useState<string[]>(item.referenceImages || []);
+  const [uploadingImage, setUploadingImage] = useState(false);
   
   // Get product details to find the product ID
   const productDetails = getProductDetails(item.productName);
   const productId = productDetails?.id;
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, itemId: string) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingImage(true);
+    try {
+      // Convert image to base64 for storage
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        const base64String = reader.result as string;
+        const newImages = [...referenceImages, base64String];
+        setReferenceImages(newImages);
+        
+        // Update the cart item with the new reference images
+        await updateItemMutation.mutateAsync({
+          id: itemId,
+          referenceImages: newImages
+        });
+      };
+      reader.readAsDataURL(file);
+    } catch (error) {
+      console.error('Error uploading image:', error);
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const removeReferenceImage = async (index: number) => {
+    const newImages = referenceImages.filter((_, i) => i !== index);
+    setReferenceImages(newImages);
+    
+    await updateItemMutation.mutateAsync({
+      id: item.id,
+      referenceImages: newImages
+    });
+  };
 
   const handleProductClick = () => {
     if (productDetails) {
@@ -88,6 +127,23 @@ export function CartItem({
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => document.getElementById(`image-upload-${item.id}`)?.click()}
+            className="text-purple-600 hover:text-purple-700 hover:bg-purple-50 h-8 w-8 p-0"
+            data-testid={`button-add-image-${item.id}`}
+            title="Add reference image"
+          >
+            <ImagePlus className="h-4 w-4" />
+          </Button>
+          <input
+            id={`image-upload-${item.id}`}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => handleImageUpload(e, item.id)}
+          />
           <Button
             variant="ghost"
             size="sm"
@@ -219,6 +275,67 @@ export function CartItem({
                 </div>
               </div>
             </div>
+
+            {/* Reference Images Section - Full width */}
+            {(referenceImages.length > 0 || item.calculatorImages?.length > 0) && (
+              <div className="md:col-span-12">
+                <div className="border rounded-lg p-3 bg-gray-50">
+                  <p className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+                    <Image className="h-4 w-4" />
+                    Reference Images
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {/* Calculator Images */}
+                    {item.calculatorImages?.map((img: string, index: number) => (
+                      <div key={`calc-${index}`} className="relative group">
+                        <img
+                          src={img}
+                          alt={`Calculator reference ${index + 1}`}
+                          className="w-20 h-20 object-cover rounded border"
+                          data-testid={`img-calculator-${item.id}-${index}`}
+                        />
+                        <Badge className="absolute -top-2 -right-2 text-xs" variant="secondary">
+                          Calc
+                        </Badge>
+                      </div>
+                    ))}
+                    
+                    {/* User Uploaded Reference Images */}
+                    {referenceImages.map((img, index) => (
+                      <div key={`ref-${index}`} className="relative group">
+                        <img
+                          src={img}
+                          alt={`Reference ${index + 1}`}
+                          className="w-20 h-20 object-cover rounded border"
+                          data-testid={`img-reference-${item.id}-${index}`}
+                        />
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          className="absolute -top-2 -right-2 h-5 w-5 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={() => removeReferenceImage(index)}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    ))}
+                    
+                    {/* Add Image Button when no images */}
+                    {referenceImages.length === 0 && !item.calculatorImages?.length && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => document.getElementById(`image-upload-${item.id}`)?.click()}
+                        className="text-purple-600 hover:text-purple-700"
+                      >
+                        <ImagePlus className="h-4 w-4 mr-2" />
+                        Add Reference Image
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Quantity Controls - MD+: 3 columns */}
             <div className="md:col-span-3 flex flex-col justify-center">

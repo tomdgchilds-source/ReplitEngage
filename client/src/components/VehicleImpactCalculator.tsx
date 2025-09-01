@@ -859,6 +859,7 @@ export function VehicleImpactCalculator() {
                                   totalMass: result.totalMass,
                                   speedMs: result.speedMs
                                 } : undefined}
+                                calculatorImages={operationalZoneImageUrls}
                               >
                                 <Button size="sm" className="text-xs whitespace-nowrap w-full" data-testid={`add-to-cart-${product.id}`}>
                                   <ChevronRight className="w-3 h-3 mr-1" />
@@ -881,6 +882,7 @@ export function VehicleImpactCalculator() {
                                   totalMass: result.totalMass,
                                   speedMs: result.speedMs
                                 } : undefined}
+                                calculatorImages={operationalZoneImageUrls}
                               >
                                 <Button size="sm" className="text-xs whitespace-nowrap w-full" data-testid={`add-to-cart-${product.id}`}>
                                   <ShoppingCart className="w-3 h-3 mr-1" />

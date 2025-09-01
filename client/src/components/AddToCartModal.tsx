@@ -53,6 +53,7 @@ interface AddToCartModalProps {
     totalMass: number;
     speedMs: number;
   };
+  calculatorImages?: string[];
 }
 
 interface PricingData {
@@ -61,7 +62,7 @@ interface PricingData {
   tier: string;
 }
 
-export function AddToCartModal({ product, children, impactCalculationId, calculationContext, variants, showVariantSelector }: AddToCartModalProps) {
+export function AddToCartModal({ product, children, impactCalculationId, calculationContext, variants, showVariantSelector, calculatorImages }: AddToCartModalProps) {
   const [open, setOpen] = useState(false);
   const [quantity, setQuantity] = useState(0);
   const [notes, setNotes] = useState("");
@@ -464,7 +465,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
 
   const availableVariants = getAvailableVariants();
   // Only show variants section if product explicitly has variants or there are real selectable variants
-  const hasVariants = (product.hasVariants === true && availableVariants.length > 0) || 
+  const hasVariants = ((product as any).hasVariants === true && availableVariants.length > 0) || 
     availableVariants.length > 1;
 
   // For FlexiShield Column Guard - fetch the grouped product and extract all variants
@@ -959,6 +960,8 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         // Impact calculation linkage
         impactCalculationId,
         calculationContext,
+        // Calculator images (if provided)
+        calculatorImages: calculatorImages || [],
         // Selected variant information
         selectedVariant: selectedVariant ? {
           itemId: selectedVariant.itemId,
