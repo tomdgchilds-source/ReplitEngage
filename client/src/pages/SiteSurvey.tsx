@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
+import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -99,6 +100,7 @@ const CONDITION_OPTIONS = [
 ];
 
 export default function SiteSurvey() {
+  const [, navigate] = useLocation();
   const [selectedSurvey, setSelectedSurvey] = useState<any>(null);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showAreaDialog, setShowAreaDialog] = useState(false);
@@ -975,6 +977,62 @@ export default function SiteSurvey() {
                                       {product.reason && (
                                         <p className="text-xs text-gray-600 mt-1">{product.reason}</p>
                                       )}
+                                      {/* Show buttons only when not in selection mode and product is saved */}
+                                      {showProductSelection !== area.id && area.recommendedProducts && (
+                                        <div className="flex space-x-2 mt-2">
+                                          <Button
+                                            size="sm"
+                                            variant="default"
+                                            className="bg-[#FFC72C] hover:bg-[#FFB300] text-black text-xs px-2 py-1"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              // Add to cart functionality
+                                              const cartItem = {
+                                                productId: product.productId,
+                                                name: product.productName || product.name,
+                                                quantity: 1,
+                                                price: product.price || 0,
+                                                imageUrl: product.imageUrl,
+                                                specifications: product.specifications || {},
+                                                impactRating: product.impactRating
+                                              };
+                                              
+                                              const existingCart = JSON.parse(localStorage.getItem('cart') || '[]');
+                                              const existingItemIndex = existingCart.findIndex((item: any) => item.productId === product.productId);
+                                              
+                                              if (existingItemIndex >= 0) {
+                                                existingCart[existingItemIndex].quantity += 1;
+                                              } else {
+                                                existingCart.push(cartItem);
+                                              }
+                                              
+                                              localStorage.setItem('cart', JSON.stringify(existingCart));
+                                              window.dispatchEvent(new Event('cartUpdated'));
+                                              
+                                              toast({
+                                                title: 'Added to Cart',
+                                                description: `${product.productName || product.name} has been added to your project cart.`
+                                              });
+                                            }}
+                                            data-testid={`button-add-to-cart-${product.productId}`}
+                                          >
+                                            <ShoppingCart className="h-3 w-3 mr-1" />
+                                            Add To Cart
+                                          </Button>
+                                          <Button
+                                            size="sm"
+                                            variant="outline"
+                                            className="text-xs px-2 py-1"
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              navigate(`/products/${product.productId}`);
+                                            }}
+                                            data-testid={`button-view-details-${product.productId}`}
+                                          >
+                                            View Details
+                                          </Button>
+                                        </div>
+                                      )}
                                     </div>
                                   </div>
                                 );
@@ -1179,7 +1237,7 @@ export default function SiteSurvey() {
               </p>
               
               {/* Previous Calculation Selection */}
-              {previousCalculations && (previousCalculations as any[]).length > 0 && (
+              {previousCalculations && Array.isArray(previousCalculations) && previousCalculations.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center">
                     <History className="h-4 w-4 text-blue-600 mr-2" />
@@ -1191,7 +1249,7 @@ export default function SiteSurvey() {
                       setSelectedCalculation(value);
                       if (value && value !== 'new') {
                         // Find the selected calculation and populate fields
-                        const calc = (previousCalculations as any[]).find(c => c.id === value);
+                        const calc = previousCalculations.find((c: any) => c.id === value);
                         if (calc) {
                           setNewArea({
                             ...newArea,
@@ -1220,7 +1278,7 @@ export default function SiteSurvey() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="new">Enter New Values</SelectItem>
-                      {(previousCalculations as any[]).slice(0, 10).map((calc: any) => (
+                      {previousCalculations.slice(0, 10).map((calc: any) => (
                         <SelectItem key={calc.id} value={calc.id}>
                           {calc.applicationArea || 'Unnamed'} - {Math.round(calc.kineticEnergy)}J ({calc.vehicleMass}kg at {calc.speed}{calc.speedUnit || 'km/h'})
                         </SelectItem>
