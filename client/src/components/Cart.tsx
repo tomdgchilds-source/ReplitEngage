@@ -173,6 +173,39 @@ export function Cart() {
     }
   }, [projectCaseStudies]);
 
+  // Auto-populate draft name when modal opens
+  useEffect(() => {
+    if (saveDraftModalOpen) {
+      const parts = [];
+      
+      // Add company name
+      if (company?.trim()) {
+        parts.push(company.trim());
+      }
+      
+      // Add location
+      if (location?.trim()) {
+        parts.push(location.trim());
+      }
+      
+      // Add project description
+      if (projectDescription?.trim()) {
+        parts.push(projectDescription.trim());
+      }
+      
+      // Add date in format M/D/YYYY (no leading zeros)
+      const now = new Date();
+      const dateStamp = `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
+      
+      // Join with underscores and add date
+      const generatedName = parts.length > 0 
+        ? `${parts.join('_')}_${dateStamp}`
+        : `Draft Project ${dateStamp}`;
+      
+      setDraftNameInput(generatedName);
+    }
+  }, [saveDraftModalOpen, company, location, projectDescription]);
+
   // Auto-save project information mutation
   const saveProjectInfoMutation = useMutation({
     mutationFn: async (data: { company?: string; location?: string; projectDescription?: string }) => {
