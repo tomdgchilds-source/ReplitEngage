@@ -1049,7 +1049,7 @@ export function Cart() {
                   
                   {totalDiscountPercent > 0 && (
                     <div className="flex justify-between text-green-600">
-                      <span>Reciprocal Discounts ({totalDiscountPercent}%):</span>
+                      <span>Reciprocal Savings ({totalDiscountPercent}%):</span>
                       <span>-{formatPrice(totalAmount * (totalDiscountPercent / 100))}</span>
                     </div>
                   )}
@@ -1063,7 +1063,7 @@ export function Cart() {
                   
                   {(totalDiscountPercent > 0 || partnerDiscountPercent > 0) && (
                     <div className="flex justify-between font-medium">
-                      <span>Subtotal after discount:</span>
+                      <span>Subtotal after savings:</span>
                       <span>{formatPrice(subtotalAfterDiscount)}</span>
                     </div>
                   )}
