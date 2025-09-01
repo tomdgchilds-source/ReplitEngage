@@ -132,14 +132,16 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [isScaleSet, setIsScaleSet] = useState<boolean>(false);
   const [scaleZoomLevel, setScaleZoomLevel] = useState<number>(1);
 
-  // Determine if the file is an image (moved here to fix initialization error)
+  // Determine if the file is an image or blank canvas (moved here to fix initialization error)
   const isImageFile = drawing?.fileType === 'image' || 
     (drawing?.fileName?.toLowerCase().match(/\.(jpg|jpeg|png|gif|webp)$/) !== null);
+  
+  const isBlankCanvas = drawing?.fileType === 'canvas' || drawing?.fileUrl === 'blank-canvas';
 
   // Dynamic stroke width calculation based on zoom level - ultra-thin lines for precision
   const getStrokeWidth = useCallback((baseWidth: number) => {
-    if (isImageFile) {
-      // For images: scale inversely with zoom level
+    if (isImageFile || isBlankCanvas) {
+      // For images and blank canvas: scale inversely with zoom level
       const dynamicWidth = (baseWidth * 0.15) / zoomLevel;
       return Math.max(0.05, Math.min(dynamicWidth, 0.5));
     } else {
@@ -147,11 +149,11 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       const scaleFactor = pdfDimensions.width > 0 ? pdfDimensions.width / 800 : 1;
       return baseWidth * scaleFactor;
     }
-  }, [zoomLevel, isImageFile, pdfDimensions.width]);
+  }, [zoomLevel, isImageFile, isBlankCanvas, pdfDimensions.width]);
 
   const getPointRadius = useCallback((baseRadius: number) => {
-    if (isImageFile) {
-      // For images: scale inversely with zoom level  
+    if (isImageFile || isBlankCanvas) {
+      // For images and blank canvas: scale inversely with zoom level  
       const dynamicRadius = (baseRadius * 0.2) / zoomLevel;
       return Math.max(0.1, Math.min(dynamicRadius, 0.8));
     } else {
@@ -159,39 +161,39 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       const scaleFactor = pdfDimensions.width > 0 ? pdfDimensions.width / 800 : 1;
       return baseRadius * scaleFactor;
     }
-  }, [zoomLevel, isImageFile, pdfDimensions.width]);
+  }, [zoomLevel, isImageFile, isBlankCanvas, pdfDimensions.width]);
 
   // Scale-independent marker size functions for numbered product markers
   // These maintain constant screen size regardless of zoom level
   const getMarkerRadius = useCallback((baseRadius: number) => {
-    if (isImageFile) {
+    if (isImageFile || isBlankCanvas) {
       // Keep markers the same size on screen by scaling inversely with zoom
       return baseRadius / zoomLevel;
     } else {
       // For PDFs: scale based on PDF scale to maintain consistency
       return baseRadius / pdfScale;
     }
-  }, [zoomLevel, isImageFile, pdfScale]);
+  }, [zoomLevel, isImageFile, isBlankCanvas, pdfScale]);
 
   const getMarkerFontSize = useCallback((baseFontSize: number) => {
-    if (isImageFile) {
+    if (isImageFile || isBlankCanvas) {
       // Keep font the same size on screen by scaling inversely with zoom
       return baseFontSize / zoomLevel;
     } else {
       // For PDFs: scale based on PDF scale to maintain consistency
       return baseFontSize / pdfScale;
     }
-  }, [zoomLevel, isImageFile, pdfScale]);
+  }, [zoomLevel, isImageFile, isBlankCanvas, pdfScale]);
 
   const getMarkerStrokeWidth = useCallback((baseWidth: number) => {
-    if (isImageFile) {
+    if (isImageFile || isBlankCanvas) {
       // Keep stroke the same size on screen by scaling inversely with zoom
       return baseWidth / zoomLevel;
     } else {
       // For PDFs: scale based on PDF scale to maintain consistency
       return baseWidth / pdfScale;
     }
-  }, [zoomLevel, isImageFile, pdfScale]);
+  }, [zoomLevel, isImageFile, isBlankCanvas, pdfScale]);
 
 
   // Desktop interaction states
@@ -1681,8 +1683,29 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
   // Fetch authenticated image and convert to blob URL
   useEffect(() => {
-    if (!isOpen || !drawing?.fileUrl || !isImageFile) {
+    if (!isOpen || !drawing?.fileUrl || (!isImageFile && !isBlankCanvas)) {
       setImageBlobUrl(null);
+      return;
+    }
+
+    // For blank canvas, create a white canvas blob
+    if (isBlankCanvas) {
+      setIsImageLoading(true);
+      const canvas = document.createElement('canvas');
+      canvas.width = 2000; // Standard A3 size proportions
+      canvas.height = 1414;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            setImageBlobUrl(url);
+            setIsImageLoading(false);
+          }
+        });
+      }
       return;
     }
 
@@ -1724,7 +1747,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         URL.revokeObjectURL(imageBlobUrl);
       }
     };
-  }, [isOpen, drawing?.fileUrl, isImageFile, imageBlobUrl]);
+  }, [isOpen, drawing?.fileUrl, isImageFile, isBlankCanvas, imageBlobUrl]);
 
   // Early return AFTER all hooks are called
   if (!drawing) return null;
@@ -1845,8 +1868,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 willChange: 'transform'
               }}
             >
-              {/* Image/PDF Display */}
-              {isImageFile ? (
+              {/* Image/PDF/Canvas Display */}
+              {(isImageFile || isBlankCanvas) ? (
                 imageBlobUrl ? (
                   <img
                     ref={imageRef}
@@ -1907,10 +1930,10 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 </div>
               )}
 
-              {/* SVG Drawing Overlay - locked to image/PDF for proper transformation */}
+              {/* SVG Drawing Overlay - locked to image/PDF/canvas for proper transformation */}
               <svg
                 className="absolute"
-                style={isImageFile ? {
+                style={(isImageFile || isBlankCanvas) ? {
                   left: 0,
                   top: 0,
                   width: imageRef.current ? `${imageRef.current.naturalWidth}px` : '100%',
@@ -1933,7 +1956,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   zIndex: 10,
                   pointerEvents: 'none'
                 }}
-                viewBox={isImageFile && imageRef.current ? 
+                viewBox={(isImageFile || isBlankCanvas) && imageRef.current ? 
                   `0 0 ${imageRef.current.naturalWidth || 100} ${imageRef.current.naturalHeight || 100}` : 
                   `0 0 ${pdfDimensions.width} ${pdfDimensions.height}`}
                 preserveAspectRatio="none"

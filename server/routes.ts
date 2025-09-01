@@ -3092,6 +3092,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create blank canvas endpoint
+  app.post("/api/layout-drawings/blank-canvas", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { projectName, company, location } = req.body;
+      
+      const drawing = await storage.createLayoutDrawing({
+        userId,
+        projectName,
+        company,
+        location,
+        fileName: `Blank Canvas - ${new Date().toLocaleDateString()}`,
+        fileUrl: 'blank-canvas', // Special identifier for blank canvas
+        fileType: 'canvas',
+        thumbnailUrl: null,
+      });
+      
+      res.status(201).json(drawing);
+    } catch (error) {
+      console.error("Error creating blank canvas:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   app.delete("/api/layout-drawings/:id", isAuthenticated, async (req: any, res) => {
     try {
       await storage.deleteLayoutDrawing(req.params.id);

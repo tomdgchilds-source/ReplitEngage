@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { InfoPopover } from "@/components/ui/info-popover";
-import { Upload, FileImage, FileText, Trash2, Edit3 } from "lucide-react";
+import { Upload, FileImage, FileText, Trash2, Edit3, PlusSquare } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -77,6 +77,30 @@ export function LayoutDrawingUpload({
       toast({
         title: "Delete Failed",
         description: "Failed to delete layout drawing.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const createBlankCanvasMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("/api/layout-drawings/blank-canvas", "POST", {
+        projectName,
+        company,
+        location,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings"] });
+      toast({
+        title: "Blank Canvas Created",
+        description: "A blank canvas has been created for your markup.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Creation Failed",
+        description: "Failed to create blank canvas. Please try again.",
         variant: "destructive",
       });
     },
@@ -164,7 +188,14 @@ export function LayoutDrawingUpload({
   };
 
   const getFileIcon = (fileType: string) => {
-    return fileType === 'pdf' ? FileText : FileImage;
+    if (fileType === 'pdf') return FileText;
+    if (fileType === 'canvas') return PlusSquare;
+    return FileImage;
+  };
+
+  const getFileTypeDisplay = (fileType: string) => {
+    if (fileType === 'canvas') return 'CANVAS';
+    return fileType.toUpperCase();
   };
 
 
@@ -203,6 +234,19 @@ export function LayoutDrawingUpload({
           </div>
         </ObjectUploader>
 
+        {/* Add Blank Canvas Button */}
+        <Button
+          onClick={() => createBlankCanvasMutation.mutate()}
+          disabled={createBlankCanvasMutation.isPending}
+          className="w-full bg-white hover:bg-gray-50 text-purple-700 border-2 border-purple-300"
+          variant="outline"
+        >
+          <div className="flex items-center gap-2">
+            <PlusSquare className="h-4 w-4" />
+            <span>Add Blank Canvas</span>
+          </div>
+        </Button>
+
         {/* Existing Drawings */}
         {drawings.length > 0 && (
           <div className="space-y-3">
@@ -224,7 +268,7 @@ export function LayoutDrawingUpload({
                           {drawing.fileName}
                         </p>
                         <p className="text-xs text-gray-500 truncate">
-                          {drawing.fileType.toUpperCase()} • {drawing.createdAt ? new Date(drawing.createdAt).toLocaleDateString() : 'Unknown date'}
+                          {getFileTypeDisplay(drawing.fileType)} • {drawing.createdAt ? new Date(drawing.createdAt).toLocaleDateString() : 'Unknown date'}
                         </p>
                         {drawing.company && (
                           <p className="text-xs text-blue-600 truncate max-w-full">
