@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { useLocation } from 'wouter';
@@ -15,6 +15,7 @@ import { InfoPopover } from '@/components/ui/info-popover';
 import { generateSiteSurveyPdf } from '@/utils/siteSurveyPdfGenerator';
 import { useToast } from '@/hooks/use-toast';
 import { ObjectUploader } from '@/components/ObjectUploader';
+import { AddToCartModal } from '@/components/AddToCartModal';
 import type { UploadResult } from '@uppy/core';
 
 // Application areas from the impact calculator with risk & benefit data
@@ -98,6 +99,80 @@ const CONDITION_OPTIONS = [
   { value: 'critical', label: 'Critical - Immediate action required' },
   { value: 'unprotected', label: 'Unprotected - No safety barriers present' }
 ];
+
+// Component to handle product cart button with full product data fetching
+function SurveyProductCartButton({ product, area }: { product: any; area: any }) {
+  const [fullProduct, setFullProduct] = useState<any>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  
+  const handleAddToCart = async () => {
+    if (!fullProduct) {
+      setIsLoading(true);
+      try {
+        // Fetch the full product with variants
+        const response = await fetch(`/api/products/${product.productId}`, {
+          credentials: 'include'
+        });
+        if (response.ok) {
+          const productData = await response.json();
+          setFullProduct(productData);
+        }
+      } catch (error) {
+        console.error('Failed to fetch product details:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+  };
+  
+  // If we have the full product data, render the AddToCartModal
+  if (fullProduct) {
+    return (
+      <AddToCartModal
+        product={fullProduct}
+        showVariantSelector={true}
+        variants={fullProduct.productVariants || fullProduct.variants}
+        calculationContext={area.calculatedJoules ? {
+          operatingZone: area.areaType || '',
+          vehicleMass: area.vehicleWeight || '',
+          loadMass: 0,
+          speed: area.vehicleSpeed || '',
+          speedUnit: 'km/h',
+          impactAngle: area.impactAngle || 90,
+          kineticEnergy: area.calculatedJoules,
+          riskLevel: area.riskLevel || '',
+          totalMass: area.vehicleWeight || 0,
+          speedMs: (parseFloat(area.vehicleSpeed || '0') * 1000) / 3600
+        } : undefined}
+      >
+        <Button
+          size="sm"
+          variant="default"
+          className="bg-[#FFC72C] hover:bg-[#FFB300] text-black text-xs px-2 py-1"
+          data-testid={`button-add-to-cart-${product.productId}`}
+        >
+          <ShoppingCart className="h-3 w-3 mr-1" />
+          Add To Cart
+        </Button>
+      </AddToCartModal>
+    );
+  }
+  
+  // Initial button that fetches product data on click
+  return (
+    <Button
+      size="sm"
+      variant="default"
+      className="bg-[#FFC72C] hover:bg-[#FFB300] text-black text-xs px-2 py-1"
+      onClick={handleAddToCart}
+      disabled={isLoading}
+      data-testid={`button-add-to-cart-${product.productId}`}
+    >
+      <ShoppingCart className="h-3 w-3 mr-1" />
+      {isLoading ? 'Loading...' : 'Add To Cart'}
+    </Button>
+  );
+}
 
 export default function SiteSurvey() {
   const [, navigate] = useLocation();
@@ -980,45 +1055,7 @@ export default function SiteSurvey() {
                                       {/* Show buttons only when not in selection mode and product is saved */}
                                       {showProductSelection !== area.id && area.recommendedProducts && (
                                         <div className="flex space-x-2 mt-2">
-                                          <Button
-                                            size="sm"
-                                            variant="default"
-                                            className="bg-[#FFC72C] hover:bg-[#FFB300] text-black text-xs px-2 py-1"
-                                            onClick={(e) => {
-                                              e.stopPropagation();
-                                              // Add to cart functionality
-                                              const cartItem = {
-                                                productId: product.productId,
-                                                name: product.productName || product.name,
-                                                quantity: 1,
-                                                price: product.price || 0,
-                                                imageUrl: product.imageUrl,
-                                                specifications: product.specifications || {},
-                                                impactRating: product.impactRating
-                                              };
-                                              
-                                              const existingCart = JSON.parse(localStorage.getItem('cart') || '[]');
-                                              const existingItemIndex = existingCart.findIndex((item: any) => item.productId === product.productId);
-                                              
-                                              if (existingItemIndex >= 0) {
-                                                existingCart[existingItemIndex].quantity += 1;
-                                              } else {
-                                                existingCart.push(cartItem);
-                                              }
-                                              
-                                              localStorage.setItem('cart', JSON.stringify(existingCart));
-                                              window.dispatchEvent(new Event('cartUpdated'));
-                                              
-                                              toast({
-                                                title: 'Added to Cart',
-                                                description: `${product.productName || product.name} has been added to your project cart.`
-                                              });
-                                            }}
-                                            data-testid={`button-add-to-cart-${product.productId}`}
-                                          >
-                                            <ShoppingCart className="h-3 w-3 mr-1" />
-                                            Add To Cart
-                                          </Button>
+                                          <SurveyProductCartButton product={product} area={area} />
                                           <Button
                                             size="sm"
                                             variant="outline"

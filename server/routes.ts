@@ -2069,13 +2069,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Calculate hasVariants based on specifications
       let hasVariants = false;
+      let productVariants = [];
+      
+      // Check if product has variants in specifications
       if (product.specifications && product.specifications.variants && Array.isArray(product.specifications.variants)) {
         hasVariants = product.specifications.variants.length > 1;
+        productVariants = product.specifications.variants;
+      }
+      
+      // Also try to fetch related product variants based on the product name
+      // This helps with grouped products
+      try {
+        const baseName = product.name.replace(/\s*[-–]\s*\d+\s*mm(\s*[-–]\s*\d+\s*mm)?/gi, '')
+          .replace(/\s*[-–]\s*(standard|plus|heavy[-\s]?duty|light[-\s]?duty)/gi, '')
+          .replace(/\s*[-–]\s*(single|double|triple|quad)/gi, '')
+          .replace(/\s*[-–]\s*\d+\s*sides?/gi, '')
+          .replace(/\s*\(\d+\s*rails?\)/gi, '')
+          .trim();
+        
+        const variants = await storage.getProductVariants(baseName);
+        if (variants && variants.length > 1) {
+          hasVariants = true;
+          productVariants = variants;
+        }
+      } catch (err) {
+        // If fetching variants fails, just use what we have
+        console.log('Could not fetch product variants:', err);
       }
       
       res.json({
         ...product,
-        hasVariants
+        hasVariants,
+        productVariants: productVariants.length > 0 ? productVariants : undefined,
+        variants: product.specifications?.variants || product.variants
       });
     } catch (error) {
       console.error("Error fetching product:", error);
