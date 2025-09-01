@@ -698,18 +698,28 @@ export function OrderForm() {
               <div className="flex flex-col md:flex-row gap-6">
                 {/* Profile Picture */}
                 <div className="flex-shrink-0">
-                  <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700">
-                    {userProfile.profilePicture ? (
+                  <div className="w-36 h-36 rounded-full overflow-hidden bg-gray-100 dark:bg-gray-800 shadow-lg">
+                    {userProfile.profileImageUrl ? (
                       <img 
-                        src={userProfile.profilePicture} 
+                        src={userProfile.profileImageUrl} 
                         alt={`${userProfile.firstName} ${userProfile.lastName}`}
                         className="w-full h-full object-cover"
+                        onError={(e) => {
+                          // If image fails to load, hide it and show fallback
+                          const target = e.target as HTMLImageElement;
+                          target.style.display = 'none';
+                          // Show the fallback div
+                          const fallback = target.nextElementSibling as HTMLElement;
+                          if (fallback) fallback.style.display = 'flex';
+                        }}
                       />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-gray-400">
-                        <User className="h-16 w-16" />
-                      </div>
-                    )}
+                    ) : null}
+                    <div 
+                      className={`w-full h-full flex items-center justify-center bg-gray-200 dark:bg-gray-700 ${userProfile.profileImageUrl ? 'hidden' : 'flex'}`}
+                      style={{ display: userProfile.profileImageUrl ? 'none' : 'flex' }}
+                    >
+                      <User className="h-16 w-16 text-gray-400 dark:text-gray-500" />
+                    </div>
                   </div>
                 </div>
                 
