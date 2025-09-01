@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -165,7 +165,23 @@ export function VehicleImpactCalculator() {
   const { formatPrice } = useCurrency();
   const { toast } = useToast();
   const haptic = useHapticFeedback();
-  const [inputs, setInputs] = useState<CalculationInputs>({
+  
+  // Load saved state from sessionStorage
+  const loadSavedState = useCallback(() => {
+    const saved = sessionStorage.getItem('impactCalculatorState');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.error('Error loading saved state:', e);
+      }
+    }
+    return null;
+  }, []);
+  
+  const savedState = loadSavedState();
+  
+  const [inputs, setInputs] = useState<CalculationInputs>(savedState?.inputs || {
     applicationArea: "",
     customApplicationArea: "",
     operatingZone: "",
@@ -176,9 +192,9 @@ export function VehicleImpactCalculator() {
     impactAngle: 90,
   });
 
-  const [result, setResult] = useState<CalculationResult | null>(null);
-  const [savedCalculationId, setSavedCalculationId] = useState<string | null>(null);
-  const [operationalZoneImageUrls, setOperationalZoneImageUrls] = useState<string[]>([]);
+  const [result, setResult] = useState<CalculationResult | null>(savedState?.result || null);
+  const [savedCalculationId, setSavedCalculationId] = useState<string | null>(savedState?.savedCalculationId || null);
+  const [operationalZoneImageUrls, setOperationalZoneImageUrls] = useState<string[]>(savedState?.operationalZoneImageUrls || []);
 
   // Check for calculationId in URL query parameters and pre-fill data
   useEffect(() => {
@@ -313,6 +329,17 @@ export function VehicleImpactCalculator() {
       }
     }
   };
+
+  // Save state to sessionStorage whenever it changes
+  useEffect(() => {
+    const stateToSave = {
+      inputs,
+      result,
+      savedCalculationId,
+      operationalZoneImageUrls
+    };
+    sessionStorage.setItem('impactCalculatorState', JSON.stringify(stateToSave));
+  }, [inputs, result, savedCalculationId, operationalZoneImageUrls]);
 
   const calculateImpact = () => {
     const { applicationArea, customApplicationArea, vehicleMass, loadMass, speed, speedUnit, impactAngle } = inputs;
@@ -861,7 +888,7 @@ export function VehicleImpactCalculator() {
                                 </Button>
                               </AddToCartModal>
                             )}
-                            <Link href={`/products/${product.id}`}>
+                            <Link href={`/products/${product.id}?from=calculator`}>
                               <Button variant="outline" size="sm" className="text-xs whitespace-nowrap w-full" data-testid={`view-product-${product.id}`}>
                                 <ExternalLink className="w-3 h-3 mr-1" />
                                 View Details

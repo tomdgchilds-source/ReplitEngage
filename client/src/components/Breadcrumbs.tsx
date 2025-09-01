@@ -7,7 +7,11 @@ export function Breadcrumbs() {
   
   // Generate breadcrumb items from path
   const generateBreadcrumbs = () => {
-    const paths = location.split('/').filter(Boolean);
+    // Remove query parameters from location
+    const cleanLocation = location.split('?')[0];
+    const paths = cleanLocation.split('/').filter(Boolean);
+    const queryParams = location.includes('?') ? location.split('?')[1] : '';
+    const isFromCalculator = queryParams.includes('from=calculator');
     const breadcrumbs: Array<{ name: string; href: string; icon?: typeof Home }> = [
       { name: 'Home', href: '/', icon: Home }
     ];
@@ -38,9 +42,26 @@ export function Breadcrumbs() {
     let currentPath = '';
     paths.forEach((path, index) => {
       currentPath += `/${path}`;
+      
+      // If we're on a product detail page and coming from calculator
+      if (path.startsWith('products') && index === 0 && paths.length === 2 && isFromCalculator) {
+        // Add calculator breadcrumb before products
+        breadcrumbs.push({
+          name: 'Impact Calculator',
+          href: '/calculator',
+          icon: undefined
+        });
+      }
+      
       const name = pathNames[path] || path.charAt(0).toUpperCase() + path.slice(1).replace(/-/g, ' ');
+      
+      // For product detail pages, show "Product Details" instead of the ID
+      const displayName = (path.startsWith('products') && index === 0 && paths.length === 2) 
+        ? 'Product Details' 
+        : name;
+      
       breadcrumbs.push({
-        name,
+        name: displayName,
         href: currentPath,
         icon: undefined
       });

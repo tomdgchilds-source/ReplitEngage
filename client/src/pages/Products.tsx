@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useParams, Link } from "wouter";
+import { useParams, Link, useLocation } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,11 +19,15 @@ import type { Product } from "@shared/schema";
 export default function Products() {
   const params = useParams();
   const productId = params.id;
+  const [location] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const [tempSearchTerm, setTempSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  
+  // Check if we're coming from the calculator
+  const isFromCalculator = location.includes('?from=calculator');
   
   // Get authenticated user data for quote requests
   const { user } = useAuth();
@@ -458,12 +462,21 @@ export default function Products() {
       <div className="min-h-screen bg-gray-50 py-8">
         <div className="container mx-auto px-4 max-w-7xl">
           <div className="mb-6">
-            <Link href="/products">
-              <Button variant="outline" className="mb-4">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Back to Products
-              </Button>
-            </Link>
+            {isFromCalculator ? (
+              <Link href="/calculator">
+                <Button variant="outline" className="mb-4">
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back to Calculator
+                </Button>
+              </Link>
+            ) : (
+              <Link href="/products">
+                <Button variant="outline" className="mb-4">
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back to Products
+                </Button>
+              </Link>
+            )}
           </div>
 
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
