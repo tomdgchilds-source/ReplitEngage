@@ -619,7 +619,7 @@ export function Cart() {
     } else {
       setPartnerDiscountPercent(0);
       if (code.length > 0) {
-        setPartnerDiscountError('Invalid partner code format. Use format: EngageXX! (e.g., Engage20!)');
+        setPartnerDiscountError('Invalid partner code');
         haptic.error();
       }
     }
