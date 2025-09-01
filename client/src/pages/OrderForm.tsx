@@ -1365,7 +1365,7 @@ export function OrderForm() {
               <div className="flex justify-between items-center">
                 <Label className="text-gray-600 dark:text-gray-400">Products Subtotal</Label>
                 <p className="font-medium">
-                  {formatPrice(orderData.items?.reduce((sum: number, item: any) => sum + (item.basePrice || 0), 0) || 0)}
+                  {formatPrice(orderData.items?.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0) || 0)}
                 </p>
               </div>
               
@@ -1414,7 +1414,7 @@ export function OrderForm() {
               {/* Delivery & Installation */}
               <Separator />
               <div className="flex justify-between items-center">
-                <Label className="text-gray-600 dark:text-gray-400">Delivery (9.63%)</Label>
+                <Label className="text-gray-600 dark:text-gray-400">Delivery</Label>
                 <p className="font-medium">
                   {formatPrice(orderData.items?.reduce((sum: number, item: any) => {
                     return sum + (item.requiresDelivery ? (item.totalPrice * 0.096271916) : 0);
@@ -1422,7 +1422,7 @@ export function OrderForm() {
                 </p>
               </div>
               <div className="flex justify-between items-center">
-                <Label className="text-gray-600 dark:text-gray-400">Installation (23.57%)</Label>
+                <Label className="text-gray-600 dark:text-gray-400">Installation</Label>
                 <p className="font-medium">
                   {formatPrice(orderData.items?.reduce((sum: number, item: any) => {
                     return sum + (item.requiresInstallation ? (item.totalPrice * 0.235679237) : 0);
