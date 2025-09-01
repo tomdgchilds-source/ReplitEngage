@@ -3176,6 +3176,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update drawing title
+  app.patch("/api/layout-drawings/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { fileName } = req.body;
+      
+      if (!fileName || !fileName.trim()) {
+        return res.status(400).json({ error: "File name is required" });
+      }
+      
+      const updatedDrawing = await storage.updateLayoutDrawingTitle(req.params.id, fileName.trim());
+      
+      res.json(updatedDrawing);
+    } catch (error) {
+      console.error("Error updating layout drawing title:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // Layout Markup routes
   app.get("/api/layout-drawings/:drawingId/markups", isAuthenticated, async (req: any, res) => {
     try {

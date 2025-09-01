@@ -101,6 +101,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [barrierRunLengths, setBarrierRunLengths] = useState<string[]>([]);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [imagePosition, setImagePosition] = useState({ x: 0, y: 0 });
+  const [isEditingTitle, setIsEditingTitle] = useState(false);
+  const [editedTitle, setEditedTitle] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0, clientX: 0, clientY: 0 });
   const [velocity, setVelocity] = useState({ x: 0, y: 0 });
@@ -355,6 +357,34 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         description: "Failed to save drawing. Please try again.",
         variant: "destructive",
       });
+    },
+  });
+
+  const updateDrawingTitleMutation = useMutation({
+    mutationFn: async ({ id, title }: { id: string; title: string }) => {
+      const response = await fetch(`/api/layout-drawings/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ fileName: title }),
+      });
+      if (!response.ok) throw new Error('Failed to update title');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/layout-drawings"] });
+      toast({
+        title: "Title Updated",
+        description: "The drawing title has been updated successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update the title. Please try again.",
+        variant: "destructive",
+      });
+      setEditedTitle(drawing?.fileName || "");
     },
   });
 
@@ -1167,8 +1197,8 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     // Much smaller zoom steps for smoother experience
     const zoomDelta = event.deltaY > 0 ? -0.03 : 0.03; // Smaller increments
     
-    if (isImageFile) {
-      // For images - smooth zoom
+    if (isImageFile || isBlankCanvas) {
+      // For images and blank canvas - smooth zoom
       const zoomFactor = 1 + zoomDelta;
       const newZoom = Math.min(Math.max(zoomLevel * zoomFactor, 0.1), 50);
       if (newZoom !== zoomLevel) {
@@ -1712,39 +1742,77 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       return;
     }
 
-    // For blank canvas, create a grid canvas blob
+    // For blank canvas, create a graph paper canvas blob
     if (isBlankCanvas) {
       const canvas = document.createElement('canvas');
       canvas.width = 4000; // Large canvas for infinite-like scroll
       canvas.height = 4000;
       const ctx = canvas.getContext('2d');
       if (ctx) {
-        // Fill with white background
-        ctx.fillStyle = 'white';
+        // Fill with off-white paper background
+        ctx.fillStyle = '#fdfdf8';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         
-        // Draw grid lines
-        ctx.strokeStyle = '#e5e5e5'; // Faint grey color
+        // Add subtle paper texture with noise
+        for (let i = 0; i < 100; i++) {
+          const x = Math.random() * canvas.width;
+          const y = Math.random() * canvas.height;
+          const opacity = Math.random() * 0.02;
+          ctx.fillStyle = `rgba(180, 170, 160, ${opacity})`;
+          ctx.fillRect(x, y, 1, 1);
+        }
+        
+        // Draw graph paper grid lines
+        const gridSize = 40; // Standard graph paper size
+        const majorGridSize = gridSize * 5; // Major grid lines every 5 squares
+        
+        // Draw minor grid lines (thin, light blue)
+        ctx.strokeStyle = '#d4e4f7';
+        ctx.lineWidth = 0.5;
+        
+        for (let x = 0; x <= canvas.width; x += gridSize) {
+          if (x % majorGridSize !== 0) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, canvas.height);
+            ctx.stroke();
+          }
+        }
+        
+        for (let y = 0; y <= canvas.height; y += gridSize) {
+          if (y % majorGridSize !== 0) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(canvas.width, y);
+            ctx.stroke();
+          }
+        }
+        
+        // Draw major grid lines (thicker, darker blue)
+        ctx.strokeStyle = '#a8c5e8';
         ctx.lineWidth = 1;
         
-        // Grid spacing (50px)
-        const gridSize = 50;
-        
-        // Draw vertical lines
-        for (let x = 0; x <= canvas.width; x += gridSize) {
+        for (let x = 0; x <= canvas.width; x += majorGridSize) {
           ctx.beginPath();
           ctx.moveTo(x, 0);
           ctx.lineTo(x, canvas.height);
           ctx.stroke();
         }
         
-        // Draw horizontal lines
-        for (let y = 0; y <= canvas.height; y += gridSize) {
+        for (let y = 0; y <= canvas.height; y += majorGridSize) {
           ctx.beginPath();
           ctx.moveTo(0, y);
           ctx.lineTo(canvas.width, y);
           ctx.stroke();
         }
+        
+        // Add margin line (like notebook paper)
+        ctx.strokeStyle = '#ffb3ba';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(80, 0);
+        ctx.lineTo(80, canvas.height);
+        ctx.stroke();
         
         canvas.toBlob((blob) => {
           if (blob) {
@@ -1839,10 +1907,52 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         <div className="p-2 sm:p-3 pb-2 flex-shrink-0 border-b bg-white dark:bg-gray-900 dark:border-gray-700">
           <div className="flex items-center justify-between gap-2 sm:gap-3">
             <div className="flex items-center gap-2 flex-1 min-w-0">
-              <Pen className="h-4 w-4 flex-shrink-0" />
-              <h2 className="text-xs sm:text-sm truncate font-medium">
-                {drawing.fileName}
-              </h2>
+              {isEditingTitle ? (
+                <input
+                  type="text"
+                  value={editedTitle}
+                  onChange={(e) => setEditedTitle(e.target.value)}
+                  onBlur={() => {
+                    // Save the title when focus is lost
+                    if (editedTitle.trim() && editedTitle !== drawing.fileName) {
+                      // Update the drawing title
+                      updateDrawingTitleMutation.mutate({ id: drawing.id, title: editedTitle.trim() });
+                    }
+                    setIsEditingTitle(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      if (editedTitle.trim() && editedTitle !== drawing.fileName) {
+                        updateDrawingTitleMutation.mutate({ id: drawing.id, title: editedTitle.trim() });
+                      }
+                      setIsEditingTitle(false);
+                    } else if (e.key === 'Escape') {
+                      setEditedTitle(drawing.fileName);
+                      setIsEditingTitle(false);
+                    }
+                  }}
+                  className="text-xs sm:text-sm font-medium bg-transparent border-b border-gray-400 outline-none focus:border-blue-500 flex-1"
+                  autoFocus
+                />
+              ) : (
+                <>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 w-6 p-0 hover:bg-gray-100"
+                    onClick={() => {
+                      setEditedTitle(drawing.fileName);
+                      setIsEditingTitle(true);
+                    }}
+                    data-testid="button-edit-title"
+                  >
+                    <Pen className="h-3 w-3" />
+                  </Button>
+                  <h2 className="text-xs sm:text-sm truncate font-medium">
+                    {drawing.fileName}
+                  </h2>
+                </>
+              )}
             </div>
             <div className="flex items-center gap-1 sm:gap-2">
               <TooltipProvider>
@@ -2089,11 +2199,16 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                       <path
                         d={pathString}
                         stroke={color}
-                        strokeWidth={getStrokeWidth(2.0)}
+                        strokeWidth={getStrokeWidth(isBlankCanvas ? 2.5 : 2.0)}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         fill="none"
-                        style={{ filter: 'drop-shadow(0 0 1px rgba(0,0,0,0.6))' }}
+                        opacity={isBlankCanvas ? 0.85 : 1}
+                        style={{ 
+                          filter: isBlankCanvas 
+                            ? 'drop-shadow(0 1px 2px rgba(0,0,50,0.3)) drop-shadow(0 0 1px rgba(0,0,100,0.2))' 
+                            : 'drop-shadow(0 0 1px rgba(0,0,0,0.6))'
+                        }}
                       />
                       {points.length > 0 && (
                         <g
@@ -2142,13 +2257,15 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <path
                     d={generatePathString(currentPath.points)}
                     stroke={currentPath.color || '#FF0000'}
-                    strokeWidth={getStrokeWidth(2.0)}
+                    strokeWidth={getStrokeWidth(isBlankCanvas ? 2.8 : 2.0)}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
                     style={{ 
-                      filter: 'drop-shadow(0 0 1px rgba(255,0,0,0.8))',
-                      opacity: 1
+                      filter: isBlankCanvas 
+                        ? 'drop-shadow(0 1px 2px rgba(50,0,0,0.4)) drop-shadow(0 0 1px rgba(100,0,0,0.3))'
+                        : 'drop-shadow(0 0 1px rgba(255,0,0,0.8))',
+                      opacity: isBlankCanvas ? 0.9 : 1
                     }}
                   />
                 )}
@@ -2174,11 +2291,16 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                   <path
                     d={generatePathString(pendingPath.points)}
                     stroke="#F59E0B"
-                    strokeWidth={getStrokeWidth(2.5)}
+                    strokeWidth={getStrokeWidth(isBlankCanvas ? 3.0 : 2.5)}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     fill="none"
-                    style={{ filter: 'drop-shadow(0 0 1px rgba(245,158,11,0.8))' }}
+                    opacity={isBlankCanvas ? 0.85 : 1}
+                    style={{ 
+                      filter: isBlankCanvas 
+                        ? 'drop-shadow(0 1px 2px rgba(100,80,0,0.3)) drop-shadow(0 0 1px rgba(150,100,0,0.2))'
+                        : 'drop-shadow(0 0 1px rgba(245,158,11,0.8))'
+                    }}
                   />
                 )}
               </svg>

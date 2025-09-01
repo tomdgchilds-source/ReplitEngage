@@ -239,6 +239,7 @@ export interface IStorage {
   restoreLayoutDrawing(id: string): Promise<void>;
   permanentlyDeleteLayoutDrawing(id: string): Promise<void>;
   updateLayoutDrawingScale(id: string, scaleData: { scale?: number; scaleLine?: any; isScaleSet?: boolean }): Promise<LayoutDrawing>;
+  updateLayoutDrawingTitle(id: string, fileName: string): Promise<LayoutDrawing>;
   
   // Layout Markup operations
   getLayoutMarkups(layoutDrawingId: string): Promise<LayoutMarkup[]>;
@@ -1445,6 +1446,19 @@ export class DatabaseStorage implements IStorage {
         scale: scaleData.scale,
         scaleLine: scaleData.scaleLine,
         isScaleSet: scaleData.isScaleSet,
+        updatedAt: new Date()
+      })
+      .where(eq(layoutDrawings.id, id))
+      .returning();
+    return updatedDrawing;
+  }
+
+  // Update layout drawing title
+  async updateLayoutDrawingTitle(id: string, fileName: string): Promise<LayoutDrawing> {
+    const [updatedDrawing] = await db
+      .update(layoutDrawings)
+      .set({
+        fileName: fileName,
         updatedAt: new Date()
       })
       .where(eq(layoutDrawings.id, id))
