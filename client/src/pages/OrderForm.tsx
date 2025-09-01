@@ -1172,7 +1172,7 @@ export function OrderForm() {
             <CardContent>
               {(() => {
                 const selectedServiceOption = serviceCareOptions?.find(
-                  (option: any) => option.id === orderData.servicePackage.serviceOptionId
+                  (option: any) => option.id === (orderData.servicePackage.serviceOptionId || orderData.servicePackage.id)
                 );
                 
                 return (
@@ -1180,9 +1180,9 @@ export function OrderForm() {
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
-                          {orderData.servicePackage.serviceOptionId === "SERVICE_ENHANCED" && <CheckCircle className="h-5 w-5 text-blue-600 dark:text-blue-400" />}
-                          {orderData.servicePackage.serviceOptionId === "SERVICE_ELITE" && <Star className="h-5 w-5 text-purple-600" />}
-                          {orderData.servicePackage.serviceOptionId === "SERVICE_ESSENTIAL" && <Shield className="h-5 w-5 text-green-600 dark:text-green-400" />}
+                          {(orderData.servicePackage.serviceOptionId || orderData.servicePackage.id) === "SERVICE_ENHANCED" && <CheckCircle className="h-5 w-5 text-blue-600 dark:text-blue-400" />}
+                          {(orderData.servicePackage.serviceOptionId || orderData.servicePackage.id) === "SERVICE_ELITE" && <Star className="h-5 w-5 text-purple-600" />}
+                          {(orderData.servicePackage.serviceOptionId || orderData.servicePackage.id) === "SERVICE_ESSENTIAL" && <Shield className="h-5 w-5 text-green-600 dark:text-green-400" />}
                           <h3 className="font-medium text-lg">
                             {selectedServiceOption?.title || 'Enhanced Care'}
                           </h3>
@@ -1195,7 +1195,7 @@ export function OrderForm() {
                         <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
                           <Label className="text-blue-800 dark:text-blue-300 font-semibold mb-3 block">Included Features:</Label>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                            {orderData.servicePackage.serviceOptionId === "SERVICE_ENHANCED" && (
+                            {(orderData.servicePackage.serviceOptionId || orderData.servicePackage.id) === "SERVICE_ENHANCED" && (
                               <>
                                 <div className="flex items-center gap-2 text-sm text-blue-700">
                                   <CheckCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
@@ -1215,7 +1215,7 @@ export function OrderForm() {
                                 </div>
                               </>
                             )}
-                            {orderData.servicePackage.serviceOptionId === "SERVICE_ELITE" && (
+                            {(orderData.servicePackage.serviceOptionId || orderData.servicePackage.id) === "SERVICE_ELITE" && (
                               <>
                                 <div className="flex items-center gap-2 text-sm text-purple-700">
                                   <Star className="h-4 w-4 text-purple-600" />
@@ -1235,7 +1235,7 @@ export function OrderForm() {
                                 </div>
                               </>
                             )}
-                            {orderData.servicePackage.serviceOptionId === "SERVICE_ESSENTIAL" && (
+                            {(orderData.servicePackage.serviceOptionId || orderData.servicePackage.id) === "SERVICE_ESSENTIAL" && (
                               <>
                                 <div className="flex items-center gap-2 text-sm text-green-700">
                                   <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
@@ -1374,10 +1374,10 @@ export function OrderForm() {
                 <div className="flex justify-between items-center">
                   <Label className="text-gray-600 dark:text-gray-400">
                     Service Package 
-                    <span className="text-xs ml-1">({serviceCareOptions?.find((opt: any) => opt.id === orderData.servicePackage.serviceOptionId)?.title})</span>
+                    <span className="text-xs ml-1">({serviceCareOptions?.find((opt: any) => opt.id === (orderData.servicePackage.serviceOptionId || orderData.servicePackage.id))?.title})</span>
                   </Label>
                   <p className="font-medium">
-                    {serviceCareOptions?.find((opt: any) => opt.id === orderData.servicePackage.serviceOptionId)?.value || '5%'}
+                    {serviceCareOptions?.find((opt: any) => opt.id === (orderData.servicePackage.serviceOptionId || orderData.servicePackage.id))?.value || '5%'}
                   </p>
                 </div>
               )}
