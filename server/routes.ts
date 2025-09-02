@@ -4324,82 +4324,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const velocityComponent = velocityMs * Math.sin(angleRadians);
       const kineticEnergy = 0.5 * massKg * Math.pow(velocityComponent, 2);
       
-      // Get products with higher impact ratings (20% safety margin)
+      // Get ALL products from database
       const allProducts = await storage.getProducts();
       
-      // Filter ALL products that exceed the calculated energy (no safety margin filter here)
-      // This gives users the comprehensive list to choose from
+      // Filter ALL products that meet or exceed the calculated energy
+      // COMPREHENSIVE list - no grouping, no limiting
       const qualifiedProducts = allProducts.filter(product => {
         const rating = product.impactRating || 0;
-        return rating > kineticEnergy; // Show all products above calculated force
+        return rating >= kineticEnergy; // Show ALL products at or above calculated force
       });
 
-      // Group by product type to get unique types (removing size variations)
-      const productTypeMap = new Map<string, any>();
-      
-      qualifiedProducts.forEach(product => {
-        // Extract base product name (remove size/dimension variations more comprehensively)
-        let baseProductName = product.name
-          .replace(/\s*–\s*\d+.*$/i, '')       // Remove everything after dash and number
-          .replace(/\s*-\s*\d+.*$/i, '')        // Remove everything after hyphen and number
-          .replace(/\s*\d+\s*mm.*$/i, '')       // Remove dimension specifications
-          .replace(/\s*\(\d+.*\).*$/i, '')      // Remove parenthetical specifications
-          .replace(/\s*\d+L.*$/i, '')           // Remove liter specifications
-          .replace(/\s*\d+m\s*$/i, '')          // Remove meter specifications
-          .replace(/\s*Plus\s*$/i, ' Plus')     // Normalize "Plus" variants
-          .trim();
-        
-        // Only keep the first/best rated product of each unique type
-        if (!productTypeMap.has(baseProductName)) {
-          const safetyMargin = Math.round(((product.impactRating! - kineticEnergy) / kineticEnergy) * 100);
-          productTypeMap.set(baseProductName, {
-            productId: product.id,
-            productName: product.name,
-            impactRating: product.impactRating,
-            imageUrl: product.imageUrl,
-            price: product.price,
-            category: product.category,
-            reason: safetyMargin >= 20 
-              ? `Rated for ${product.impactRating}J (${safetyMargin}% safety margin)`
-              : `Rated for ${product.impactRating}J (${safetyMargin}% margin - consider higher rated option)`
-          });
-        } else {
-          // Update if we find a lower-rated variant that's still qualified (to show the minimum viable option)
-          const existing = productTypeMap.get(baseProductName);
-          if (product.impactRating! < existing.impactRating) {
-            const safetyMargin = Math.round(((product.impactRating! - kineticEnergy) / kineticEnergy) * 100);
-            productTypeMap.set(baseProductName, {
-              productId: product.id,
-              productName: product.name,
-              impactRating: product.impactRating,
-              imageUrl: product.imageUrl,
-              price: product.price,
-              category: product.category,
-              reason: safetyMargin >= 20 
-                ? `Rated for ${product.impactRating}J (${safetyMargin}% safety margin)`
-                : `Rated for ${product.impactRating}J (${safetyMargin}% margin - consider higher rated option)`
-            });
-          }
-        }
+      // Create comprehensive list of ALL qualifying products with safety margin info
+      let recommendedProducts = qualifiedProducts.map(product => {
+        const safetyMargin = Math.round(((product.impactRating! - kineticEnergy) / kineticEnergy) * 100);
+        return {
+          productId: product.id,
+          productName: product.name,
+          impactRating: product.impactRating,
+          imageUrl: product.imageUrl,
+          price: product.price,
+          category: product.category,
+          reason: safetyMargin >= 20 
+            ? `Rated for ${product.impactRating}J (${safetyMargin}% safety margin)`
+            : safetyMargin > 0
+              ? `Rated for ${product.impactRating}J (${safetyMargin}% margin - consider higher rated option)`
+              : `Rated for ${product.impactRating}J (meets minimum requirement)`
+        };
       });
       
-      // Convert map to array and sort by impact rating
-      let recommendedProducts = Array.from(productTypeMap.values())
-        .sort((a, b) => (a.impactRating || 0) - (b.impactRating || 0));
+      // Sort by impact rating (ascending) so users see options from minimum to maximum protection
+      recommendedProducts.sort((a, b) => (a.impactRating || 0) - (b.impactRating || 0));
 
-      // For racking areas, always include RackGuard if not already present
+      // For racking areas, ALWAYS include ALL RackGuard products regardless of impact rating
       if (isRackingArea) {
-        const hasRackGuard = recommendedProducts.some(p => 
-          p.productName.toLowerCase().includes('rackguard')
+        // Find ALL RackGuard products in the database
+        const rackGuardProducts = allProducts.filter(p => 
+          p.name.toLowerCase().includes('rackguard')
         );
         
-        if (!hasRackGuard) {
-          // Find a RackGuard product in the database
-          const rackGuardProduct = allProducts.find(p => 
-            p.name.toLowerCase().includes('rackguard')
+        // Add any RackGuard products that aren't already in the list
+        rackGuardProducts.forEach(rackGuardProduct => {
+          const alreadyIncluded = recommendedProducts.some(p => 
+            p.productId === rackGuardProduct.id
           );
           
-          if (rackGuardProduct) {
+          if (!alreadyIncluded) {
+            const impactDifference = rackGuardProduct.impactRating ? 
+              Math.round(((rackGuardProduct.impactRating - kineticEnergy) / kineticEnergy) * 100) : -100;
+            
             recommendedProducts.unshift({
               productId: rackGuardProduct.id,
               productName: rackGuardProduct.name,
@@ -4407,14 +4379,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
               imageUrl: rackGuardProduct.imageUrl,
               price: rackGuardProduct.price,
               category: rackGuardProduct.category,
-              reason: `Specifically designed for racking protection. Note: May be rated below calculated ${Math.round(kineticEnergy)}J, but typical forklift speeds near racking are 1-2 kph during loading/unloading operations.`
+              reason: impactDifference >= 0 
+                ? `Specifically designed for racking protection. Rated for ${rackGuardProduct.impactRating}J (${impactDifference}% margin)`
+                : `Specifically designed for racking protection. Note: Rated for ${rackGuardProduct.impactRating}J (below calculated ${Math.round(kineticEnergy)}J), but typical forklift speeds near racking are 1-2 kph during loading/unloading operations.`
             });
           }
-        }
+        });
       }
       
-      // Don't limit - show all unique product types for user to choose from
-      // recommendedProducts = recommendedProducts.slice(0, 8);  // Removed limit
+      // No limiting - show ALL qualifying products for comprehensive selection
       
       // Update the area with calculation results
       const updatedArea = await storage.updateSiteSurveyArea(areaId, {
