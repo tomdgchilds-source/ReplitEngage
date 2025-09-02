@@ -362,7 +362,9 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.setFillColor(255, 255, 255);
   pdf.setDrawColor(220, 220, 220);
   pdf.setLineWidth(0.3);
-  pdf.rect(margin, yPos, contentWidth, 45, 'FD');
+  // Increase height to accommodate position field if present
+  const customerBoxHeight = orderData.user?.jobTitle ? 50 : 45;
+  pdf.rect(margin, yPos, contentWidth, customerBoxHeight, 'FD');
   
   // Client details - clean two-column layout
   detailY = yPos + 7;
@@ -417,25 +419,51 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   // Right column - A-SAFE representative with profile image
   detailY = yPos + 7;
   
-  // Add user profile image if available
+  // Add user profile image if available (circular format)
   let profileImageOffset = 0;
   if (orderData.user?.profileImageUrl && orderData.user.profileImageUrl !== '/attached_assets/default-avatar.svg') {
     try {
       // Load profile image
       const profileImageBase64 = await loadImageAsBase64(orderData.user.profileImageUrl);
       if (profileImageBase64) {
-        // Add small profile image (20x20mm) on the right side
-        const profileImgSize = 20;
+        // Create a circular profile image (25x25mm) on the right side
+        const profileImgSize = 25;
         const profileImgX = pageWidth - margin - profileImgSize - 5;
-        const profileImgY = yPos + 2;
+        const profileImgY = yPos + 5;
         
-        // Add a border around the image
+        // Create circular profile image effect
+        const centerX = profileImgX + profileImgSize / 2;
+        const centerY = profileImgY + profileImgSize / 2;
+        const radius = profileImgSize / 2;
+        
+        // Add the profile image (it will be square but we'll add circular border)
+        pdf.addImage(profileImageBase64, 'PNG', profileImgX, profileImgY, profileImgSize, profileImgSize);
+        
+        // Draw thick white border to create circular effect
+        pdf.setDrawColor(255, 255, 255);
+        pdf.setLineWidth(3);
+        
+        // Draw white corners to hide square edges
+        const cornerSize = profileImgSize * 0.3;
+        pdf.setFillColor(255, 255, 255);
+        // Top-left corner
+        pdf.rect(profileImgX - 1, profileImgY - 1, cornerSize, cornerSize, 'F');
+        // Top-right corner
+        pdf.rect(profileImgX + profileImgSize - cornerSize + 1, profileImgY - 1, cornerSize, cornerSize, 'F');
+        // Bottom-left corner
+        pdf.rect(profileImgX - 1, profileImgY + profileImgSize - cornerSize + 1, cornerSize, cornerSize, 'F');
+        // Bottom-right corner
+        pdf.rect(profileImgX + profileImgSize - cornerSize + 1, profileImgY + profileImgSize - cornerSize + 1, cornerSize, cornerSize, 'F');
+        
+        // Draw circular border on top
+        pdf.setDrawColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+        pdf.setLineWidth(1.5);
+        pdf.circle(centerX, centerY, radius, 'D');
+        
+        // Add inner circle for better visual effect
         pdf.setDrawColor(220, 220, 220);
         pdf.setLineWidth(0.3);
-        pdf.rect(profileImgX - 1, profileImgY - 1, profileImgSize + 2, profileImgSize + 2, 'D');
-        
-        // Add the profile image
-        pdf.addImage(profileImageBase64, 'PNG', profileImgX, profileImgY, profileImgSize, profileImgSize);
+        pdf.circle(centerX, centerY, radius - 1, 'D');
         
         // Adjust the right column position to avoid overlapping with image
         profileImageOffset = profileImgSize + 10;
@@ -450,22 +478,34 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text('Division:', rightCol, detailY);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  // Show company name or division
-  const userCompany = orderData.user?.company || divisionName;
-  pdf.text(userCompany, rightCol + labelWidth, detailY);
+  // Show division based on currency or user company
+  const userDivision = divisionName; // Always use A-SAFE KSA/UAE based on currency
+  pdf.text(userDivision, rightCol + labelWidth, detailY);
   
   detailY += 6;
   pdf.setFont('helvetica', 'bold');
   pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
-  pdf.text('Representative:', rightCol, detailY);
+  pdf.text('Name:', rightCol, detailY);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  // Use the app user's full name from profile data with job title if available
+  // Use the app user's full name from profile data
   const repName = orderData.user ? `${orderData.user.firstName || ''} ${orderData.user.lastName || ''}`.trim() || orderData.user.email?.split('@')[0] || 'Sales Team' : 'Sales Team';
-  const repTitle = orderData.user?.jobTitle ? `${repName} - ${orderData.user.jobTitle}` : repName;
-  const maxRepNameWidth = contentWidth / 2 - labelWidth - (profileImageOffset > 0 ? 25 : 0);
-  const repNameLines = pdf.splitTextToSize(repTitle, maxRepNameWidth);
+  const maxRepNameWidth = contentWidth / 2 - labelWidth - (profileImageOffset > 0 ? 30 : 0);
+  const repNameLines = pdf.splitTextToSize(repName, maxRepNameWidth);
   pdf.text(repNameLines[0], rightCol + labelWidth, detailY);
+  
+  // Add Position/Job Title if available
+  if (orderData.user?.jobTitle) {
+    detailY += 6;
+    pdf.setFont('helvetica', 'bold');
+    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+    pdf.text('Position:', rightCol, detailY);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    const maxTitleWidth = contentWidth / 2 - labelWidth - (profileImageOffset > 0 ? 30 : 0);
+    const titleLines = pdf.splitTextToSize(orderData.user.jobTitle, maxTitleWidth);
+    pdf.text(titleLines[0], rightCol + labelWidth, detailY);
+  }
   
   detailY += 6;
   pdf.setFont('helvetica', 'bold');
@@ -476,7 +516,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.setFontSize(8);
   // Use the app user's email from profile data
   const userEmail = orderData.user?.email || returnEmail;
-  const maxEmailWidth = contentWidth / 2 - labelWidth - (profileImageOffset > 0 ? 25 : 0);
+  const maxEmailWidth = contentWidth / 2 - labelWidth - (profileImageOffset > 0 ? 30 : 0);
   const emailLines = pdf.splitTextToSize(userEmail, maxEmailWidth);
   pdf.text(emailLines[0], rightCol + labelWidth, detailY);
   
@@ -488,7 +528,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   // Use the app user's mobile number from profile data
-  const userMobileForRep = orderData.user?.phone || '+971 50 123 4567';
+  const userMobileForRep = orderData.user?.phone || (divisionName === 'A-SAFE KSA' ? '+966 50 123 4567' : '+971 50 123 4567');
   pdf.text(userMobileForRep, rightCol + labelWidth, detailY);
   
   detailY += 6;
@@ -501,7 +541,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   const officePhone = divisionName === 'A-SAFE KSA' ? '+966 13 857 3111' : '+971 4 884 2422';
   pdf.text(officePhone, rightCol + labelWidth, detailY);
   
-  yPos += 50;
+  yPos += (orderData.user?.jobTitle ? 55 : 50);
 
   // PROPOSED SOLUTIONS header
   checkPageOverflow(30);
