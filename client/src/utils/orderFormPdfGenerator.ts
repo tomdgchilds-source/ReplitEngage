@@ -466,7 +466,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(11);
     pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-    pdf.text('🎁 Reciprocal Value Commitments', margin + 2, yPos + 8);
+    pdf.text('Reciprocal Value Commitments', margin + 2, yPos + 8);
     
     // Unlock Savings button placeholder
     pdf.setDrawColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
@@ -475,12 +475,12 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     pdf.roundedRect(pageWidth - margin - 40, yPos + 3, 38, 7, 1, 1, 'FD');
     pdf.setFontSize(8);
     pdf.setTextColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
-    pdf.text('⚙ Unlock Savings', pageWidth - margin - 20, yPos + 7, { align: 'center' });
+    pdf.text('Unlock Savings', pageWidth - margin - 20, yPos + 7, { align: 'center' });
     
     yPos += 15;
     
-    // Calculate total discount percentage
-    const totalDiscountPercent = orderData.discountDetails.reduce((sum, d) => sum + d.discountPercent, 0);
+    // Calculate total savings percentage
+    const totalSavingsPercent = orderData.discountDetails.reduce((sum, d) => sum + d.discountPercent, 0);
     
     // List each discount item like in cart
     orderData.discountDetails.forEach((discount: any) => {
@@ -502,15 +502,15 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     
     yPos += 5;
     
-    // Total Discount Applied line
+    // Total Savings Applied line
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(10);
     pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-    pdf.text('Total Discount Applied:', margin + 2, yPos);
+    pdf.text('Total Savings Applied:', margin + 2, yPos);
     
     // Total percentage on the right
     pdf.setTextColor(34, 197, 94); // Green color for total
-    pdf.text(`${totalDiscountPercent}%`, pageWidth - margin - 2, yPos, { align: 'right' });
+    pdf.text(`${totalSavingsPercent}%`, pageWidth - margin - 2, yPos, { align: 'right' });
     
     yPos += 15;
   }
@@ -791,7 +791,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     } else {
       // Fallback to simple display if no detailed info
       pdf.setFont('helvetica', 'normal');
-      pdf.text('Special Project Discount', margin + 80, yPos);
+      pdf.text('Special Project Savings', margin + 80, yPos);
       pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
       pdf.setTextColor(34, 197, 94);
       pdf.text('-' + formatPriceValue(orderData.discountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
@@ -814,7 +814,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   if (orderData.discountAmount > 0) {
     pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
     pdf.setFont('helvetica', 'bold');
-    pdf.text('Goods Total after Discount', margin + 80, yPos);
+    pdf.text('Goods Total after Savings', margin + 80, yPos);
     pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
     pdf.text(formatPriceValue(orderData.subtotal - orderData.discountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
     yPos += 10;
