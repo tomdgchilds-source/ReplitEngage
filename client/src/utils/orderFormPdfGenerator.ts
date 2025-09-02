@@ -400,7 +400,9 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text('Mobile:', leftCol, detailY);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  pdf.text(orderData.customerMobile || 'N/A', leftCol + labelWidth, detailY);
+  // Use user's actual mobile number from their profile
+  const userMobile = orderData.isForUser && orderData.user?.phone ? orderData.user.phone : (orderData.customerMobile || 'N/A');
+  pdf.text(userMobile, leftCol + labelWidth, detailY);
   
   detailY += 6;
   pdf.setFont('helvetica', 'bold');
@@ -443,7 +445,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text('Mobile:', rightCol, detailY);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  pdf.text('+971 4 884 2422', rightCol + labelWidth, detailY);
+  pdf.text('+971 50 123 4567', rightCol + labelWidth, detailY);
   
   detailY += 6;
   pdf.setFont('helvetica', 'bold');
@@ -830,16 +832,16 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     yPos += 10;
   }
   
-  // Delivery and Installation - split into two lines properly with better spacing
+  // Delivery and Installation - improved spacing to prevent overlap
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(9);
   pdf.text('Material Packing, Customs Documentation', margin + 50, yPos);
-  yPos += 5;
-  const complexityText = orderData.installationComplexity ? ` (${orderData.installationComplexity})` : '';
-  pdf.text(`And Door to Door Delivery + Installation${complexityText}`, margin + 50, yPos);
+  yPos += 6;
+  // Don't show complexity text in parentheses in summary section
+  pdf.text('And Door to Door Delivery + Installation', margin + 50, yPos);
   pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
   const deliveryInstallTotal = orderData.deliveryCharge + orderData.installationCharge;
-  pdf.text(formatPriceValue(deliveryInstallTotal), pageWidth - margin - 2, yPos - 3, { align: 'right' });
+  pdf.text(formatPriceValue(deliveryInstallTotal), pageWidth - margin - 2, yPos, { align: 'right' });
   yPos += 12;
   
   // Grand Total with highlighted background
@@ -892,15 +894,24 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     termY += 8;
   });
   
-  // Additional payment terms - properly wrapped
+  // Additional payment terms - improved alignment
   pdf.setFontSize(8);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  pdf.text('Balance payment for material & carriage cost 30 days from date of', margin + 5, termY);
-  termY += 4;
-  pdf.text('material delivery', margin + 5, termY);
-  termY += 4;
-  pdf.text('100% installation due 30 days from installation completion', margin + 5, termY);
+  const paymentLine1 = 'Balance payment for material & carriage cost 30 days from date of material delivery';
+  const paymentLine2 = '100% installation due 30 days from installation completion';
+  
+  const lines1 = pdf.splitTextToSize(paymentLine1, contentWidth - 10);
+  lines1.forEach((line: string) => {
+    pdf.text(line, margin + 5, termY);
+    termY += 4;
+  });
+  
+  const lines2 = pdf.splitTextToSize(paymentLine2, contentWidth - 10);
+  lines2.forEach((line: string) => {
+    pdf.text(line, margin + 5, termY);
+    termY += 4;
+  });
   
   yPos += 55;
   
@@ -1086,6 +1097,63 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   // Signature field
   pdf.text('Signature:', margin + 5, yPos);
   pdf.line(margin + 30, yPos + 1, pageWidth - margin - 5, yPos + 1);
+  
+  yPos += 20;
+  
+  // Marketing Sign-off Section (for reciprocal discounts)
+  if (orderData.discountDetails && orderData.discountDetails.length > 0 && orderData.discountAmount > 0) {
+    // Marketing Approval Section with proper borders
+    pdf.setFillColor(255, 255, 255);
+    pdf.setDrawColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+    pdf.setLineWidth(2);
+    pdf.rect(margin, yPos, contentWidth, 60, 'FD');
+    
+    pdf.setFontSize(11);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text('Marketing Sign-off (Required for Reciprocal Discounts)', margin + 5, yPos + 8);
+    
+    yPos += 12;
+    
+    // Add note about marketing commitments
+    pdf.setFontSize(8);
+    pdf.setFont('helvetica', 'italic');
+    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+    const marketingNote = 'Permission for A-SAFE to professionally photograph installed barriers in operation at the customer\'s facility for marketing use.';
+    const noteLines = pdf.splitTextToSize(marketingNote, contentWidth - 10);
+    noteLines.forEach((line: string) => {
+      pdf.text(line, margin + 5, yPos);
+      yPos += 4;
+    });
+    
+    yPos += 5;
+    
+    // Add form fields for Marketing Sign-off
+    pdf.setFontSize(9);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+    
+    // Name field
+    pdf.text('Name:', margin + 5, yPos);
+    pdf.setDrawColor(200, 200, 200);
+    pdf.setLineWidth(0.3);
+    pdf.line(margin + 25, yPos + 1, margin + 85, yPos + 1);
+    
+    // Job Title field
+    pdf.text('Job Title:', margin + 95, yPos);
+    pdf.line(margin + 115, yPos + 1, pageWidth - margin - 5, yPos + 1);
+    yPos += 10;
+    
+    // Date field
+    pdf.text('Date:', margin + 5, yPos);
+    pdf.line(margin + 25, yPos + 1, margin + 85, yPos + 1);
+    
+    // Signature field
+    pdf.text('Signature:', margin + 95, yPos);
+    pdf.line(margin + 120, yPos + 1, pageWidth - margin - 5, yPos + 1);
+    
+    yPos += 15;
+  }
   
   // Add Impact Calculation section if available
   if (orderData.impactCalculation) {
