@@ -246,7 +246,7 @@ export function DiscountTermsModal({ isOpen, onClose, discountType }: DiscountTe
       case "SERVICE_CONTRACT":
         return {
           title: "Multi-Year Service Agreement Terms & Conditions",
-          discount: "6%", 
+          discount: "1%", 
           icon: <Handshake className="h-5 w-5" />,
           timeframe: "30 days",
           terms: [
@@ -274,7 +274,7 @@ export function DiscountTermsModal({ isOpen, onClose, discountType }: DiscountTe
                 "Failure to sign service contract within 30 days",
                 "Early termination of service agreement without cause",
                 "Breach of service contract terms and conditions",
-                "If voided, full 6% discount amount becomes immediately chargeable"
+                "If voided, full 1% discount amount becomes immediately chargeable"
               ]
             }
           ]
