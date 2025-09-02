@@ -999,14 +999,14 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     pdf.text('Selected Commitments & Obligations:', margin + 5, yPos);
     yPos += 6;
     
-    // Define terms for each discount type
+    // Define terms for each discount type - using actual discount percentages from the system
     const discountTerms: { [key: string]: { timeframe: string; obligations: string[] } } = {
       'LOGO_USAGE': {
         timeframe: '30 days',
         obligations: [
           'Provide high-resolution logo files within 30 days of order confirmation',
           'Grant written permission for logo usage in A-SAFE marketing materials',
-          'Non-compliance voids 2% discount which becomes immediately chargeable'
+          'Non-compliance voids 1% discount which becomes immediately chargeable'
         ]
       },
       'CASE_STUDY': {

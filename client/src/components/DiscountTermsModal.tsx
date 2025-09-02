@@ -25,7 +25,7 @@ export function DiscountTermsModal({ isOpen, onClose, discountType }: DiscountTe
       case "LOGO_USAGE":
         return {
           title: "Logo Usage Rights Terms & Conditions",
-          discount: "2%",
+          discount: "1%",
           icon: <Trophy className="h-5 w-5" />,
           timeframe: "30 days",
           terms: [
@@ -52,7 +52,7 @@ export function DiscountTermsModal({ isOpen, onClose, discountType }: DiscountTe
                 "Failure to provide logo files within 30 days",
                 "Withdrawal of permission after discount has been applied",
                 "Non-compliance with agreed usage terms",
-                "If voided, full 2% discount amount becomes immediately chargeable"
+                "If voided, full 1% discount amount becomes immediately chargeable"
               ]
             }
           ]
