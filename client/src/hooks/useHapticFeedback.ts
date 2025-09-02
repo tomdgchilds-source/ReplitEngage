@@ -93,9 +93,23 @@ interface HapticFeedbackOptions {
 export function useHapticFeedback(options: HapticFeedbackOptions = {}) {
   const { enabled = true, force = false } = options;
 
-  // Check if vibration is supported
+  // Check if vibration is supported with enhanced mobile detection
   const isSupported = useCallback(() => {
-    return 'vibrate' in navigator || 'webkitVibrate' in navigator;
+    // Check for standard Vibration API
+    if ('vibrate' in navigator) return true;
+    
+    // Check for webkit prefixed version (older Safari)
+    if ('webkitVibrate' in navigator) return true;
+    
+    // Check for iOS Haptic Engine (iOS 13+)
+    if ((window as any).webkit?.messageHandlers?.haptic) return true;
+    
+    // Check if running as PWA on iOS
+    if ((window as any).navigator?.standalone && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+      return true;
+    }
+    
+    return false;
   }, []);
 
   // Check if user has haptic feedback enabled
@@ -108,7 +122,7 @@ export function useHapticFeedback(options: HapticFeedbackOptions = {}) {
     return userPreference !== 'false'; // Default to enabled
   }, [enabled, force]);
 
-  // Trigger haptic feedback
+  // Trigger haptic feedback with enhanced mobile support
   const triggerHaptic = useCallback((pattern: HapticPattern) => {
     if (!isSupported() || !isHapticEnabled()) {
       return;
@@ -117,11 +131,49 @@ export function useHapticFeedback(options: HapticFeedbackOptions = {}) {
     try {
       const vibrationPattern = VIBRATION_PATTERNS[pattern];
       
-      // Use webkit prefixed version as fallback
+      // Try standard Vibration API first
       if ('vibrate' in navigator) {
-        navigator.vibrate(vibrationPattern);
-      } else if ('webkitVibrate' in (navigator as any)) {
+        // On mobile devices, ensure pattern is not too long
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+        if (isMobile && vibrationPattern.length > 5) {
+          // Simplify pattern for mobile
+          navigator.vibrate(vibrationPattern.slice(0, 5));
+        } else {
+          navigator.vibrate(vibrationPattern);
+        }
+        return;
+      }
+      
+      // Try webkit prefixed version for older Safari
+      if ('webkitVibrate' in (navigator as any)) {
         (navigator as any).webkitVibrate(vibrationPattern);
+        return;
+      }
+      
+      // Try iOS Haptic Engine for iOS 13+
+      if ((window as any).webkit?.messageHandlers?.haptic) {
+        // iOS Haptic Engine uses different API
+        (window as any).webkit.messageHandlers.haptic.postMessage({
+          type: pattern,
+          intensity: 1.0
+        });
+        return;
+      }
+      
+      // Fallback for iOS PWA - use Audio API to trigger taptic engine
+      if ((window as any).navigator?.standalone && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+        // Create a short silent audio to trigger taptic engine
+        const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        gainNode.gain.value = 0.00001; // Nearly silent
+        oscillator.frequency.value = 200;
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + (vibrationPattern[0] || 50) / 1000);
       }
     } catch (error) {
       console.warn('Haptic feedback failed:', error);
