@@ -157,7 +157,7 @@ export async function generateSiteSurveyPdf(
   // Helper function to add subtle page header
   const addPageHeader = () => {
     pdf.setFillColor(...yellowColor);
-    pdf.rect(0, 0, pageWidth, 3, 'F');
+    pdf.roundedRect(0, 0, pageWidth, 3, 0, 0, 'F');
   };
 
   // Add professional header image with proper aspect ratio
@@ -179,7 +179,7 @@ export async function generateSiteSurveyPdf(
 
   // Title Section with Yellow Accent
   pdf.setFillColor(...yellowColor);
-  pdf.rect(margin, yPosition, contentWidth, 12, 'F');
+  pdf.roundedRect(margin, yPosition, contentWidth, 12, 3, 3, 'F');
   
   pdf.setFontSize(20);
   pdf.setFont('helvetica', 'bold');
@@ -195,7 +195,7 @@ export async function generateSiteSurveyPdf(
   yPosition += 12;
   pdf.setDrawColor(...grayColor);
   pdf.setLineWidth(0.5);
-  pdf.rect(margin, yPosition, contentWidth, 35, 'S');
+  pdf.roundedRect(margin, yPosition, contentWidth, 35, 3, 3, 'S');
   
   yPosition += 8;
   pdf.setFontSize(11);
@@ -221,7 +221,7 @@ export async function generateSiteSurveyPdf(
   // Executive Summary with Visual Risk Indicator
   yPosition += 15;
   pdf.setFillColor(...yellowColor);
-  pdf.rect(margin, yPosition, 5, 8, 'F');
+  pdf.roundedRect(margin, yPosition, 5, 8, 1, 1, 'F');
   pdf.setFontSize(14);
   pdf.setFont('helvetica', 'bold');
   pdf.text('EXECUTIVE SUMMARY', margin + 8, yPosition + 6);
@@ -241,7 +241,7 @@ export async function generateSiteSurveyPdf(
   
   // Risk Level Box
   pdf.setFillColor(...riskColor);
-  pdf.rect(margin, yPosition, contentWidth, 10, 'F');
+  pdf.roundedRect(margin, yPosition, contentWidth, 10, 3, 3, 'F');
   pdf.setTextColor(255, 255, 255);
   pdf.setFontSize(12);
   pdf.setFont('helvetica', 'bold');
@@ -257,14 +257,14 @@ export async function generateSiteSurveyPdf(
   // Areas Reviewed Box
   pdf.setDrawColor(...yellowColor);
   pdf.setLineWidth(1);
-  pdf.rect(margin, yPosition, statBoxWidth, 20, 'S');
+  pdf.roundedRect(margin, yPosition, statBoxWidth, 20, 2, 2, 'S');
   pdf.setFont('helvetica', 'bold');
   pdf.text('Areas Reviewed', margin + statBoxWidth/2, yPosition + 8, { align: 'center' });
   pdf.setFontSize(16);
   pdf.text(String(survey.totalAreasReviewed || 0), margin + statBoxWidth/2, yPosition + 15, { align: 'center' });
   
   // Impact Calculations Box
-  pdf.rect(margin + statBoxWidth + 5, yPosition, statBoxWidth, 20, 'S');
+  pdf.roundedRect(margin + statBoxWidth + 5, yPosition, statBoxWidth, 20, 2, 2, 'S');
   pdf.setFontSize(11);
   pdf.text('Impact Calculations', margin + statBoxWidth + 5 + statBoxWidth/2, yPosition + 8, { align: 'center' });
   pdf.setFontSize(16);
@@ -272,7 +272,7 @@ export async function generateSiteSurveyPdf(
   
   // Critical Areas Box
   const criticalCount = (survey.riskBreakdown?.critical || 0) + (survey.riskBreakdown?.high || 0);
-  pdf.rect(margin + (statBoxWidth + 5) * 2, yPosition, statBoxWidth, 20, 'S');
+  pdf.roundedRect(margin + (statBoxWidth + 5) * 2, yPosition, statBoxWidth, 20, 2, 2, 'S');
   pdf.setFontSize(11);
   pdf.text('Critical/High Risk', margin + (statBoxWidth + 5) * 2 + statBoxWidth/2, yPosition + 8, { align: 'center' });
   pdf.setFontSize(16);
@@ -301,7 +301,7 @@ export async function generateSiteSurveyPdf(
       if (survey.riskBreakdown.critical > 0) {
         const width = (survey.riskBreakdown.critical / total) * contentWidth;
         pdf.setFillColor(...riskColors.critical);
-        pdf.rect(barX, barY, width, barHeight, 'F');
+        pdf.roundedRect(barX, barY, width, barHeight, 1, 1, 'F');
         barX += width;
       }
       
@@ -309,7 +309,7 @@ export async function generateSiteSurveyPdf(
       if (survey.riskBreakdown.high > 0) {
         const width = (survey.riskBreakdown.high / total) * contentWidth;
         pdf.setFillColor(...riskColors.high);
-        pdf.rect(barX, barY, width, barHeight, 'F');
+        pdf.roundedRect(barX, barY, width, barHeight, 1, 1, 'F');
         barX += width;
       }
       
@@ -317,7 +317,7 @@ export async function generateSiteSurveyPdf(
       if (survey.riskBreakdown.medium > 0) {
         const width = (survey.riskBreakdown.medium / total) * contentWidth;
         pdf.setFillColor(...riskColors.medium);
-        pdf.rect(barX, barY, width, barHeight, 'F');
+        pdf.roundedRect(barX, barY, width, barHeight, 1, 1, 'F');
         barX += width;
       }
       
@@ -325,7 +325,7 @@ export async function generateSiteSurveyPdf(
       if (survey.riskBreakdown.low > 0) {
         const width = (survey.riskBreakdown.low / total) * contentWidth;
         pdf.setFillColor(...riskColors.low);
-        pdf.rect(barX, barY, width, barHeight, 'F');
+        pdf.roundedRect(barX, barY, width, barHeight, 1, 1, 'F');
       }
       
       yPosition += barHeight + 5;
@@ -337,28 +337,28 @@ export async function generateSiteSurveyPdf(
       
       if (survey.riskBreakdown.critical > 0) {
         pdf.setFillColor(...riskColors.critical);
-        pdf.rect(legendX, yPosition, 3, 3, 'F');
+        pdf.roundedRect(legendX, yPosition, 3, 3, 0.5, 0.5, 'F');
         pdf.text(`Critical (${survey.riskBreakdown.critical})`, legendX + 5, yPosition + 2.5);
         legendX += 30;
       }
       
       if (survey.riskBreakdown.high > 0) {
         pdf.setFillColor(...riskColors.high);
-        pdf.rect(legendX, yPosition, 3, 3, 'F');
+        pdf.roundedRect(legendX, yPosition, 3, 3, 0.5, 0.5, 'F');
         pdf.text(`High (${survey.riskBreakdown.high})`, legendX + 5, yPosition + 2.5);
         legendX += 25;
       }
       
       if (survey.riskBreakdown.medium > 0) {
         pdf.setFillColor(...riskColors.medium);
-        pdf.rect(legendX, yPosition, 3, 3, 'F');
+        pdf.roundedRect(legendX, yPosition, 3, 3, 0.5, 0.5, 'F');
         pdf.text(`Medium (${survey.riskBreakdown.medium})`, legendX + 5, yPosition + 2.5);
         legendX += 30;
       }
       
       if (survey.riskBreakdown.low > 0) {
         pdf.setFillColor(...riskColors.low);
-        pdf.rect(legendX, yPosition, 3, 3, 'F');
+        pdf.roundedRect(legendX, yPosition, 3, 3, 0.5, 0.5, 'F');
         pdf.text(`Low (${survey.riskBreakdown.low})`, legendX + 5, yPosition + 2.5);
       }
       
@@ -372,7 +372,7 @@ export async function generateSiteSurveyPdf(
   addPageHeader();
   
   pdf.setFillColor(...yellowColor);
-  pdf.rect(margin, yPosition, 5, 10, 'F');
+  pdf.roundedRect(margin, yPosition, 5, 10, 1, 1, 'F');
   pdf.setFontSize(16);
   pdf.setFont('helvetica', 'bold');
   pdf.text('DETAILED AREA ASSESSMENTS', margin + 8, yPosition + 7);
@@ -448,7 +448,7 @@ export async function generateSiteSurveyPdf(
     if (area.calculatedJoules) {
       yPosition += 5;
       pdf.setFillColor(...lightGrayColor);
-      pdf.rect(margin, yPosition - 3, contentWidth, 35, 'F');
+      pdf.roundedRect(margin, yPosition - 3, contentWidth, 35, 3, 3, 'F');
       
       pdf.setFontSize(11);
       pdf.setFont('helvetica', 'bold');
@@ -488,7 +488,7 @@ export async function generateSiteSurveyPdf(
       
       // Calculated Energy with emphasis
       pdf.setFillColor(...yellowColor);
-      pdf.rect(margin + 5, yPosition - 2, contentWidth - 10, 8, 'F');
+      pdf.roundedRect(margin + 5, yPosition - 2, contentWidth - 10, 8, 2, 2, 'F');
       pdf.setFontSize(11);
       pdf.setFont('helvetica', 'bold');
       pdf.text(`CALCULATED IMPACT ENERGY: ${area.calculatedJoules.toLocaleString()} JOULES`, pageWidth / 2, yPosition + 3, { align: 'center' });
@@ -501,10 +501,10 @@ export async function generateSiteSurveyPdf(
       
       yPosition += 5;
       
-      // Risk Box
+      // Risk Box with rounded corners
       pdf.setDrawColor(...riskColors.high);
       pdf.setLineWidth(1);
-      pdf.rect(margin, yPosition, contentWidth/2 - 2.5, 35, 'S');
+      pdf.roundedRect(margin, yPosition, contentWidth/2 - 2.5, 35, 3, 3, 'S');
       
       pdf.setFontSize(10);
       pdf.setFont('helvetica', 'bold');
@@ -517,9 +517,9 @@ export async function generateSiteSurveyPdf(
       const riskLines = pdf.splitTextToSize(areaData.risk, contentWidth/2 - 8);
       pdf.text(riskLines, margin + 3, yPosition + 10);
       
-      // Benefit Box
+      // Benefit Box with rounded corners
       pdf.setDrawColor(...riskColors.low);
-      pdf.rect(margin + contentWidth/2 + 2.5, yPosition, contentWidth/2 - 2.5, 35, 'S');
+      pdf.roundedRect(margin + contentWidth/2 + 2.5, yPosition, contentWidth/2 - 2.5, 35, 3, 3, 'S');
       
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(10);
@@ -570,10 +570,10 @@ export async function generateSiteSurveyPdf(
               reader.readAsDataURL(imgBlob);
             });
             
-            // Add border around photo
+            // Add rounded border around photo
             pdf.setDrawColor(...grayColor);
             pdf.setLineWidth(0.3);
-            pdf.rect(photoX, yPosition, photoWidth, photoHeight, 'S');
+            pdf.roundedRect(photoX, yPosition, photoWidth, photoHeight, 2, 2, 'S');
             
             // Add image thumbnail
             pdf.addImage(imgDataUrl, 'JPEG', photoX + 1, yPosition + 1, photoWidth - 2, photoHeight - 2);
@@ -594,9 +594,9 @@ export async function generateSiteSurveyPdf(
     if (area.recommendedProducts && area.recommendedProducts.length > 0) {
       yPosition += 5;
       
-      // Green header bar with shopping cart icon area
+      // Green header bar with rounded corners
       pdf.setFillColor(220, 252, 231); // Light green background
-      pdf.rect(margin, yPosition, contentWidth, 10, 'F');
+      pdf.roundedRect(margin, yPosition, contentWidth, 10, 2, 2, 'F');
       
       pdf.setTextColor(34, 139, 34); // Green text
       pdf.setFontSize(12);
@@ -610,12 +610,12 @@ export async function generateSiteSurveyPdf(
         const product = area.recommendedProducts[prodIndex];
         checkNewPage(55); // More space for detailed product info
         
-        // Product Card with enhanced layout matching survey interface
+        // Product Card with rounded corners matching survey interface
         pdf.setFillColor(250, 250, 250);
-        pdf.rect(margin, yPosition, contentWidth, 45, 'F');
+        pdf.roundedRect(margin, yPosition, contentWidth, 45, 3, 3, 'F');
         pdf.setDrawColor(...yellowColor);
         pdf.setLineWidth(1);
-        pdf.rect(margin, yPosition, contentWidth, 45, 'S');
+        pdf.roundedRect(margin, yPosition, contentWidth, 45, 3, 3, 'S');
         
         // Try to load product image
         let imageAdded = false;
@@ -630,10 +630,10 @@ export async function generateSiteSurveyPdf(
                 reader.readAsDataURL(productImgBlob);
               });
               
-              // Add product image on the left with proper sizing
+              // Add product image with rounded corners
               pdf.setDrawColor(...grayColor);
               pdf.setLineWidth(0.3);
-              pdf.rect(margin + 3, yPosition + 3, 30, 38, 'S');
+              pdf.roundedRect(margin + 3, yPosition + 3, 30, 38, 2, 2, 'S');
               pdf.addImage(productImgDataUrl, 'PNG', margin + 4, yPosition + 4, 28, 36);
               imageAdded = true;
             }
@@ -706,7 +706,7 @@ export async function generateSiteSurveyPdf(
   addPageHeader();
   
   pdf.setFillColor(...yellowColor);
-  pdf.rect(margin, yPosition, 5, 10, 'F');
+  pdf.roundedRect(margin, yPosition, 5, 10, 1, 1, 'F');
   pdf.setFontSize(16);
   pdf.setFont('helvetica', 'bold');
   pdf.text('SAFETY IMPROVEMENT RECOMMENDATIONS', margin + 8, yPosition + 7);
@@ -714,10 +714,10 @@ export async function generateSiteSurveyPdf(
 
   // PAS 13 Methodology Note
   pdf.setFillColor(255, 250, 230);
-  pdf.rect(margin, yPosition, contentWidth, 40, 'F');
+  pdf.roundedRect(margin, yPosition, contentWidth, 40, 3, 3, 'F');
   pdf.setDrawColor(...yellowColor);
   pdf.setLineWidth(1);
-  pdf.rect(margin, yPosition, contentWidth, 40, 'S');
+  pdf.roundedRect(margin, yPosition, contentWidth, 40, 3, 3, 'S');
   
   pdf.setFontSize(11);
   pdf.setFont('helvetica', 'bold');
@@ -783,7 +783,7 @@ export async function generateSiteSurveyPdf(
   
   yPosition += 5;
   pdf.setFillColor(...yellowColor);
-  pdf.rect(0, yPosition - 2, pageWidth, 27, 'F');
+  pdf.roundedRect(0, yPosition - 2, pageWidth, 27, 0, 0, 'F');
   
   pdf.setFontSize(10);
   pdf.setFont('helvetica', 'bold');
