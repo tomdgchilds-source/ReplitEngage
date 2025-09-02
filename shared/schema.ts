@@ -307,6 +307,11 @@ export const siteSurveys = pgTable("site_surveys", {
   surveyDate: timestamp("survey_date").defaultNow(),
   status: varchar("status").notNull().default("draft"), // draft, completed, shared
   description: text("description"),
+  // Requested by information
+  requestedByName: varchar("requested_by_name"),
+  requestedByPosition: varchar("requested_by_position"),
+  requestedByEmail: varchar("requested_by_email"),
+  requestedByMobile: varchar("requested_by_mobile"),
   // Overall facility assessment
   overallRiskLevel: varchar("overall_risk_level"), // low, medium, high, critical
   totalAreasReviewed: integer("total_areas_reviewed").default(0),

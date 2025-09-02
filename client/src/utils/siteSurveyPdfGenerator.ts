@@ -50,6 +50,10 @@ interface SiteSurvey {
   };
   createdAt?: string;
   updatedAt?: string;
+  requestedByName?: string;
+  requestedByPosition?: string;
+  requestedByEmail?: string;
+  requestedByMobile?: string;
 }
 
 // Risk & Benefit data
@@ -215,6 +219,15 @@ export async function generateSiteSurveyPdf(
     const descriptionLines = pdf.splitTextToSize(survey.description, contentWidth / 2 - 15);
     boxHeight = Math.max(boxHeight, 35 + descriptionLines.length * 5);
   }
+  // Add extra height for requested by information
+  if (survey.requestedByName || survey.requestedByEmail) {
+    let requestedByHeight = 25; // Base height for "Requested By:" header
+    if (survey.requestedByName) requestedByHeight += 4;
+    if (survey.requestedByPosition) requestedByHeight += 4;
+    if (survey.requestedByEmail) requestedByHeight += 4;
+    if (survey.requestedByMobile) requestedByHeight += 4;
+    boxHeight = Math.max(boxHeight, boxHeight + requestedByHeight);
+  }
   
   pdf.setDrawColor(...grayColor);
   pdf.setLineWidth(0.5);
@@ -245,6 +258,38 @@ export async function generateSiteSurveyPdf(
     leftYPosition += 7;
     const descriptionLines = pdf.splitTextToSize(survey.description, contentWidth / 2 - 15);
     pdf.text(descriptionLines, margin + 5, leftYPosition);
+    leftYPosition += descriptionLines.length * 5;
+  }
+  
+  // Add Requested By information if available
+  if (survey.requestedByName || survey.requestedByEmail) {
+    leftYPosition += 8;
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(10);
+    pdf.text('Requested By:', margin + 5, leftYPosition);
+    
+    leftYPosition += 5;
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(9);
+    
+    if (survey.requestedByName) {
+      pdf.text(survey.requestedByName, margin + 5, leftYPosition);
+      leftYPosition += 4;
+    }
+    
+    if (survey.requestedByPosition) {
+      pdf.text(survey.requestedByPosition, margin + 5, leftYPosition);
+      leftYPosition += 4;
+    }
+    
+    if (survey.requestedByEmail) {
+      pdf.text(survey.requestedByEmail, margin + 5, leftYPosition);
+      leftYPosition += 4;
+    }
+    
+    if (survey.requestedByMobile) {
+      pdf.text(survey.requestedByMobile, margin + 5, leftYPosition);
+    }
   }
   
   // Right side - Assessment Conducted By
@@ -750,7 +795,7 @@ export async function generateSiteSurveyPdf(
       pdf.setTextColor(34, 139, 34); // Green text
       pdf.setFontSize(12);
       pdf.setFont('helvetica', 'bold');
-      pdf.text('🛒 Recommended Safety Solutions', margin + 5, yPosition + 7);
+      pdf.text('Recommended Safety Solutions', margin + 5, yPosition + 7);
       pdf.setTextColor(...blackColor);
       yPosition += 15;
       
@@ -827,8 +872,8 @@ export async function generateSiteSurveyPdf(
           pdf.setFontSize(10);
           pdf.setFont('helvetica', 'normal');
           const marginText = marginValue > 20 
-            ? `Rated for ${product.impactRating.toLocaleString()}J (${safetyMargin}% safety margin)`
-            : `Rated for ${product.impactRating.toLocaleString()}J (${safetyMargin}% margin - consider higher rated option)`;
+            ? `(${safetyMargin}% safety margin)`
+            : `(${safetyMargin}% margin - consider higher rated option)`;
           pdf.text(marginText, textStartX, yPosition + 25);
           pdf.setTextColor(...blackColor);
         }

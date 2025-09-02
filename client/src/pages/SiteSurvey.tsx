@@ -183,7 +183,11 @@ export default function SiteSurvey() {
     title: '',
     facilityName: '',
     facilityLocation: '',
-    description: ''
+    description: '',
+    requestedByName: '',
+    requestedByPosition: '',
+    requestedByEmail: '',
+    requestedByMobile: ''
   });
   const [newArea, setNewArea] = useState({
     zoneName: '',
@@ -457,6 +461,7 @@ export default function SiteSurvey() {
 
 
   const handleCreateSurvey = () => {
+    // Include all fields including the requested by information
     createSurveyMutation.mutate(newSurvey);
   };
 
@@ -543,7 +548,7 @@ export default function SiteSurvey() {
               New Survey
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-md">
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Create New Site Survey</DialogTitle>
               <DialogDescription>
@@ -592,6 +597,54 @@ export default function SiteSurvey() {
                   data-testid="textarea-survey-description"
                 />
               </div>
+              
+              <div className="border-t pt-4 mt-4">
+                <h4 className="font-medium mb-3">Requested By</h4>
+                <div className="space-y-3">
+                  <div>
+                    <Label htmlFor="requestedByName">Name</Label>
+                    <Input
+                      id="requestedByName"
+                      value={newSurvey.requestedByName}
+                      onChange={(e) => setNewSurvey({ ...newSurvey, requestedByName: e.target.value })}
+                      placeholder="Customer name"
+                      data-testid="input-requested-by-name"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="requestedByPosition">Position</Label>
+                    <Input
+                      id="requestedByPosition"
+                      value={newSurvey.requestedByPosition}
+                      onChange={(e) => setNewSurvey({ ...newSurvey, requestedByPosition: e.target.value })}
+                      placeholder="Job role"
+                      data-testid="input-requested-by-position"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="requestedByEmail">Email Address</Label>
+                    <Input
+                      id="requestedByEmail"
+                      type="email"
+                      value={newSurvey.requestedByEmail}
+                      onChange={(e) => setNewSurvey({ ...newSurvey, requestedByEmail: e.target.value })}
+                      placeholder="Email address"
+                      data-testid="input-requested-by-email"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="requestedByMobile">Mobile Number</Label>
+                    <Input
+                      id="requestedByMobile"
+                      value={newSurvey.requestedByMobile}
+                      onChange={(e) => setNewSurvey({ ...newSurvey, requestedByMobile: e.target.value })}
+                      placeholder="Mobile number"
+                      data-testid="input-requested-by-mobile"
+                    />
+                  </div>
+                </div>
+              </div>
+              
               <div className="flex justify-end space-x-2">
                 <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
                   Cancel
