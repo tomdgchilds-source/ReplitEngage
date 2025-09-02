@@ -964,6 +964,197 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   
   yPos += 15;
   
+  // Add Reciprocal Value Commitments Terms if applicable
+  if (orderData.discountDetails && orderData.discountDetails.length > 0 && orderData.discountAmount > 0) {
+    checkPageOverflow(40);
+    
+    // Reciprocal Value section header
+    pdf.setFillColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+    pdf.rect(margin, yPos, contentWidth, 10, 'F');
+    
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(10);
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text('RECIPROCAL VALUE COMMITMENTS - TERMS & CONDITIONS', margin + 5, yPos + 7);
+    
+    yPos += 15;
+    
+    // Explanatory text about reciprocal value
+    pdf.setFontSize(8);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    const reciprocalExplanation = 'At A-SAFE, we believe in creating partnerships that benefit both sides. That\'s why we offer added value through a reciprocal approach meaning if you share your safety successes, such as a testimonial, referrals, or a LinkedIn post, we can recognize your achievements, promote safer work practices, and celebrate your improvements while enhancing the overall value you receive on your project.';
+    
+    const explanationLines = pdf.splitTextToSize(reciprocalExplanation, contentWidth - 10);
+    explanationLines.forEach((line: string) => {
+      pdf.text(line, margin + 5, yPos);
+      yPos += 4;
+    });
+    
+    yPos += 5;
+    
+    // Add specific terms for each selected discount
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(9);
+    pdf.text('Selected Commitments & Obligations:', margin + 5, yPos);
+    yPos += 6;
+    
+    // Define terms for each discount type
+    const discountTerms: { [key: string]: { timeframe: string; obligations: string[] } } = {
+      'LOGO_USAGE': {
+        timeframe: '30 days',
+        obligations: [
+          'Provide high-resolution logo files within 30 days of order confirmation',
+          'Grant written permission for logo usage in A-SAFE marketing materials',
+          'Non-compliance voids 2% discount which becomes immediately chargeable'
+        ]
+      },
+      'CASE_STUDY': {
+        timeframe: '90 days',
+        obligations: [
+          'Participate in project interview within 60 days of installation',
+          'Review and approve case study content within 14 days of receipt',
+          'Non-compliance voids 3% discount which becomes immediately chargeable'
+        ]
+      },
+      'VIDEO_TESTIMONIAL': {
+        timeframe: '60 days',
+        obligations: [
+          'Schedule filming session within 45 days of installation',
+          'Provide 2-4 hours for professional video production',
+          'Non-compliance voids 4% discount which becomes immediately chargeable'
+        ]
+      },
+      'SITE_PHOTOGRAPHY': {
+        timeframe: '45 days',
+        obligations: [
+          'Provide site access for photography within 45 days',
+          'Allow 4-6 hours for comprehensive photo session',
+          'Non-compliance voids 3% discount which becomes immediately chargeable'
+        ]
+      },
+      'PRESS_RELEASE': {
+        timeframe: '60 days',
+        obligations: [
+          'Collaborate on press release content within 14 days',
+          'Review and approve content within 7 business days',
+          'Non-compliance voids 4% discount which becomes immediately chargeable'
+        ]
+      },
+      'REFERRALS': {
+        timeframe: '90 days',
+        obligations: [
+          'Provide 2-3 qualified warm introductions within 90 days',
+          'Facilitate initial contact and introduction calls',
+          'Non-compliance voids 5% discount which becomes immediately chargeable'
+        ]
+      },
+      'SERVICE_CONTRACT': {
+        timeframe: '30 days',
+        obligations: [
+          'Sign multi-year service contract within 30 days',
+          'Maintain service agreement for minimum 2 years',
+          'Non-compliance voids 6% discount which becomes immediately chargeable'
+        ]
+      },
+      'EXCLUSIVE_SUPPLIER': {
+        timeframe: '45 days',
+        obligations: [
+          'Sign 24-month exclusive supplier agreement within 45 days',
+          'Commit minimum annual spend of 100,000 AED',
+          'Non-compliance voids 12% discount which becomes immediately chargeable'
+        ]
+      },
+      'ADVANCE_PAYMENT': {
+        timeframe: '7 days',
+        obligations: [
+          'Full 100% payment within 7 days of proforma invoice',
+          'Payment via bank transfer or approved methods only',
+          'Non-compliance voids 5% discount which becomes immediately chargeable'
+        ]
+      },
+      'FLAGSHIP_SHOWCASE': {
+        timeframe: 'Ongoing',
+        obligations: [
+          'Allow site to be featured as flagship showcase for 2 years',
+          'Accommodate client visits and tours (max 2 per month)',
+          'Non-compliance voids 10% discount which becomes immediately chargeable'
+        ]
+      },
+      'LINKEDIN_POST': {
+        timeframe: '30 days',
+        obligations: [
+          'Publish official LinkedIn post within 30 days',
+          'Include A-SAFE project details and tagging',
+          'Non-compliance voids 3% discount which becomes immediately chargeable'
+        ]
+      },
+      'REFERENCE_SITE': {
+        timeframe: 'Ongoing',
+        obligations: [
+          'Allow site visits for potential customers',
+          'Maintain reference availability for 24 months',
+          'Non-compliance voids 5% discount which becomes immediately chargeable'
+        ]
+      }
+    };
+    
+    // List each selected discount with its terms
+    orderData.discountDetails.forEach((discount: any) => {
+      checkPageOverflow(25);
+      
+      // Discount title with percentage
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(8);
+      pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+      pdf.text(`• ${discount.title} (${discount.discountPercent}% Discount)`, margin + 10, yPos);
+      yPos += 5;
+      
+      // Get specific terms for this discount type
+      const terms = discountTerms[discount.optionId] || discountTerms['LOGO_USAGE'];
+      
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(7.5);
+      pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+      pdf.text(`Timeframe: ${terms.timeframe}`, margin + 15, yPos);
+      yPos += 4;
+      
+      // List obligations
+      terms.obligations.forEach(obligation => {
+        const obligationLines = pdf.splitTextToSize(`- ${obligation}`, contentWidth - 25);
+        obligationLines.forEach((line: string) => {
+          pdf.text(line, margin + 15, yPos);
+          yPos += 3.5;
+        });
+      });
+      
+      yPos += 3;
+    });
+    
+    // Important notice about discount reversal
+    yPos += 5;
+    pdf.setFillColor(255, 243, 224); // Light yellow background
+    pdf.rect(margin, yPos - 2, contentWidth, 20, 'F');
+    
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(8);
+    pdf.setTextColor(184, 134, 11); // Dark yellow text
+    pdf.text('IMPORTANT:', margin + 5, yPos + 4);
+    
+    pdf.setFont('helvetica', 'normal');
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    const importantNotice = 'Failure to fulfill any reciprocal commitment within the specified timeframe will result in immediate discount reversal. The full discount amount will become chargeable as an additional fee to your project total. All commitments are legally binding upon order confirmation.';
+    
+    const noticeLines = pdf.splitTextToSize(importantNotice, contentWidth - 35);
+    let noticeY = yPos + 4;
+    noticeLines.forEach((line: string) => {
+      pdf.text(line, margin + 30, noticeY);
+      noticeY += 3.5;
+    });
+    
+    yPos += 25;
+  }
+  
   // Standard conditions text - properly wrapped to avoid overflow
   pdf.setFontSize(7.5);
   pdf.setFont('helvetica', 'normal');
