@@ -164,12 +164,12 @@ export async function generateSiteSurveyPdf(
   try {
     const headerData = await loadImageWithAspectRatio(asafeHeaderImg);
     
+    // Original image is 1656 x 869 pixels (aspect ratio ~1.9:1)
     // Calculate proper dimensions to maintain aspect ratio
-    const maxHeaderHeight = 70; // Allow more height for header
-    const imageAspectRatio = headerData.width / headerData.height;
-    const headerHeight = Math.min(maxHeaderHeight, pageWidth / imageAspectRatio);
+    const imageAspectRatio = 1656 / 869; // ~1.9:1
+    const headerHeight = pageWidth / imageAspectRatio;
     
-    // Add header image with correct aspect ratio
+    // Add header image with correct aspect ratio (not stretched)
     pdf.addImage(headerData.dataUrl, 'PNG', 0, 0, pageWidth, headerHeight);
     yPosition = headerHeight + 5;
   } catch (error) {
@@ -594,22 +594,28 @@ export async function generateSiteSurveyPdf(
     if (area.productRecommendations && area.productRecommendations.length > 0) {
       yPosition += 5;
       
-      pdf.setFillColor(...yellowColor);
-      pdf.rect(margin, yPosition, 5, 7, 'F');
-      pdf.setFontSize(11);
-      pdf.setFont('helvetica', 'bold');
-      pdf.text('RECOMMENDED SAFETY SOLUTIONS', margin + 8, yPosition + 5);
-      yPosition += 12;
+      // Green header bar with shopping cart icon area
+      pdf.setFillColor(220, 252, 231); // Light green background
+      pdf.rect(margin, yPosition, contentWidth, 10, 'F');
       
-      for (const product of area.productRecommendations) {
-        checkNewPage(50); // More space for detailed product info
+      pdf.setTextColor(34, 139, 34); // Green text
+      pdf.setFontSize(12);
+      pdf.setFont('helvetica', 'bold');
+      pdf.text('🛒 Recommended Safety Solutions', margin + 5, yPosition + 7);
+      pdf.setTextColor(...blackColor);
+      yPosition += 15;
+      
+      // Display ALL recommended products
+      for (let prodIndex = 0; prodIndex < area.productRecommendations.length; prodIndex++) {
+        const product = area.productRecommendations[prodIndex];
+        checkNewPage(55); // More space for detailed product info
         
-        // Product Card with enhanced layout
-        pdf.setFillColor(...lightGrayColor);
-        pdf.rect(margin, yPosition, contentWidth, 40, 'F');
-        pdf.setDrawColor(...grayColor);
-        pdf.setLineWidth(0.5);
-        pdf.rect(margin, yPosition, contentWidth, 40, 'S');
+        // Product Card with enhanced layout matching survey interface
+        pdf.setFillColor(250, 250, 250);
+        pdf.rect(margin, yPosition, contentWidth, 45, 'F');
+        pdf.setDrawColor(...yellowColor);
+        pdf.setLineWidth(1);
+        pdf.rect(margin, yPosition, contentWidth, 45, 'S');
         
         // Try to load product image
         let imageAdded = false;
@@ -624,8 +630,11 @@ export async function generateSiteSurveyPdf(
                 reader.readAsDataURL(productImgBlob);
               });
               
-              // Add product image on the left
-              pdf.addImage(productImgDataUrl, 'PNG', margin + 3, yPosition + 3, 25, 34);
+              // Add product image on the left with proper sizing
+              pdf.setDrawColor(...grayColor);
+              pdf.setLineWidth(0.3);
+              pdf.rect(margin + 3, yPosition + 3, 30, 38, 'S');
+              pdf.addImage(productImgDataUrl, 'PNG', margin + 4, yPosition + 4, 28, 36);
               imageAdded = true;
             }
           } catch (error) {
@@ -633,12 +642,13 @@ export async function generateSiteSurveyPdf(
           }
         }
         
-        const textStartX = imageAdded ? margin + 32 : margin + 5;
+        const textStartX = imageAdded ? margin + 37 : margin + 5;
         
         // Product Name
-        pdf.setFontSize(12);
+        pdf.setFontSize(13);
         pdf.setFont('helvetica', 'bold');
-        pdf.text(product.productName, textStartX, yPosition + 8);
+        pdf.setTextColor(...blackColor);
+        pdf.text(product.productName, textStartX, yPosition + 10);
         
         // Impact Rating with visual indicator
         if (product.impactRating && area.calculatedJoules) {
@@ -647,26 +657,22 @@ export async function generateSiteSurveyPdf(
                              Number(safetyMargin) > 20 ? riskColors.medium :
                              riskColors.high;
           
-          // Impact Rating Badge
-          pdf.setFillColor(...yellowColor);
-          pdf.roundedRect(margin + contentWidth - 50, yPosition + 3, 45, 8, 2, 2, 'F');
-          pdf.setTextColor(...blackColor);
-          pdf.setFontSize(9);
+          // Rated text in green
+          pdf.setTextColor(34, 197, 94);
+          pdf.setFontSize(11);
           pdf.setFont('helvetica', 'bold');
-          pdf.text(`Rated: ${product.impactRating.toLocaleString()}J`, margin + contentWidth - 27.5, yPosition + 8, { align: 'center' });
+          pdf.text(`Rated: ${product.impactRating.toLocaleString()}J`, textStartX, yPosition + 18);
           
-          // Safety Margin Text
+          // Safety Margin text with appropriate color
+          pdf.setTextColor(...marginColor);
           pdf.setFontSize(10);
           pdf.setFont('helvetica', 'normal');
-          pdf.text(`Impact Rating: ${product.impactRating.toLocaleString()} Joules`, textStartX, yPosition + 16);
-          
-          // Safety Margin with color coding
-          pdf.setTextColor(...marginColor);
-          pdf.setFont('helvetica', 'bold');
-          const marginText = Number(safetyMargin) > 20 
-            ? `${safetyMargin}% safety margin` 
-            : `${safetyMargin}% margin - consider higher rated option`;
-          pdf.text(`Rated for ${product.impactRating.toLocaleString()}J (${marginText})`, textStartX, yPosition + 23);
+          const marginText = Number(safetyMargin) >= 100
+            ? `${product.impactRating.toLocaleString()}J (${safetyMargin}% safety margin)`
+            : Number(safetyMargin) > 20 
+            ? `${product.impactRating.toLocaleString()}J (${safetyMargin}% safety margin)` 
+            : `${product.impactRating.toLocaleString()}J (${safetyMargin}% margin - consider higher rated option)`;
+          pdf.text(`Rated for ${marginText}`, textStartX, yPosition + 25);
           pdf.setTextColor(...blackColor);
         }
         
@@ -674,11 +680,13 @@ export async function generateSiteSurveyPdf(
         if (product.reason) {
           pdf.setFontSize(9);
           pdf.setFont('helvetica', 'normal');
+          pdf.setTextColor(...grayColor);
           const reasonLines = pdf.splitTextToSize(product.reason, contentWidth - (textStartX - margin) - 5);
-          pdf.text(reasonLines, textStartX, yPosition + 31);
+          pdf.text(reasonLines, textStartX, yPosition + 33);
+          pdf.setTextColor(...blackColor);
         }
         
-        yPosition += 45;
+        yPosition += 50;
       }
     }
     
