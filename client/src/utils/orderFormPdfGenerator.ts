@@ -468,14 +468,14 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
     pdf.text('Reciprocal Value Commitments', margin + 2, yPos + 8);
     
-    // Unlock Savings button placeholder
+    // Unlocked Savings button placeholder
     pdf.setDrawColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
     pdf.setFillColor(255, 255, 255);
     pdf.setLineWidth(0.5);
-    pdf.roundedRect(pageWidth - margin - 40, yPos + 3, 38, 7, 1, 1, 'FD');
+    pdf.roundedRect(pageWidth - margin - 42, yPos + 3, 40, 7, 1, 1, 'FD');
     pdf.setFontSize(8);
     pdf.setTextColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
-    pdf.text('Unlock Savings', pageWidth - margin - 20, yPos + 7, { align: 'center' });
+    pdf.text('Unlocked Savings', pageWidth - margin - 22, yPos + 7, { align: 'center' });
     
     yPos += 15;
     
@@ -639,12 +639,12 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
       const qtyText = `Qty: ${item.quantity} ${item.pricingType === 'linear_meter' ? 'meters' : 'units'}`;
       pdf.text(qtyText, textX, priceY);
       
-      pdf.text(`Unit: ${formatOrderPrice(item.unitPrice)}`, textX + 50, priceY);
+      pdf.text(`Unit: ${orderData.currency} ${formatPriceValue(item.unitPrice)}`, textX + 50, priceY);
       
       // Total price
       pdf.setFont('helvetica', 'bold');
       pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-      pdf.text(`Total: ${formatOrderPrice(item.totalPrice)}`, pageWidth - margin - 3, priceY, { align: 'right' });
+      pdf.text(`Total: ${orderData.currency} ${formatPriceValue(item.totalPrice)}`, pageWidth - margin - 3, priceY, { align: 'right' });
       
       yPos += 50; // Increased spacing for larger images
     });
@@ -696,12 +696,12 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     pdf.text(item.pricingType === 'linear_meter' ? item.quantity.toString() : '-', margin + 100, yPos + 3, { align: 'center' });
     pdf.text(item.quantity.toString(), margin + 120, yPos + 3, { align: 'center' });
     
-    // Unit price - format without duplicate currency
-    const unitPriceValue = formatPrice(item.unitPrice).replace(orderData.currency, '').replace('AED', '').replace('SAR', '').trim();
+    // Unit price - use formatPriceValue to avoid currency prefix issues
+    const unitPriceValue = formatPriceValue(item.unitPrice);
     pdf.text(`${orderData.currency} ${unitPriceValue}`, margin + 140, yPos + 3, { align: 'center' });
     
-    // Total price - format without duplicate currency
-    const totalPriceValue = formatPrice(item.totalPrice).replace(orderData.currency, '').replace('AED', '').replace('SAR', '').trim();
+    // Total price - use formatPriceValue to avoid currency prefix issues
+    const totalPriceValue = formatPriceValue(item.totalPrice);
     pdf.text(`${orderData.currency} ${totalPriceValue}`, pageWidth - margin - 2, yPos + 3, { align: 'right' });
     
     yPos += 7;
@@ -829,12 +829,13 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     yPos += 10;
   }
   
-  // Delivery and Installation - split into two lines properly
+  // Delivery and Installation - split into two lines properly with better spacing
   pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(9);
   pdf.text('Material Packing, Customs Documentation', margin + 50, yPos);
-  pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos + 3, { align: 'right' });
-  yPos += 6;
+  yPos += 5;
   pdf.text('And Door to Door Delivery + Installation', margin + 50, yPos);
+  pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
   const deliveryInstallTotal = orderData.deliveryCharge + orderData.installationCharge;
   pdf.text(formatPriceValue(deliveryInstallTotal), pageWidth - margin - 2, yPos - 3, { align: 'right' });
   yPos += 12;
