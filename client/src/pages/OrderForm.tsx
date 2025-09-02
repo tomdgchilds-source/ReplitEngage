@@ -680,16 +680,16 @@ export function OrderForm() {
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row justify-between items-center mt-4 gap-4">
-              <div className="flex flex-col items-center sm:items-start gap-2">
-                <Badge variant="outline" className="text-lg px-4 py-2">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mt-4 gap-4">
+              <div className="flex flex-col items-center sm:items-start gap-2 w-full sm:w-auto">
+                <Badge variant="outline" className="text-base sm:text-lg px-3 sm:px-4 py-1 sm:py-2">
                   Order #{orderData.orderNumber}
                 </Badge>
                 <div className="text-sm text-gray-600 dark:text-gray-400 text-center sm:text-left">
                   Created: {new Date(orderData.createdAt).toLocaleDateString()}
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2 justify-center sm:justify-end w-full sm:w-auto">
                 <Button onClick={copyShareableUrl} variant="outline" size="sm">
                   <Share2 className="h-4 w-4 mr-2" />
                   Share Link
@@ -728,7 +728,7 @@ export function OrderForm() {
               Customer Information
             </CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div>
               <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Customer Name</Label>
               <p className="text-lg font-medium">
@@ -814,7 +814,7 @@ export function OrderForm() {
                 </div>
                 
                 {/* Consultant Information */}
-                <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   <div>
                     <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Name</Label>
                     <p className="text-lg font-medium">
@@ -875,7 +875,7 @@ export function OrderForm() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 <div>
                   <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Operating Zone</Label>
                   <p className="text-lg font-medium">{orderData.impactCalculation.operatingZone}</p>
@@ -937,7 +937,7 @@ export function OrderForm() {
                     </div>
                     
                     {/* Product Details */}
-                    <div className="flex-1 space-y-4">
+                    <div className="flex-1 space-y-3 sm:space-y-4">
                       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
                         <h3 className="font-semibold text-xl text-gray-900 dark:text-white">{item.productName}</h3>
                         <Badge variant="outline" className="w-fit">{item.category}</Badge>

@@ -249,18 +249,18 @@ export function Layout({ children }: LayoutProps) {
         "bg-card text-foreground fixed top-0 left-0 right-0 z-40 border-b border-border transition-all duration-300",
         scrolled ? "shadow-lg backdrop-blur-md bg-card/95" : "shadow-sm"
       )}>
-        <div className="container mx-auto px-1 sm:px-2 md:px-4">
-          <div className="flex items-center justify-between h-14 sm:h-16 w-full">
+        <div className="w-full px-2 sm:px-4 md:px-6 lg:px-8 max-w-full">
+          <div className="flex items-center justify-between h-14 sm:h-16 w-full gap-2">
             {/* Logo and Menu - Left Section */}
-            <div className="flex items-center flex-shrink-0 min-w-0">
+            <div className="flex items-center flex-shrink-0">
               {/* Mobile Menu Trigger */}
               <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="sm" className="md:hidden mr-1 p-2" data-testid="mobile-menu-trigger">
-                    <Menu className="h-4 w-4" />
+                  <Button variant="ghost" size="sm" className="md:hidden p-1.5 sm:p-2 touch-manipulation" data-testid="mobile-menu-trigger">
+                    <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-80 p-0 transition-transform duration-300 ease-out">
+                <SheetContent side="left" className="w-[85vw] max-w-sm p-0 transition-transform duration-300 ease-out">
                   <div className="flex flex-col h-full">
                     {/* Enhanced Mobile Header */}
                     <div className="p-4 border-b border-border bg-gradient-to-r from-primary/10 to-transparent">
@@ -304,13 +304,13 @@ export function Layout({ children }: LayoutProps) {
               </Sheet>
 
               {/* A-SAFE Logo */}
-              <Link href="/" className="flex items-center space-x-1 sm:space-x-2 text-foreground hover:text-primary transition-colors" data-testid="logo">
+              <Link href="/" className="flex items-center gap-1 sm:gap-2 text-foreground hover:text-primary transition-colors ml-2" data-testid="logo">
                 <img 
                   src="/assets/A-SAFE_Logo_Primary_Version.png" 
                   alt="A-SAFE"
                   className="h-6 sm:h-8 w-auto"
                 />
-                <span className="font-bold text-sm sm:text-base md:text-lg hidden xs:block text-primary">ENGAGE</span>
+                <span className="font-bold text-xs sm:text-sm md:text-lg text-primary hidden min-[400px]:block">ENGAGE</span>
               </Link>
             </div>
 
@@ -321,20 +321,20 @@ export function Layout({ children }: LayoutProps) {
             </div>
 
             {/* Right Section - User Info & Cart */}
-            <div className="flex items-center space-x-1 sm:space-x-2 flex-shrink-0">
+            <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
               {/* Currency Selector - Mobile (always visible) */}
               <div className="md:hidden">
                 <CurrencySelector />
               </div>
 
               {/* Cart Icon with Badge - Mobile */}
-              <Link href="/cart" className="md:hidden relative">
-                <Button variant="ghost" size="sm" className="relative hover:bg-muted hover:text-primary p-2" data-testid="mobile-cart">
-                  <ShoppingCart className="h-4 w-4" />
+              <Link href="/cart" className="md:hidden">
+                <Button variant="ghost" size="sm" className="relative hover:bg-muted hover:text-primary p-1.5 sm:p-2 touch-manipulation" data-testid="mobile-cart">
+                  <ShoppingCart className="h-5 w-5" />
                   {cartItemCount > 0 && (
                     <Badge 
                       variant="secondary" 
-                      className="absolute -top-1 -right-1 bg-primary text-primary-foreground border-0 min-w-[1rem] h-4 flex items-center justify-center p-0 text-xs font-bold"
+                      className="absolute -top-1 -right-1 bg-primary text-primary-foreground border-0 min-w-[1.2rem] h-4 flex items-center justify-center p-0 text-[10px] font-bold"
                     >
                       {cartItemCount}
                     </Badge>
@@ -402,10 +402,12 @@ export function Layout({ children }: LayoutProps) {
       
       {/* Main Content Area */}
       <main className={cn(
-        "md:ml-56 lg:ml-64 min-h-screen bg-background transition-all duration-300",
+        "md:ml-56 lg:ml-64 min-h-screen bg-background transition-all duration-300 px-2 sm:px-4 md:px-6 lg:px-8",
         location === '/' ? "pt-16" : "pt-24"
       )}>
-        {children}
+        <div className="max-w-full overflow-x-hidden">
+          {children}
+        </div>
       </main>
     </div>
   );

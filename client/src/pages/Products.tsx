@@ -459,9 +459,9 @@ export default function Products() {
 
     // Individual Product Detail View
     return (
-      <div className="min-h-screen bg-gray-50 py-8">
-        <div className="container mx-auto px-4 max-w-7xl">
-          <div className="mb-6">
+      <div className="min-h-screen bg-gray-50 py-4 sm:py-8">
+        <div className="w-full px-2 sm:px-4 max-w-7xl mx-auto">
+          <div className="mb-4 sm:mb-6">
             {isFromCalculator ? (
               <Link href="/calculator">
                 <Button variant="outline" className="mb-4">
@@ -479,26 +479,26 @@ export default function Products() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-8">
             {/* Product Image */}
             <div className="space-y-4">
               <Card>
-                <CardContent className="p-6">
+                <CardContent className="p-3 sm:p-6">
                   <img
                     src={individualProduct.imageUrl || ''}
                     alt={individualProduct.name}
-                    className="w-full h-96 object-contain rounded-lg bg-gray-50"
+                    className="w-full h-48 sm:h-64 md:h-80 lg:h-96 object-contain rounded-lg bg-gray-50"
                   />
                 </CardContent>
               </Card>
             </div>
 
             {/* Product Information */}
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               <div>
-                <Badge className="bg-yellow-400 text-black mb-2">{individualProduct.category.replace('-', ' ').toUpperCase()}</Badge>
-                <h1 className="text-3xl font-bold text-black mb-4">{displayName}</h1>
-                <p className="text-gray-600 text-lg mb-6">{individualProduct.description}</p>
+                <Badge className="bg-yellow-400 text-black mb-2 text-xs sm:text-sm">{individualProduct.category.replace('-', ' ').toUpperCase()}</Badge>
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-black mb-3 sm:mb-4">{displayName}</h1>
+                <p className="text-gray-600 text-sm sm:text-base lg:text-lg mb-4 sm:mb-6">{individualProduct.description}</p>
               </div>
 
               {/* Specifications */}
@@ -560,12 +560,12 @@ export default function Products() {
                     <CardTitle>Available Variants</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 gap-3">
                       {variants.map((variant, index) => (
-                        <div key={variant.id} className="p-3 border rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
+                        <div key={variant.id} className="p-3 border rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors touch-manipulation">
                           <div className="flex justify-between items-start">
-                            <div className="flex-1">
-                              <h4 className="font-semibold text-sm text-black">{variant.name}</h4>
+                            <div className="flex-1 min-w-0">
+                              <h4 className="font-semibold text-sm text-black truncate">{variant.name}</h4>
                               {variant.price && (
                                 <p className="text-yellow-600 font-bold text-sm mt-1">
                                   {formatPrice(parseFloat(String(variant.price)))}
@@ -576,7 +576,7 @@ export default function Products() {
                               variant="outline" 
                               size="sm"
                               onClick={() => window.location.href = `/products/${variant.id}`}
-                              className="ml-2 text-xs"
+                              className="ml-2 text-xs flex-shrink-0"
                             >
                               View
                             </Button>
@@ -608,10 +608,10 @@ export default function Products() {
               )}
 
               {/* Actions */}
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+              <div className="flex flex-col sm:flex-row gap-3 sticky bottom-0 bg-gray-50 p-2 sm:p-0 -mx-2 sm:mx-0 sm:bg-transparent sm:relative">
                 <AddToCartModal product={individualProduct as any}>
                   <Button 
-                    className="bg-green-600 hover:bg-green-700 text-white flex-1 w-full sm:w-auto"
+                    className="bg-green-600 hover:bg-green-700 text-white flex-1 w-full sm:w-auto touch-manipulation h-12 sm:h-10"
                     data-testid="add-to-cart-button"
                   >
                     Add to Cart
@@ -619,7 +619,7 @@ export default function Products() {
                 </AddToCartModal>
 
                 {individualProduct.technicalSheetUrl && (
-                  <Button variant="outline" onClick={() => window.open(individualProduct.technicalSheetUrl!, '_blank')} className="w-full sm:w-auto">
+                  <Button variant="outline" onClick={() => window.open(individualProduct.technicalSheetUrl!, '_blank')} className="w-full sm:w-auto h-12 sm:h-10 touch-manipulation">
                     <ExternalLink className="h-4 w-4 mr-2" />
                     Technical Sheet
                   </Button>
