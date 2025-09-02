@@ -17,7 +17,7 @@ interface SurveyArea {
   impactAngle?: number;
   calculatedJoules?: number;
   photosUrls?: string[];
-  productRecommendations?: Array<{
+  recommendedProducts?: Array<{
     productId: string;
     productName: string;
     imageUrl?: string;
@@ -591,7 +591,7 @@ export async function generateSiteSurveyPdf(
     }
     
     // Recommended Solutions with Detailed Product Information
-    if (area.productRecommendations && area.productRecommendations.length > 0) {
+    if (area.recommendedProducts && area.recommendedProducts.length > 0) {
       yPosition += 5;
       
       // Green header bar with shopping cart icon area
@@ -606,8 +606,8 @@ export async function generateSiteSurveyPdf(
       yPosition += 15;
       
       // Display ALL recommended products
-      for (let prodIndex = 0; prodIndex < area.productRecommendations.length; prodIndex++) {
-        const product = area.productRecommendations[prodIndex];
+      for (let prodIndex = 0; prodIndex < area.recommendedProducts.length; prodIndex++) {
+        const product = area.recommendedProducts[prodIndex];
         checkNewPage(55); // More space for detailed product info
         
         // Product Card with enhanced layout matching survey interface
