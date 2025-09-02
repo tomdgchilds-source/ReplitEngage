@@ -391,6 +391,52 @@ export function DiscountTermsModal({ isOpen, onClose, discountType }: DiscountTe
           ]
         };
 
+      case "LINKEDIN_POST":
+        return {
+          title: "LinkedIn Post Terms & Conditions",
+          discount: "3%",
+          icon: <Share2 className="h-5 w-5" />,
+          timeframe: "14 days",
+          terms: [
+            {
+              title: "Client Obligations",
+              content: [
+                "Publish a professional LinkedIn post on official corporate page",
+                "Include high-quality photos of the A-SAFE installation",
+                "Tag @A-SAFE Middle East in the post content",
+                "Highlight safety improvements and project success metrics"
+              ]
+            },
+            {
+              title: "Post Requirements",
+              content: [
+                "Minimum 150 words describing the installation and benefits",
+                "Include at least 2-3 professional photos of installed barriers",
+                "Mention A-SAFE as the safety barrier provider",
+                "Post must remain live for minimum 12 months"
+              ]
+            },
+            {
+              title: "Time Requirements",
+              content: [
+                "LinkedIn post must be published within 14 days of installation completion",
+                "Draft content can be reviewed by A-SAFE if requested",
+                "Post must be from official company LinkedIn page (not personal)",
+                "Immediate notification to A-SAFE once post is live"
+              ]
+            },
+            {
+              title: "Void Conditions",
+              content: [
+                "Failure to publish post within 14-day timeframe",
+                "Post deletion or removal before 12-month period",
+                "Content that does not meet minimum requirements",
+                "If voided, full 3% discount amount becomes immediately chargeable"
+              ]
+            }
+          ]
+        };
+
       default:
         return {
           title: "General Discount Terms & Conditions",
