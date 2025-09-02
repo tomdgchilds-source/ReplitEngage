@@ -120,9 +120,9 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   // Determine company name based on currency
   const getCompanyName = () => {
     if (orderData.currency === 'SAR') {
-      return 'A-SAFE KSA';
+      return 'ASAFE FOR SAFETY COMPANY';
     } else if (orderData.currency === 'AED') {
-      return 'A-SAFE UAE';
+      return 'A SAFE DWC-LLC';
     }
     return 'A-SAFE MIDDLE EAST';
   };
@@ -528,7 +528,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   // Use the app user's mobile number from profile data
-  const userMobileForRep = orderData.user?.phone || (divisionName === 'A-SAFE KSA' ? '+966 50 123 4567' : '+971 50 123 4567');
+  const userMobileForRep = orderData.user?.phone || (divisionName === 'ASAFE FOR SAFETY COMPANY' ? '+966 50 123 4567' : '+971 50 123 4567');
   pdf.text(userMobileForRep, rightCol + labelWidth, detailY);
   
   detailY += 6;
@@ -538,7 +538,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   // Use office number based on division
-  const officePhone = divisionName === 'A-SAFE KSA' ? '+966 13 857 3111' : '+971 4 884 2422';
+  const officePhone = divisionName === 'ASAFE FOR SAFETY COMPANY' ? '+966 13 857 3111' : '+971 4 884 2422';
   pdf.text(officePhone, rightCol + labelWidth, detailY);
   
   yPos += (orderData.user?.jobTitle ? 55 : 50);
