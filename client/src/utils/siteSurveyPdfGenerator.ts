@@ -104,6 +104,28 @@ const applicationAreaData = {
   }
 };
 
+// Helper function to load image and get dimensions
+async function loadImageWithAspectRatio(imagePath: string): Promise<{ dataUrl: string; width: number; height: number }> {
+  const response = await fetch(imagePath);
+  const blob = await response.blob();
+  
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    const img = new Image();
+    
+    reader.onloadend = () => {
+      const dataUrl = reader.result as string;
+      img.onload = () => {
+        resolve({ dataUrl, width: img.width, height: img.height });
+      };
+      img.onerror = reject;
+      img.src = dataUrl;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
 export async function generateSiteSurveyPdf(
   survey: SiteSurvey,
   areas: SurveyArea[]
@@ -119,6 +141,7 @@ export async function generateSiteSurveyPdf(
   const yellowColor: [number, number, number] = [255, 199, 44]; // #FFC72C
   const blackColor: [number, number, number] = [0, 0, 0];
   const grayColor: [number, number, number] = [100, 100, 100];
+  const lightGrayColor: [number, number, number] = [240, 240, 240];
 
   // Helper function to check if we need a new page
   const checkNewPage = (requiredSpace: number) => {
@@ -137,19 +160,18 @@ export async function generateSiteSurveyPdf(
     pdf.rect(0, 0, pageWidth, 3, 'F');
   };
 
-  // Add professional header image
+  // Add professional header image with proper aspect ratio
   try {
-    const headerImg = await fetch(asafeHeaderImg);
-    const headerBlob = await headerImg.blob();
-    const headerDataUrl = await new Promise<string>((resolve) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result as string);
-      reader.readAsDataURL(headerBlob);
-    });
+    const headerData = await loadImageWithAspectRatio(asafeHeaderImg);
     
-    // Full width header image
-    pdf.addImage(headerDataUrl, 'PNG', 0, 0, pageWidth, 50);
-    yPosition = 55;
+    // Calculate proper dimensions to maintain aspect ratio
+    const maxHeaderHeight = 70; // Allow more height for header
+    const imageAspectRatio = headerData.width / headerData.height;
+    const headerHeight = Math.min(maxHeaderHeight, pageWidth / imageAspectRatio);
+    
+    // Add header image with correct aspect ratio
+    pdf.addImage(headerData.dataUrl, 'PNG', 0, 0, pageWidth, headerHeight);
+    yPosition = headerHeight + 5;
   } catch (error) {
     console.error('Failed to load header:', error);
     yPosition = margin;
@@ -344,25 +366,6 @@ export async function generateSiteSurveyPdf(
     }
   }
 
-  // Add warehouse image if space permits
-  if (yPosition < pageHeight - 80) {
-    try {
-      const warehouseImg = await fetch(asafeWarehouseImg);
-      const warehouseBlob = await warehouseImg.blob();
-      const warehouseDataUrl = await new Promise<string>((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result as string);
-        reader.readAsDataURL(warehouseBlob);
-      });
-      
-      yPosition += 10;
-      pdf.addImage(warehouseDataUrl, 'PNG', margin, yPosition, contentWidth, contentWidth * 0.4);
-      yPosition += contentWidth * 0.4 + 5;
-    } catch (error) {
-      console.error('Failed to load warehouse image:', error);
-    }
-  }
-
   // Detailed Area Assessments - Start on new page
   pdf.addPage();
   yPosition = margin;
@@ -380,7 +383,7 @@ export async function generateSiteSurveyPdf(
     const area = areas[i];
     
     // Check if we need a new page for this area
-    checkNewPage(120);
+    checkNewPage(150); // Increased space for photos and products
     
     // Area Header with Number Badge
     pdf.setFillColor(...yellowColor);
@@ -444,7 +447,7 @@ export async function generateSiteSurveyPdf(
     // Impact Calculation Section with Visual Enhancement
     if (area.calculatedJoules) {
       yPosition += 5;
-      pdf.setFillColor(240, 240, 240);
+      pdf.setFillColor(...lightGrayColor);
       pdf.rect(margin, yPosition - 3, contentWidth, 35, 'F');
       
       pdf.setFontSize(11);
@@ -488,34 +491,8 @@ export async function generateSiteSurveyPdf(
       pdf.rect(margin + 5, yPosition - 2, contentWidth - 10, 8, 'F');
       pdf.setFontSize(11);
       pdf.setFont('helvetica', 'bold');
-      pdf.text(`CALCULATED IMPACT ENERGY: ${area.calculatedJoules} JOULES`, pageWidth / 2, yPosition + 3, { align: 'center' });
+      pdf.text(`CALCULATED IMPACT ENERGY: ${area.calculatedJoules.toLocaleString()} JOULES`, pageWidth / 2, yPosition + 3, { align: 'center' });
       yPosition += 12;
-      
-      // Safety Margin Analysis
-      if (area.productRecommendations && area.productRecommendations.length > 0) {
-        const recommendedProduct = area.productRecommendations[0];
-        if (recommendedProduct.impactRating && area.calculatedJoules) {
-          const safetyMargin = ((recommendedProduct.impactRating - area.calculatedJoules) / area.calculatedJoules * 100).toFixed(0);
-          
-          pdf.setFontSize(10);
-          pdf.setFont('helvetica', 'normal');
-          pdf.text('Safety Margin Analysis:', margin + 5, yPosition);
-          yPosition += 5;
-          
-          if (Number(safetyMargin) > 50) {
-            pdf.setTextColor(...riskColors.low);
-            pdf.text(`✓ Excellent safety margin: ${safetyMargin}% above calculated impact`, margin + 10, yPosition);
-          } else if (Number(safetyMargin) > 20) {
-            pdf.setTextColor(...riskColors.medium);
-            pdf.text(`⚠ Adequate safety margin: ${safetyMargin}% above calculated impact`, margin + 10, yPosition);
-          } else {
-            pdf.setTextColor(...riskColors.high);
-            pdf.text(`⚠ Consider higher-rated barrier: Only ${safetyMargin}% safety margin`, margin + 10, yPosition);
-          }
-          pdf.setTextColor(...blackColor);
-          yPosition += 8;
-        }
-      }
     }
     
     // Risk Assessment & Benefits
@@ -526,7 +503,7 @@ export async function generateSiteSurveyPdf(
       
       // Risk Box
       pdf.setDrawColor(...riskColors.high);
-      pdf.setLineWidth(0.5);
+      pdf.setLineWidth(1);
       pdf.rect(margin, yPosition, contentWidth/2 - 2.5, 35, 'S');
       
       pdf.setFontSize(10);
@@ -558,64 +535,151 @@ export async function generateSiteSurveyPdf(
       yPosition += 40;
     }
     
-    // Recommended Solutions with Product Details
+    // Reference Photos Section - Display thumbnails
+    if (area.photosUrls && area.photosUrls.length > 0) {
+      yPosition += 5;
+      
+      pdf.setFontSize(11);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(...blackColor);
+      pdf.text('Reference Images', margin, yPosition);
+      yPosition += 8;
+      
+      // Display photos in a grid (3 per row)
+      const photoWidth = 55;
+      const photoHeight = 40;
+      const photoSpacing = 5;
+      let photoX = margin;
+      let photoCount = 0;
+      
+      for (const photoUrl of area.photosUrls) {
+        try {
+          // Check if we need a new page for photos
+          if (photoCount > 0 && photoCount % 3 === 0) {
+            yPosition += photoHeight + photoSpacing;
+            photoX = margin;
+            checkNewPage(photoHeight + 10);
+          }
+          
+          const imgResponse = await fetch(photoUrl);
+          if (imgResponse.ok) {
+            const imgBlob = await imgResponse.blob();
+            const imgDataUrl = await new Promise<string>((resolve) => {
+              const reader = new FileReader();
+              reader.onloadend = () => resolve(reader.result as string);
+              reader.readAsDataURL(imgBlob);
+            });
+            
+            // Add border around photo
+            pdf.setDrawColor(...grayColor);
+            pdf.setLineWidth(0.3);
+            pdf.rect(photoX, yPosition, photoWidth, photoHeight, 'S');
+            
+            // Add image thumbnail
+            pdf.addImage(imgDataUrl, 'JPEG', photoX + 1, yPosition + 1, photoWidth - 2, photoHeight - 2);
+            
+            photoX += photoWidth + photoSpacing;
+            photoCount++;
+          }
+        } catch (error) {
+          console.error('Failed to load photo:', error);
+        }
+      }
+      
+      // Move position after photos
+      yPosition += photoHeight + 10;
+    }
+    
+    // Recommended Solutions with Detailed Product Information
     if (area.productRecommendations && area.productRecommendations.length > 0) {
       yPosition += 5;
+      
       pdf.setFillColor(...yellowColor);
       pdf.rect(margin, yPosition, 5, 7, 'F');
       pdf.setFontSize(11);
       pdf.setFont('helvetica', 'bold');
       pdf.text('RECOMMENDED SAFETY SOLUTIONS', margin + 8, yPosition + 5);
-      yPosition += 10;
+      yPosition += 12;
       
       for (const product of area.productRecommendations) {
-        checkNewPage(25);
+        checkNewPage(50); // More space for detailed product info
         
-        // Product Card
+        // Product Card with enhanced layout
+        pdf.setFillColor(...lightGrayColor);
+        pdf.rect(margin, yPosition, contentWidth, 40, 'F');
         pdf.setDrawColor(...grayColor);
-        pdf.setLineWidth(0.3);
-        pdf.rect(margin + 5, yPosition, contentWidth - 10, 20, 'S');
+        pdf.setLineWidth(0.5);
+        pdf.rect(margin, yPosition, contentWidth, 40, 'S');
+        
+        // Try to load product image
+        let imageAdded = false;
+        if (product.imageUrl) {
+          try {
+            const productImgResponse = await fetch(product.imageUrl);
+            if (productImgResponse.ok) {
+              const productImgBlob = await productImgResponse.blob();
+              const productImgDataUrl = await new Promise<string>((resolve) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result as string);
+                reader.readAsDataURL(productImgBlob);
+              });
+              
+              // Add product image on the left
+              pdf.addImage(productImgDataUrl, 'PNG', margin + 3, yPosition + 3, 25, 34);
+              imageAdded = true;
+            }
+          } catch (error) {
+            console.error('Failed to load product image:', error);
+          }
+        }
+        
+        const textStartX = imageAdded ? margin + 32 : margin + 5;
         
         // Product Name
-        pdf.setFontSize(10);
+        pdf.setFontSize(12);
         pdf.setFont('helvetica', 'bold');
-        pdf.text(product.productName, margin + 8, yPosition + 5);
+        pdf.text(product.productName, textStartX, yPosition + 8);
         
-        // Impact Rating Badge
-        if (product.impactRating) {
-          const ratingColor = product.impactRating >= area.calculatedJoules! * 1.5 ? riskColors.low :
-                             product.impactRating >= area.calculatedJoules! * 1.2 ? riskColors.medium :
+        // Impact Rating with visual indicator
+        if (product.impactRating && area.calculatedJoules) {
+          const safetyMargin = ((product.impactRating - area.calculatedJoules) / area.calculatedJoules * 100).toFixed(0);
+          const marginColor = Number(safetyMargin) > 50 ? riskColors.low :
+                             Number(safetyMargin) > 20 ? riskColors.medium :
                              riskColors.high;
           
-          pdf.setFillColor(...ratingColor);
-          pdf.roundedRect(margin + contentWidth - 45, yPosition + 2, 35, 6, 2, 2, 'F');
-          pdf.setTextColor(255, 255, 255);
-          pdf.setFontSize(8);
-          pdf.text(`${product.impactRating}J`, margin + contentWidth - 27.5, yPosition + 6, { align: 'center' });
+          // Impact Rating Badge
+          pdf.setFillColor(...yellowColor);
+          pdf.roundedRect(margin + contentWidth - 50, yPosition + 3, 45, 8, 2, 2, 'F');
+          pdf.setTextColor(...blackColor);
+          pdf.setFontSize(9);
+          pdf.setFont('helvetica', 'bold');
+          pdf.text(`Rated: ${product.impactRating.toLocaleString()}J`, margin + contentWidth - 27.5, yPosition + 8, { align: 'center' });
+          
+          // Safety Margin Text
+          pdf.setFontSize(10);
+          pdf.setFont('helvetica', 'normal');
+          pdf.text(`Impact Rating: ${product.impactRating.toLocaleString()} Joules`, textStartX, yPosition + 16);
+          
+          // Safety Margin with color coding
+          pdf.setTextColor(...marginColor);
+          pdf.setFont('helvetica', 'bold');
+          const marginText = Number(safetyMargin) > 20 
+            ? `${safetyMargin}% safety margin` 
+            : `${safetyMargin}% margin - consider higher rated option`;
+          pdf.text(`Rated for ${product.impactRating.toLocaleString()}J (${marginText})`, textStartX, yPosition + 23);
           pdf.setTextColor(...blackColor);
         }
         
-        // Product Reason
+        // Product Reason/Description
         if (product.reason) {
           pdf.setFontSize(9);
           pdf.setFont('helvetica', 'normal');
-          const reasonLines = pdf.splitTextToSize(product.reason, contentWidth - 20);
-          pdf.text(reasonLines, margin + 8, yPosition + 11);
+          const reasonLines = pdf.splitTextToSize(product.reason, contentWidth - (textStartX - margin) - 5);
+          pdf.text(reasonLines, textStartX, yPosition + 31);
         }
         
-        yPosition += 23;
+        yPosition += 45;
       }
-    }
-    
-    // Reference Photos Note
-    if (area.photosUrls && area.photosUrls.length > 0) {
-      yPosition += 5;
-      pdf.setFontSize(9);
-      pdf.setFont('helvetica', 'italic');
-      pdf.setTextColor(...grayColor);
-      pdf.text(`${area.photosUrls.length} reference photo(s) documented for this area`, margin + 5, yPosition);
-      pdf.setTextColor(...blackColor);
-      yPosition += 5;
     }
     
     // Separator between areas
@@ -640,22 +704,45 @@ export async function generateSiteSurveyPdf(
   pdf.text('SAFETY IMPROVEMENT RECOMMENDATIONS', margin + 8, yPosition + 7);
   yPosition += 15;
 
-  // Key Message Box
+  // PAS 13 Methodology Note
   pdf.setFillColor(255, 250, 230);
-  pdf.rect(margin, yPosition, contentWidth, 30, 'F');
+  pdf.rect(margin, yPosition, contentWidth, 40, 'F');
   pdf.setDrawColor(...yellowColor);
   pdf.setLineWidth(1);
-  pdf.rect(margin, yPosition, contentWidth, 30, 'S');
+  pdf.rect(margin, yPosition, contentWidth, 40, 'S');
   
   pdf.setFontSize(11);
   pdf.setFont('helvetica', 'bold');
-  pdf.text('PROTECTING YOUR WORKPLACE', margin + 5, yPosition + 8);
+  pdf.text('PAS 13 METHODOLOGY COMPLIANCE', margin + 5, yPosition + 8);
   pdf.setFontSize(10);
   pdf.setFont('helvetica', 'normal');
-  const keyMessage = 'A-SAFE barriers provide tested, certified protection that prevents accidents, reduces repair costs, and ensures continuous operations. Our solutions offer proven safety margins above calculated impact energies.';
-  const messageLines = pdf.splitTextToSize(keyMessage, contentWidth - 10);
-  pdf.text(messageLines, margin + 5, yPosition + 15);
-  yPosition += 35;
+  const pas13Message = 'This assessment follows PAS 13:2017 standards for workplace safety barrier impact testing. All recommended products are tested and certified to withstand specified impact energies, providing proven protection margins above calculated risk levels. A-SAFE barriers exceed minimum requirements to ensure maximum workplace safety.';
+  const pas13Lines = pdf.splitTextToSize(pas13Message, contentWidth - 10);
+  pdf.text(pas13Lines, margin + 5, yPosition + 15);
+  yPosition += 45;
+
+  // Key Safety Recommendations
+  yPosition += 10;
+  pdf.setFontSize(12);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('KEY SAFETY RECOMMENDATIONS', margin, yPosition);
+  yPosition += 8;
+  
+  pdf.setFontSize(10);
+  pdf.setFont('helvetica', 'normal');
+  const recommendations = [
+    '• Prioritize CRITICAL and HIGH risk areas for immediate barrier installation',
+    '• Select barriers with minimum 20% safety margin above calculated impact energy',
+    '• Consider higher-rated barriers for areas with variable vehicle speeds or weights',
+    '• Implement comprehensive barrier systems rather than isolated protection points',
+    '• Schedule regular safety assessments to identify new risk areas'
+  ];
+  
+  for (const rec of recommendations) {
+    checkNewPage(8);
+    pdf.text(rec, margin + 5, yPosition);
+    yPosition += 7;
+  }
 
   // Next Steps
   yPosition += 10;
@@ -667,17 +754,17 @@ export async function generateSiteSurveyPdf(
   pdf.setFontSize(10);
   pdf.setFont('helvetica', 'normal');
   const steps = [
-    '1. Review identified risk areas and prioritize critical/high-risk zones',
-    '2. Consider recommended safety barriers with appropriate impact ratings',
-    '3. Ensure selected products provide adequate safety margins (minimum 20% above calculated impact)',
-    '4. Contact A-SAFE for detailed quotation and installation planning',
-    '5. Schedule professional installation by certified A-SAFE technicians'
+    '1. Review identified risk areas and recommended safety solutions',
+    '2. Verify product specifications match your operational requirements',
+    '3. Request detailed quotation for selected safety barrier systems',
+    '4. Schedule professional site assessment for precise installation planning',
+    '5. Arrange certified A-SAFE installation for guaranteed performance'
   ];
   
   for (const step of steps) {
-    checkNewPage(10);
+    checkNewPage(8);
     pdf.text(step, margin + 5, yPosition);
-    yPosition += 6;
+    yPosition += 7;
   }
 
   // Footer with Contact Information
