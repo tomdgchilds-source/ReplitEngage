@@ -20,6 +20,14 @@ interface OrderItem {
   applicationArea?: string;
 }
 
+interface DiscountDetail {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  discountPercent: number;
+}
+
 interface OrderFormPdfData {
   orderNumber: string;
   customerName?: string;
@@ -30,7 +38,8 @@ interface OrderFormPdfData {
   orderDate: string;
   items: OrderItem[];
   servicePackage?: string;
-  discountOptions?: string[];
+  discountOptions?: string[]; // For backward compatibility
+  discountDetails?: DiscountDetail[]; // New field for detailed discount information
   totalAmount: number;
   currency: string;
   technicalSignature?: SignatureField;
@@ -85,6 +94,11 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   const contentWidth = pageWidth - (margin * 2);
   let yPos = margin;
   let currentPage = 1;
+  
+  // Helper function to format price values without duplicate currency
+  const formatPriceValue = (value: number) => {
+    return formatPrice(value).replace(orderData.currency, '').replace('AED', '').replace('SAR', '').trim();
+  };
 
   // A-SAFE Brand Colors
   const asafeYellow = { r: 255, g: 199, b: 44 };
@@ -432,6 +446,129 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   
   yPos += 50;
 
+  // APPLIED DISCOUNTS section - show detailed discount breakdown if available
+  if (orderData.discountDetails && orderData.discountDetails.length > 0 && orderData.discountAmount > 0) {
+    checkPageOverflow(30);
+    addSectionHeader('% APPLIED DISCOUNTS');
+    
+    // Create discount summary box with green accent
+    pdf.setFillColor(230, 255, 230); // Light green background
+    pdf.setDrawColor(34, 197, 94); // Green border
+    pdf.setLineWidth(0.5);
+    pdf.rect(margin, yPos, contentWidth, 15, 'FD');
+    
+    // Discount Applied header
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(11);
+    pdf.setTextColor(34, 197, 94);
+    pdf.text('✓ Discount Applied', margin + 5, yPos + 8);
+    
+    // Calculate total discount percentage
+    const totalDiscountPercent = orderData.discountDetails.reduce((sum, d) => sum + d.discountPercent, 0);
+    
+    // Show total percentage in circle
+    pdf.setFillColor(34, 197, 94);
+    pdf.circle(pageWidth - margin - 15, yPos + 7.5, 8, 'F');
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(10);
+    pdf.text(`${totalDiscountPercent}%`, pageWidth - margin - 15, yPos + 9, { align: 'center' });
+    
+    yPos += 20;
+    
+    // Show discount commitment details
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(9);
+    pdf.text('Discount commitment applied to this order', margin + 5, yPos);
+    
+    yPos += 10;
+    
+    // Group discounts by category
+    const discountsByCategory = orderData.discountDetails.reduce((acc: any, discount: any) => {
+      if (!acc[discount.category]) {
+        acc[discount.category] = [];
+      }
+      acc[discount.category].push(discount);
+      return acc;
+    }, {});
+    
+    // Display each discount category in a structured box
+    Object.entries(discountsByCategory).forEach(([category, discounts]: [string, any]) => {
+      checkPageOverflow(25 + (discounts.length * 15));
+      
+      // Category box
+      pdf.setFillColor(250, 250, 250);
+      pdf.setDrawColor(200, 200, 200);
+      pdf.setLineWidth(0.3);
+      const boxHeight = 20 + (discounts.length * 12);
+      pdf.rect(margin, yPos, contentWidth, boxHeight, 'FD');
+      
+      // Category header
+      pdf.setFillColor(240, 240, 240);
+      pdf.rect(margin, yPos, contentWidth, 8, 'F');
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(9);
+      pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+      pdf.text('Commitment Category:', margin + 5, yPos + 5);
+      
+      // Category name in a pill shape
+      const categoryX = margin + 55;
+      const categoryWidth = pdf.getStringUnitWidth(category) * 9 / pdf.internal.scaleFactor + 10;
+      pdf.setFillColor(255, 255, 255);
+      pdf.setDrawColor(34, 197, 94);
+      pdf.setLineWidth(0.5);
+      pdf.roundedRect(categoryX, yPos + 2, categoryWidth, 5, 1, 1, 'FD');
+      pdf.setTextColor(34, 197, 94);
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(8);
+      pdf.text(category, categoryX + 5, yPos + 5);
+      
+      yPos += 12;
+      
+      // List each discount in this category
+      discounts.forEach((discount: any) => {
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(8);
+        pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+        pdf.text(`• ${discount.title}`, margin + 10, yPos);
+        
+        // Show percentage
+        pdf.setTextColor(34, 197, 94);
+        pdf.text(`${discount.discountPercent}%`, pageWidth - margin - 20, yPos, { align: 'right' });
+        
+        yPos += 5;
+        
+        // Show description
+        if (discount.description) {
+          pdf.setFont('helvetica', 'normal');
+          pdf.setFontSize(7);
+          pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+          const descLines = pdf.splitTextToSize(discount.description, contentWidth - 30);
+          descLines.forEach((line: string) => {
+            pdf.text(line, margin + 15, yPos);
+            yPos += 4;
+          });
+        }
+        
+        yPos += 3;
+      });
+      
+      yPos += 5;
+    });
+    
+    // Show total savings
+    pdf.setFillColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+    pdf.rect(margin, yPos, contentWidth, 10, 'F');
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(10);
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text('Total Savings Applied:', margin + 5, yPos + 7);
+    pdf.text(`${orderData.currency} ${formatPriceValue(orderData.discountAmount)} (${totalDiscountPercent}% off)`, pageWidth - margin - 5, yPos + 7, { align: 'right' });
+    
+    yPos += 20;
+  }
+
   // PROPOSED SOLUTIONS header
   checkPageOverflow(30);
   addSectionHeader('PROPOSED SOLUTIONS');
@@ -637,11 +774,6 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   // Summary items with proper spacing and no overflow
   pdf.setFontSize(10);
   
-  // Helper function to format price values without duplicate currency
-  const formatPriceValue = (value: number) => {
-    return formatPrice(value).replace(orderData.currency, '').replace('AED', '').replace('SAR', '').trim();
-  };
-  
   // Goods Total
   pdf.setFont('helvetica', 'bold');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
@@ -650,14 +782,75 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text(formatPriceValue(orderData.subtotal), pageWidth - margin - 2, yPos, { align: 'right' });
   yPos += 10;
   
-  // Discount if applicable
+  // Discount if applicable - show detailed breakdown
   if (orderData.discountAmount > 0) {
-    pdf.setFont('helvetica', 'normal');
-    pdf.text('Special Project Discount', margin + 80, yPos);
-    pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
-    pdf.setTextColor(34, 197, 94);
-    pdf.text('-' + formatPriceValue(orderData.discountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
-    yPos += 10;
+    // If we have detailed discount information, show each discount
+    if (orderData.discountDetails && orderData.discountDetails.length > 0) {
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+      pdf.text('Applied Discounts:', margin + 80, yPos);
+      yPos += 8;
+      
+      // Group discounts by category for better organization
+      const discountsByCategory = orderData.discountDetails.reduce((acc: any, discount: any) => {
+        if (!acc[discount.category]) {
+          acc[discount.category] = [];
+        }
+        acc[discount.category].push(discount);
+        return acc;
+      }, {});
+      
+      // Display each category and its discounts
+      Object.entries(discountsByCategory).forEach(([category, discounts]: [string, any]) => {
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(9);
+        pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+        pdf.text(`${category}:`, margin + 85, yPos);
+        yPos += 6;
+        
+        discounts.forEach((discount: any) => {
+          pdf.setFontSize(8);
+          pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+          const discountText = `• ${discount.title}`;
+          pdf.text(discountText, margin + 90, yPos);
+          
+          // Show discount percentage
+          pdf.setTextColor(34, 197, 94);
+          pdf.text(`${discount.discountPercent}%`, pageWidth - margin - 45, yPos, { align: 'right' });
+          yPos += 5;
+          
+          // Show description in smaller gray text
+          if (discount.description) {
+            pdf.setFontSize(7);
+            pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+            const descLines = pdf.splitTextToSize(discount.description, contentWidth - 115);
+            descLines.forEach((line: string) => {
+              pdf.text(line, margin + 95, yPos);
+              yPos += 4;
+            });
+          }
+          yPos += 2;
+        });
+      });
+      
+      // Show total discount amount
+      pdf.setFontSize(10);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+      pdf.text('Total Discount Applied', margin + 80, yPos);
+      pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
+      pdf.setTextColor(34, 197, 94);
+      pdf.text('-' + formatPriceValue(orderData.discountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
+      yPos += 10;
+    } else {
+      // Fallback to simple display if no detailed info
+      pdf.setFont('helvetica', 'normal');
+      pdf.text('Special Project Discount', margin + 80, yPos);
+      pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
+      pdf.setTextColor(34, 197, 94);
+      pdf.text('-' + formatPriceValue(orderData.discountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
+      yPos += 10;
+    }
     
     pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
     pdf.setFont('helvetica', 'bold');

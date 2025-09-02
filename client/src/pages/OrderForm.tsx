@@ -382,6 +382,10 @@ export function OrderForm() {
         discountOptions: orderData.discountOptions?.map((opt: any) => 
           Array.isArray(discountOptions) ? discountOptions.find((d: any) => d.id === opt)?.title || opt : opt
         ),
+        // Pass full discount details for comprehensive display in PDF
+        discountDetails: orderData.discountOptions?.filter((opt: any) => 
+          typeof opt === 'object' && opt.id
+        ),
         totalAmount: parseFloat(orderData.totalAmount),
         currency: orderData.currency, // Use the currency from order data
         technicalSignature: orderData.technicalSignature,
