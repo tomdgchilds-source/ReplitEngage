@@ -53,6 +53,8 @@ interface OrderFormPdfData {
   installationCharge: number;
   installationComplexity?: 'simple' | 'standard' | 'complex';
   grandTotal: number;
+  user?: any; // Add user field for accessing profile data
+  isForUser?: boolean; // Add isForUser field
 }
 
 // Helper to load image as base64
@@ -445,7 +447,9 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text('Mobile:', rightCol, detailY);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  pdf.text('+971 50 123 4567', rightCol + labelWidth, detailY);
+  // Use the user's actual mobile number from their profile
+  const userMobileForRep = orderData.user?.phone || orderData.customerMobile || '+971 50 123 4567';
+  pdf.text(userMobileForRep, rightCol + labelWidth, detailY);
   
   detailY += 6;
   pdf.setFont('helvetica', 'bold');
@@ -717,7 +721,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   // Divider line
   pdf.setDrawColor(200, 200, 200);
   pdf.setLineWidth(0.5);
-  pdf.line(margin + 80, yPos, pageWidth - margin, yPos);
+  pdf.line(margin, yPos, pageWidth - margin, yPos);
   yPos += 7;
   
   // Summary items with proper spacing and no overflow
@@ -726,7 +730,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   // Goods Total
   pdf.setFont('helvetica', 'bold');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  pdf.text('Goods Total', margin + 50, yPos);
+  pdf.text('Goods Total', margin, yPos);
   pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
   pdf.text(formatPriceValue(orderData.subtotal), pageWidth - margin - 2, yPos, { align: 'right' });
   yPos += 10;
@@ -737,7 +741,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     if (orderData.discountDetails && orderData.discountDetails.length > 0) {
       pdf.setFont('helvetica', 'bold');
       pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-      pdf.text('Applied Discounts:', margin + 50, yPos);
+      pdf.text('Applied Discounts:', margin, yPos);
       yPos += 8;
       
       // Group discounts by category for better organization
@@ -754,14 +758,14 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
         pdf.setFont('helvetica', 'normal');
         pdf.setFontSize(9);
         pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
-        pdf.text(`${category}:`, margin + 55, yPos);
+        pdf.text(`${category}:`, margin + 5, yPos);
         yPos += 6;
         
         discounts.forEach((discount: any) => {
           pdf.setFontSize(8);
           pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
           const discountText = `• ${discount.title}`;
-          pdf.text(discountText, margin + 60, yPos);
+          pdf.text(discountText, margin + 10, yPos);
           
           // Show discount percentage
           pdf.setTextColor(34, 197, 94);
@@ -772,9 +776,9 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
           if (discount.description) {
             pdf.setFontSize(7);
             pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
-            const descLines = pdf.splitTextToSize(discount.description, contentWidth - 85);
+            const descLines = pdf.splitTextToSize(discount.description, contentWidth - 35);
             descLines.forEach((line: string) => {
-              pdf.text(line, margin + 65, yPos);
+              pdf.text(line, margin + 15, yPos);
               yPos += 4;
             });
           }
@@ -786,7 +790,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
       pdf.setFontSize(10);
       pdf.setFont('helvetica', 'bold');
       pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-      pdf.text('Total Reciprocal Savings', margin + 50, yPos);
+      pdf.text('Total Reciprocal Savings', margin, yPos);
       pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
       pdf.setTextColor(34, 197, 94);
       pdf.text('-' + formatPriceValue(orderData.reciprocalDiscountAmount || orderData.discountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
@@ -795,7 +799,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
       // Fallback to simple display if no detailed info
       pdf.setFont('helvetica', 'normal');
       pdf.setFontSize(10);
-      pdf.text('Special Project Savings', margin + 50, yPos);
+      pdf.text('Special Project Savings', margin, yPos);
       pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
       pdf.setTextColor(34, 197, 94);
       pdf.text('-' + formatPriceValue(orderData.discountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
@@ -809,7 +813,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(10);
     pdf.setTextColor(128, 90, 213); // Purple color for partner discount
-    pdf.text(`Partner Rate (${orderData.partnerDiscountPercent}%)`, margin + 50, yPos);
+    pdf.text(`Partner Rate (${orderData.partnerDiscountPercent}%)`, margin, yPos);
     pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
     pdf.text('-' + formatPriceValue(orderData.partnerDiscountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
     yPos += 10;
@@ -820,7 +824,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(10);
-    pdf.text('Goods Total after Savings', margin + 50, yPos);
+    pdf.text('Goods Total after Savings', margin, yPos);
     pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
     pdf.text(formatPriceValue(orderData.subtotal - orderData.discountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
     yPos += 10;
@@ -830,7 +834,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   if (orderData.servicePackageCost > 0) {
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(10);
-    pdf.text(orderData.servicePackage || 'Service Package', margin + 50, yPos);
+    pdf.text(orderData.servicePackage || 'Service Package', margin, yPos);
     pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
     pdf.text(formatPriceValue(orderData.servicePackageCost), pageWidth - margin - 2, yPos, { align: 'right' });
     yPos += 10;
@@ -839,10 +843,10 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   // Delivery and Installation - improved spacing to prevent overlap
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(9);
-  pdf.text('Material Packing, Customs Documentation', margin + 50, yPos);
+  pdf.text('Material Packing, Customs Documentation', margin, yPos);
   yPos += 6;
   // Don't show complexity text in parentheses in summary section
-  pdf.text('And Door to Door Delivery + Installation', margin + 50, yPos);
+  pdf.text('And Door to Door Delivery + Installation', margin, yPos);
   pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
   const deliveryInstallTotal = orderData.deliveryCharge + orderData.installationCharge;
   pdf.text(formatPriceValue(deliveryInstallTotal), pageWidth - margin - 2, yPos, { align: 'right' });
@@ -850,12 +854,12 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   
   // Grand Total with highlighted background
   pdf.setFillColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
-  pdf.rect(margin + 45, yPos - 3, contentWidth - 45, 10, 'F');
+  pdf.rect(margin, yPos - 3, contentWidth, 10, 'F');
   
   pdf.setFontSize(12);
   pdf.setFont('helvetica', 'bold');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  pdf.text('Grand Total (Ex. VAT)', margin + 50, yPos + 3);
+  pdf.text('Grand Total (Ex. VAT)', margin + 5, yPos + 3);
   pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos + 3, { align: 'right' });
   pdf.text(formatPriceValue(orderData.grandTotal), pageWidth - margin - 2, yPos + 3, { align: 'right' });
   

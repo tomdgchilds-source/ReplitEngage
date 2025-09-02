@@ -435,6 +435,8 @@ export function OrderForm() {
         installationCharge,
         installationComplexity: orderData.installationComplexity || 'standard',
         grandTotal,
+        user: orderData.user, // Pass user data for accessing profile info
+        isForUser: orderData.isForUser, // Pass isForUser flag
       };
       
       // Generate PDF with order-specific currency formatting
