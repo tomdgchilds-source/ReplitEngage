@@ -402,9 +402,9 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text('Mobile:', leftCol, detailY);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  // Use user's actual mobile number from their profile
-  const userMobile = orderData.isForUser && orderData.user?.phone ? orderData.user.phone : (orderData.customerMobile || 'N/A');
-  pdf.text(userMobile, leftCol + labelWidth, detailY);
+  // Use customer's mobile number for the client section
+  const clientMobile = orderData.customerMobile || 'N/A';
+  pdf.text(clientMobile, leftCol + labelWidth, detailY);
   
   detailY += 6;
   pdf.setFont('helvetica', 'bold');
@@ -429,7 +429,9 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text('Representative:', rightCol, detailY);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  pdf.text('Sales Team', rightCol + labelWidth, detailY);
+  // Use the app user's name as the representative
+  const repName = orderData.user ? `${orderData.user.firstName || ''} ${orderData.user.lastName || ''}`.trim() || 'Sales Team' : 'Sales Team';
+  pdf.text(repName, rightCol + labelWidth, detailY);
   
   detailY += 6;
   pdf.setFont('helvetica', 'bold');
@@ -447,8 +449,8 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text('Mobile:', rightCol, detailY);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  // Use the user's actual mobile number from their profile
-  const userMobileForRep = orderData.user?.phone || orderData.customerMobile || '+971 50 123 4567';
+  // Use the app user's mobile number, NOT the customer's mobile
+  const userMobileForRep = orderData.user?.phone || '+971 50 123 4567';
   pdf.text(userMobileForRep, rightCol + labelWidth, detailY);
   
   detailY += 6;
