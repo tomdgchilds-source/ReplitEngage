@@ -1457,6 +1457,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         partnerDiscountPercent,
         // Installation complexity
         installationComplexity,
+        // Currency from user selection
+        currency,
         // Revision tracking fields
         revisionInfo,
         projectName,
@@ -1527,7 +1529,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userId,
         orderNumber,
         totalAmount: totalAmount.toString(),
-        currency: 'AED',
+        currency: currency || 'AED', // Use the currency from the request, default to AED if not provided
         items: enrichedCartItems,
         isForUser,
         servicePackage,

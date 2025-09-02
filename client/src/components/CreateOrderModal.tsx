@@ -17,6 +17,7 @@ import { User, UserPlus, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 import { Badge } from "@/components/ui/badge";
+import { useCurrency } from "@/contexts/CurrencyContext";
 
 interface CreateOrderModalProps {
   isOpen: boolean;
@@ -58,6 +59,7 @@ export function CreateOrderModal({
   const haptic = useHapticFeedback();
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
+  const { selectedCurrency } = useCurrency();
 
   // Check for revision info in session storage
   useEffect(() => {
@@ -136,6 +138,7 @@ export function CreateOrderModal({
       partnerDiscountCode,
       partnerDiscountPercent,
       installationComplexity,
+      currency: selectedCurrency, // Add the selected currency
       // Include revision info if this is a revision
       ...(revisionInfo ? { revisionInfo } : {}),
       ...(!forUser && details)
