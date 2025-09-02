@@ -400,7 +400,7 @@ export function OrderForm() {
         email: orderData.customerEmail,
       };
       
-      // Prepare PDF data
+      // Prepare PDF data with complete user profile information
       const pdfData = {
         orderNumber: orderData.orderNumber,
         customerName: customer.name,
@@ -435,7 +435,18 @@ export function OrderForm() {
         installationCharge,
         installationComplexity: orderData.installationComplexity || 'standard',
         grandTotal,
-        user: orderData.user, // Pass user data for accessing profile info
+        // Pass complete user profile data including profile image
+        user: userProfile ? {
+          ...orderData.user,
+          firstName: userProfile.firstName || orderData.user?.firstName,
+          lastName: userProfile.lastName || orderData.user?.lastName,
+          email: userProfile.email || orderData.user?.email,
+          phone: userProfile.phone || orderData.user?.phone,
+          jobTitle: userProfile.jobTitle || orderData.user?.jobTitle,
+          company: userProfile.company || orderData.user?.company,
+          department: userProfile.department || orderData.user?.department,
+          profileImageUrl: userProfile.profileImageUrl || orderData.user?.profileImageUrl,
+        } : orderData.user,
         isForUser: orderData.isForUser, // Pass isForUser flag
       };
       

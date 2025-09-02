@@ -414,14 +414,45 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   pdf.text('N/A', leftCol + labelWidth, detailY);
   
-  // Right column - A-SAFE representative
+  // Right column - A-SAFE representative with profile image
   detailY = yPos + 7;
+  
+  // Add user profile image if available
+  let profileImageOffset = 0;
+  if (orderData.user?.profileImageUrl && orderData.user.profileImageUrl !== '/attached_assets/default-avatar.svg') {
+    try {
+      // Load profile image
+      const profileImageBase64 = await loadImageAsBase64(orderData.user.profileImageUrl);
+      if (profileImageBase64) {
+        // Add small profile image (20x20mm) on the right side
+        const profileImgSize = 20;
+        const profileImgX = pageWidth - margin - profileImgSize - 5;
+        const profileImgY = yPos + 2;
+        
+        // Add a border around the image
+        pdf.setDrawColor(220, 220, 220);
+        pdf.setLineWidth(0.3);
+        pdf.rect(profileImgX - 1, profileImgY - 1, profileImgSize + 2, profileImgSize + 2, 'D');
+        
+        // Add the profile image
+        pdf.addImage(profileImageBase64, 'PNG', profileImgX, profileImgY, profileImgSize, profileImgSize);
+        
+        // Adjust the right column position to avoid overlapping with image
+        profileImageOffset = profileImgSize + 10;
+      }
+    } catch (error) {
+      console.log('Failed to load user profile image:', error);
+    }
+  }
+  
   pdf.setFont('helvetica', 'bold');
   pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
   pdf.text('Division:', rightCol, detailY);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  pdf.text(divisionName, rightCol + labelWidth, detailY);
+  // Show company name or division
+  const userCompany = orderData.user?.company || divisionName;
+  pdf.text(userCompany, rightCol + labelWidth, detailY);
   
   detailY += 6;
   pdf.setFont('helvetica', 'bold');
@@ -429,9 +460,12 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text('Representative:', rightCol, detailY);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  // Use the app user's name as the representative
-  const repName = orderData.user ? `${orderData.user.firstName || ''} ${orderData.user.lastName || ''}`.trim() || 'Sales Team' : 'Sales Team';
-  pdf.text(repName, rightCol + labelWidth, detailY);
+  // Use the app user's full name from profile data with job title if available
+  const repName = orderData.user ? `${orderData.user.firstName || ''} ${orderData.user.lastName || ''}`.trim() || orderData.user.email?.split('@')[0] || 'Sales Team' : 'Sales Team';
+  const repTitle = orderData.user?.jobTitle ? `${repName} - ${orderData.user.jobTitle}` : repName;
+  const maxRepNameWidth = contentWidth / 2 - labelWidth - (profileImageOffset > 0 ? 25 : 0);
+  const repNameLines = pdf.splitTextToSize(repTitle, maxRepNameWidth);
+  pdf.text(repNameLines[0], rightCol + labelWidth, detailY);
   
   detailY += 6;
   pdf.setFont('helvetica', 'bold');
@@ -440,7 +474,11 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   pdf.setFontSize(8);
-  pdf.text(returnEmail, rightCol + labelWidth, detailY);
+  // Use the app user's email from profile data
+  const userEmail = orderData.user?.email || returnEmail;
+  const maxEmailWidth = contentWidth / 2 - labelWidth - (profileImageOffset > 0 ? 25 : 0);
+  const emailLines = pdf.splitTextToSize(userEmail, maxEmailWidth);
+  pdf.text(emailLines[0], rightCol + labelWidth, detailY);
   
   pdf.setFontSize(9);
   detailY += 6;
@@ -449,7 +487,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text('Mobile:', rightCol, detailY);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  // Use the app user's mobile number, NOT the customer's mobile
+  // Use the app user's mobile number from profile data
   const userMobileForRep = orderData.user?.phone || '+971 50 123 4567';
   pdf.text(userMobileForRep, rightCol + labelWidth, detailY);
   
@@ -459,7 +497,9 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text('Tel:', rightCol, detailY);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  pdf.text('+971 4 884 2422', rightCol + labelWidth, detailY);
+  // Use office number based on division
+  const officePhone = divisionName === 'A-SAFE KSA' ? '+966 13 857 3111' : '+971 4 884 2422';
+  pdf.text(officePhone, rightCol + labelWidth, detailY);
   
   yPos += 50;
 
