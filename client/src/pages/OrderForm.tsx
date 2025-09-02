@@ -396,8 +396,12 @@ export function OrderForm() {
         grandTotal,
       };
       
-      // Generate PDF
-      await generateOrderFormPDF(pdfData, formatPrice);
+      // Generate PDF with order-specific currency formatting
+      const orderFormatPrice = (value: number) => {
+        // Use order's currency, not the current context currency
+        return formatPrice(value, orderData.currency);
+      };
+      await generateOrderFormPDF(pdfData, orderFormatPrice);
       
       toast({
         title: "PDF Downloaded",
