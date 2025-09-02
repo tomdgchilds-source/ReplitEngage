@@ -371,50 +371,15 @@ export async function generateSiteSurveyPdf(
         // Create circular mask by drawing white segments around the circle
         pdf.setFillColor(255, 255, 255);
         
-        // Draw white arc segments outside the circle to mask square corners
-        const segments = 60; // Number of segments for smooth masking
-        for (let i = 0; i < segments; i++) {
-          const angle = (i * 360) / segments;
-          const nextAngle = ((i + 1) * 360) / segments;
-          const rad1 = (angle * Math.PI) / 180;
-          const rad2 = (nextAngle * Math.PI) / 180;
-          
-          // Calculate points for outer masking area
-          const innerX1 = centerX + Math.cos(rad1) * radius;
-          const innerY1 = centerY + Math.sin(rad1) * radius;
-          const innerX2 = centerX + Math.cos(rad2) * radius;
-          const innerY2 = centerY + Math.sin(rad2) * radius;
-          const outerX1 = centerX + Math.cos(rad1) * (radius + 10);
-          const outerY1 = centerY + Math.sin(rad1) * (radius + 10);
-          const outerX2 = centerX + Math.cos(rad2) * (radius + 10);
-          const outerY2 = centerY + Math.sin(rad2) * (radius + 10);
-          
-          // Draw trapezoid to mask area outside circle
-          pdf.setFillColor(255, 255, 255);
-          pdf.lines([
-            [innerX2 - innerX1, innerY2 - innerY1],
-            [outerX2 - innerX2, outerY2 - innerY2],
-            [outerX1 - outerX2, outerY1 - outerY2],
-            [innerX1 - outerX1, innerY1 - outerY1]
-          ], innerX1, innerY1, [1, 1], 'F');
-        }
+        // NO MASKING - The circular border will define the shape visually
         
-        // Add professional circular border with subtle shadow
-        pdf.setDrawColor(220, 220, 220); // Very light gray for subtle shadow
-        pdf.setLineWidth(0.8);
-        pdf.circle(centerX, centerY, radius + 0.2, 'S');
-        
-        pdf.setDrawColor(180, 180, 180); // Medium gray for main border
+        // Add single professional circular border
+        pdf.setDrawColor(200, 200, 200); // Light gray border
         pdf.setLineWidth(0.5);
         pdf.circle(centerX, centerY, radius, 'S');
         
-        // Inner highlight for depth
-        pdf.setDrawColor(240, 240, 240); // Almost white for inner highlight
-        pdf.setLineWidth(0.2);
-        pdf.circle(centerX, centerY, radius - 0.3, 'S');
-        
-        // Consultant details next to picture
-        const textX = imgX + imgSize + 3;
+        // Consultant details next to picture with more spacing
+        const textX = imgX + imgSize + 5; // Increased spacing from image
         let detailsY = rightYPosition + 2;
         
         pdf.setFont('helvetica', 'bold');
@@ -871,21 +836,42 @@ export async function generateSiteSurveyPdf(
                 reader.readAsDataURL(productImgBlob);
               });
               
-              // Add product image with rounded corners and maintained aspect ratio
-              const imgBoxWidth = 30;
-              const imgBoxHeight = 38;
+              // Load and calculate actual image dimensions
+              const img = new Image();
+              img.src = productImgDataUrl;
+              await new Promise((resolve) => {
+                img.onload = resolve;
+              });
+              
+              const actualAspectRatio = img.width / img.height;
+              const maxBoxWidth = 35;
+              const maxBoxHeight = 38;
+              let imgBoxWidth: number;
+              let imgBoxHeight: number;
+              
+              // Calculate box size maintaining aspect ratio
+              if (actualAspectRatio > 1) {
+                // Wider than tall
+                imgBoxWidth = Math.min(maxBoxWidth, maxBoxHeight * actualAspectRatio);
+                imgBoxHeight = imgBoxWidth / actualAspectRatio;
+              } else {
+                // Taller than wide or square
+                imgBoxHeight = maxBoxHeight;
+                imgBoxWidth = imgBoxHeight * actualAspectRatio;
+              }
+              
               const imgX = margin + 3;
-              const imgY = yPosition + 3;
+              const imgY = yPosition + 3 + (maxBoxHeight - imgBoxHeight) / 2; // Center vertically
               
               // Draw border
               pdf.setDrawColor(...grayColor);
               pdf.setLineWidth(0.3);
               pdf.roundedRect(imgX, imgY, imgBoxWidth, imgBoxHeight, 2, 2, 'S');
               
-              // Add image with aspect ratio maintained (centered in box)
-              const padding = 2;
+              // Add image with correct aspect ratio
+              const padding = 1;
               pdf.addImage(productImgDataUrl, 'PNG', imgX + padding, imgY + padding, 
-                          imgBoxWidth - (padding * 2), imgBoxHeight - (padding * 2), undefined, 'NONE');
+                          imgBoxWidth - (padding * 2), imgBoxHeight - (padding * 2), undefined, 'FAST');
               imageAdded = true;
             }
           } catch (error) {
