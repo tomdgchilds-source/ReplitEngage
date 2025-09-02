@@ -1000,101 +1000,101 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     yPos += 6;
     
     // Define terms for each discount type - using actual discount percentages from the system
-    const discountTerms: { [key: string]: { timeframe: string; obligations: string[] } } = {
+    const discountTerms: { [key: string]: { timeframe: string; obligations: string[]; discountPercent: number } } = {
       'LOGO_USAGE': {
         timeframe: '30 days',
+        discountPercent: 1,
         obligations: [
           'Provide high-resolution logo files within 30 days of order confirmation',
-          'Grant written permission for logo usage in A-SAFE marketing materials',
-          'Non-compliance voids 1% discount which becomes immediately chargeable'
+          'Grant written permission for logo usage in A-SAFE marketing materials'
         ]
       },
       'CASE_STUDY': {
         timeframe: '90 days',
+        discountPercent: 3,
         obligations: [
           'Participate in project interview within 60 days of installation',
-          'Review and approve case study content within 14 days of receipt',
-          'Non-compliance voids 3% discount which becomes immediately chargeable'
+          'Review and approve case study content within 14 days of receipt'
         ]
       },
       'VIDEO_TESTIMONIAL': {
         timeframe: '60 days',
+        discountPercent: 4,
         obligations: [
           'Schedule filming session within 45 days of installation',
-          'Provide 2-4 hours for professional video production',
-          'Non-compliance voids 4% discount which becomes immediately chargeable'
+          'Provide 2-4 hours for professional video production'
         ]
       },
       'SITE_PHOTOGRAPHY': {
         timeframe: '45 days',
+        discountPercent: 3,
         obligations: [
           'Provide site access for photography within 45 days',
-          'Allow 4-6 hours for comprehensive photo session',
-          'Non-compliance voids 3% discount which becomes immediately chargeable'
+          'Allow 4-6 hours for comprehensive photo session'
         ]
       },
       'PRESS_RELEASE': {
         timeframe: '60 days',
+        discountPercent: 4,
         obligations: [
           'Collaborate on press release content within 14 days',
-          'Review and approve content within 7 business days',
-          'Non-compliance voids 4% discount which becomes immediately chargeable'
+          'Review and approve content within 7 business days'
         ]
       },
       'REFERRALS': {
         timeframe: '90 days',
+        discountPercent: 5,
         obligations: [
           'Provide 2-3 qualified warm introductions within 90 days',
-          'Facilitate initial contact and introduction calls',
-          'Non-compliance voids 5% discount which becomes immediately chargeable'
+          'Facilitate initial contact and introduction calls'
         ]
       },
       'SERVICE_CONTRACT': {
         timeframe: '30 days',
+        discountPercent: 6,
         obligations: [
           'Sign multi-year service contract within 30 days',
-          'Maintain service agreement for minimum 2 years',
-          'Non-compliance voids 6% discount which becomes immediately chargeable'
+          'Maintain service agreement for minimum 2 years'
         ]
       },
       'EXCLUSIVE_SUPPLIER': {
         timeframe: '45 days',
+        discountPercent: 12,
         obligations: [
           'Sign 24-month exclusive supplier agreement within 45 days',
-          'Commit minimum annual spend of 100,000 AED',
-          'Non-compliance voids 12% discount which becomes immediately chargeable'
+          'Commit minimum annual spend of 100,000 AED'
         ]
       },
       'ADVANCE_PAYMENT': {
         timeframe: '7 days',
+        discountPercent: 5,
         obligations: [
           'Full 100% payment within 7 days of proforma invoice',
-          'Payment via bank transfer or approved methods only',
-          'Non-compliance voids 5% discount which becomes immediately chargeable'
+          'Payment via bank transfer or approved methods only'
         ]
       },
       'FLAGSHIP_SHOWCASE': {
         timeframe: 'Ongoing',
+        discountPercent: 10,
         obligations: [
           'Allow site to be featured as flagship showcase for 2 years',
-          'Accommodate client visits and tours (max 2 per month)',
-          'Non-compliance voids 10% discount which becomes immediately chargeable'
+          'Accommodate client visits and tours (max 2 per month)'
         ]
       },
       'LINKEDIN_POST': {
         timeframe: '30 days',
+        discountPercent: 3,
         obligations: [
           'Publish official LinkedIn post within 30 days',
-          'Include A-SAFE project details and tagging',
-          'Non-compliance voids 3% discount which becomes immediately chargeable'
+          'Include A-SAFE project details and tagging'
         ]
       },
       'REFERENCE_SITE': {
         timeframe: 'Ongoing',
+        discountPercent: 5,
         obligations: [
           'Allow site visits for potential customers',
-          'Maintain reference availability for 24 months',
-          'Non-compliance voids 5% discount which becomes immediately chargeable'
+          'Maintain reference availability for 24 months'
         ]
       }
     };
@@ -1126,6 +1126,14 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
           pdf.text(line, margin + 15, yPos);
           yPos += 3.5;
         });
+      });
+      
+      // Add non-compliance line with correct discount percentage
+      const nonComplianceLine = `- Non-compliance voids ${discount.discountPercent}% discount which becomes immediately chargeable`;
+      const nonComplianceLines = pdf.splitTextToSize(nonComplianceLine, contentWidth - 25);
+      nonComplianceLines.forEach((line: string) => {
+        pdf.text(line, margin + 15, yPos);
+        yPos += 3.5;
       });
       
       yPos += 3;
