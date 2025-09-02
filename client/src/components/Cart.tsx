@@ -1093,9 +1093,9 @@ export function Cart() {
                   
                   {installationCharge > 0 && (
                     <>
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-gray-600 dark:text-gray-400">Installation Complexity:</span>
+                          <span className="text-gray-600 dark:text-gray-400 text-sm sm:text-base">Installation Complexity:</span>
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <Info className="w-3 h-3 text-gray-400" />
@@ -1109,18 +1109,43 @@ export function Cart() {
                             </TooltipContent>
                           </Tooltip>
                         </div>
-                        <Select value={installationComplexity} onValueChange={(value: 'simple' | 'standard' | 'complex') => setInstallationComplexity(value)}>
-                          <SelectTrigger className="w-[120px] h-8 text-sm">
-                            <SelectValue />
+                        <Select 
+                          value={installationComplexity} 
+                          onValueChange={(value: 'simple' | 'standard' | 'complex') => setInstallationComplexity(value)}
+                        >
+                          <SelectTrigger 
+                            className="w-full sm:w-[140px] h-10 text-sm font-medium touch-manipulation focus-visible:ring-2 focus-visible:ring-yellow-500"
+                            data-testid="select-installation-complexity"
+                          >
+                            <SelectValue placeholder="Select complexity" />
                           </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="simple">Simple</SelectItem>
-                            <SelectItem value="standard">Standard</SelectItem>
-                            <SelectItem value="complex">Complex</SelectItem>
+                          <SelectContent 
+                            className="z-[100020]"
+                            align="end"
+                            sideOffset={4}
+                          >
+                            <SelectItem 
+                              value="simple" 
+                              className="cursor-pointer py-2.5 touch-manipulation"
+                            >
+                              Simple
+                            </SelectItem>
+                            <SelectItem 
+                              value="standard" 
+                              className="cursor-pointer py-2.5 touch-manipulation"
+                            >
+                              Standard
+                            </SelectItem>
+                            <SelectItem 
+                              value="complex" 
+                              className="cursor-pointer py-2.5 touch-manipulation"
+                            >
+                              Complex
+                            </SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="flex justify-between text-gray-600 dark:text-gray-400">
+                      <div className="flex justify-between text-gray-600 dark:text-gray-400 text-sm sm:text-base">
                         <span>Installation Charges ({installationComplexity}):</span>
                         <span>{formatPrice(installationCharge)}</span>
                       </div>
