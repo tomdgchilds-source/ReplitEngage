@@ -5,6 +5,35 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Case Study Selector Mobile Fixes */
+@layer utilities {
+  .touch-manipulation {
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  
+  /* Fix for mobile dialog scrolling */
+  [role="dialog"] {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  
+  /* Ensure proper scrolling in flex containers */
+  .overflow-y-auto {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+  
+  /* Prevent body scroll when modal is open on iOS */
+  body.modal-open {
+    position: fixed;
+    width: 100%;
+    overflow: hidden;
+  }
+}
+
 /* Mobile performance optimizations */
 @supports (-webkit-touch-callout: none) {
   /* iOS specific optimizations */
