@@ -1481,20 +1481,12 @@ export function OrderForm() {
                 </p>
               </div>
               
-              {/* VAT */}
-              <div className="flex justify-between items-center">
-                <Label className="text-gray-600 dark:text-gray-400">VAT (5%)</Label>
-                <p className="font-medium">
-                  {formatPrice((orderData.totalAmount || 0) * 0.05)}
-                </p>
-              </div>
-              
               {/* Total */}
               <Separator className="my-3" />
               <div className="flex justify-between items-center">
-                <Label className="text-lg font-semibold">Total Amount</Label>
+                <Label className="text-lg font-semibold">Total Amount (Ex. VAT)</Label>
                 <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-                  {formatPrice((orderData.totalAmount || 0) * 1.05)}
+                  {formatPrice(orderData.totalAmount || 0)}
                 </p>
               </div>
             </div>
