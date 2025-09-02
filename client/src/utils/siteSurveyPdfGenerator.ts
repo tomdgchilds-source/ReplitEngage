@@ -748,7 +748,7 @@ export async function generateSiteSurveyPdf(
   pdf.setFont('helvetica', 'normal');
   const recommendations = [
     '• Prioritize CRITICAL and HIGH risk areas for immediate barrier installation',
-    '• Select barriers with minimum 20% safety margin above calculated impact energy',
+    '• Select barriers with minimum 20% safety margin above calculated impact energy for operational peace of mind',
     '• Consider higher-rated barriers for areas with variable vehicle speeds or weights',
     '• Implement comprehensive barrier systems rather than isolated protection points',
     '• Schedule regular safety assessments to identify new risk areas'
