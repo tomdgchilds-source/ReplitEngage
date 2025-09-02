@@ -1452,6 +1452,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         customerCompany,
         customerMobile,
         customerEmail,
+        // Partner discount fields
+        partnerDiscountCode,
+        partnerDiscountPercent,
         // Revision tracking fields
         revisionInfo,
         projectName,
@@ -1516,6 +1519,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         servicePackage,
         discountOptions,
         impactCalculationId,
+        // Include partner discount if present
+        ...(partnerDiscountCode ? { partnerDiscountCode } : {}),
+        ...(partnerDiscountPercent ? { partnerDiscountPercent } : {}),
         // Include revision tracking if this is a revision
         ...(revisionInfo ? {
           originalOrderId: revisionInfo.originalOrderId,
