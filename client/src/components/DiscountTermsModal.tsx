@@ -437,6 +437,98 @@ export function DiscountTermsModal({ isOpen, onClose, discountType }: DiscountTe
           ]
         };
 
+      case "REFERENCE_SITE":
+        return {
+          title: "Reference Site Access Terms & Conditions",
+          discount: "5%",
+          icon: <Building className="h-5 w-5" />,
+          timeframe: "12 months",
+          terms: [
+            {
+              title: "Client Obligations",
+              content: [
+                "Provide site access for prospective A-SAFE client tours",
+                "Accommodate up to 2 reference visits per month",
+                "Designate a point of contact for tour coordination",
+                "Maintain installation in presentable showcase condition"
+              ]
+            },
+            {
+              title: "Tour Requirements",
+              content: [
+                "Minimum 2-week advance notice for tour scheduling",
+                "Tours limited to 1-2 hours during normal business hours",
+                "A-SAFE to manage all visitor safety compliance and insurance",
+                "Client may request specific areas to be excluded from tours"
+              ]
+            },
+            {
+              title: "Time Requirements",
+              content: [
+                "Reference site agreement active for 12 months from installation",
+                "First tour availability within 30 days of installation completion",
+                "Response to tour requests within 3 business days",
+                "Reasonable flexibility for rescheduling if operational conflicts arise"
+              ]
+            },
+            {
+              title: "Void Conditions",
+              content: [
+                "Refusal to accommodate more than 2 consecutive tour requests",
+                "Withdrawal from reference program before 12-month commitment",
+                "Failure to maintain installation in presentable condition",
+                "If voided, full 5% discount amount becomes immediately chargeable"
+              ]
+            }
+          ]
+        };
+
+      case "WRITTEN_TESTIMONIAL":
+        return {
+          title: "Written Testimonial Terms & Conditions",
+          discount: "1%",
+          icon: <FileText className="h-5 w-5" />,
+          timeframe: "30 days",
+          terms: [
+            {
+              title: "Client Obligations",
+              content: [
+                "Provide a detailed written testimonial (300-500 words)",
+                "Include specific project outcomes and safety improvements",
+                "Provide satisfaction ratings across key performance areas",
+                "Authorize use of testimonial in A-SAFE marketing materials"
+              ]
+            },
+            {
+              title: "Content Requirements",
+              content: [
+                "Description of safety challenges before A-SAFE installation",
+                "Specific benefits achieved post-installation",
+                "Quantifiable improvements (accident reduction, efficiency gains, etc.)",
+                "Overall satisfaction rating and recommendation"
+              ]
+            },
+            {
+              title: "Time Requirements",
+              content: [
+                "Written testimonial submitted within 30 days of installation",
+                "Response to any clarification requests within 5 business days",
+                "Final approval of edited version within 7 days",
+                "Testimonial remains valid for A-SAFE use indefinitely"
+              ]
+            },
+            {
+              title: "Void Conditions",
+              content: [
+                "Failure to provide testimonial within 30-day timeframe",
+                "Testimonial lacks required detail or specificity",
+                "Withdrawal of permission to use testimonial",
+                "If voided, full 1% discount amount becomes immediately chargeable"
+              ]
+            }
+          ]
+        };
+
       default:
         return {
           title: "General Discount Terms & Conditions",
