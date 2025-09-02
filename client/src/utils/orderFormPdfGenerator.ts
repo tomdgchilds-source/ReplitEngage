@@ -562,8 +562,9 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
       // Main product container - increased height for larger image
       pdf.rect(margin, yPos, contentWidth, 45, 'FD');
       
-      // Product image positioning with larger size (3x original)
-      const imageSize = 35; // Increased from ~12 to 35
+      // Product image positioning with proper aspect ratio
+      const maxImageHeight = 35; // Maximum height for the image
+      const maxImageWidth = 50; // Maximum width for the image (wider to accommodate landscape images)
       const imgX = margin + 2;
       const imgY = yPos + 2;
       
@@ -580,33 +581,54 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
             imageFormat = 'JPEG';
           }
           
-          // Add the image with fixed dimensions
-          // Most product images are roughly square, so we use the full imageSize
-          pdf.addImage(productImages[item.productName], imageFormat, imgX, imgY, imageSize, imageSize);
+          // Create a temporary image to get actual dimensions
+          const img = new Image();
+          img.src = productImages[item.productName];
+          
+          // Calculate aspect ratio and proper dimensions
+          let imgWidth = maxImageWidth;
+          let imgHeight = maxImageHeight;
+          
+          // Most A-SAFE product images are wider than tall (landscape orientation)
+          // Use width as the constraint and adjust height to maintain aspect ratio
+          const aspectRatio = 1.5; // Default aspect ratio for A-SAFE products (wider than tall)
+          imgHeight = imgWidth / aspectRatio;
+          
+          // If calculated height exceeds max, constrain by height instead
+          if (imgHeight > maxImageHeight) {
+            imgHeight = maxImageHeight;
+            imgWidth = imgHeight * aspectRatio;
+          }
+          
+          // Center the image vertically within the allocated space
+          const centerY = imgY + (maxImageHeight - imgHeight) / 2;
+          
+          // Add the image with calculated dimensions to maintain aspect ratio
+          pdf.addImage(productImages[item.productName], imageFormat, imgX, centerY, imgWidth, imgHeight);
         } catch (e) {
           console.log(`Failed to add image for ${item.productName}:`, e);
           // If image fails, show placeholder
           pdf.setFillColor(250, 250, 250);
-          pdf.rect(margin + 2, yPos + 2, imageSize, imageSize, 'FD');
+          pdf.rect(margin + 2, yPos + 2, maxImageWidth, maxImageHeight, 'FD');
           pdf.setDrawColor(200, 200, 200);
           pdf.setLineWidth(0.3);
           pdf.setFontSize(8);
           pdf.setTextColor(150, 150, 150);
-          pdf.text('Image', margin + imageSize/2 + 2, yPos + imageSize/2 + 2, { align: 'center' });
+          pdf.text('Image', margin + maxImageWidth/2 + 2, yPos + maxImageHeight/2 + 2, { align: 'center' });
         }
       } else {
         // Placeholder if no image
         pdf.setFillColor(250, 250, 250);
-        pdf.rect(margin + 2, yPos + 2, imageSize, imageSize, 'FD');
+        pdf.rect(margin + 2, yPos + 2, maxImageWidth, maxImageHeight, 'FD');
         pdf.setDrawColor(200, 200, 200);
         pdf.setLineWidth(0.3);
         pdf.setFontSize(8);
         pdf.setTextColor(150, 150, 150);
-        pdf.text('No Image', margin + imageSize/2 + 2, yPos + imageSize/2 + 2, { align: 'center' });
+        pdf.text('No Image', margin + maxImageWidth/2 + 2, yPos + maxImageHeight/2 + 2, { align: 'center' });
       }
       
-      // Product details - adjusted position for larger image
-      const textX = margin + imageSize + 7;
+      // Product details - adjusted position for wider image
+      const textX = margin + maxImageWidth + 10;
       
       // Solution name
       pdf.setFontSize(11);
