@@ -1151,6 +1151,8 @@ export function Cart() {
         userServiceSelection={selectedServiceOption}
         userDiscountSelections={userDiscountSelections}
         impactCalculationId={cartItems.find(item => item.impactCalculationId)?.impactCalculationId}
+        partnerDiscountCode={partnerDiscountCode}
+        partnerDiscountPercent={partnerDiscountPercent}
       />
 
       <LayoutMarkupEditor

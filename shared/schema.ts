@@ -72,6 +72,9 @@ export const orders = pgTable("orders", {
   // Service and discount information
   servicePackage: jsonb("service_package"),
   discountOptions: jsonb("discount_options"),
+  // Partner discount information
+  partnerDiscountCode: varchar("partner_discount_code"),
+  partnerDiscountPercent: integer("partner_discount_percent"),
   // Impact calculation data
   impactCalculationId: varchar("impact_calculation_id").references(() => impactCalculations.id),
   // Signature tracking

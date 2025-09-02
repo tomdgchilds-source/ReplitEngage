@@ -327,10 +327,10 @@ export function OrderForm() {
       const subtotal = orderData.items.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0);
       
       // Get discount amount using actual reciprocal percentages
-      let discountPercentage = 0;
+      let reciprocalDiscountPercentage = 0;
       if (orderData.discountOptions && orderData.discountOptions.length > 0) {
         // Calculate total discount from actual percentages, capped at 23%
-        discountPercentage = Math.min(
+        reciprocalDiscountPercentage = Math.min(
           orderData.discountOptions.reduce((total: number, opt: any) => {
             // If opt is an object with discountPercent, use it; otherwise look it up
             if (opt.discountPercent !== undefined) {
@@ -343,7 +343,11 @@ export function OrderForm() {
           23
         );
       }
-      const discountAmount = subtotal * (discountPercentage / 100);
+      
+      // Add partner discount if available
+      const partnerDiscountPercent = (orderData as any).partnerDiscountPercent || 0;
+      const totalDiscountPercent = Math.min(reciprocalDiscountPercentage + partnerDiscountPercent, 35); // Cap at 35% for partner rates
+      const discountAmount = subtotal * (totalDiscountPercent / 100);
       const subtotalAfterDiscount = subtotal - discountAmount;
       
       // Calculate service package cost
@@ -399,6 +403,10 @@ export function OrderForm() {
         discountDetails: orderData.discountOptions?.filter((opt: any) => 
           typeof opt === 'object' && opt.id
         ),
+        partnerDiscountCode: (orderData as any).partnerDiscountCode,
+        partnerDiscountPercent: partnerDiscountPercent,
+        partnerDiscountAmount: partnerDiscountPercent > 0 ? subtotal * (partnerDiscountPercent / 100) : 0,
+        reciprocalDiscountAmount: reciprocalDiscountPercentage > 0 ? subtotal * (reciprocalDiscountPercentage / 100) : 0,
         totalAmount: parseFloat(orderData.totalAmount),
         currency: orderData.currency, // Use the currency from order data
         technicalSignature: orderData.technicalSignature,
@@ -1403,7 +1411,7 @@ export function OrderForm() {
               {orderData.discountOptions && orderData.discountOptions.length > 0 && (
                 <>
                   {(() => {
-                    const totalDiscountPercent = Math.min(
+                    const reciprocalDiscountPercent = Math.min(
                       orderData.discountOptions.reduce((total: number, sel: any) => {
                         // Handle both object format and ID format
                         if (sel.discountPercent !== undefined) {
@@ -1414,19 +1422,29 @@ export function OrderForm() {
                       }, 0),
                       23
                     );
+                    const partnerDiscountPercent = (orderData as any).partnerDiscountPercent || 0;
                     const subtotal = orderData.items?.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0) || 0;
-                    const discountAmount = subtotal * (totalDiscountPercent / 100);
                     
                     return (
-                      <div className="flex justify-between items-center text-green-600">
-                        <Label className="text-sm">Reciprocal Savings ({totalDiscountPercent}%):</Label>
-                        <p className="font-medium">-{formatPrice(discountAmount)}</p>
-                      </div>
+                      <>
+                        {reciprocalDiscountPercent > 0 && (
+                          <div className="flex justify-between items-center text-green-600">
+                            <Label className="text-sm">Reciprocal Savings ({reciprocalDiscountPercent}%):</Label>
+                            <p className="font-medium">-{formatPrice(subtotal * (reciprocalDiscountPercent / 100))}</p>
+                          </div>
+                        )}
+                        {partnerDiscountPercent > 0 && (
+                          <div className="flex justify-between items-center text-purple-600">
+                            <Label className="text-sm">Partner Rate ({partnerDiscountPercent}%):</Label>
+                            <p className="font-medium">-{formatPrice(subtotal * (partnerDiscountPercent / 100))}</p>
+                          </div>
+                        )}
+                      </>
                     );
                   })()}
                   
                   {(() => {
-                    const totalDiscountPercent = Math.min(
+                    const reciprocalDiscountPercent = Math.min(
                       orderData.discountOptions.reduce((total: number, sel: any) => {
                         if (sel.discountPercent !== undefined) {
                           return total + sel.discountPercent;
@@ -1436,6 +1454,8 @@ export function OrderForm() {
                       }, 0),
                       23
                     );
+                    const partnerDiscountPercent = (orderData as any).partnerDiscountPercent || 0;
+                    const totalDiscountPercent = Math.min(reciprocalDiscountPercent + partnerDiscountPercent, 35);
                     const subtotal = orderData.items?.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0) || 0;
                     const discountAmount = subtotal * (totalDiscountPercent / 100);
                     const subtotalAfterDiscount = subtotal - discountAmount;
@@ -1483,7 +1503,7 @@ export function OrderForm() {
                       );
                       if (!serviceOption?.chargeable) return formatPrice(0);
                       
-                      const totalDiscountPercent = Math.min(
+                      const reciprocalDiscountPercent = Math.min(
                         orderData.discountOptions?.reduce((total: number, sel: any) => {
                           if (sel.discountPercent !== undefined) {
                             return total + sel.discountPercent;
@@ -1493,6 +1513,8 @@ export function OrderForm() {
                         }, 0) || 0,
                         23
                       );
+                      const partnerDiscountPercent = (orderData as any).partnerDiscountPercent || 0;
+                      const totalDiscountPercent = Math.min(reciprocalDiscountPercent + partnerDiscountPercent, 35);
                       const subtotal = orderData.items?.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0) || 0;
                       const discountAmount = subtotal * (totalDiscountPercent / 100);
                       const subtotalAfterDiscount = subtotal - discountAmount;
@@ -1516,7 +1538,7 @@ export function OrderForm() {
                     const subtotal = orderData.items?.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0) || 0;
                     
                     // Calculate discount
-                    const totalDiscountPercent = Math.min(
+                    const reciprocalDiscountPercent = Math.min(
                       orderData.discountOptions?.reduce((total: number, sel: any) => {
                         if (sel.discountPercent !== undefined) {
                           return total + sel.discountPercent;
@@ -1526,6 +1548,8 @@ export function OrderForm() {
                       }, 0) || 0,
                       23
                     );
+                    const partnerDiscountPercent = (orderData as any).partnerDiscountPercent || 0;
+                    const totalDiscountPercent = Math.min(reciprocalDiscountPercent + partnerDiscountPercent, 35);
                     const discountAmount = subtotal * (totalDiscountPercent / 100);
                     const subtotalAfterDiscount = subtotal - discountAmount;
                     

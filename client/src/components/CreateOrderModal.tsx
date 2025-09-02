@@ -26,6 +26,8 @@ interface CreateOrderModalProps {
   userServiceSelection: any;
   userDiscountSelections: any[];
   impactCalculationId?: string;
+  partnerDiscountCode?: string;
+  partnerDiscountPercent?: number;
 }
 
 export function CreateOrderModal({ 
@@ -35,7 +37,9 @@ export function CreateOrderModal({
   cartItems, 
   userServiceSelection, 
   userDiscountSelections,
-  impactCalculationId 
+  impactCalculationId,
+  partnerDiscountCode,
+  partnerDiscountPercent 
 }: CreateOrderModalProps) {
   const [step, setStep] = useState<'selection' | 'customer-details'>('selection');
   const [isForUser, setIsForUser] = useState(true);
@@ -127,6 +131,8 @@ export function CreateOrderModal({
       servicePackage: userServiceSelection,
       discountOptions: userDiscountSelections,
       impactCalculationId,
+      partnerDiscountCode,
+      partnerDiscountPercent,
       // Include revision info if this is a revision
       ...(revisionInfo ? { revisionInfo } : {}),
       ...(!forUser && details)

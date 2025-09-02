@@ -728,8 +728,8 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text(formatPriceValue(orderData.subtotal), pageWidth - margin - 2, yPos, { align: 'right' });
   yPos += 10;
   
-  // Discount if applicable - show detailed breakdown
-  if (orderData.discountAmount > 0) {
+  // Reciprocal discounts if applicable
+  if ((orderData.reciprocalDiscountAmount && orderData.reciprocalDiscountAmount > 0) || orderData.discountDetails?.length > 0) {
     // If we have detailed discount information, show each discount
     if (orderData.discountDetails && orderData.discountDetails.length > 0) {
       pdf.setFont('helvetica', 'bold');
@@ -779,14 +779,14 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
         });
       });
       
-      // Show total discount amount
+      // Show reciprocal discount amount
       pdf.setFontSize(10);
       pdf.setFont('helvetica', 'bold');
       pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-      pdf.text('Total Discount Applied', margin + 80, yPos);
+      pdf.text('Total Reciprocal Savings', margin + 80, yPos);
       pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
       pdf.setTextColor(34, 197, 94);
-      pdf.text('-' + formatPriceValue(orderData.discountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
+      pdf.text('-' + formatPriceValue(orderData.reciprocalDiscountAmount || orderData.discountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
       yPos += 10;
     } else {
       // Fallback to simple display if no detailed info
@@ -798,6 +798,20 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
       yPos += 10;
     }
     
+  }
+  
+  // Partner discount if applicable
+  if (orderData.partnerDiscountPercent && orderData.partnerDiscountPercent > 0) {
+    pdf.setFont('helvetica', 'normal');
+    pdf.setTextColor(128, 90, 213); // Purple color for partner discount
+    pdf.text(`Partner Rate (${orderData.partnerDiscountPercent}%)`, margin + 80, yPos);
+    pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
+    pdf.text('-' + formatPriceValue(orderData.partnerDiscountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
+    yPos += 10;
+  }
+  
+  // Show total after all discounts if any discount was applied
+  if (orderData.discountAmount > 0) {
     pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
     pdf.setFont('helvetica', 'bold');
     pdf.text('Goods Total after Discount', margin + 80, yPos);
