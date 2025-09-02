@@ -126,9 +126,21 @@ async function loadImageWithAspectRatio(imagePath: string): Promise<{ dataUrl: s
   });
 }
 
+interface UserProfile {
+  id: string;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  profileImageUrl?: string;
+  phone?: string;
+  jobTitle?: string;
+  company?: string;
+}
+
 export async function generateSiteSurveyPdf(
   survey: SiteSurvey,
-  areas: SurveyArea[]
+  areas: SurveyArea[],
+  userProfile?: UserProfile
 ): Promise<void> {
   const pdf = new jsPDF('p', 'mm', 'a4');
   const pageWidth = pdf.internal.pageSize.getWidth();
@@ -191,32 +203,169 @@ export async function generateSiteSurveyPdf(
   pdf.setFont('helvetica', 'normal');
   pdf.text(survey.title, pageWidth / 2, yPosition, { align: 'center' });
 
-  // Facility Information Box
+  // Facility Information & Assessment Conducted By Box
   yPosition += 12;
+  
+  // Calculate dynamic box height based on content
+  let boxHeight = 35;
+  if (userProfile?.profileImageUrl) {
+    boxHeight = Math.max(65, boxHeight); // Make room for profile picture
+  }
+  if (survey.description) {
+    const descriptionLines = pdf.splitTextToSize(survey.description, contentWidth / 2 - 15);
+    boxHeight = Math.max(boxHeight, 35 + descriptionLines.length * 5);
+  }
+  
   pdf.setDrawColor(...grayColor);
   pdf.setLineWidth(0.5);
-  pdf.roundedRect(margin, yPosition, contentWidth, 35, 3, 3, 'S');
+  pdf.roundedRect(margin, yPosition, contentWidth, boxHeight, 3, 3, 'S');
   
-  yPosition += 8;
+  // Add vertical divider line in the middle
+  const middleX = margin + contentWidth / 2;
+  pdf.setDrawColor(...grayColor);
+  pdf.line(middleX, yPosition, middleX, yPosition + boxHeight);
+  
+  // Left side - Facility Information
+  let leftYPosition = yPosition + 8;
   pdf.setFontSize(11);
   pdf.setFont('helvetica', 'bold');
-  pdf.text('FACILITY INFORMATION', margin + 5, yPosition);
+  pdf.text('FACILITY INFORMATION', margin + 5, leftYPosition);
   
-  yPosition += 7;
+  leftYPosition += 7;
   pdf.setFont('helvetica', 'normal');
-  pdf.text(`Facility Name: ${survey.facilityName}`, margin + 5, yPosition);
-  yPosition += 6;
-  pdf.text(`Location: ${survey.facilityLocation}`, margin + 5, yPosition);
-  yPosition += 6;
+  pdf.setFontSize(10);
+  pdf.text(`Facility Name: ${survey.facilityName}`, margin + 5, leftYPosition);
+  leftYPosition += 6;
+  pdf.text(`Location: ${survey.facilityLocation}`, margin + 5, leftYPosition);
+  leftYPosition += 6;
   const surveyDate = survey.createdAt ? new Date(survey.createdAt).toLocaleDateString() : new Date().toLocaleDateString();
-  pdf.text(`Assessment Date: ${surveyDate}`, margin + 5, yPosition);
+  pdf.text(`Assessment Date: ${surveyDate}`, margin + 5, leftYPosition);
 
   if (survey.description) {
-    yPosition += 10;
-    const descriptionLines = pdf.splitTextToSize(survey.description, contentWidth - 10);
-    pdf.text(descriptionLines, margin + 5, yPosition);
-    yPosition += descriptionLines.length * 5;
+    leftYPosition += 7;
+    const descriptionLines = pdf.splitTextToSize(survey.description, contentWidth / 2 - 15);
+    pdf.text(descriptionLines, margin + 5, leftYPosition);
   }
+  
+  // Right side - Assessment Conducted By
+  let rightYPosition = yPosition + 8;
+  pdf.setFontSize(11);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('ASSESSMENT CONDUCTED BY', middleX + 5, rightYPosition);
+  
+  // Helper function to display consultant text only
+  const displayConsultantTextOnly = (profile: UserProfile) => {
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(10);
+    
+    const fullName = `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || 'Consultant';
+    pdf.text(`Name: ${fullName}`, middleX + 5, rightYPosition);
+    rightYPosition += 6;
+    
+    if (profile.jobTitle) {
+      pdf.text(`Position: ${profile.jobTitle}`, middleX + 5, rightYPosition);
+      rightYPosition += 6;
+    }
+    
+    if (profile.company) {
+      pdf.text(`Company: ${profile.company}`, middleX + 5, rightYPosition);
+      rightYPosition += 6;
+    }
+    
+    if (profile.email) {
+      pdf.text(`Email: ${profile.email}`, middleX + 5, rightYPosition);
+      rightYPosition += 6;
+    }
+    
+    if (profile.phone) {
+      pdf.text(`Mobile: ${profile.phone}`, middleX + 5, rightYPosition);
+    }
+  };
+  
+  if (userProfile) {
+    rightYPosition += 7;
+    
+    // Add profile picture if available
+    if (userProfile.profileImageUrl) {
+      try {
+        const profileImgData = await loadImageWithAspectRatio(userProfile.profileImageUrl);
+        const imgSize = 20; // 20mm square for profile picture
+        const imgX = middleX + 5;
+        const imgY = rightYPosition - 2;
+        
+        // Add white background for profile picture
+        pdf.setFillColor(255, 255, 255);
+        pdf.roundedRect(imgX, imgY, imgSize, imgSize, 2, 2, 'F');
+        
+        // Add profile picture with proper aspect ratio
+        const aspectRatio = profileImgData.width / profileImgData.height;
+        let finalWidth = imgSize;
+        let finalHeight = imgSize;
+        let offsetX = 0;
+        let offsetY = 0;
+        
+        if (aspectRatio > 1) {
+          // Wider than tall
+          finalHeight = imgSize / aspectRatio;
+          offsetY = (imgSize - finalHeight) / 2;
+        } else {
+          // Taller than wide
+          finalWidth = imgSize * aspectRatio;
+          offsetX = (imgSize - finalWidth) / 2;
+        }
+        
+        pdf.addImage(profileImgData.dataUrl, 'JPEG', imgX + offsetX, imgY + offsetY, finalWidth, finalHeight);
+        
+        // Add border around image
+        pdf.setDrawColor(...grayColor);
+        pdf.setLineWidth(0.3);
+        pdf.roundedRect(imgX, imgY, imgSize, imgSize, 2, 2, 'S');
+        
+        // Consultant details next to picture
+        const textX = imgX + imgSize + 3;
+        let detailsY = rightYPosition + 2;
+        
+        pdf.setFont('helvetica', 'bold');
+        pdf.setFontSize(10);
+        const fullName = `${userProfile.firstName || ''} ${userProfile.lastName || ''}`.trim() || 'Consultant';
+        pdf.text(fullName, textX, detailsY);
+        
+        detailsY += 5;
+        pdf.setFont('helvetica', 'normal');
+        pdf.setFontSize(9);
+        if (userProfile.jobTitle) {
+          pdf.text(userProfile.jobTitle, textX, detailsY);
+          detailsY += 4;
+        }
+        if (userProfile.company) {
+          pdf.text(userProfile.company, textX, detailsY);
+          detailsY += 4;
+        }
+        if (userProfile.email) {
+          pdf.text(userProfile.email, textX, detailsY);
+          detailsY += 4;
+        }
+        if (userProfile.phone) {
+          pdf.text(userProfile.phone, textX, detailsY);
+        }
+      } catch (error) {
+        console.error('Failed to load profile picture:', error);
+        // Fallback to text-only display
+        displayConsultantTextOnly(userProfile);
+      }
+    } else {
+      // No profile picture - display text only
+      displayConsultantTextOnly(userProfile);
+    }
+  } else {
+    // No user profile available
+    rightYPosition += 7;
+    pdf.setFont('helvetica', 'italic');
+    pdf.setFontSize(9);
+    pdf.text('Consultant information not available', middleX + 5, rightYPosition);
+  }
+  
+  yPosition += boxHeight;
 
   // Executive Summary with Visual Risk Indicator
   yPosition += 15;
@@ -672,7 +821,7 @@ export async function generateSiteSurveyPdf(
           
           // Safety margin with color logic: orange (0-20%), green (21%+)
           const marginValue = Number(safetyMargin);
-          const marginColor = marginValue > 20 ? [34, 197, 94] : [255, 152, 0]; // Green or Orange
+          const marginColor: [number, number, number] = marginValue > 20 ? [34, 197, 94] : [255, 152, 0]; // Green or Orange
           
           pdf.setTextColor(...marginColor);
           pdf.setFontSize(10);

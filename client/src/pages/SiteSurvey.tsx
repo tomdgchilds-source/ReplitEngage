@@ -215,15 +215,21 @@ export default function SiteSurvey() {
         credentials: 'include'
       });
       
-      if (areasResponse.ok) {
+      // Fetch user profile data for the Assessment Conducted By section
+      const profileResponse = await fetch('/api/auth/profile', {
+        credentials: 'include'
+      });
+      
+      if (areasResponse.ok && profileResponse.ok) {
         const areas = await areasResponse.json();
-        await generateSiteSurveyPdf(survey, areas);
+        const userProfile = await profileResponse.json();
+        await generateSiteSurveyPdf(survey, areas, userProfile);
         toast({
           title: 'PDF Generated',
           description: 'Your site survey report has been downloaded successfully.'
         });
       } else {
-        throw new Error('Failed to fetch survey areas');
+        throw new Error('Failed to fetch survey data');
       }
     } catch (error) {
       console.error('Failed to generate PDF:', error);
