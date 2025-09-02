@@ -630,11 +630,21 @@ export async function generateSiteSurveyPdf(
                 reader.readAsDataURL(productImgBlob);
               });
               
-              // Add product image with rounded corners
+              // Add product image with rounded corners and maintained aspect ratio
+              const imgBoxWidth = 30;
+              const imgBoxHeight = 38;
+              const imgX = margin + 3;
+              const imgY = yPosition + 3;
+              
+              // Draw border
               pdf.setDrawColor(...grayColor);
               pdf.setLineWidth(0.3);
-              pdf.roundedRect(margin + 3, yPosition + 3, 30, 38, 2, 2, 'S');
-              pdf.addImage(productImgDataUrl, 'PNG', margin + 4, yPosition + 4, 28, 36);
+              pdf.roundedRect(imgX, imgY, imgBoxWidth, imgBoxHeight, 2, 2, 'S');
+              
+              // Add image with aspect ratio maintained (centered in box)
+              const padding = 2;
+              pdf.addImage(productImgDataUrl, 'PNG', imgX + padding, imgY + padding, 
+                          imgBoxWidth - (padding * 2), imgBoxHeight - (padding * 2), undefined, 'NONE');
               imageAdded = true;
             }
           } catch (error) {
@@ -653,26 +663,24 @@ export async function generateSiteSurveyPdf(
         // Impact Rating with visual indicator
         if (product.impactRating && area.calculatedJoules) {
           const safetyMargin = ((product.impactRating - area.calculatedJoules) / area.calculatedJoules * 100).toFixed(0);
-          const marginColor = Number(safetyMargin) > 50 ? riskColors.low :
-                             Number(safetyMargin) > 20 ? riskColors.medium :
-                             riskColors.high;
           
-          // Rated text in green
+          // Green "Rated" text
           pdf.setTextColor(34, 197, 94);
           pdf.setFontSize(11);
           pdf.setFont('helvetica', 'bold');
           pdf.text(`Rated: ${product.impactRating.toLocaleString()}J`, textStartX, yPosition + 18);
           
-          // Safety Margin text with appropriate color
+          // Safety margin with color logic: orange (0-20%), green (21%+)
+          const marginValue = Number(safetyMargin);
+          const marginColor = marginValue > 20 ? [34, 197, 94] : [255, 152, 0]; // Green or Orange
+          
           pdf.setTextColor(...marginColor);
           pdf.setFontSize(10);
           pdf.setFont('helvetica', 'normal');
-          const marginText = Number(safetyMargin) >= 100
-            ? `${product.impactRating.toLocaleString()}J (${safetyMargin}% safety margin)`
-            : Number(safetyMargin) > 20 
-            ? `${product.impactRating.toLocaleString()}J (${safetyMargin}% safety margin)` 
-            : `${product.impactRating.toLocaleString()}J (${safetyMargin}% margin - consider higher rated option)`;
-          pdf.text(`Rated for ${marginText}`, textStartX, yPosition + 25);
+          const marginText = marginValue > 20 
+            ? `Rated for ${product.impactRating.toLocaleString()}J (${safetyMargin}% safety margin)`
+            : `Rated for ${product.impactRating.toLocaleString()}J (${safetyMargin}% margin - consider higher rated option)`;
+          pdf.text(marginText, textStartX, yPosition + 25);
           pdf.setTextColor(...blackColor);
         }
         
