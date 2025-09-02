@@ -48,7 +48,8 @@ import {
   X,
   MessageCircle,
   Lock,
-  Edit3
+  Edit3,
+  Gift
 } from "lucide-react";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useToast } from "@/hooks/use-toast";
@@ -322,14 +323,25 @@ export function OrderForm() {
     }
 
     try {
-      // Calculate order summary values
+      // Calculate order summary values - matching Cart logic exactly
       const subtotal = orderData.items.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0);
       
-      // Get discount amount (if discounts are applied)
+      // Get discount amount using actual reciprocal percentages
       let discountPercentage = 0;
       if (orderData.discountOptions && orderData.discountOptions.length > 0) {
-        // Calculate total discount percentage (capped at 23%)
-        discountPercentage = Math.min(orderData.discountOptions.length * 6, 23);
+        // Calculate total discount from actual percentages, capped at 23%
+        discountPercentage = Math.min(
+          orderData.discountOptions.reduce((total: number, opt: any) => {
+            // If opt is an object with discountPercent, use it; otherwise look it up
+            if (opt.discountPercent !== undefined) {
+              return total + opt.discountPercent;
+            }
+            // Fallback to looking up in discountOptions array
+            const discountOption = discountOptions?.find((d: any) => d.id === opt);
+            return total + (discountOption?.discountPercent || 0);
+          }, 0),
+          23
+        );
       }
       const discountAmount = subtotal * (discountPercentage / 100);
       const subtotalAfterDiscount = subtotal - discountAmount;
@@ -344,11 +356,12 @@ export function OrderForm() {
         }
       }
       
-      // Calculate delivery and installation charges
+      // Calculate delivery and installation charges based on ORIGINAL subtotal (before discounts)
+      // This matches the Cart.tsx logic
       const deliveryRate = 0.096271916;
       const installationRate = 0.235679237;
-      const deliveryCharge = subtotalAfterDiscount * deliveryRate;
-      const installationCharge = subtotalAfterDiscount * installationRate;
+      const deliveryCharge = subtotal * deliveryRate;  // Based on original subtotal
+      const installationCharge = subtotal * installationRate;  // Based on original subtotal
       
       // Calculate grand total
       const grandTotal = subtotalAfterDiscount + servicePackageCost + deliveryCharge + installationCharge;
@@ -1319,82 +1332,48 @@ export function OrderForm() {
           </Card>
         )}
 
-        {/* Applied Discounts */}
+        {/* Reciprocal Value Commitments - matching cart format */}
         {orderData.discountOptions && orderData.discountOptions.length > 0 && (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Percent className="h-5 w-5" />
-                Applied Discounts
+                <Gift className="h-5 w-5 text-yellow-600" />
+                Reciprocal Value Commitments
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {orderData.discountOptions.map((userSelection: any, index: number) => {
-                  const discountDetail = discountOptions?.find(
-                    (option: any) => option.id === userSelection.discountOptionId
-                  );
-                  
-                  return (
-                    <div key={index} className="border rounded-lg p-4 bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800">
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
-                            <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
-                            <h4 className="font-medium text-green-900">
-                              {discountDetail?.title || 'Discount Applied'}
-                            </h4>
-                          </div>
-                          <p className="text-sm text-green-700 mb-3">
-                            {discountDetail?.description || 'Discount commitment applied to this order'}
-                          </p>
-                          
-                          {/* Commitment Details */}
-                          <div className="bg-white border border-green-200 dark:border-green-800 rounded p-3">
-                            <Label className="text-green-800 font-semibold text-xs mb-2 block">Commitment Category:</Label>
-                            <Badge variant="outline" className="text-xs bg-white border-green-300 text-green-800">
-                              {discountDetail?.category || 'Customer Partnership'}
-                            </Badge>
-                            
-                            {/* Show specific commitment based on discount type */}
-                            {userSelection.discountOptionId === 'EXCLUSIVE_SUPPLIER' && (
-                              <div className="mt-2 text-xs text-green-700">
-                                <div className="flex items-center gap-1">
-                                  <Crown className="h-3 w-3" />
-                                  <span className="font-medium">Exclusive Partnership Agreement</span>
-                                </div>
-                                <p className="mt-1 text-xs">24-month commitment period as sole supplier</p>
-                              </div>
-                            )}
-                            {(userSelection.discountOptionId === 'VIDEO_TESTIMONIAL' || userSelection.discountOptionId === 'CASE_STUDY') && (
-                              <div className="mt-2 text-xs text-green-700">
-                                <div className="flex items-center gap-1">
-                                  <Star className="h-3 w-3" />
-                                  <span className="font-medium">Review & Testimonial Commitment</span>
-                                </div>
-                                <p className="mt-1 text-xs">Client testimonial and potential case study participation</p>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                        <Badge variant="default" className="bg-green-600 text-white text-lg px-3 py-1">
-                          {discountDetail?.discountPercent || '0'}%
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
+                <div className="space-y-2">
+                  {orderData.discountOptions.map((selection: any, index: number) => {
+                    // Handle both direct objects and ID references
+                    const discount = selection.discountPercent !== undefined 
+                      ? selection 
+                      : discountOptions?.find((opt: any) => opt.id === (selection.discountOptionId || selection));
+                    
+                    return (
+                      <div key={index} className="flex items-center justify-between text-sm">
+                        <span className="text-gray-700 dark:text-gray-300">{discount?.title || 'Discount Applied'}</span>
+                        <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
+                          {discount?.discountPercent || 0}% Off
                         </Badge>
                       </div>
-                    </div>
-                  );
-                })}
-                
-                {/* Total Discount Summary */}
-                <div className="border-t border-gray-200 pt-3">
-                  <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-900 p-3 rounded">
-                    <span className="font-medium text-gray-900 dark:text-white">Total Discount Applied:</span>
-                    <Badge variant="default" className="bg-green-600 text-white text-lg px-3 py-1">
-                      {orderData.discountOptions.reduce((total: number, selection: any) => {
-                        const discount = discountOptions?.find((opt: any) => opt.id === selection.discountOptionId);
-                        return total + (discount?.discountPercent || 0);
-                      }, 0)}%
-                    </Badge>
+                    );
+                  })}
+                  <Separator className="my-2" />
+                  <div className="flex items-center justify-between font-medium">
+                    <span>Total Discount Applied:</span>
+                    <span className="text-green-600">
+                      {Math.min(
+                        orderData.discountOptions.reduce((total: number, sel: any) => {
+                          if (sel.discountPercent !== undefined) {
+                            return total + sel.discountPercent;
+                          }
+                          const discount = discountOptions?.find((opt: any) => opt.id === (sel.discountOptionId || sel));
+                          return total + (discount?.discountPercent || 0);
+                        }, 0),
+                        23
+                      )}%
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1414,79 +1393,161 @@ export function OrderForm() {
             <div className="space-y-3">
               {/* Products Subtotal */}
               <div className="flex justify-between items-center">
-                <Label className="text-gray-600 dark:text-gray-400">Products Subtotal</Label>
+                <Label className="text-gray-600 dark:text-gray-400">Subtotal:</Label>
                 <p className="font-medium">
                   {formatPrice(orderData.items?.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0) || 0)}
                 </p>
               </div>
               
+              {/* Applied Discounts - Reciprocal Savings */}
+              {orderData.discountOptions && orderData.discountOptions.length > 0 && (
+                <>
+                  {(() => {
+                    const totalDiscountPercent = Math.min(
+                      orderData.discountOptions.reduce((total: number, sel: any) => {
+                        // Handle both object format and ID format
+                        if (sel.discountPercent !== undefined) {
+                          return total + sel.discountPercent;
+                        }
+                        const discount = discountOptions?.find((opt: any) => opt.id === (sel.discountOptionId || sel));
+                        return total + (discount?.discountPercent || 0);
+                      }, 0),
+                      23
+                    );
+                    const subtotal = orderData.items?.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0) || 0;
+                    const discountAmount = subtotal * (totalDiscountPercent / 100);
+                    
+                    return (
+                      <div className="flex justify-between items-center text-green-600">
+                        <Label className="text-sm">Reciprocal Savings ({totalDiscountPercent}%):</Label>
+                        <p className="font-medium">-{formatPrice(discountAmount)}</p>
+                      </div>
+                    );
+                  })()}
+                  
+                  {(() => {
+                    const totalDiscountPercent = Math.min(
+                      orderData.discountOptions.reduce((total: number, sel: any) => {
+                        if (sel.discountPercent !== undefined) {
+                          return total + sel.discountPercent;
+                        }
+                        const discount = discountOptions?.find((opt: any) => opt.id === (sel.discountOptionId || sel));
+                        return total + (discount?.discountPercent || 0);
+                      }, 0),
+                      23
+                    );
+                    const subtotal = orderData.items?.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0) || 0;
+                    const discountAmount = subtotal * (totalDiscountPercent / 100);
+                    const subtotalAfterDiscount = subtotal - discountAmount;
+                    
+                    return (
+                      <div className="flex justify-between items-center font-medium">
+                        <Label>Subtotal after savings:</Label>
+                        <p>{formatPrice(subtotalAfterDiscount)}</p>
+                      </div>
+                    );
+                  })()}
+                </>
+              )}
+              
+              {/* Delivery & Installation - based on original subtotal */}
+              <div className="flex justify-between items-center text-gray-600 dark:text-gray-400">
+                <Label className="text-sm">Delivery Charges:</Label>
+                <p className="font-medium">
+                  {(() => {
+                    const subtotal = orderData.items?.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0) || 0;
+                    return formatPrice(subtotal * 0.096271916);
+                  })()}
+                </p>
+              </div>
+              <div className="flex justify-between items-center text-gray-600 dark:text-gray-400">
+                <Label className="text-sm">Installation Charges:</Label>
+                <p className="font-medium">
+                  {(() => {
+                    const subtotal = orderData.items?.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0) || 0;
+                    return formatPrice(subtotal * 0.235679237);
+                  })()}
+                </p>
+              </div>
+              
               {/* Service Package */}
               {orderData.servicePackage && (
-                <div className="flex justify-between items-center">
-                  <Label className="text-gray-600 dark:text-gray-400">
-                    Service Package 
-                    <span className="text-xs ml-1">({serviceCareOptions?.find((opt: any) => opt.id === (orderData.servicePackage.serviceOptionId || orderData.servicePackage.id))?.title})</span>
+                <div className="flex justify-between items-center text-blue-600">
+                  <Label className="text-sm">
+                    {serviceCareOptions?.find((opt: any) => opt.id === (orderData.servicePackage.serviceOptionId || orderData.servicePackage.id))?.title || 'Service Package'}:
                   </Label>
                   <p className="font-medium">
-                    {serviceCareOptions?.find((opt: any) => opt.id === (orderData.servicePackage.serviceOptionId || orderData.servicePackage.id))?.value || '5%'}
+                    {(() => {
+                      const serviceOption = serviceCareOptions?.find((opt: any) => 
+                        opt.id === (orderData.servicePackage.serviceOptionId || orderData.servicePackage.id)
+                      );
+                      if (!serviceOption?.chargeable) return formatPrice(0);
+                      
+                      const totalDiscountPercent = Math.min(
+                        orderData.discountOptions?.reduce((total: number, sel: any) => {
+                          if (sel.discountPercent !== undefined) {
+                            return total + sel.discountPercent;
+                          }
+                          const discount = discountOptions?.find((opt: any) => opt.id === (sel.discountOptionId || sel));
+                          return total + (discount?.discountPercent || 0);
+                        }, 0) || 0,
+                        23
+                      );
+                      const subtotal = orderData.items?.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0) || 0;
+                      const discountAmount = subtotal * (totalDiscountPercent / 100);
+                      const subtotalAfterDiscount = subtotal - discountAmount;
+                      
+                      if (serviceOption?.value?.includes('%')) {
+                        const rate = parseFloat(serviceOption.value.replace('%', ''));
+                        return formatPrice(subtotalAfterDiscount * (rate / 100));
+                      }
+                      return formatPrice(0);
+                    })()}
                   </p>
                 </div>
               )}
               
-              {/* Applied Discounts */}
-              {orderData.discountOptions && orderData.discountOptions.length > 0 && (
-                <>
-                  <Separator />
-                  <div className="space-y-2">
-                    {orderData.discountOptions.map((selection: any, index: number) => {
-                      const discount = discountOptions?.find((opt: any) => opt.id === selection.discountOptionId);
-                      return (
-                        <div key={index} className="flex justify-between items-center text-green-600 dark:text-green-400">
-                          <Label className="text-sm">
-                            {discount?.title}
-                          </Label>
-                          <p className="font-medium">-{discount?.discountPercent || 0}%</p>
-                        </div>
-                      );
-                    })}
-                    <div className="flex justify-between items-center font-semibold">
-                      <Label>Total Savings</Label>
-                      <p className="text-green-600 dark:text-green-400">
-                        -{orderData.discountOptions.reduce((total: number, sel: any) => {
-                          const discount = discountOptions?.find((opt: any) => opt.id === sel.discountOptionId);
-                          return total + (discount?.discountPercent || 0);
-                        }, 0)}%
-                      </p>
-                    </div>
-                  </div>
-                </>
-              )}
-              
-              {/* Delivery & Installation */}
-              <Separator />
-              <div className="flex justify-between items-center">
-                <Label className="text-gray-600 dark:text-gray-400">Delivery</Label>
-                <p className="font-medium">
-                  {formatPrice(orderData.items?.reduce((sum: number, item: any) => {
-                    return sum + (item.requiresDelivery ? (item.totalPrice * 0.096271916) : 0);
-                  }, 0) || 0)}
-                </p>
-              </div>
-              <div className="flex justify-between items-center">
-                <Label className="text-gray-600 dark:text-gray-400">Installation</Label>
-                <p className="font-medium">
-                  {formatPrice(orderData.items?.reduce((sum: number, item: any) => {
-                    return sum + (item.requiresInstallation ? (item.totalPrice * 0.235679237) : 0);
-                  }, 0) || 0)}
-                </p>
-              </div>
-              
-              {/* Total */}
+              {/* Grand Total */}
               <Separator className="my-3" />
               <div className="flex justify-between items-center">
-                <Label className="text-lg font-semibold">Total Amount (Ex. VAT)</Label>
+                <Label className="text-lg font-semibold">Grand Total (Ex. VAT):</Label>
                 <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-                  {formatPrice(orderData.totalAmount || 0)}
+                  {(() => {
+                    const subtotal = orderData.items?.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0) || 0;
+                    
+                    // Calculate discount
+                    const totalDiscountPercent = Math.min(
+                      orderData.discountOptions?.reduce((total: number, sel: any) => {
+                        if (sel.discountPercent !== undefined) {
+                          return total + sel.discountPercent;
+                        }
+                        const discount = discountOptions?.find((opt: any) => opt.id === (sel.discountOptionId || sel));
+                        return total + (discount?.discountPercent || 0);
+                      }, 0) || 0,
+                      23
+                    );
+                    const discountAmount = subtotal * (totalDiscountPercent / 100);
+                    const subtotalAfterDiscount = subtotal - discountAmount;
+                    
+                    // Delivery and installation based on original subtotal
+                    const deliveryCharge = subtotal * 0.096271916;
+                    const installationCharge = subtotal * 0.235679237;
+                    
+                    // Service package cost
+                    let servicePackageCost = 0;
+                    if (orderData.servicePackage) {
+                      const serviceOption = serviceCareOptions?.find((opt: any) => 
+                        opt.id === (orderData.servicePackage.serviceOptionId || orderData.servicePackage.id)
+                      );
+                      if (serviceOption?.chargeable && serviceOption?.value?.includes('%')) {
+                        const rate = parseFloat(serviceOption.value.replace('%', ''));
+                        servicePackageCost = subtotalAfterDiscount * (rate / 100);
+                      }
+                    }
+                    
+                    const grandTotal = subtotalAfterDiscount + deliveryCharge + installationCharge + servicePackageCost;
+                    return formatPrice(grandTotal);
+                  })()}
                 </p>
               </div>
             </div>
