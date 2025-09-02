@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Shield, Settings, Calculator, Gift, Calendar, Star, Building, AlertCircle, CheckCircle2, Check, X, Search, Headphones, GraduationCap, ShieldCheck, Clock, DollarSign, Info, FileText, ExternalLink, ChevronDown, ChevronUp, ArrowRight, Save, FolderOpen, Download, Video } from "lucide-react";
 import { useAutoMinimize } from "@/hooks/useAutoMinimize";
 import { CartItem } from "@/components/CartItem";
@@ -128,6 +129,7 @@ export function Cart() {
   const [partnerDiscountCode, setPartnerDiscountCode] = useState('');
   const [partnerDiscountPercent, setPartnerDiscountPercent] = useState(0);
   const [partnerDiscountError, setPartnerDiscountError] = useState('');
+  const [installationComplexity, setInstallationComplexity] = useState<'simple' | 'standard' | 'complex'>('standard');
 
   // Fetch cart data
   const { data: cartData, isLoading } = useQuery<CartItemType[]>({
@@ -436,7 +438,21 @@ export function Cart() {
   
   // Calculate all charges and totals
   const deliveryCharge = totalAmount * 0.096271916; // 9.6271916% of subtotal
-  const installationCharge = totalAmount * 0.235679237; // 23.5679237% of subtotal
+  
+  // Calculate installation charge based on complexity
+  const getInstallationRate = () => {
+    switch (installationComplexity) {
+      case 'simple':
+        return 0.1148264; // 11.48264% for simple
+      case 'standard':
+        return 0.1938872; // 19.38872% for standard
+      case 'complex':
+        return 0.26289773; // 26.289773% for complex
+      default:
+        return 0.1938872; // Default to standard
+    }
+  };
+  const installationCharge = totalAmount * getInstallationRate();
   const subtotalAfterDiscount = totalAmount - discountAmount;
   const grandTotalExVat = subtotalAfterDiscount + deliveryCharge + installationCharge + servicePackageCost;
 
@@ -1076,10 +1092,39 @@ export function Cart() {
                   )}
                   
                   {installationCharge > 0 && (
-                    <div className="flex justify-between text-gray-600 dark:text-gray-400">
-                      <span>Installation Charges:</span>
-                      <span>{formatPrice(installationCharge)}</span>
-                    </div>
+                    <>
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="text-gray-600 dark:text-gray-400">Installation Complexity:</span>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Info className="w-3 h-3 text-gray-400" />
+                            </TooltipTrigger>
+                            <TooltipContent className="max-w-xs">
+                              <p className="text-sm">
+                                <strong>Simple:</strong> Basic installation (11.48% of material cost)<br/>
+                                <strong>Standard:</strong> Regular installation (19.39% of material cost)<br/>
+                                <strong>Complex:</strong> Advanced installation with special requirements (26.29% of material cost)
+                              </p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </div>
+                        <Select value={installationComplexity} onValueChange={(value: 'simple' | 'standard' | 'complex') => setInstallationComplexity(value)}>
+                          <SelectTrigger className="w-[120px] h-8 text-sm">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="simple">Simple</SelectItem>
+                            <SelectItem value="standard">Standard</SelectItem>
+                            <SelectItem value="complex">Complex</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="flex justify-between text-gray-600 dark:text-gray-400">
+                        <span>Installation Charges ({installationComplexity}):</span>
+                        <span>{formatPrice(installationCharge)}</span>
+                      </div>
+                    </>
                   )}
                   
                   {userServiceSelectionTitle && (
@@ -1153,6 +1198,7 @@ export function Cart() {
         impactCalculationId={cartItems.find(item => item.impactCalculationId)?.impactCalculationId}
         partnerDiscountCode={partnerDiscountCode}
         partnerDiscountPercent={partnerDiscountPercent}
+        installationComplexity={installationComplexity}
       />
 
       <LayoutMarkupEditor

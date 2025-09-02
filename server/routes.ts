@@ -1455,6 +1455,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Partner discount fields
         partnerDiscountCode,
         partnerDiscountPercent,
+        // Installation complexity
+        installationComplexity,
         // Revision tracking fields
         revisionInfo,
         projectName,
@@ -1473,10 +1475,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .filter((item: any) => item.requiresDelivery)
         .reduce((sum: number, item: any) => sum + (item.totalPrice * 0.096271916), 0);
       
-      // Calculate installation costs
+      // Calculate installation costs based on complexity
+      const getInstallationRate = () => {
+        switch (installationComplexity) {
+          case 'simple':
+            return 0.1148264;
+          case 'standard':
+            return 0.1938872;
+          case 'complex':
+            return 0.26289773;
+          default:
+            return 0.1938872; // Default to standard
+        }
+      };
       const installationTotal = cartItems
         .filter((item: any) => item.requiresInstallation)
-        .reduce((sum: number, item: any) => sum + (item.totalPrice * 0.235679237), 0);
+        .reduce((sum: number, item: any) => sum + (item.totalPrice * getInstallationRate()), 0);
       
       // Calculate service package cost
       let servicePackageCost = 0;
@@ -1519,6 +1533,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         servicePackage,
         discountOptions,
         impactCalculationId,
+        // Include installation complexity
+        installationComplexity: installationComplexity || 'standard',
         // Include partner discount if present
         ...(partnerDiscountCode ? { partnerDiscountCode } : {}),
         ...(partnerDiscountPercent ? { partnerDiscountPercent } : {}),

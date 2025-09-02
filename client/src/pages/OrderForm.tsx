@@ -363,7 +363,22 @@ export function OrderForm() {
       // Calculate delivery and installation charges based on ORIGINAL subtotal (before discounts)
       // This matches the Cart.tsx logic
       const deliveryRate = 0.096271916;
-      const installationRate = 0.235679237;
+      
+      // Get installation rate based on complexity
+      const getInstallationRate = () => {
+        switch (orderData.installationComplexity) {
+          case 'simple':
+            return 0.1148264;
+          case 'standard':
+            return 0.1938872;
+          case 'complex':
+            return 0.26289773;
+          default:
+            return 0.1938872; // Default to standard
+        }
+      };
+      const installationRate = getInstallationRate();
+      
       const deliveryCharge = subtotal * deliveryRate;  // Based on original subtotal
       const installationCharge = subtotal * installationRate;  // Based on original subtotal
       
@@ -418,6 +433,7 @@ export function OrderForm() {
         servicePackageCost,
         deliveryCharge,
         installationCharge,
+        installationComplexity: orderData.installationComplexity || 'standard',
         grandTotal,
       };
       
@@ -1481,11 +1497,23 @@ export function OrderForm() {
                 </p>
               </div>
               <div className="flex justify-between items-center text-gray-600 dark:text-gray-400">
-                <Label className="text-sm">Installation Charges:</Label>
+                <Label className="text-sm">Installation Charges ({orderData.installationComplexity || 'standard'}):</Label>
                 <p className="font-medium">
                   {(() => {
                     const subtotal = orderData.items?.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0) || 0;
-                    return formatPrice(subtotal * 0.235679237);
+                    const getInstallationRate = () => {
+                      switch (orderData.installationComplexity) {
+                        case 'simple':
+                          return 0.1148264;
+                        case 'standard':
+                          return 0.1938872;
+                        case 'complex':
+                          return 0.26289773;
+                        default:
+                          return 0.1938872;
+                      }
+                    };
+                    return formatPrice(subtotal * getInstallationRate());
                   })()}
                 </p>
               </div>
@@ -1555,7 +1583,19 @@ export function OrderForm() {
                     
                     // Delivery and installation based on original subtotal
                     const deliveryCharge = subtotal * 0.096271916;
-                    const installationCharge = subtotal * 0.235679237;
+                    const getInstallationRate = () => {
+                      switch (orderData.installationComplexity) {
+                        case 'simple':
+                          return 0.1148264;
+                        case 'standard':
+                          return 0.1938872;
+                        case 'complex':
+                          return 0.26289773;
+                        default:
+                          return 0.1938872;
+                      }
+                    };
+                    const installationCharge = subtotal * getInstallationRate();
                     
                     // Service package cost
                     let servicePackageCost = 0;

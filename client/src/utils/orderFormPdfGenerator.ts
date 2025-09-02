@@ -51,6 +51,7 @@ interface OrderFormPdfData {
   servicePackageCost: number;
   deliveryCharge: number;
   installationCharge: number;
+  installationComplexity?: 'simple' | 'standard' | 'complex';
   grandTotal: number;
 }
 
@@ -834,7 +835,8 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.setFontSize(9);
   pdf.text('Material Packing, Customs Documentation', margin + 50, yPos);
   yPos += 5;
-  pdf.text('And Door to Door Delivery + Installation', margin + 50, yPos);
+  const complexityText = orderData.installationComplexity ? ` (${orderData.installationComplexity})` : '';
+  pdf.text(`And Door to Door Delivery + Installation${complexityText}`, margin + 50, yPos);
   pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
   const deliveryInstallTotal = orderData.deliveryCharge + orderData.installationCharge;
   pdf.text(formatPriceValue(deliveryInstallTotal), pageWidth - margin - 2, yPos - 3, { align: 'right' });

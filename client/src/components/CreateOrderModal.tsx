@@ -28,6 +28,7 @@ interface CreateOrderModalProps {
   impactCalculationId?: string;
   partnerDiscountCode?: string;
   partnerDiscountPercent?: number;
+  installationComplexity?: 'simple' | 'standard' | 'complex';
 }
 
 export function CreateOrderModal({ 
@@ -39,7 +40,8 @@ export function CreateOrderModal({
   userDiscountSelections,
   impactCalculationId,
   partnerDiscountCode,
-  partnerDiscountPercent 
+  partnerDiscountPercent,
+  installationComplexity = 'standard' 
 }: CreateOrderModalProps) {
   const [step, setStep] = useState<'selection' | 'customer-details'>('selection');
   const [isForUser, setIsForUser] = useState(true);
@@ -133,6 +135,7 @@ export function CreateOrderModal({
       impactCalculationId,
       partnerDiscountCode,
       partnerDiscountPercent,
+      installationComplexity,
       // Include revision info if this is a revision
       ...(revisionInfo ? { revisionInfo } : {}),
       ...(!forUser && details)

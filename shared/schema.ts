@@ -75,6 +75,8 @@ export const orders = pgTable("orders", {
   // Partner discount information
   partnerDiscountCode: varchar("partner_discount_code"),
   partnerDiscountPercent: integer("partner_discount_percent"),
+  // Installation complexity
+  installationComplexity: varchar("installation_complexity").default("standard"),
   // Impact calculation data
   impactCalculationId: varchar("impact_calculation_id").references(() => impactCalculations.id),
   // Signature tracking
