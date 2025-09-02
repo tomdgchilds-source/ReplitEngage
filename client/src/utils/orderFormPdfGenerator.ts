@@ -463,67 +463,6 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   
   yPos += 50;
 
-  // RECIPROCAL VALUE COMMITMENTS section - matching cart format exactly
-  if (orderData.discountDetails && orderData.discountDetails.length > 0 && orderData.discountAmount > 0) {
-    checkPageOverflow(30);
-    
-    // Section header with gift icon
-    pdf.setFillColor(255, 255, 255);
-    pdf.rect(margin, yPos, contentWidth, 12, 'F');
-    
-    // Title
-    pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(11);
-    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-    pdf.text('Reciprocal Value Commitments', margin + 2, yPos + 8);
-    
-    // Unlocked Savings button placeholder
-    pdf.setDrawColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
-    pdf.setFillColor(255, 255, 255);
-    pdf.setLineWidth(0.5);
-    pdf.roundedRect(pageWidth - margin - 42, yPos + 3, 40, 7, 1, 1, 'FD');
-    pdf.setFontSize(8);
-    pdf.setTextColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
-    pdf.text('Unlocked Savings', pageWidth - margin - 22, yPos + 7, { align: 'center' });
-    
-    yPos += 15;
-    
-    // Calculate total savings percentage
-    const totalSavingsPercent = orderData.discountDetails.reduce((sum, d) => sum + d.discountPercent, 0);
-    
-    // List each discount item like in cart
-    orderData.discountDetails.forEach((discount: any) => {
-      pdf.setFont('helvetica', 'normal');
-      pdf.setFontSize(9);
-      pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
-      pdf.text(discount.title, margin + 2, yPos);
-      
-      // Percentage badge
-      pdf.setFillColor(255, 243, 224); // Light yellow background
-      pdf.roundedRect(pageWidth - margin - 25, yPos - 4, 23, 6, 1, 1, 'F');
-      pdf.setFont('helvetica', 'bold');
-      pdf.setFontSize(8);
-      pdf.setTextColor(184, 134, 11); // Yellow text
-      pdf.text(`${discount.discountPercent}% Off`, pageWidth - margin - 13.5, yPos, { align: 'center' });
-      
-      yPos += 7;
-    });
-    
-    yPos += 5;
-    
-    // Total Savings Applied line
-    pdf.setFont('helvetica', 'bold');
-    pdf.setFontSize(10);
-    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-    pdf.text('Total Savings Applied:', margin + 2, yPos);
-    
-    // Total percentage on the right
-    pdf.setTextColor(34, 197, 94); // Green color for total
-    pdf.text(`${totalSavingsPercent}%`, pageWidth - margin - 2, yPos, { align: 'right' });
-    
-    yPos += 15;
-  }
-
   // PROPOSED SOLUTIONS header
   checkPageOverflow(30);
   addSectionHeader('PROPOSED SOLUTIONS');
@@ -682,6 +621,67 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     
     yPos += 5;
   });
+
+  // RECIPROCAL VALUE COMMITMENTS section - moved after products for better flow
+  if (orderData.discountDetails && orderData.discountDetails.length > 0 && orderData.discountAmount > 0) {
+    checkPageOverflow(30);
+    
+    // Section header with gift icon
+    pdf.setFillColor(255, 255, 255);
+    pdf.rect(margin, yPos, contentWidth, 12, 'F');
+    
+    // Title
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(11);
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text('Reciprocal Value Commitments', margin + 2, yPos + 8);
+    
+    // Unlocked Savings button placeholder
+    pdf.setDrawColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+    pdf.setFillColor(255, 255, 255);
+    pdf.setLineWidth(0.5);
+    pdf.roundedRect(pageWidth - margin - 42, yPos + 3, 40, 7, 1, 1, 'FD');
+    pdf.setFontSize(8);
+    pdf.setTextColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+    pdf.text('Unlocked Savings', pageWidth - margin - 22, yPos + 7, { align: 'center' });
+    
+    yPos += 15;
+    
+    // Calculate total savings percentage
+    const totalSavingsPercent = orderData.discountDetails.reduce((sum, d) => sum + d.discountPercent, 0);
+    
+    // List each discount item like in cart
+    orderData.discountDetails.forEach((discount: any) => {
+      pdf.setFont('helvetica', 'normal');
+      pdf.setFontSize(9);
+      pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+      pdf.text(discount.title, margin + 2, yPos);
+      
+      // Percentage badge
+      pdf.setFillColor(255, 243, 224); // Light yellow background
+      pdf.roundedRect(pageWidth - margin - 25, yPos - 4, 23, 6, 1, 1, 'F');
+      pdf.setFont('helvetica', 'bold');
+      pdf.setFontSize(8);
+      pdf.setTextColor(184, 134, 11); // Yellow text
+      pdf.text(`${discount.discountPercent}% Off`, pageWidth - margin - 13.5, yPos, { align: 'center' });
+      
+      yPos += 7;
+    });
+    
+    yPos += 5;
+    
+    // Total Savings Applied line
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(10);
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text('Total Savings Applied:', margin + 2, yPos);
+    
+    // Total percentage on the right
+    pdf.setTextColor(34, 197, 94); // Green color for total
+    pdf.text(`${totalSavingsPercent}%`, pageWidth - margin - 2, yPos, { align: 'right' });
+    
+    yPos += 15;
+  }
 
   // QUOTE TO SUPPLY section on new page
   pdf.addPage();
