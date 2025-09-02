@@ -334,37 +334,84 @@ export async function generateSiteSurveyPdf(
     if (userProfile.profileImageUrl) {
       try {
         const profileImgData = await loadImageWithAspectRatio(userProfile.profileImageUrl);
-        const imgSize = 20; // 20mm square for profile picture
+        const imgSize = 20; // 20mm diameter for circular profile picture
         const imgX = middleX + 5;
         const imgY = rightYPosition - 2;
+        const centerX = imgX + imgSize / 2;
+        const centerY = imgY + imgSize / 2;
+        const radius = imgSize / 2;
         
-        // Add white background for profile picture
+        // First, create a white background circle
         pdf.setFillColor(255, 255, 255);
-        pdf.roundedRect(imgX, imgY, imgSize, imgSize, 2, 2, 'F');
+        pdf.circle(centerX, centerY, radius, 'F');
         
-        // Add profile picture with proper aspect ratio
+        // Calculate image dimensions to cover the circle completely
         const aspectRatio = profileImgData.width / profileImgData.height;
         let finalWidth = imgSize;
         let finalHeight = imgSize;
         let offsetX = 0;
         let offsetY = 0;
         
+        // Use cover strategy to fill the circle
         if (aspectRatio > 1) {
-          // Wider than tall
-          finalHeight = imgSize / aspectRatio;
-          offsetY = (imgSize - finalHeight) / 2;
-        } else {
-          // Taller than wide
+          // Wider than tall - scale by height
+          finalHeight = imgSize;
           finalWidth = imgSize * aspectRatio;
-          offsetX = (imgSize - finalWidth) / 2;
+          offsetX = -(finalWidth - imgSize) / 2;
+        } else {
+          // Taller than wide - scale by width
+          finalWidth = imgSize;
+          finalHeight = imgSize / aspectRatio;
+          offsetY = -(finalHeight - imgSize) / 2;
         }
         
+        // Add the image
         pdf.addImage(profileImgData.dataUrl, 'JPEG', imgX + offsetX, imgY + offsetY, finalWidth, finalHeight);
         
-        // Add border around image
-        pdf.setDrawColor(...grayColor);
-        pdf.setLineWidth(0.3);
-        pdf.roundedRect(imgX, imgY, imgSize, imgSize, 2, 2, 'S');
+        // Create circular mask by drawing white segments around the circle
+        pdf.setFillColor(255, 255, 255);
+        
+        // Draw white arc segments outside the circle to mask square corners
+        const segments = 60; // Number of segments for smooth masking
+        for (let i = 0; i < segments; i++) {
+          const angle = (i * 360) / segments;
+          const nextAngle = ((i + 1) * 360) / segments;
+          const rad1 = (angle * Math.PI) / 180;
+          const rad2 = (nextAngle * Math.PI) / 180;
+          
+          // Calculate points for outer masking area
+          const innerX1 = centerX + Math.cos(rad1) * radius;
+          const innerY1 = centerY + Math.sin(rad1) * radius;
+          const innerX2 = centerX + Math.cos(rad2) * radius;
+          const innerY2 = centerY + Math.sin(rad2) * radius;
+          const outerX1 = centerX + Math.cos(rad1) * (radius + 10);
+          const outerY1 = centerY + Math.sin(rad1) * (radius + 10);
+          const outerX2 = centerX + Math.cos(rad2) * (radius + 10);
+          const outerY2 = centerY + Math.sin(rad2) * (radius + 10);
+          
+          // Draw trapezoid to mask area outside circle
+          pdf.setFillColor(255, 255, 255);
+          pdf.lines([
+            [innerX2 - innerX1, innerY2 - innerY1],
+            [outerX2 - innerX2, outerY2 - innerY2],
+            [outerX1 - outerX2, outerY1 - outerY2],
+            [innerX1 - outerX1, innerY1 - outerY1]
+          ], innerX1, innerY1, [1, 1], 'F');
+        }
+        
+        // Add professional circular border with subtle shadow
+        pdf.setDrawColor(220, 220, 220); // Very light gray for subtle shadow
+        pdf.setLineWidth(0.8);
+        pdf.circle(centerX, centerY, radius + 0.2, 'S');
+        
+        pdf.setDrawColor(180, 180, 180); // Medium gray for main border
+        pdf.setLineWidth(0.5);
+        pdf.circle(centerX, centerY, radius, 'S');
+        
+        // Inner highlight for depth
+        pdf.setDrawColor(240, 240, 240); // Almost white for inner highlight
+        pdf.setLineWidth(0.2);
+        pdf.circle(centerX, centerY, radius - 0.3, 'S');
         
         // Consultant details next to picture
         const textX = imgX + imgSize + 3;
