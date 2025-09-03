@@ -426,10 +426,10 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
       // Load profile image
       const profileImageBase64 = await loadImageAsBase64(orderData.user.profileImageUrl);
       if (profileImageBase64) {
-        // Create a circular profile image (25x25mm) on the right side
-        const profileImgSize = 25;
-        const profileImgX = pageWidth - margin - profileImgSize - 5;
-        const profileImgY = yPos + 5;
+        // Create a smaller circular profile image (18x18mm) on the right side for better fit
+        const profileImgSize = 18;
+        const profileImgX = pageWidth - margin - profileImgSize - 3;
+        const profileImgY = yPos + 3;
         
         // Create circular profile image effect
         const centerX = profileImgX + profileImgSize / 2;
@@ -466,7 +466,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
         pdf.circle(centerX, centerY, radius - 1, 'D');
         
         // Adjust the right column position to avoid overlapping with image
-        profileImageOffset = profileImgSize + 10;
+        profileImageOffset = profileImgSize + 8;
       }
     } catch (error) {
       console.log('Failed to load user profile image:', error);
@@ -478,9 +478,11 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.text('Division:', rightCol, detailY);
   pdf.setFont('helvetica', 'normal');
   pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
-  // Show division based on currency or user company
+  // Show division based on currency or user company - wrap text if too long
   const userDivision = divisionName; // Always use A-SAFE KSA/UAE based on currency
-  pdf.text(userDivision, rightCol + labelWidth, detailY);
+  const maxDivisionWidth = profileImageOffset > 0 ? (contentWidth / 2 - labelWidth - profileImageOffset - 5) : (contentWidth / 2 - labelWidth);
+  const divisionLines = pdf.splitTextToSize(userDivision, maxDivisionWidth);
+  pdf.text(divisionLines[0] || userDivision, rightCol + labelWidth, detailY);
   
   detailY += 6;
   pdf.setFont('helvetica', 'bold');
@@ -541,7 +543,7 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   const officePhone = divisionName === 'ASAFE FOR SAFETY COMPANY' ? '+966 13 857 3111' : '+971 4 884 2422';
   pdf.text(officePhone, rightCol + labelWidth, detailY);
   
-  yPos += (orderData.user?.jobTitle ? 55 : 50);
+  yPos += (orderData.user?.jobTitle ? 48 : 43);
 
   // PROPOSED SOLUTIONS header
   checkPageOverflow(30);
@@ -1098,11 +1100,19 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
         ]
       },
       'VIDEO_TESTIMONIAL': {
-        timeframe: '60 days',
+        timeframe: '30 days',
         discountPercent: 4,
         obligations: [
-          'Schedule filming session within 45 days of installation',
-          'Provide 2-4 hours for professional video production'
+          'Record video testimonial about safety improvements achieved',
+          'Grant permission for video usage in A-SAFE marketing channels'
+        ]
+      },
+      'WRITTEN_CASE_STUDY': {
+        timeframe: '30 days',
+        discountPercent: 3,
+        obligations: [
+          'Provide project details and photos for case study creation',
+          'Approve final written case study for publication within 30 days'
         ]
       },
       'SITE_PHOTOGRAPHY': {
@@ -1167,6 +1177,22 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
         obligations: [
           'Publish official LinkedIn post within 30 days',
           'Include A-SAFE project details and tagging'
+        ]
+      },
+      'OFFICIAL_LINKEDIN_POST': {
+        timeframe: '30 days',
+        discountPercent: 3,
+        obligations: [
+          'Create and publish LinkedIn post showcasing safety project',
+          'Tag A-SAFE and include project success metrics'
+        ]
+      },
+      'WARM_REFERRALS': {
+        timeframe: '30 days',
+        discountPercent: 5,
+        obligations: [
+          'Provide 2-3 warm introductions to potential customers',
+          'Facilitate initial meetings with referred contacts'
         ]
       },
       'REFERENCE_SITE': {
