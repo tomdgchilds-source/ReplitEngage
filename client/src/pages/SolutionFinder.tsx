@@ -143,7 +143,8 @@ export function SolutionFinder() {
         title: "Request Deleted",
         description: "Solution request has been removed from your history."
       });
-      if (selectedRequest?.id === arguments[0]) {
+      const deletedId = requestId;
+      if (selectedRequest?.id === deletedId) {
         setSelectedRequest(null);
         setRecommendations(null);
       }
@@ -205,8 +206,8 @@ export function SolutionFinder() {
       if (data.vehicleTypes?.includes("other") && data.otherVehicleType) {
         // Include the custom vehicle type in the submission
         submitData.vehicleTypes = data.vehicleTypes.map(v => 
-          v === "other" ? data.otherVehicleType : v
-        );
+          v === "other" ? (data.otherVehicleType || "other") : v
+        ).filter((v): v is string => v !== undefined);
       }
       await submitProblem.mutateAsync(submitData);
     } finally {
@@ -217,8 +218,8 @@ export function SolutionFinder() {
   return (
     <div className="min-h-screen bg-gray-50 py-3 sm:py-6">
       <div className="w-full px-2 sm:px-4">
-          {/* Hero Section */}
-          <div className="text-center mb-4 sm:mb-8">
+        {/* Hero Section */}
+        <div className="text-center mb-4 sm:mb-8">
           <div className="flex items-center justify-center mb-2 sm:mb-3">
             <div className="w-12 h-12 sm:w-16 sm:h-16 bg-primary rounded-full flex items-center justify-center mr-3 sm:mr-4">
               <Lightbulb className="h-6 w-6 sm:h-8 sm:w-8 text-black" />
@@ -231,10 +232,43 @@ export function SolutionFinder() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
-          {/* Problem Submission Form */}
-          <div className="xl:col-span-2">
-            <Card>
+        {/* How It Works Section - At the Top */}
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="text-xl flex items-center">
+              <Target className="h-5 w-5 mr-2 text-primary" />
+              How It Works
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="flex flex-col items-center text-center space-y-3">
+                <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-black font-bold text-xl">1</div>
+                <div>
+                  <h4 className="font-semibold text-lg mb-1">Describe Your Challenge</h4>
+                  <p className="text-sm text-gray-600">Tell us about your workplace safety problem, including details about vehicles, workplace type, and urgency</p>
+                </div>
+              </div>
+              <div className="flex flex-col items-center text-center space-y-3">
+                <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-black font-bold text-xl">2</div>
+                <div>
+                  <h4 className="font-semibold text-lg mb-1">Intelligent Analysis</h4>
+                  <p className="text-sm text-gray-600">Our AI-powered system analyzes your requirements and matches them with our comprehensive product database</p>
+                </div>
+              </div>
+              <div className="flex flex-col items-center text-center space-y-3">
+                <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-black font-bold text-xl">3</div>
+                <div>
+                  <h4 className="font-semibold text-lg mb-1">Get Recommendations</h4>
+                  <p className="text-sm text-gray-600">Receive tailored product suggestions, relevant case studies, and implementation guidance</p>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Problem Submission Form - Full Width */}
+        <Card className="mb-8">
               <CardHeader className="pb-3 sm:pb-6">
                 <CardTitle className="flex items-center text-base sm:text-lg">
                   <Search className="h-4 w-4 sm:h-5 sm:w-5 mr-2 text-primary" />
@@ -512,202 +546,462 @@ export function SolutionFinder() {
                 </Form>
               </CardContent>
             </Card>
-          </div>
 
-          {/* How It Works & Previous Requests */}
-          <div className="space-y-6">
-            {/* How It Works */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">How It Works</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-start space-x-3">
-                  <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-black font-bold text-sm">1</div>
-                  <div>
-                    <h4 className="font-medium">Describe Your Challenge</h4>
-                    <p className="text-sm text-gray-600">Tell us about your workplace safety problem</p>
-                  </div>
+        {/* Recommendations Results - Before History */}
+        {recommendations && (
+          <div className="mt-12" id="recommendations">
+            <div className="text-center mb-8">
+              <h2 className="text-3xl font-bold text-gray-900 mb-4">Your Intelligent Safety Analysis</h2>
+              <div className="flex items-center justify-center flex-wrap gap-6">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-primary">{recommendations.matchScore}%</div>
+                  <div className="text-sm text-gray-600">Match Score</div>
                 </div>
-                <div className="flex items-start space-x-3">
-                  <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-black font-bold text-sm">2</div>
-                  <div>
-                    <h4 className="font-medium">Intelligent Analysis</h4>
-                    <p className="text-sm text-gray-600">Our system matches your needs with our product database</p>
-                  </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-primary">{recommendations.recommendedProducts?.length || 0}</div>
+                  <div className="text-sm text-gray-600">Products</div>
                 </div>
-                <div className="flex items-start space-x-3">
-                  <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-black font-bold text-sm">3</div>
-                  <div>
-                    <h4 className="font-medium">Get Recommendations</h4>
-                    <p className="text-sm text-gray-600">Receive tailored product and case study suggestions</p>
-                  </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-primary">{recommendations.recommendedCaseStudies?.length || 0}</div>
+                  <div className="text-sm text-gray-600">Case Studies</div>
                 </div>
-              </CardContent>
-            </Card>
+                {recommendations.recommendedResources && (
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-primary">{recommendations.recommendedResources.length}</div>
+                    <div className="text-sm text-gray-600">Resources</div>
+                  </div>
+                )}
+                {recommendations.implementationGuidance && (
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-primary">{recommendations.implementationGuidance.length}</div>
+                    <div className="text-sm text-gray-600">Action Items</div>
+                  </div>
+                )}
+              </div>
+            </div>
 
-            {/* Quick Access to Recent Requests */}
-            {previousRequests && Array.isArray(previousRequests) && previousRequests.length > 0 && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg flex items-center justify-between">
-                    <span>Recent Requests</span>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setShowRequestHistory(!showRequestHistory)}
-                      className="text-xs"
-                    >
-                      <History className="h-3 w-3 mr-1" />
-                      View All ({previousRequests.length})
-                    </Button>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {previousRequests.slice(0, 3).map((request: any) => (
-                      <div 
-                        key={request.id} 
-                        className="p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
-                        onClick={() => {
-                          setSelectedRequest(request);
-                          setRecommendations(request);
-                        }}
-                      >
-                        <h4 className="font-medium text-sm">{request.problemTitle}</h4>
-                        <div className="flex items-center justify-between mt-1">
-                          <p className="text-xs text-gray-600">
-                            <Clock className="h-3 w-3 inline mr-1" />
-                            {new Date(request.createdAt).toLocaleDateString()} at {new Date(request.createdAt).toLocaleTimeString()}
-                          </p>
+            {/* Safety Context Analysis */}
+            {recommendations.safetyContext && (
+              <div className="mb-8">
+                <Card className="border-l-4 border-l-primary">
+                  <CardHeader>
+                    <CardTitle className="flex items-center">
+                      <Zap className="h-5 w-5 mr-2 text-primary" />
+                      Safety Analysis Summary
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="text-center p-3 bg-gray-50 rounded-lg">
+                        <div className="font-bold text-lg capitalize text-gray-900">
+                          {recommendations.safetyContext.riskLevel}
                         </div>
-                        <div className="flex items-center mt-2 space-x-2">
-                          <Badge variant="secondary" className="text-xs">
-                            Score: {request.matchScore || 0}%
-                          </Badge>
-                          <Badge variant="outline" className="text-xs">
-                            {request.recommendedProducts?.length || 0} products
-                          </Badge>
-                          <Badge variant="outline" className="text-xs">
-                            {request.recommendedCaseStudies?.length || 0} cases
-                          </Badge>
-                        </div>
+                        <div className="text-sm text-gray-600">Risk Level</div>
                       </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
+                      <div className="text-center p-3 bg-gray-50 rounded-lg">
+                        <div className="font-bold text-lg capitalize text-gray-900">
+                          {recommendations.safetyContext.urgencyLevel}
+                        </div>
+                        <div className="text-sm text-gray-600">Urgency</div>
+                      </div>
+                      <div className="text-center p-3 bg-gray-50 rounded-lg">
+                        <div className="font-bold text-lg capitalize text-gray-900">
+                          {recommendations.safetyContext.industrySpecific}
+                        </div>
+                        <div className="text-sm text-gray-600">Industry</div>
+                      </div>
+                    </div>
+                    
+                    {recommendations.vehicleAnalysis && recommendations.vehicleAnalysis.vehicles?.length > 0 && (
+                      <div className="mt-4 p-4 bg-blue-50 rounded-lg">
+                        <h4 className="font-semibold mb-2 text-blue-900">Vehicle Threat Analysis</h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <p className="text-sm text-blue-800">
+                              <strong>Max Impact Energy:</strong> {Math.round(recommendations.vehicleAnalysis.estimatedMaxImpact / 1000)}kJ
+                            </p>
+                            <p className="text-sm text-blue-800">
+                              <strong>Threat Level:</strong> {recommendations.vehicleAnalysis.maxThreatLevel}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-blue-800">
+                              <strong>Vehicles Analyzed:</strong> {recommendations.vehicleAnalysis.vehicles.map((v: any) => v.type).join(', ')}
+                            </p>
+                          </div>
+                        </div>
+                        {recommendations.vehicleAnalysis.recommendations?.length > 0 && (
+                          <div className="mt-2">
+                            <p className="text-xs text-blue-700 font-medium">Key Recommendations:</p>
+                            <ul className="text-xs text-blue-700 mt-1 space-y-1">
+                              {recommendations.vehicleAnalysis.recommendations.slice(0, 2).map((rec: string, idx: number) => (
+                                <li key={idx} className="flex items-center">
+                                  <CheckCircle className="h-3 w-3 text-blue-600 mr-2 flex-shrink-0" />
+                                  {rec}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+
+            {/* Product Recommendations */}
+            {recommendations.recommendedProducts && Array.isArray(recommendations.recommendedProducts) && recommendations.recommendedProducts.length > 0 && (
+              <div className="mb-12">
+                <h3 className="text-2xl font-bold mb-6 flex items-center">
+                  <Shield className="h-6 w-6 mr-2 text-primary" />
+                  Recommended Products
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {recommendations.recommendedProducts.map((rec: any, index: number) => {
+                    // Extract base product name for cleaner display
+                    const baseProductName = rec.product.name
+                      .replace(/\s*[-–]\s*\d+\s*mm.*$/i, '')
+                      .replace(/\s*[-–]\s*\d+m.*$/i, '')
+                      .replace(/\s+(Plus|Standard|Heavy Duty|Light Duty)$/i, '')
+                      .trim();
+                    
+                    return (
+                      <ConsolidatedProductCard
+                        key={rec.product.id}
+                        baseProductName={baseProductName}
+                        product={rec.product}
+                        variants={rec.variants}
+                        score={rec.score}
+                        matchingReasons={rec.matchingReasons}
+                        impactRange={rec.impactRange}
+                        index={index}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Case Study Recommendations */}
+            {recommendations.recommendedCaseStudies && Array.isArray(recommendations.recommendedCaseStudies) && recommendations.recommendedCaseStudies.length > 0 && (
+              <div className="mb-12">
+                <h3 className="text-2xl font-bold mb-6 flex items-center">
+                  <FileText className="h-6 w-6 mr-2 text-primary" />
+                  Relevant Case Studies
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {recommendations.recommendedCaseStudies.map((rec: any, index: number) => (
+                    <Card key={rec.caseStudy.id} className="hover:shadow-lg transition-shadow">
+                      <CardHeader className="pb-3">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <CardTitle className="text-lg">{rec.caseStudy.title}</CardTitle>
+                            <div className="flex items-center gap-2 mt-2">
+                              {rec.hasVideo && (
+                                <Badge variant="outline" className="text-xs">
+                                  <Video className="h-3 w-3 mr-1" />
+                                  Video
+                                </Badge>
+                              )}
+                              {rec.hasPdf && (
+                                <Badge variant="outline" className="text-xs">
+                                  <FileText className="h-3 w-3 mr-1" />
+                                  PDF
+                                </Badge>
+                              )}
+                              <Badge className="text-xs">
+                                Score: {rec.score}%
+                              </Badge>
+                            </div>
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-gray-600 mb-3">
+                          {rec.caseStudy.description}
+                        </p>
+                        {rec.matchingReasons && rec.matchingReasons.length > 0 && (
+                          <div className="mb-3">
+                            <p className="text-xs font-semibold mb-1">Why this matches:</p>
+                            <div className="flex flex-wrap gap-1">
+                              {rec.matchingReasons.slice(0, 3).map((reason: string, idx: number) => (
+                                <Badge key={idx} variant="secondary" className="text-xs">
+                                  {reason}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        <Link href={`/case-studies/${rec.caseStudy.id}`}>
+                          <Button variant="outline" size="sm" className="w-full">
+                            <ExternalLink className="h-3 w-3 mr-1" />
+                            View Case Study
+                          </Button>
+                        </Link>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Implementation Guidance */}
+            {recommendations.implementationGuidance && recommendations.implementationGuidance.length > 0 && (
+              <div className="mb-12">
+                <Card className="border-l-4 border-l-green-500">
+                  <CardHeader>
+                    <CardTitle className="flex items-center">
+                      <ClipboardList className="h-5 w-5 mr-2 text-green-500" />
+                      Implementation Roadmap
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-4">
+                      {recommendations.implementationGuidance.map((step: any, index: number) => (
+                        <div key={index} className="flex items-start space-x-3">
+                          <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                            <span className="text-green-700 font-bold text-sm">{index + 1}</span>
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-gray-900">{step.title}</h4>
+                            <p className="text-sm text-gray-600 mt-1">{step.description}</p>
+                            {step.priority && (
+                              <Badge 
+                                variant={step.priority === 'high' ? 'destructive' : step.priority === 'medium' ? 'default' : 'secondary'} 
+                                className="mt-2 text-xs"
+                              >
+                                {step.priority} priority
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-6 p-4 bg-gray-50 rounded-lg">
+                      <p className="text-sm font-semibold text-gray-700 mb-2">Ready to implement?</p>
+                      <div className="flex gap-3">
+                        <Link href="/products">
+                          <Button variant="default" size="sm">
+                            <Package className="h-4 w-4 mr-2" />
+                            Browse Products
+                          </Button>
+                        </Link>
+                        <Link href="/impact-calculator">
+                          <Button variant="outline" size="sm">
+                            <Zap className="h-4 w-4 mr-2" />
+                            Calculate Impact
+                          </Button>
+                        </Link>
+                        <Link href="/cart">
+                          <Button variant="outline" size="sm">
+                            <ShoppingCart className="h-4 w-4 mr-2" />
+                            View Cart
+                          </Button>
+                        </Link>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+
+            {/* Relevant Resources */}
+            {recommendations.recommendedResources && recommendations.recommendedResources.length > 0 && (
+              <div className="mb-12">
+                <h3 className="text-2xl font-bold mb-6 flex items-center">
+                  <BookOpen className="h-6 w-6 mr-2 text-primary" />
+                  Helpful Resources
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {recommendations.recommendedResources.slice(0, 6).map((res: any) => (
+                    <Card key={res.resource.id} className="hover:shadow-md transition-shadow">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-sm">{res.resource.title}</CardTitle>
+                        <div className="flex items-center gap-2 mt-2">
+                          {res.resource.type === 'video' && (
+                            <Badge variant="outline" className="text-xs">
+                              <Video className="h-3 w-3 mr-1" />
+                              Video
+                            </Badge>
+                          )}
+                          {res.resource.type === 'pdf' && (
+                            <Badge variant="outline" className="text-xs">
+                              <FileText className="h-3 w-3 mr-1" />
+                              PDF
+                            </Badge>
+                          )}
+                          {res.resource.type === 'download' && (
+                            <Badge variant="outline" className="text-xs">
+                              <Download className="h-3 w-3 mr-1" />
+                              Download
+                            </Badge>
+                          )}
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-xs text-gray-600 mb-3">
+                          {res.resource.description}
+                        </p>
+                        <Link href={`/resources#${res.resource.id}`}>
+                          <Button variant="outline" size="sm" className="w-full text-xs">
+                            <ExternalLink className="h-3 w-3 mr-1" />
+                            View Resource
+                          </Button>
+                        </Link>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
-        </div>
+        )}
 
-        {/* Solution Finder Requests History Section */}
-        {showRequestHistory && previousRequests && (previousRequests as any[]).length > 0 && (
-          <Card className="mt-8 border-2 border-primary/20">
-            <CardHeader className="bg-gray-50">
-              <CardTitle className="flex items-center justify-between">
+        {/* Recent Requests Section - Moved to Bottom */}
+        {previousRequests && Array.isArray(previousRequests) && previousRequests.length > 0 && (
+          <Card className="mt-8">
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <History className="h-5 w-5 text-primary" />
-                  <span>Solution Finder Requests</span>
-                  <Badge className="ml-2">{(previousRequests as any[]).length} Total</Badge>
+                  <span>Recent Solution Requests</span>
+                  <Badge className="ml-2">{previousRequests.length} Total</Badge>
                 </div>
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setShowRequestHistory(false)}
+                  onClick={() => setShowRequestHistory(!showRequestHistory)}
                 >
-                  Hide
+                  {showRequestHistory ? 'Hide' : 'Show All'}
                 </Button>
               </CardTitle>
             </CardHeader>
-            <CardContent className="pt-6">
-              <div className="space-y-4">
-                {(previousRequests as any[]).map((request: any) => (
-                  <div 
-                    key={request.id} 
-                    className={`border rounded-lg p-4 transition-all ${
-                      selectedRequest?.id === request.id ? 'ring-2 ring-primary bg-primary/5' : 'hover:shadow-md'
-                    }`}
-                  >
-                    <div className="flex justify-between items-start mb-3">
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-lg mb-1">{request.problemTitle}</h3>
-                        <p className="text-sm text-gray-600 line-clamp-2">{request.problemDescription}</p>
-                        <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
-                          <span className="flex items-center gap-1">
-                            <Clock className="h-3 w-3" />
-                            {new Date(request.createdAt).toLocaleDateString()} at {new Date(request.createdAt).toLocaleTimeString()}
-                          </span>
-                          {request.industry && (
-                            <span className="capitalize">
-                              Industry: {request.industry}
+            {!showRequestHistory ? (
+              <CardContent>
+                <div className="space-y-3">
+                  {previousRequests.slice(0, 3).map((request: any) => (
+                    <div 
+                      key={request.id} 
+                      className="p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors"
+                      onClick={() => {
+                        setSelectedRequest(request);
+                        setRecommendations(request);
+                        window.scrollTo({ top: document.getElementById('recommendations')?.offsetTop || 0, behavior: 'smooth' });
+                      }}
+                    >
+                      <h4 className="font-medium text-sm">{request.problemTitle}</h4>
+                      <div className="flex items-center justify-between mt-1">
+                        <p className="text-xs text-gray-600">
+                          <Clock className="h-3 w-3 inline mr-1" />
+                          {new Date(request.createdAt).toLocaleDateString()} at {new Date(request.createdAt).toLocaleTimeString()}
+                        </p>
+                      </div>
+                      <div className="flex items-center mt-2 space-x-2">
+                        <Badge variant="secondary" className="text-xs">
+                          Score: {request.matchScore || 0}%
+                        </Badge>
+                        <Badge variant="outline" className="text-xs">
+                          {request.recommendedProducts?.length || 0} products
+                        </Badge>
+                        <Badge variant="outline" className="text-xs">
+                          {request.recommendedCaseStudies?.length || 0} cases
+                        </Badge>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            ) : (
+              <CardContent className="pt-6">
+                <div className="space-y-4">
+                  {previousRequests.map((request: any) => (
+                    <div 
+                      key={request.id} 
+                      className={`border rounded-lg p-4 transition-all ${
+                        selectedRequest?.id === request.id ? 'ring-2 ring-primary bg-primary/5' : 'hover:shadow-md'
+                      }`}
+                    >
+                      <div className="flex justify-between items-start mb-3">
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-lg mb-1">{request.problemTitle}</h3>
+                          <p className="text-sm text-gray-600 line-clamp-2">{request.problemDescription}</p>
+                          <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
+                            <span className="flex items-center gap-1">
+                              <Clock className="h-3 w-3" />
+                              {new Date(request.createdAt).toLocaleDateString()} at {new Date(request.createdAt).toLocaleTimeString()}
                             </span>
-                          )}
-                          {request.urgency && (
-                            <Badge variant={request.urgency === 'high' ? 'destructive' : request.urgency === 'medium' ? 'default' : 'secondary'} className="text-xs">
-                              {request.urgency} urgency
-                            </Badge>
-                          )}
+                            {request.industry && (
+                              <span className="capitalize">
+                                Industry: {request.industry}
+                              </span>
+                            )}
+                            {request.urgency && (
+                              <Badge variant={request.urgency === 'high' ? 'destructive' : request.urgency === 'medium' ? 'default' : 'secondary'} className="text-xs">
+                                {request.urgency} urgency
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setSelectedRequest(request);
+                              setRecommendations(request);
+                              window.scrollTo({ top: document.getElementById('recommendations')?.offsetTop || 0, behavior: 'smooth' });
+                            }}
+                          >
+                            <Eye className="h-3 w-3 mr-1" />
+                            View
+                          </Button>
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            onClick={() => {
+                              if (confirm('Are you sure you want to delete this request?')) {
+                                deleteSolutionRequest.mutate(request.id);
+                              }
+                            }}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
                         </div>
                       </div>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedRequest(request);
-                            setRecommendations(request);
-                            window.scrollTo({ top: document.getElementById('recommendations')?.offsetTop || 0, behavior: 'smooth' });
-                          }}
-                        >
-                          <Eye className="h-3 w-3 mr-1" />
-                          View
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => {
-                            if (confirm('Are you sure you want to delete this request?')) {
-                              deleteSolutionRequest.mutate(request.id);
-                            }
-                          }}
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
+                      <Separator className="my-3" />
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                        <div>
+                          <div className="text-lg font-bold text-primary">{request.matchScore || 0}%</div>
+                          <div className="text-xs text-gray-600">Match Score</div>
+                        </div>
+                        <div>
+                          <div className="text-lg font-bold">{request.recommendedProducts?.length || 0}</div>
+                          <div className="text-xs text-gray-600">Products</div>
+                        </div>
+                        <div>
+                          <div className="text-lg font-bold">{request.recommendedCaseStudies?.length || 0}</div>
+                          <div className="text-xs text-gray-600">Case Studies</div>
+                        </div>
+                        <div>
+                          <div className="text-lg font-bold">{request.recommendedResources?.length || 0}</div>
+                          <div className="text-xs text-gray-600">Resources</div>
+                        </div>
                       </div>
+                      {request.keywords && request.keywords.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-1">
+                          {request.keywords.slice(0, 5).map((keyword: string, index: number) => (
+                            <Badge key={index} variant="outline" className="text-xs">
+                              {keyword}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                    <Separator className="my-3" />
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-                      <div>
-                        <div className="text-lg font-bold text-primary">{request.matchScore || 0}%</div>
-                        <div className="text-xs text-gray-600">Match Score</div>
-                      </div>
-                      <div>
-                        <div className="text-lg font-bold">{request.recommendedProducts?.length || 0}</div>
-                        <div className="text-xs text-gray-600">Products</div>
-                      </div>
-                      <div>
-                        <div className="text-lg font-bold">{request.recommendedCaseStudies?.length || 0}</div>
-                        <div className="text-xs text-gray-600">Case Studies</div>
-                      </div>
-                      <div>
-                        <div className="text-lg font-bold">{request.recommendedResources?.length || 0}</div>
-                        <div className="text-xs text-gray-600">Resources</div>
-                      </div>
-                    </div>
-                    {request.keywords && request.keywords.length > 0 && (
-                      <div className="mt-3 flex flex-wrap gap-1">
-                        {request.keywords.slice(0, 5).map((keyword: string, index: number) => (
-                          <Badge key={index} variant="outline" className="text-xs">
-                            {keyword}
-                          </Badge>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </CardContent>
+                  ))}
+                </div>
+              </CardContent>
+            )}
           </Card>
         )}
 
