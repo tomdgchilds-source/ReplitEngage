@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -178,6 +178,15 @@ export function Cart() {
     }
   }, [projectCaseStudies]);
 
+  // Cleanup debounce timer on unmount
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+      }
+    };
+  }, []);
+
   // Auto-populate draft name when modal opens
   useEffect(() => {
     if (saveDraftModalOpen) {
@@ -221,7 +230,10 @@ export function Cart() {
     }
   });
 
-  // Auto-save functions with debouncing
+  // Create a ref to store the debounce timer
+  const saveTimerRef = useRef<NodeJS.Timeout | null>(null);
+  
+  // Auto-save functions with proper debouncing
   const autoSaveProjectInfo = (field: string, value: string) => {
     const data = {
       company: field === 'company' ? value : company,
@@ -229,32 +241,45 @@ export function Cart() {
       projectDescription: field === 'projectDescription' ? value : projectDescription,
     };
     
-    // Debounce the save operation
-    setTimeout(() => {
+    // Clear any existing timer
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+    }
+    
+    // Set a new timer for debounced save
+    saveTimerRef.current = setTimeout(() => {
       saveProjectInfoMutation.mutate(data);
-    }, 500);
+    }, 1000); // Increased to 1 second for better debouncing
   };
 
-  // Case study selection mutation
+  // Case study selection mutation with immediate save
   const updateCaseStudySelectionMutation = useMutation({
     mutationFn: async (caseStudyIds: string[]) => {
       return apiRequest('/api/project-case-studies', 'POST', { caseStudyIds });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/project-case-studies'] });
-      toast({
-        title: "Case Studies Updated",
-        description: "Your case study references have been saved"
-      });
+      // Don't show toast for silent auto-saves
     },
     onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to update case study selections",
-        variant: "destructive"
-      });
+      console.error('Failed to save case study selections');
+      // Silent error for better UX
     }
   });
+  
+  // Auto-save case study selections whenever they change (with initial load check)
+  const isInitialMount = useRef(true);
+  useEffect(() => {
+    // Skip the initial mount to avoid saving empty selections on load
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+    
+    if (user) {
+      updateCaseStudySelectionMutation.mutate(selectedCaseStudyIds);
+    }
+  }, [selectedCaseStudyIds]);
 
   // Draft project mutation
   const saveDraftMutation = useMutation({
@@ -716,8 +741,9 @@ export function Cart() {
                     id="company"
                     value={company}
                     onChange={(e) => {
-                      setCompany(e.target.value);
-                      autoSaveProjectInfo('company', e.target.value);
+                      const value = e.target.value;
+                      setCompany(value);
+                      autoSaveProjectInfo('company', value);
                     }}
                     placeholder="Enter company name"
                     className="mt-1"
@@ -733,8 +759,9 @@ export function Cart() {
                     id="location"
                     value={location}
                     onChange={(e) => {
-                      setLocation(e.target.value);
-                      autoSaveProjectInfo('location', e.target.value);
+                      const value = e.target.value;
+                      setLocation(value);
+                      autoSaveProjectInfo('location', value);
                     }}
                     placeholder="Enter project location"
                     className="mt-1"
@@ -750,8 +777,9 @@ export function Cart() {
                     id="project"
                     value={projectDescription}
                     onChange={(e) => {
-                      setProjectDescription(e.target.value);
-                      autoSaveProjectInfo('projectDescription', e.target.value);
+                      const value = e.target.value;
+                      setProjectDescription(value);
+                      autoSaveProjectInfo('projectDescription', value);
                     }}
                     placeholder="Brief project description"
                     className="mt-1"
