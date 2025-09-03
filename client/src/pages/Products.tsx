@@ -332,7 +332,7 @@ export default function Products() {
             id: vehicleStops[0].id, // Use the actual product ID instead of custom group ID
             name: 'Vehicle Stops',
             description: 'Vehicle stopping systems for cars, coaches, and trucks. Prevents over-travel damage in loading and unloading areas.',
-            price: Math.min(...vehicleStops.map(v => parseFloat(String(v.price || '0'))))
+            price: String(Math.min(...vehicleStops.map(v => parseFloat(String(v.price || '0')))))
           };
           
           grouped.push({ 
@@ -357,7 +357,7 @@ export default function Products() {
             id: slideGates[0].id, // Use the actual product ID instead of custom group ID
             name: 'Slide Gates',
             description: 'Hydraulic slide gate systems available in 1000mm, 1500mm, and 2000mm widths for vehicle access control.',
-            price: Math.min(...slideGates.map(g => parseFloat(String(g.price || '0'))))
+            price: String(Math.min(...slideGates.map(g => parseFloat(String(g.price || '0')))))
           };
           
           grouped.push({ 

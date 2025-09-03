@@ -344,7 +344,7 @@ export default function SiteSurvey() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/site-surveys'] });
       setShowCreateDialog(false);
-      setNewSurvey({ title: '', facilityName: '', facilityLocation: '', description: '' });
+      setNewSurvey({ title: '', facilityName: '', facilityLocation: '', description: '', requestedByName: '', requestedByPosition: '', requestedByEmail: '', requestedByMobile: '' });
       toast({
         title: 'Survey Created',
         description: 'Your site survey has been created successfully.'
