@@ -2468,20 +2468,7 @@ export class DatabaseStorage implements IStorage {
     return {
       ...survey,
       totalAreasReviewed: totalAreas,
-      totalAreasReviewed: totalAreas,
-      overallRiskLevel,
-      conditionBreakdown: {
-        critical: criticalConditions,
-        damaged: damagedConditions,
-        unprotected: unprotectedConditions,
-        good: goodConditions
-      },
-      riskBreakdown: {
-        critical: criticalRisks,
-        high: highRisks,
-        medium: mediumRisks,
-        low: lowRisks
-      }
+      overallRiskLevel
     };
   }
 

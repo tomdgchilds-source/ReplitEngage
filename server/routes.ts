@@ -382,7 +382,7 @@ async function matchProductsIntelligently(
   // Score each product family and return with all variants
   const matches = Array.from(productFamilies.entries()).map(([familyName, familyProducts]) => {
     // Sort variants by impact rating for better presentation
-    const sortedVariants = familyProducts.sort((a, b) => 
+    const sortedVariants = familyProducts.sort((a: any, b: any) => 
       (a.impactRating || 0) - (b.impactRating || 0)
     );
     
@@ -430,15 +430,15 @@ async function matchProductsIntelligently(
       score: Math.round(score),
       matchingReasons: reasons.slice(0, 4), // Top 4 reasons
       impactRange: {
-        min: Math.min(...sortedVariants.map(p => p.impactRating || 0)),
-        max: Math.max(...sortedVariants.map(p => p.impactRating || 0))
+        min: Math.min(...sortedVariants.map((p: any) => p.impactRating || 0)),
+        max: Math.max(...sortedVariants.map((p: any) => p.impactRating || 0))
       }
     };
   });
   
   const validMatches = matches
     .filter(match => match.score > 0)
-    .sort((a, b) => b.score - a.score);
+    .sort((a: any, b: any) => b.score - a.score);
     
   console.log(`Found ${validMatches.length} unique product families with variants`);
   return validMatches;
@@ -458,9 +458,9 @@ function assessCategoryRelevance(category: string, workplaceRisks: any, safetyCo
     'bollards': ['perimeter-security', 'vehicle-stopping']
   };
   
-  const relevantHazards = categoryHazardMapping[category] || [];
-  const matchingHazards = workplaceRisks.primaryHazards.filter(hazard => 
-    relevantHazards.some(relevant => hazard.includes(relevant.split('-')[0]))
+  const relevantHazards = (categoryHazardMapping as any)[category] || [];
+  const matchingHazards = workplaceRisks.primaryHazards.filter((hazard: any) => 
+    relevantHazards.some((relevant: any) => hazard.includes(relevant.split('-')[0]))
   );
   
   if (matchingHazards.length > 0) {
@@ -547,7 +547,7 @@ function assessIndustryMatch(product: any, problemData: any, workplaceRisks: any
     'office': ['public-sector', 'healthcare', 'education']
   };
   
-  const relevantIndustries = workplaceIndustryMapping[problemData.workplaceType] || [];
+  const relevantIndustries = (workplaceIndustryMapping as any)[problemData.workplaceType] || [];
   
   if (problemData.industry && relevantIndustries.includes(problemData.industry)) {
     score = 35;
@@ -566,7 +566,7 @@ function assessVehicleCompatibility(product: any, vehicleAnalysis: any, safetyCo
   
   if (vehicleAnalysis.vehicles && vehicleAnalysis.vehicles.length > 0) {
     const highestRiskVehicle = vehicleAnalysis.vehicles
-      .sort((a, b) => b.impactEnergy - a.impactEnergy)[0];
+      .sort((a: any, b: any) => b.impactEnergy - a.impactEnergy)[0];
     
     // Match product category to vehicle type
     const vehicleCategoryMapping = {
@@ -576,7 +576,7 @@ function assessVehicleCompatibility(product: any, vehicleAnalysis: any, safetyCo
       'pallet_jack': ['pedestrian-barriers', 'rack-protection']
     };
     
-    const suitableCategories = vehicleCategoryMapping[highestRiskVehicle.type] || [];
+    const suitableCategories = (vehicleCategoryMapping as any)[highestRiskVehicle.type] || [];
     
     if (suitableCategories.includes(product.category)) {
       score = 45;
@@ -677,7 +677,7 @@ function matchCaseStudiesIntelligently(
   
   const validMatches = matches
     .filter(match => match.score > 0)
-    .sort((a, b) => b.score - a.score);
+    .sort((a: any, b: any) => b.score - a.score);
     
   console.log(`Found ${validMatches.length} relevant case studies`);
   return validMatches;
@@ -757,8 +757,8 @@ function analyzeWorkplaceContextMatch(caseStudy: any, problemData: any, safetyCo
     'office': ['office', 'building', 'corporate', 'workplace']
   };
   
-  const relevantTerms = workplaceTerms[problemData.workplaceType] || [];
-  const matchingTerms = relevantTerms.filter(term => caseStudyText.includes(term));
+  const relevantTerms = (workplaceTerms as any)[problemData.workplaceType] || [];
+  const matchingTerms = relevantTerms.filter((term: any) => caseStudyText.includes(term));
   
   if (matchingTerms.length > 0) {
     score += matchingTerms.length * 20;
@@ -789,7 +789,7 @@ function matchRelevantResources(
       const productName = productMatch.product.name.toLowerCase();
       const productWords = productName.split(' ');
       
-      if (productWords.some(word => resourceText.includes(word) && word.length > 3)) {
+      if (productWords.some((word: any) => resourceText.includes(word) && word.length > 3)) {
         score += 40;
         reasons.push(`Related to recommended ${productMatch.product.name}`);
       }
@@ -807,8 +807,8 @@ function matchRelevantResources(
       'Video Guides': 20
     };
     
-    if (categoryRelevance[resource.category]) {
-      score += categoryRelevance[resource.category];
+    if ((categoryRelevance as any)[resource.category]) {
+      score += (categoryRelevance as any)[resource.category];
       reasons.push(`Essential ${resource.category.toLowerCase()}`);
     }
     
@@ -827,7 +827,7 @@ function matchRelevantResources(
   
   const validMatches = matches
     .filter(match => match.score > 0)
-    .sort((a, b) => b.score - a.score);
+    .sort((a: any, b: any) => b.score - a.score);
     
   console.log(`Found ${validMatches.length} relevant resources`);
   return validMatches;
@@ -1307,7 +1307,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         c.createdAt && new Date(c.createdAt) >= startOfMonth
       ).length;
       
-      const productCategories = [...new Set(allProducts.map(p => p.category))].length;
+      const productCategories = Array.from(new Set(allProducts.map((p: any) => p.category))).length;
       
       res.json({
         totalUsers: allUsers.length,
@@ -1796,8 +1796,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (serviceOptionId) {
           await storage.saveUserServiceSelection({
             userId,
-            serviceOptionId: serviceOptionId,
-            additionalInfo: orderServicePackage.additionalInfo || ''
+            serviceOptionId: serviceOptionId
           });
         }
       }
@@ -1822,8 +1821,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (discountOptionId) {
             await storage.saveUserDiscountSelection({
               userId,
-              discountOptionId: discountOptionId,
-              additionalInfo: discount.additionalInfo || ''
+              discountOptionId: discountOptionId
             });
           }
         }
@@ -1988,7 +1986,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Group products by base name for consolidated view
-      const grouped_products = {};
+      const grouped_products: Record<string, any> = {};
       
       sortedProducts.forEach(product => {
         let groupKey = product.name;
@@ -2102,9 +2100,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let productVariants = [];
       
       // Check if product has variants in specifications
-      if (product.specifications && product.specifications.variants && Array.isArray(product.specifications.variants)) {
-        hasVariants = product.specifications.variants.length > 1;
-        productVariants = product.specifications.variants;
+      if (product.specifications && (product.specifications as any).variants && Array.isArray((product.specifications as any).variants)) {
+        hasVariants = (product.specifications as any).variants.length > 1;
+        productVariants = (product.specifications as any).variants;
       }
       
       // Also try to fetch related product variants based on the product name
@@ -2131,7 +2129,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...product,
         hasVariants,
         productVariants: productVariants.length > 0 ? productVariants : undefined,
-        variants: product.specifications?.variants || product.variants
+        variants: (product.specifications as any)?.variants || (product as any).variants
       });
     } catch (error) {
       console.error("Error fetching product:", error);
@@ -2884,7 +2882,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (draftProject.serviceSelections && Array.isArray(draftProject.serviceSelections)) {
         const serviceSelections = draftProject.serviceSelections as any[];
         if (serviceSelections.length > 0) {
-          await storage.saveUserServiceSelection(userId, serviceSelections[0].serviceOptionId);
+          await storage.saveUserServiceSelection({
+            userId,
+            serviceOptionId: serviceSelections[0].serviceOptionId
+          });
         }
       }
 
@@ -2987,7 +2988,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Service option ID is required" });
       }
 
-      const savedSelection = await storage.saveUserServiceSelection(userId, serviceOptionId);
+      const savedSelection = await storage.saveUserServiceSelection({
+        userId,
+        serviceOptionId
+      });
       res.json(savedSelection);
     } catch (error) {
       console.error("Error saving user service selection:", error);
@@ -3013,10 +3017,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const { company, location, projectDescription } = req.body;
     
     try {
-      const projectInfo = await storage.saveCartProjectInfo(userId, {
-        company: company || null,
-        location: location || null,
-        projectDescription: projectDescription || null,
+      const projectInfo = await storage.saveCartProjectInfo({
+        userId,
+        company: company || '',
+        location: location || '',
+        projectDescription: projectDescription || ''
       });
       res.json(projectInfo);
     } catch (error) {
@@ -3175,7 +3180,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fileName: `Blank Canvas - ${new Date().toLocaleDateString()}`,
         fileUrl: 'blank-canvas', // Special identifier for blank canvas
         fileType: 'canvas',
-        thumbnailUrl: null,
+        thumbnailUrl: undefined,
       });
       
       res.status(201).json(drawing);
@@ -3504,13 +3509,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Intelligent matching algorithm
       const matchingResults = await performIntelligentMatching(data);
       
-      // Add matching results to the data
-      data.recommendedProducts = matchingResults.recommendedProducts;
-      data.recommendedCaseStudies = matchingResults.recommendedCaseStudies;
-      data.matchScore = matchingResults.matchScore;
-      data.keywords = matchingResults.extractedKeywords;
+      // Create the solution request with matching results
+      const solutionRequestData = {
+        ...data,
+        recommendedProducts: matchingResults.recommendedProducts,
+        recommendedCaseStudies: matchingResults.recommendedCaseStudies,
+        matchScore: matchingResults.matchScore,
+        keywords: matchingResults.extractedKeywords
+      };
 
-      const solutionRequest = await storage.createSolutionRequest(data);
+      const solutionRequest = await storage.createSolutionRequest(solutionRequestData as any);
       res.json(solutionRequest);
     } catch (error) {
       console.error("Error creating solution request:", error);
@@ -3681,9 +3689,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get project information from cart
       const projectInfo = {
-        projectName: cartItems[0]?.projectName || '',
-        projectLocation: cartItems[0]?.projectLocation || '',
-        projectDescription: cartItems[0]?.projectDescription || '',
+        projectName: (cartItems[0] as any)?.projectName || '',
+        projectLocation: (cartItems[0] as any)?.projectLocation || '',
+        projectDescription: (cartItems[0] as any)?.projectDescription || '',
         totalItems: cartItems.length,
         totalValue: cartItems.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0)
       };
@@ -4425,7 +4433,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (!hasRackGuard) {
           // Find ALL RackGuard products in the database
           const rackGuardProducts = allProducts.filter(p => 
-            p.name.toLowerCase().includes('rackguard')
+            p.name.toLowerCase().includes('rackguard') && p.impactRating !== null && p.impactRating !== undefined
           );
           
           if (rackGuardProducts.length > 0) {
@@ -4434,15 +4442,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
             let optimalDifference = Math.abs((rackGuardProducts[0].impactRating || 0) - kineticEnergy);
             
             rackGuardProducts.forEach(product => {
-              const difference = Math.abs((product.impactRating || 0) - kineticEnergy);
+              const productRating = product.impactRating || 0;
+              const optimalRating = optimalRackGuard.impactRating || 0;
+              const difference = Math.abs(productRating - kineticEnergy);
               // Prefer one that's just above the requirement
-              if (product.impactRating >= kineticEnergy && 
-                  (optimalRackGuard.impactRating < kineticEnergy || difference < optimalDifference)) {
+              if (productRating >= kineticEnergy && 
+                  (optimalRating < kineticEnergy || difference < optimalDifference)) {
                 optimalRackGuard = product;
                 optimalDifference = difference;
               }
               // If none meet requirement, pick closest
-              else if (optimalRackGuard.impactRating < kineticEnergy && difference < optimalDifference) {
+              else if (optimalRating < kineticEnergy && difference < optimalDifference) {
                 optimalRackGuard = product;
                 optimalDifference = difference;
               }
