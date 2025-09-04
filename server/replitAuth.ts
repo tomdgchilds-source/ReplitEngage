@@ -24,49 +24,24 @@ const getOidcConfig = memoize(
 
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
-  
-  // Try to use PostgreSQL session store, fall back to memory store if database is unavailable
-  try {
-    const pgStore = connectPg(session);
-    const sessionStore = new pgStore({
-      conString: process.env.DATABASE_URL,
-      createTableIfMissing: true,
-      ttl: sessionTtl,
-      tableName: "sessions",
-      errorLog: (error: Error) => {
-        // Suppress endpoint disabled errors to avoid spam
-        if (!error.message?.includes('endpoint has been disabled')) {
-          console.error('Session store error:', error.message);
-        }
-      },
-      pruneSessionInterval: 60 * 60, // Prune every hour instead of default
-    });
-    
-    return session({
-      secret: process.env.SESSION_SECRET!,
-      store: sessionStore,
-      resave: false,
-      saveUninitialized: false,
-      cookie: {
-        httpOnly: true,
-        secure: true,
-        maxAge: sessionTtl,
-      },
-    });
-  } catch (error) {
-    console.warn('Failed to initialize PostgreSQL session store, using memory store as fallback');
-    // Fallback to memory store if database is unavailable
-    return session({
-      secret: process.env.SESSION_SECRET!,
-      resave: false,
-      saveUninitialized: false,
-      cookie: {
-        httpOnly: true,
-        secure: true,
-        maxAge: sessionTtl,
-      },
-    });
-  }
+  const pgStore = connectPg(session);
+  const sessionStore = new pgStore({
+    conString: process.env.DATABASE_URL,
+    createTableIfMissing: false,
+    ttl: sessionTtl,
+    tableName: "sessions",
+  });
+  return session({
+    secret: process.env.SESSION_SECRET!,
+    store: sessionStore,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      secure: true,
+      maxAge: sessionTtl,
+    },
+  });
 }
 
 function updateUserSession(
