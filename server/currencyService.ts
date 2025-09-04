@@ -25,11 +25,54 @@ export class CurrencyService {
     if (fromCurrency === toCurrency) return 1;
 
     try {
-      // Skip database caching for now and use live rates or fallback directly
+      // Try to get from database first (cache for 1 hour)
+      const cached = await db
+        .select()
+        .from(currencyRates)
+        .where(
+          and(
+            eq(currencyRates.baseCurrency, fromCurrency),
+            eq(currencyRates.targetCurrency, toCurrency)
+          )
+        )
+        .limit(1);
+
+      if (cached.length > 0) {
+        const lastUpdated = new Date(cached[0].lastUpdated || new Date());
+        const now = new Date();
+        const hoursSinceUpdate = (now.getTime() - lastUpdated.getTime()) / (1000 * 60 * 60);
+        
+        if (hoursSinceUpdate < 1) {
+          return Number(cached[0].rate);
+        }
+      }
+
+      // Fetch fresh rates
       const rate = await this.fetchLiveRate(fromCurrency, toCurrency);
+      
+      // Cache the result
+      await this.cacheRate(fromCurrency, toCurrency, rate);
+      
       return rate;
     } catch (error) {
       console.error('Error fetching exchange rate:', error);
+      
+      // Return cached rate if available, otherwise fallback
+      const cachedRate = await db
+        .select()
+        .from(currencyRates)
+        .where(
+          and(
+            eq(currencyRates.baseCurrency, fromCurrency),
+            eq(currencyRates.targetCurrency, toCurrency)
+          )
+        )
+        .limit(1);
+        
+      if (cachedRate && cachedRate.length > 0) {
+        return Number(cachedRate[0].rate);
+      }
+      
       return this.getFallbackRate(fromCurrency, toCurrency);
     }
   }
@@ -69,10 +112,16 @@ export class CurrencyService {
   }
 
   private async cacheRate(fromCurrency: string, toCurrency: string, rate: number): Promise<void> {
-    // Temporarily disabled database caching due to connection issues
-    // TODO: Re-enable once database connection is stable
     try {
-      console.log(`Would cache rate ${fromCurrency}/${toCurrency}: ${rate}`);
+      await db
+        .insert(currencyRates)
+        .values({
+          baseCurrency: fromCurrency,
+          targetCurrency: toCurrency,
+          rate: rate.toString(),
+          lastUpdated: new Date()
+        })
+        .onConflictDoNothing();
     } catch (error) {
       console.error('Error caching exchange rate:', error);
     }
@@ -82,22 +131,10 @@ export class CurrencyService {
     const currencies = ['SAR', 'GBP', 'USD', 'EUR'];
     const rates: Record<string, number> = { 'AED': 1 };
     
-    try {
-      for (const currency of currencies) {
-        rates[currency] = await this.getExchangeRate('AED', currency);
-      }
-      
-      return rates;
-    } catch (error) {
-      console.error('Error getting all rates, using fallback rates:', error);
-      // Return complete fallback rates
-      return {
-        'AED': 1,
-        'SAR': 1.02,
-        'GBP': 0.21,
-        'USD': 0.27,
-        'EUR': 0.25
-      };
+    for (const currency of currencies) {
+      rates[currency] = await this.getExchangeRate('AED', currency);
     }
+    
+    return rates;
   }
 }

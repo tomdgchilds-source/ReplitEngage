@@ -281,8 +281,8 @@ function analyzeVehicleThreats(problemData: any): any {
   
   // Also analyze selected vehicle types
   vehicleTypes.forEach((vehicleType: string) => {
-    if (VEHICLE_CHARACTERISTICS[vehicleType as keyof typeof VEHICLE_CHARACTERISTICS]) {
-      const vehicle = VEHICLE_CHARACTERISTICS[vehicleType as keyof typeof VEHICLE_CHARACTERISTICS];
+    if (VEHICLE_CHARACTERISTICS[vehicleType]) {
+      const vehicle = VEHICLE_CHARACTERISTICS[vehicleType];
       analysis.vehicles.push({
         type: vehicleType,
         ...vehicle
@@ -311,7 +311,7 @@ function analyzeVehicleThreats(problemData: any): any {
 
 function analyzeWorkplaceRisks(problemData: any): any {
   const workplaceType = problemData.workplaceType;
-  const risks = WORKPLACE_HAZARDS[workplaceType as keyof typeof WORKPLACE_HAZARDS] || {
+  const risks = WORKPLACE_HAZARDS[workplaceType] || {
     primaryHazards: ['general-collision'],
     commonVehicles: ['vehicle'],
     riskAreas: ['general-area']
@@ -382,7 +382,7 @@ async function matchProductsIntelligently(
   // Score each product family and return with all variants
   const matches = Array.from(productFamilies.entries()).map(([familyName, familyProducts]) => {
     // Sort variants by impact rating for better presentation
-    const sortedVariants = familyProducts.sort((a: any, b: any) => 
+    const sortedVariants = familyProducts.sort((a, b) => 
       (a.impactRating || 0) - (b.impactRating || 0)
     );
     
@@ -430,15 +430,15 @@ async function matchProductsIntelligently(
       score: Math.round(score),
       matchingReasons: reasons.slice(0, 4), // Top 4 reasons
       impactRange: {
-        min: Math.min(...sortedVariants.map((p: any) => p.impactRating || 0)),
-        max: Math.max(...sortedVariants.map((p: any) => p.impactRating || 0))
+        min: Math.min(...sortedVariants.map(p => p.impactRating || 0)),
+        max: Math.max(...sortedVariants.map(p => p.impactRating || 0))
       }
     };
   });
   
   const validMatches = matches
     .filter(match => match.score > 0)
-    .sort((a: any, b: any) => b.score - a.score);
+    .sort((a, b) => b.score - a.score);
     
   console.log(`Found ${validMatches.length} unique product families with variants`);
   return validMatches;
@@ -458,9 +458,9 @@ function assessCategoryRelevance(category: string, workplaceRisks: any, safetyCo
     'bollards': ['perimeter-security', 'vehicle-stopping']
   };
   
-  const relevantHazards = (categoryHazardMapping as any)[category] || [];
-  const matchingHazards = workplaceRisks.primaryHazards.filter((hazard: any) => 
-    relevantHazards.some((relevant: any) => hazard.includes(relevant.split('-')[0]))
+  const relevantHazards = categoryHazardMapping[category] || [];
+  const matchingHazards = workplaceRisks.primaryHazards.filter(hazard => 
+    relevantHazards.some(relevant => hazard.includes(relevant.split('-')[0]))
   );
   
   if (matchingHazards.length > 0) {
@@ -547,7 +547,7 @@ function assessIndustryMatch(product: any, problemData: any, workplaceRisks: any
     'office': ['public-sector', 'healthcare', 'education']
   };
   
-  const relevantIndustries = (workplaceIndustryMapping as any)[problemData.workplaceType] || [];
+  const relevantIndustries = workplaceIndustryMapping[problemData.workplaceType] || [];
   
   if (problemData.industry && relevantIndustries.includes(problemData.industry)) {
     score = 35;
@@ -566,7 +566,7 @@ function assessVehicleCompatibility(product: any, vehicleAnalysis: any, safetyCo
   
   if (vehicleAnalysis.vehicles && vehicleAnalysis.vehicles.length > 0) {
     const highestRiskVehicle = vehicleAnalysis.vehicles
-      .sort((a: any, b: any) => b.impactEnergy - a.impactEnergy)[0];
+      .sort((a, b) => b.impactEnergy - a.impactEnergy)[0];
     
     // Match product category to vehicle type
     const vehicleCategoryMapping = {
@@ -576,7 +576,7 @@ function assessVehicleCompatibility(product: any, vehicleAnalysis: any, safetyCo
       'pallet_jack': ['pedestrian-barriers', 'rack-protection']
     };
     
-    const suitableCategories = (vehicleCategoryMapping as any)[highestRiskVehicle.type] || [];
+    const suitableCategories = vehicleCategoryMapping[highestRiskVehicle.type] || [];
     
     if (suitableCategories.includes(product.category)) {
       score = 45;
@@ -677,7 +677,7 @@ function matchCaseStudiesIntelligently(
   
   const validMatches = matches
     .filter(match => match.score > 0)
-    .sort((a: any, b: any) => b.score - a.score);
+    .sort((a, b) => b.score - a.score);
     
   console.log(`Found ${validMatches.length} relevant case studies`);
   return validMatches;
@@ -757,8 +757,8 @@ function analyzeWorkplaceContextMatch(caseStudy: any, problemData: any, safetyCo
     'office': ['office', 'building', 'corporate', 'workplace']
   };
   
-  const relevantTerms = (workplaceTerms as any)[problemData.workplaceType] || [];
-  const matchingTerms = relevantTerms.filter((term: any) => caseStudyText.includes(term));
+  const relevantTerms = workplaceTerms[problemData.workplaceType] || [];
+  const matchingTerms = relevantTerms.filter(term => caseStudyText.includes(term));
   
   if (matchingTerms.length > 0) {
     score += matchingTerms.length * 20;
@@ -789,7 +789,7 @@ function matchRelevantResources(
       const productName = productMatch.product.name.toLowerCase();
       const productWords = productName.split(' ');
       
-      if (productWords.some((word: any) => resourceText.includes(word) && word.length > 3)) {
+      if (productWords.some(word => resourceText.includes(word) && word.length > 3)) {
         score += 40;
         reasons.push(`Related to recommended ${productMatch.product.name}`);
       }
@@ -807,8 +807,8 @@ function matchRelevantResources(
       'Video Guides': 20
     };
     
-    if ((categoryRelevance as any)[resource.category]) {
-      score += (categoryRelevance as any)[resource.category];
+    if (categoryRelevance[resource.category]) {
+      score += categoryRelevance[resource.category];
       reasons.push(`Essential ${resource.category.toLowerCase()}`);
     }
     
@@ -827,7 +827,7 @@ function matchRelevantResources(
   
   const validMatches = matches
     .filter(match => match.score > 0)
-    .sort((a: any, b: any) => b.score - a.score);
+    .sort((a, b) => b.score - a.score);
     
   console.log(`Found ${validMatches.length} relevant resources`);
   return validMatches;
@@ -1292,7 +1292,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const allUsers = await storage.getAllUsers();
       const allOrders = await storage.getAllOrders();
-      const allCalculations = await storage.getUserCalculations("");
+      const allCalculations = await storage.getAllCalculations();
       const allProducts = await storage.getProducts();
       
       // Calculate stats
@@ -1307,7 +1307,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         c.createdAt && new Date(c.createdAt) >= startOfMonth
       ).length;
       
-      const productCategories = Array.from(new Set(allProducts.map((p: any) => p.category))).length;
+      const productCategories = [...new Set(allProducts.map(p => p.category))].length;
       
       res.json({
         totalUsers: allUsers.length,
@@ -1796,7 +1796,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (serviceOptionId) {
           await storage.saveUserServiceSelection({
             userId,
-            serviceOptionId: serviceOptionId
+            serviceOptionId: serviceOptionId,
+            additionalInfo: orderServicePackage.additionalInfo || ''
           });
         }
       }
@@ -1821,7 +1822,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (discountOptionId) {
             await storage.saveUserDiscountSelection({
               userId,
-              discountOptionId: discountOptionId
+              discountOptionId: discountOptionId,
+              additionalInfo: discount.additionalInfo || ''
             });
           }
         }
@@ -1986,7 +1988,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Group products by base name for consolidated view
-      const grouped_products: Record<string, any> = {};
+      const grouped_products = {};
       
       sortedProducts.forEach(product => {
         let groupKey = product.name;
@@ -2024,11 +2026,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           grouped_products[groupKey] = {
             ...product,
             name: groupKey,
-            productVariants: [] as any[],
-            minPrice: product.price || '0',
-            maxPrice: product.price || '0',
-            hasVariants: false,
-            variants: [] as any[]
+            productVariants: [],
+            minPrice: product.price,
+            maxPrice: product.price,
+            hasVariants: false
           };
         }
         
@@ -2037,33 +2038,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Check if product has variants in specifications
         let hasSpecVariants = false;
-        let specMinPrice = product.price || '0';
-        let specMaxPrice = product.price || '0';
+        let specMinPrice = product.price;
+        let specMaxPrice = product.price;
         
-        if (product.specifications && (product.specifications as any).variants && Array.isArray((product.specifications as any).variants)) {
-          hasSpecVariants = (product.specifications as any).variants.length > 1;
+        if (product.specifications && product.specifications.variants && Array.isArray(product.specifications.variants)) {
+          hasSpecVariants = product.specifications.variants.length > 1;
           if (hasSpecVariants) {
-            const variantPrices = (product.specifications as any).variants.map((v: any) => parseFloat(v.price || 0)).filter((p: any) => p > 0);
+            const variantPrices = product.specifications.variants.map(v => parseFloat(v.price || 0)).filter(p => p > 0);
             if (variantPrices.length > 0) {
-              specMinPrice = Math.min(...variantPrices).toString();
-              specMaxPrice = Math.max(...variantPrices).toString();
+              specMinPrice = Math.min(...variantPrices);
+              specMaxPrice = Math.max(...variantPrices);
             }
           }
         }
         
-        const currentMin = parseFloat(grouped_products[groupKey].minPrice || '0');
-        const currentMax = parseFloat(grouped_products[groupKey].maxPrice || '0');
-        const productPrice = parseFloat(product.price || '0');
-        const specMin = parseFloat(specMinPrice);
-        const specMax = parseFloat(specMaxPrice);
-        
-        grouped_products[groupKey].minPrice = Math.min(currentMin, productPrice, specMin).toString();
-        grouped_products[groupKey].maxPrice = Math.max(currentMax, productPrice, specMax).toString();
+        grouped_products[groupKey].minPrice = Math.min(grouped_products[groupKey].minPrice, product.price, specMinPrice);
+        grouped_products[groupKey].maxPrice = Math.max(grouped_products[groupKey].maxPrice, product.price, specMaxPrice);
         grouped_products[groupKey].hasVariants = grouped_products[groupKey].productVariants.length > 1 || hasSpecVariants;
         
         // Use the lowest priced variant's data as the base
         if (product.price === grouped_products[groupKey].minPrice || 
-            ((product.specifications as any)?.variants && specMinPrice === grouped_products[groupKey].minPrice)) {
+            (product.specifications?.variants && specMinPrice === grouped_products[groupKey].minPrice)) {
           grouped_products[groupKey] = {
             ...grouped_products[groupKey],
             ...product,
@@ -2072,7 +2067,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             minPrice: grouped_products[groupKey].minPrice,
             maxPrice: grouped_products[groupKey].maxPrice,
             hasVariants: grouped_products[groupKey].hasVariants,
-            variants: (product.specifications as any)?.variants || (product as any).variants || []
+            // Pass through spec variants if they exist
+            variants: product.specifications?.variants || product.variants
           };
         }
       });
@@ -2080,12 +2076,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(Object.values(grouped_products));
     } catch (error) {
       console.error("Error fetching products:", error);
-      // Database connection issue - provide fallback response
-      if (error instanceof Error && error.message.includes("endpoint has been disabled")) {
-        console.log("Database connection disabled, providing fallback product data");
-        res.json([]);
-        return;
-      }
       res.status(500).json({ message: "Failed to fetch products" });
     }
   });
@@ -2106,9 +2096,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let productVariants = [];
       
       // Check if product has variants in specifications
-      if (product.specifications && (product.specifications as any).variants && Array.isArray((product.specifications as any).variants)) {
-        hasVariants = (product.specifications as any).variants.length > 1;
-        productVariants = (product.specifications as any).variants;
+      if (product.specifications && product.specifications.variants && Array.isArray(product.specifications.variants)) {
+        hasVariants = product.specifications.variants.length > 1;
+        productVariants = product.specifications.variants;
       }
       
       // Also try to fetch related product variants based on the product name
@@ -2135,7 +2125,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...product,
         hasVariants,
         productVariants: productVariants.length > 0 ? productVariants : undefined,
-        variants: (product.specifications as any)?.variants || (product as any).variants
+        variants: product.specifications?.variants || product.variants
       });
     } catch (error) {
       console.error("Error fetching product:", error);
@@ -2375,18 +2365,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(rates);
     } catch (error) {
       console.error("Error fetching currency rates:", error);
-      // Database connection issue - provide fallback response
-      if (error instanceof Error && error.message.includes("endpoint has been disabled")) {
-        console.log("Database connection disabled, providing fallback currency rates");
-        res.json({
-          'AED': 1,
-          'SAR': 1.02,
-          'GBP': 0.21,
-          'USD': 0.27,
-          'EUR': 0.25
-        });
-        return;
-      }
       res.status(500).json({ message: "Failed to fetch currency rates" });
     }
   });
@@ -2900,10 +2878,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (draftProject.serviceSelections && Array.isArray(draftProject.serviceSelections)) {
         const serviceSelections = draftProject.serviceSelections as any[];
         if (serviceSelections.length > 0) {
-          await storage.saveUserServiceSelection({
-            userId,
-            serviceOptionId: serviceSelections[0].serviceOptionId
-          });
+          await storage.saveUserServiceSelection(userId, serviceSelections[0].serviceOptionId);
         }
       }
 
@@ -3006,10 +2981,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Service option ID is required" });
       }
 
-      const savedSelection = await storage.saveUserServiceSelection({
-        userId,
-        serviceOptionId
-      });
+      const savedSelection = await storage.saveUserServiceSelection(userId, serviceOptionId);
       res.json(savedSelection);
     } catch (error) {
       console.error("Error saving user service selection:", error);
@@ -3035,11 +3007,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const { company, location, projectDescription } = req.body;
     
     try {
-      const projectInfo = await storage.saveCartProjectInfo({
-        userId,
-        company: company || '',
-        location: location || '',
-        projectDescription: projectDescription || ''
+      const projectInfo = await storage.saveCartProjectInfo(userId, {
+        company: company || null,
+        location: location || null,
+        projectDescription: projectDescription || null,
       });
       res.json(projectInfo);
     } catch (error) {
@@ -3198,7 +3169,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fileName: `Blank Canvas - ${new Date().toLocaleDateString()}`,
         fileUrl: 'blank-canvas', // Special identifier for blank canvas
         fileType: 'canvas',
-        thumbnailUrl: undefined,
+        thumbnailUrl: null,
       });
       
       res.status(201).json(drawing);
@@ -3527,16 +3498,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Intelligent matching algorithm
       const matchingResults = await performIntelligentMatching(data);
       
-      // Create the solution request with matching results
-      const solutionRequestData = {
-        ...data,
-        recommendedProducts: matchingResults.recommendedProducts,
-        recommendedCaseStudies: matchingResults.recommendedCaseStudies,
-        matchScore: matchingResults.matchScore,
-        keywords: matchingResults.extractedKeywords
-      };
+      // Add matching results to the data
+      data.recommendedProducts = matchingResults.recommendedProducts;
+      data.recommendedCaseStudies = matchingResults.recommendedCaseStudies;
+      data.matchScore = matchingResults.matchScore;
+      data.keywords = matchingResults.extractedKeywords;
 
-      const solutionRequest = await storage.createSolutionRequest(solutionRequestData as any);
+      const solutionRequest = await storage.createSolutionRequest(data);
       res.json(solutionRequest);
     } catch (error) {
       console.error("Error creating solution request:", error);
@@ -3707,9 +3675,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Get project information from cart
       const projectInfo = {
-        projectName: (cartItems[0] as any)?.projectName || '',
-        projectLocation: (cartItems[0] as any)?.projectLocation || '',
-        projectDescription: (cartItems[0] as any)?.projectDescription || '',
+        projectName: cartItems[0]?.projectName || '',
+        projectLocation: cartItems[0]?.projectLocation || '',
+        projectDescription: cartItems[0]?.projectDescription || '',
         totalItems: cartItems.length,
         totalValue: cartItems.reduce((sum: number, item: any) => sum + (item.totalPrice || 0), 0)
       };
@@ -4451,7 +4419,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (!hasRackGuard) {
           // Find ALL RackGuard products in the database
           const rackGuardProducts = allProducts.filter(p => 
-            p.name.toLowerCase().includes('rackguard') && p.impactRating !== null && p.impactRating !== undefined
+            p.name.toLowerCase().includes('rackguard')
           );
           
           if (rackGuardProducts.length > 0) {
@@ -4460,17 +4428,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
             let optimalDifference = Math.abs((rackGuardProducts[0].impactRating || 0) - kineticEnergy);
             
             rackGuardProducts.forEach(product => {
-              const productRating = product.impactRating || 0;
-              const optimalRating = optimalRackGuard.impactRating || 0;
-              const difference = Math.abs(productRating - kineticEnergy);
+              const difference = Math.abs((product.impactRating || 0) - kineticEnergy);
               // Prefer one that's just above the requirement
-              if (productRating >= kineticEnergy && 
-                  (optimalRating < kineticEnergy || difference < optimalDifference)) {
+              if (product.impactRating >= kineticEnergy && 
+                  (optimalRackGuard.impactRating < kineticEnergy || difference < optimalDifference)) {
                 optimalRackGuard = product;
                 optimalDifference = difference;
               }
               // If none meet requirement, pick closest
-              else if (optimalRating < kineticEnergy && difference < optimalDifference) {
+              else if (optimalRackGuard.impactRating < kineticEnergy && difference < optimalDifference) {
                 optimalRackGuard = product;
                 optimalDifference = difference;
               }
