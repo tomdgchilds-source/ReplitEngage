@@ -641,8 +641,7 @@ export class DatabaseStorage implements IStorage {
         name: v.name,
         price: v.price,
         heightMax: v.heightMax,
-        widthMin: v.widthMin,
-        widthMax: v.widthMax
+        heightMin: v.heightMin
       }));
       
       // Update name to show it's a group if there are variants
@@ -2491,10 +2490,6 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Order Form Enhancement Methods
-  async getProjectCaseStudies(userId: string): Promise<any[]> {
-    // Return project case studies associated with the user's projects
-    return [];
-  }
 
 
 
