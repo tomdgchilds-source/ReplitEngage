@@ -2026,10 +2026,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           grouped_products[groupKey] = {
             ...product,
             name: groupKey,
-            productVariants: [],
-            minPrice: product.price,
-            maxPrice: product.price,
-            hasVariants: false
+            productVariants: [] as any[],
+            minPrice: product.price || '0',
+            maxPrice: product.price || '0',
+            hasVariants: false,
+            variants: [] as any[]
           };
         }
         
@@ -2038,27 +2039,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Check if product has variants in specifications
         let hasSpecVariants = false;
-        let specMinPrice = product.price;
-        let specMaxPrice = product.price;
+        let specMinPrice = product.price || '0';
+        let specMaxPrice = product.price || '0';
         
-        if (product.specifications && product.specifications.variants && Array.isArray(product.specifications.variants)) {
-          hasSpecVariants = product.specifications.variants.length > 1;
+        if (product.specifications && (product.specifications as any).variants && Array.isArray((product.specifications as any).variants)) {
+          hasSpecVariants = (product.specifications as any).variants.length > 1;
           if (hasSpecVariants) {
-            const variantPrices = product.specifications.variants.map(v => parseFloat(v.price || 0)).filter(p => p > 0);
+            const variantPrices = (product.specifications as any).variants.map((v: any) => parseFloat(v.price || 0)).filter((p: any) => p > 0);
             if (variantPrices.length > 0) {
-              specMinPrice = Math.min(...variantPrices);
-              specMaxPrice = Math.max(...variantPrices);
+              specMinPrice = Math.min(...variantPrices).toString();
+              specMaxPrice = Math.max(...variantPrices).toString();
             }
           }
         }
         
-        grouped_products[groupKey].minPrice = Math.min(grouped_products[groupKey].minPrice, product.price, specMinPrice);
-        grouped_products[groupKey].maxPrice = Math.max(grouped_products[groupKey].maxPrice, product.price, specMaxPrice);
+        const currentMin = parseFloat(grouped_products[groupKey].minPrice || '0');
+        const currentMax = parseFloat(grouped_products[groupKey].maxPrice || '0');
+        const productPrice = parseFloat(product.price || '0');
+        const specMin = parseFloat(specMinPrice);
+        const specMax = parseFloat(specMaxPrice);
+        
+        grouped_products[groupKey].minPrice = Math.min(currentMin, productPrice, specMin).toString();
+        grouped_products[groupKey].maxPrice = Math.max(currentMax, productPrice, specMax).toString();
         grouped_products[groupKey].hasVariants = grouped_products[groupKey].productVariants.length > 1 || hasSpecVariants;
         
         // Use the lowest priced variant's data as the base
         if (product.price === grouped_products[groupKey].minPrice || 
-            (product.specifications?.variants && specMinPrice === grouped_products[groupKey].minPrice)) {
+            ((product.specifications as any)?.variants && specMinPrice === grouped_products[groupKey].minPrice)) {
           grouped_products[groupKey] = {
             ...grouped_products[groupKey],
             ...product,
@@ -2067,8 +2074,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             minPrice: grouped_products[groupKey].minPrice,
             maxPrice: grouped_products[groupKey].maxPrice,
             hasVariants: grouped_products[groupKey].hasVariants,
-            // Pass through spec variants if they exist
-            variants: product.specifications?.variants || product.variants
+            variants: (product.specifications as any)?.variants || (product as any).variants || []
           };
         }
       });

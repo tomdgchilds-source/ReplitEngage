@@ -183,6 +183,7 @@ export interface IStorage {
   
   // Impact Calculation operations
   getUserCalculations(userId: string): Promise<ImpactCalculation[]>;
+  getAllCalculations(): Promise<ImpactCalculation[]>;
   getCalculation(id: string): Promise<ImpactCalculation | undefined>;
   getImpactCalculation(id: string): Promise<ImpactCalculation | undefined>;
   createCalculation(calculation: InsertImpactCalculation): Promise<ImpactCalculation>;
@@ -224,11 +225,13 @@ export interface IStorage {
   getDiscountOptions(): Promise<DiscountOption[]>;
   getUserDiscountSelections(userId: string): Promise<UserDiscountSelection[]>;
   saveUserDiscountSelections(userId: string, selections: string[]): Promise<UserDiscountSelection[]>;
+  deleteUserDiscountSelection(id: string): Promise<void>;
+  saveUserDiscountSelection(selection: InsertUserDiscountSelection): Promise<UserDiscountSelection>;
   
   // Service Care operations
   getServiceCareOptions(): Promise<ServiceCareOption[]>;
   getUserServiceSelection(userId: string): Promise<UserServiceSelection | undefined>;
-  saveUserServiceSelection(userId: string, serviceOptionId: string): Promise<UserServiceSelection>;
+  saveUserServiceSelection(selection: InsertUserServiceSelection): Promise<UserServiceSelection>;
   
   // Layout Drawing operations
   getLayoutDrawings(userId: string): Promise<LayoutDrawing[]>;
@@ -240,6 +243,7 @@ export interface IStorage {
   permanentlyDeleteLayoutDrawing(id: string): Promise<void>;
   updateLayoutDrawingScale(id: string, scaleData: { scale?: number; scaleLine?: any; isScaleSet?: boolean }): Promise<LayoutDrawing>;
   updateLayoutDrawingTitle(id: string, fileName: string): Promise<LayoutDrawing>;
+  saveCartProjectInfo(info: InsertCartProjectInfo): Promise<CartProjectInfo>;
   
   // Layout Markup operations
   getLayoutMarkups(layoutDrawingId: string): Promise<LayoutMarkup[]>;
@@ -271,6 +275,7 @@ export interface IStorage {
 
   // Solution Request operations
   getSolutionRequestsByUser(userId: string): Promise<SolutionRequest[]>;
+  getUserSolutionRequests(userId: string): Promise<SolutionRequest[]>;
   getSolutionRequest(id: string, userId: string): Promise<SolutionRequest | undefined>;
   createSolutionRequest(request: InsertSolutionRequest): Promise<SolutionRequest>;
   updateSolutionRequest(id: string, updates: Partial<InsertSolutionRequest>): Promise<SolutionRequest>;
@@ -864,6 +869,13 @@ export class DatabaseStorage implements IStorage {
     await db.delete(impactCalculations).where(eq(impactCalculations.id, id));
   }
 
+  async getAllCalculations(): Promise<ImpactCalculation[]> {
+    return await db
+      .select()
+      .from(impactCalculations)
+      .orderBy(desc(impactCalculations.createdAt));
+  }
+
   // Order Form Request operations
   async getUserQuoteRequests(userId: string): Promise<any[]> {
     const result = await db.execute(sql`
@@ -1226,6 +1238,15 @@ export class DatabaseStorage implements IStorage {
     return await this.getUserDiscountSelections(userId);
   }
 
+  async deleteUserDiscountSelection(id: string): Promise<void> {
+    await db.delete(userDiscountSelections).where(eq(userDiscountSelections.id, id));
+  }
+
+  async saveUserDiscountSelection(selection: InsertUserDiscountSelection): Promise<UserDiscountSelection> {
+    const [newSelection] = await db.insert(userDiscountSelections).values(selection).returning();
+    return newSelection;
+  }
+
   // Service Care operations
   async getServiceCareOptions(): Promise<ServiceCareOption[]> {
     return await db
@@ -1246,20 +1267,16 @@ export class DatabaseStorage implements IStorage {
     return selection;
   }
 
-  async saveUserServiceSelection(userId: string, serviceOptionId: string): Promise<UserServiceSelection> {
+  async saveUserServiceSelection(selection: InsertUserServiceSelection): Promise<UserServiceSelection> {
     // First, clear any existing selection for this user
     await db
       .delete(userServiceSelections)
-      .where(eq(userServiceSelections.userId, userId));
+      .where(eq(userServiceSelections.userId, selection.userId));
 
     // Insert new selection
     const [newSelection] = await db
       .insert(userServiceSelections)
-      .values({
-        userId,
-        serviceOptionId,
-        isSelected: true,
-      })
+      .values(selection)
       .returning();
 
     return newSelection;
@@ -1274,29 +1291,26 @@ export class DatabaseStorage implements IStorage {
     return projectInfo;
   }
 
-  async saveCartProjectInfo(userId: string, data: Partial<InsertCartProjectInfo>): Promise<CartProjectInfo> {
+  async saveCartProjectInfo(info: InsertCartProjectInfo): Promise<CartProjectInfo> {
     // Check if project info already exists for this user
-    const existing = await this.getCartProjectInfo(userId);
+    const existing = await this.getCartProjectInfo(info.userId);
     
     if (existing) {
       // Update existing record
       const [updated] = await db
         .update(cartProjectInfo)
         .set({
-          ...data,
+          ...info,
           updatedAt: new Date(),
         })
-        .where(eq(cartProjectInfo.userId, userId))
+        .where(eq(cartProjectInfo.userId, info.userId))
         .returning();
       return updated;
     } else {
       // Create new record
       const [newProjectInfo] = await db
         .insert(cartProjectInfo)
-        .values({
-          userId,
-          ...data,
-        })
+        .values(info)
         .returning();
       return newProjectInfo;
     }
@@ -1806,6 +1820,10 @@ export class DatabaseStorage implements IStorage {
       );
   }
 
+  async getUserSolutionRequests(userId: string): Promise<SolutionRequest[]> {
+    return this.getSolutionRequestsByUser(userId);
+  }
+
   // Notification System implementation
   async getUserNotifications(userId: string, limit = 50): Promise<Notification[]> {
     return await db.select()
@@ -2151,7 +2169,7 @@ export class DatabaseStorage implements IStorage {
       const [updated] = await db.update(userTrainingProgress)
         .set({ 
           progressPercentage,
-          timeSpent: existing[0].timeSpent + timeSpent,
+          timeSpent: (existing[0].timeSpent || 0) + timeSpent,
           status: progressPercentage >= 100 ? "completed" : "in_progress",
           updatedAt: new Date()
         })
@@ -2298,7 +2316,7 @@ export class DatabaseStorage implements IStorage {
     if (isPublic !== undefined) conditions.push(eq(marketTrends.isPublic, isPublic));
     
     if (conditions.length > 0) {
-      query = query.where(and(...conditions));
+      return await db.select().from(marketTrends).where(and(...conditions)).orderBy(desc(marketTrends.publishedAt));
     }
     
     return await query.orderBy(desc(marketTrends.publishedAt));
@@ -2380,7 +2398,7 @@ export class DatabaseStorage implements IStorage {
       
       // Calculate area counts and risk statistics
       const totalAreas = areas.length;
-      const impactCalculations = areas.filter(area => area.impactEnergy !== null).length;
+      const impactCalculations = areas.filter(area => area.calculatedJoules !== null).length;
       const criticalConditions = areas.filter(area => area.currentCondition === 'critical').length;
       const damagedConditions = areas.filter(area => area.currentCondition === 'damaged').length;
       const unprotectedConditions = areas.filter(area => area.currentCondition === 'unprotected').length;
@@ -2401,7 +2419,6 @@ export class DatabaseStorage implements IStorage {
       return {
         ...survey,
         totalAreasReviewed: totalAreas,
-        totalImpactCalculations: impactCalculations,
         overallRiskLevel,
         conditionBreakdown: {
           critical: criticalConditions,
@@ -2430,7 +2447,7 @@ export class DatabaseStorage implements IStorage {
     
     // Calculate area counts and risk statistics
     const totalAreas = areas.length;
-    const impactCalculations = areas.filter(area => area.impactEnergy !== null).length;
+    const impactCalculations = areas.filter(area => area.calculatedJoules !== null).length;
     const criticalConditions = areas.filter(area => area.currentCondition === 'critical').length;
     const damagedConditions = areas.filter(area => area.currentCondition === 'damaged').length;
     const unprotectedConditions = areas.filter(area => area.currentCondition === 'unprotected').length;
@@ -2451,7 +2468,7 @@ export class DatabaseStorage implements IStorage {
     return {
       ...survey,
       totalAreasReviewed: totalAreas,
-      totalImpactCalculations: impactCalculations,
+      totalAreasReviewed: totalAreas,
       overallRiskLevel,
       conditionBreakdown: {
         critical: criticalConditions,
