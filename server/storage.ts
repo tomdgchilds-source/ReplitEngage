@@ -122,7 +122,7 @@ import {
   type Contract,
   type InsertContract,
 } from "@shared/schema";
-import { db } from "./db";
+import { db, dbConnectionManager } from "./db";
 import { eq, desc, and, ilike, or, sql, isNull, isNotNull, lte, gte, asc, like, inArray } from "drizzle-orm";
 
 export interface IStorage {
@@ -477,7 +477,9 @@ export class DatabaseStorage implements IStorage {
 
   // Product operations
   async getProducts(filters?: { category?: string; industry?: string; search?: string }): Promise<Product[]> {
-    const whereConditions = [eq(products.isActive, true)];
+    // Wrap database operation with retry logic
+    return dbConnectionManager.executeWithRetry(async () => {
+      const whereConditions = [eq(products.isActive, true)];
     
     if (filters?.category) {
       // Special handling for cold-storage category - check applications JSONB field
@@ -503,11 +505,12 @@ export class DatabaseStorage implements IStorage {
       }
     }
     
-    return await db
-      .select()
-      .from(products)
-      .where(and(...whereConditions))
-      .orderBy(products.impactRating);
+      return await db
+        .select()
+        .from(products)
+        .where(and(...whereConditions))
+        .orderBy(products.impactRating);
+    }, 'getProducts');
   }
 
   async getProduct(id: string): Promise<Product | undefined> {

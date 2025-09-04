@@ -2,6 +2,7 @@ import { Pool, neonConfig } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-serverless';
 import ws from "ws";
 import * as schema from "@shared/schema";
+import { DatabaseConnectionManager } from './dbRetryWrapper';
 
 neonConfig.webSocketConstructor = ws;
 
@@ -11,16 +12,16 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-export const pool = new Pool({ 
-  connectionString: process.env.DATABASE_URL,
-  max: 20, // Maximum number of clients in the pool
-  idleTimeoutMillis: 30000, // How long a client is allowed to remain idle
-  connectionTimeoutMillis: 2000, // How long to wait for connection
-});
+// Create connection manager with retry logic
+export const dbConnectionManager = new DatabaseConnectionManager(
+  process.env.DATABASE_URL,
+  {
+    maxRetries: 3,
+    initialDelay: 2000,
+    maxDelay: 10000,
+    backoffFactor: 2,
+  }
+);
 
-// Add error handling for pool errors
-pool.on('error', (err) => {
-  console.error('Unexpected error on idle database client', err);
-});
-
+export const pool = dbConnectionManager.getPool();
 export const db = drizzle({ client: pool, schema });
