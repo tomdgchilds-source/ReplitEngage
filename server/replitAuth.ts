@@ -27,9 +27,10 @@ export function getSession() {
   const pgStore = connectPg(session);
   const sessionStore = new pgStore({
     conString: process.env.DATABASE_URL,
-    createTableIfMissing: false,
+    createTableIfMissing: true, // Changed to auto-create table if missing
     ttl: sessionTtl,
     tableName: "sessions",
+    errorLog: console.error.bind(console), // Add error logging
   });
   return session({
     secret: process.env.SESSION_SECRET!,
