@@ -27,29 +27,13 @@ export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
   let sessionStore: any;
   
-  try {
-    // Try to use PostgreSQL store
-    const pgStore = connectPg(session);
-    sessionStore = new pgStore({
-      conString: process.env.DATABASE_URL,
-      createTableIfMissing: true,
-      ttl: sessionTtl,
-      tableName: "sessions",
-      pruneSessionInterval: 60 * 60, // Prune every hour
-      errorLog: (error: Error) => {
-        console.error('Session store error:', error.message);
-        // Don't crash on session store errors
-      }
-    });
-    console.log('Using PostgreSQL session store');
-  } catch (error) {
-    // Fallback to memory store if database connection fails
-    console.warn('Database connection failed, using in-memory session store as fallback');
-    const MemStore = MemoryStore(session);
-    sessionStore = new MemStore({
-      checkPeriod: 86400000 // prune expired entries every 24h
-    });
-  }
+  // Always use memory store to avoid database connection issues
+  // This is more reliable for Neon databases with cold starts
+  console.log('Using in-memory session store');
+  const MemStore = MemoryStore(session);
+  sessionStore = new MemStore({
+    checkPeriod: 86400000 // prune expired entries every 24h
+  });
   
   return session({
     secret: process.env.SESSION_SECRET || 'dev-secret-key-change-in-production',
