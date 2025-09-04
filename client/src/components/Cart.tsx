@@ -530,11 +530,8 @@ export function Cart() {
     const minQty = item.pricingType === 'linear_meter' ? 0.2 : 1;
     const validQuantity = Math.max(minQty, quantity);
     
-    // Only update if the quantity has actually changed
-    if (validQuantity !== item.quantity) {
-      // Update immediately in UI for better UX
-      updateItemMutation.mutate({ id, quantity: validQuantity });
-    }
+    // Update immediately in UI for better UX
+    updateItemMutation.mutate({ id, quantity: validQuantity });
   };
 
   const handleQuantityInputChange = (id: string, value: string) => {

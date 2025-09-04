@@ -3,11 +3,6 @@ import { QueryClient, QueryFunction } from "@tanstack/react-query";
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
     const text = (await res.text()) || res.statusText;
-    // Don't throw error for "No fields to update" - it's not a real error
-    if (text.includes('"No fields to update"') || text.includes('No fields to update')) {
-      console.log('No changes to update');
-      return;
-    }
     throw new Error(`${res.status}: ${text}`);
   }
 }
