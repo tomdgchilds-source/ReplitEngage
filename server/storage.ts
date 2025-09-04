@@ -640,9 +640,8 @@ export class DatabaseStorage implements IStorage {
         id: v.id,
         name: v.name,
         price: v.price,
-        heightMax: v.heightMax,
-        widthMin: v.widthMin,
-        widthMax: v.widthMax
+        heightMin: v.heightMin,
+        heightMax: v.heightMax
       }));
       
       // Update name to show it's a group if there are variants
@@ -2490,11 +2489,7 @@ export class DatabaseStorage implements IStorage {
     await db.delete(siteSurveys).where(eq(siteSurveys.id, id));
   }
 
-  // Order Form Enhancement Methods
-  async getProjectCaseStudies(userId: string): Promise<any[]> {
-    // Return project case studies associated with the user's projects
-    return [];
-  }
+  // Order Form Enhancement Methods - removed duplicate getProjectCaseStudies
 
 
 

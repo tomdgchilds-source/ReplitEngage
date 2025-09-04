@@ -1,10 +1,8 @@
-import { Pool, neonConfig } from '@neondatabase/serverless';
-import { drizzle } from 'drizzle-orm/neon-serverless';
-import ws from "ws";
+import { neon, neonConfig } from '@neondatabase/serverless';
+import { drizzle } from 'drizzle-orm/neon-http';
 import * as schema from "@shared/schema";
 
-neonConfig.webSocketConstructor = ws;
-// Add fetch timeout to wake up suspended Neon instances
+// Configure Neon for HTTP instead of WebSocket to avoid connection issues
 neonConfig.fetchConnectionCache = true;
 
 if (!process.env.DATABASE_URL) {
@@ -13,21 +11,17 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-// Add connection timeout and keepalive settings
-export const pool = new Pool({ 
-  connectionString: process.env.DATABASE_URL,
-  connectionTimeoutMillis: 5000,
-  idleTimeoutMillis: 30000,
-  max: 20
-});
+// Use HTTP connection instead of WebSocket for better cold start handling
+const sql = neon(process.env.DATABASE_URL);
+export const db = drizzle(sql, { schema });
 
-// Test the connection on startup
-pool.connect().then(client => {
-  console.log('Database connection successful');
-  client.release();
-}).catch(err => {
-  console.error('Database connection error:', err.message);
-  console.log('Attempting to wake up Neon database...');
-});
-
-export const db = drizzle({ client: pool, schema });
+// Test the connection on startup (non-blocking)
+setTimeout(async () => {
+  try {
+    await sql`SELECT 1`;
+    console.log('Database connection successful');
+  } catch (err: any) {
+    console.error('Database connection failed:', err.message);
+    console.log('Database will be reconnected on first request');
+  }
+}, 100);

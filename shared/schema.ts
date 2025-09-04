@@ -710,7 +710,7 @@ export const messages = pgTable("messages", {
   content: text("content").notNull(),
   messageType: varchar("message_type").default("text"), // text, image, file, system
   attachments: jsonb("attachments"), // File attachments
-  replyToId: varchar("reply_to_id").references(() => messages.id),
+  replyToId: varchar("reply_to_id"),
   isEdited: boolean("is_edited").default(false),
   editedAt: timestamp("edited_at"),
   isDeleted: boolean("is_deleted").default(false),
@@ -812,7 +812,7 @@ export const forumCategories = pgTable("forum_categories", {
   description: text("description"),
   icon: varchar("icon"),
   color: varchar("color"),
-  parentId: varchar("parent_id").references(() => forumCategories.id),
+  parentId: varchar("parent_id"),
   isActive: boolean("is_active").default(true),
   sortOrder: integer("sort_order").default(0),
   createdAt: timestamp("created_at").defaultNow(),
@@ -840,7 +840,7 @@ export const forumReplies = pgTable("forum_replies", {
   topicId: varchar("topic_id").references(() => forumTopics.id).notNull(),
   authorId: varchar("author_id").references(() => users.id).notNull(),
   content: text("content").notNull(),
-  parentReplyId: varchar("parent_reply_id").references(() => forumReplies.id),
+  parentReplyId: varchar("parent_reply_id"),
   isAcceptedAnswer: boolean("is_accepted_answer").default(false),
   likeCount: integer("like_count").default(0),
   isEdited: boolean("is_edited").default(false),

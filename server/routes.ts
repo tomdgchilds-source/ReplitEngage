@@ -281,8 +281,8 @@ function analyzeVehicleThreats(problemData: any): any {
   
   // Also analyze selected vehicle types
   vehicleTypes.forEach((vehicleType: string) => {
-    if (VEHICLE_CHARACTERISTICS[vehicleType]) {
-      const vehicle = VEHICLE_CHARACTERISTICS[vehicleType];
+    if (VEHICLE_CHARACTERISTICS[vehicleType as keyof typeof VEHICLE_CHARACTERISTICS]) {
+      const vehicle = VEHICLE_CHARACTERISTICS[vehicleType as keyof typeof VEHICLE_CHARACTERISTICS];
       analysis.vehicles.push({
         type: vehicleType,
         ...vehicle
@@ -311,7 +311,7 @@ function analyzeVehicleThreats(problemData: any): any {
 
 function analyzeWorkplaceRisks(problemData: any): any {
   const workplaceType = problemData.workplaceType;
-  const risks = WORKPLACE_HAZARDS[workplaceType] || {
+  const risks = WORKPLACE_HAZARDS[workplaceType as keyof typeof WORKPLACE_HAZARDS] || {
     primaryHazards: ['general-collision'],
     commonVehicles: ['vehicle'],
     riskAreas: ['general-area']
@@ -1292,7 +1292,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const allUsers = await storage.getAllUsers();
       const allOrders = await storage.getAllOrders();
-      const allCalculations = await storage.getAllCalculations();
+      const allCalculations = await storage.getUserCalculations("");
       const allProducts = await storage.getProducts();
       
       // Calculate stats
