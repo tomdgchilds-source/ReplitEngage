@@ -11,6 +11,7 @@ import { FolderOpen, Save, ChevronDown, ChevronUp, Download, X } from "lucide-re
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
+import { ConflictResolutionModal } from "@/components/ConflictResolutionModal";
 
 interface CartItemType {
   id: string;
@@ -29,6 +30,9 @@ export function DraftProjects() {
   const [draftNameInput, setDraftNameInput] = useState('');
   const [draftDescription, setDraftDescription] = useState('');
   const [saveDraftModalOpen, setSaveDraftModalOpen] = useState(false);
+  const [conflictModalOpen, setConflictModalOpen] = useState(false);
+  const [selectedDraft, setSelectedDraft] = useState<any>(null);
+  const [existingCartData, setExistingCartData] = useState<any>(null);
   
   // Fetch project info to prepopulate the project name
   const { data: projectInfo } = useQuery<any>({
@@ -81,6 +85,30 @@ export function DraftProjects() {
     enabled: !!user
   });
 
+  // Check for existing cart data before loading
+  const checkExistingDataMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest('/api/cart/check-existing-data', 'POST');
+    },
+    onSuccess: (data: any) => {
+      if (data.hasExistingData && selectedDraft) {
+        // Show conflict modal
+        setExistingCartData(data.existingData);
+        setConflictModalOpen(true);
+      } else if (selectedDraft) {
+        // No conflicts, proceed with loading
+        loadDraftMutation.mutate(selectedDraft.id);
+      }
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to check existing cart data",
+        variant: "destructive"
+      });
+    }
+  });
+
   // Draft project mutations
   const saveDraftMutation = useMutation({
     mutationFn: async (data: { projectName: string; description?: string }) => {
@@ -110,12 +138,24 @@ export function DraftProjects() {
     mutationFn: async (draftId: string) => {
       return apiRequest(`/api/draft-projects/${draftId}/load`, 'POST');
     },
-    onSuccess: () => {
+    onSuccess: (response: any) => {
       queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/cart-project-info'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/layout-drawings'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/project-case-studies'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/calculations'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/user-discount-selections'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/user-service-selection'] });
+      
       toast({
-        title: "Draft Loaded",
-        description: "Draft project has been loaded into your project cart"
+        title: "Draft Loaded Successfully",
+        description: response.message || "Draft project has been loaded into your project cart",
       });
+      
+      // Reset modal state
+      setConflictModalOpen(false);
+      setSelectedDraft(null);
+      setExistingCartData(null);
     },
     onError: () => {
       toast({
@@ -123,6 +163,11 @@ export function DraftProjects() {
         description: "Failed to load draft project",
         variant: "destructive"
       });
+      
+      // Reset modal state on error too
+      setConflictModalOpen(false);
+      setSelectedDraft(null);
+      setExistingCartData(null);
     }
   });
 
@@ -145,6 +190,24 @@ export function DraftProjects() {
       });
     }
   });
+
+  // Handle load draft click - check for conflicts first
+  const handleLoadDraft = (draft: any) => {
+    setSelectedDraft(draft);
+    checkExistingDataMutation.mutate();
+  };
+
+  // Handle conflict resolution modal close
+  const handleConflictModalClose = () => {
+    setConflictModalOpen(false);
+    setSelectedDraft(null);
+    setExistingCartData(null);
+  };
+
+  // Handle successful load after conflict resolution
+  const handleLoadComplete = () => {
+    // The loadDraftMutation success handler will take care of cleanup
+  };
 
   const cartItems = Array.isArray(cartData) ? cartData : [];
   const drafts = Array.isArray(draftProjects) ? draftProjects : [];
@@ -208,12 +271,13 @@ export function DraftProjects() {
                     </div>
                     <div className="flex gap-1">
                       <Button
-                        onClick={() => loadDraftMutation.mutate(draft.id)}
+                        onClick={() => handleLoadDraft(draft)}
                         size="sm"
                         variant="ghost"
                         className="h-8 w-8 p-0 text-blue-600 hover:bg-blue-50"
                         data-testid={`button-load-draft-${draft.id}`}
                         title="Load into Project Cart"
+                        disabled={checkExistingDataMutation.isPending || loadDraftMutation.isPending}
                       >
                         <Download className="h-3 w-3" />
                       </Button>
@@ -299,6 +363,17 @@ export function DraftProjects() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Conflict Resolution Modal */}
+      {selectedDraft && existingCartData && (
+        <ConflictResolutionModal
+          isOpen={conflictModalOpen}
+          onClose={handleConflictModalClose}
+          draftProject={selectedDraft}
+          existingCartData={existingCartData}
+          onLoadComplete={handleLoadComplete}
+        />
+      )}
     </>
   );
 }

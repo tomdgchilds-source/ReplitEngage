@@ -2761,10 +2761,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       
-      // Get current cart data
+      // Get ALL cart-related data comprehensively
       const cartItems = await storage.getUserCart(userId);
+      const projectInfo = await storage.getCartProjectInfo(userId);
+      const layoutDrawings = await storage.getLayoutDrawings(userId);
+      const projectCaseStudies = await storage.getProjectCaseStudies(userId);
+      const calculations = await storage.getUserCalculations(userId);
       const discountSelections = await storage.getUserDiscountSelections(userId);
       const serviceSelection = await storage.getUserServiceSelection(userId);
+      
+      // Get layout markups for all layout drawings
+      const layoutMarkups = [];
+      for (const drawing of layoutDrawings) {
+        try {
+          const markups = await storage.getLayoutMarkups(drawing.id);
+          layoutMarkups.push(...markups);
+        } catch (error) {
+          console.error(`Error fetching markups for drawing ${drawing.id}:`, error);
+          // Continue with other drawings even if one fails
+        }
+      }
       
       if (cartItems.length === 0) {
         return res.status(400).json({ message: "Cannot save empty cart as draft project" });
@@ -2774,14 +2790,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const currencyService = new CurrencyService();
       const totalAmount = cartItems.reduce((sum, item) => sum + Number(item.totalPrice || 0), 0);
 
-      // Prepare draft project data
+      // Prepare comprehensive cart data
+      const comprehensiveCartData = {
+        cartItems,
+        projectInfo,
+        layoutDrawings,
+        layoutMarkups,
+        projectCaseStudies,
+        impactCalculations: calculations,
+        discountSelections,
+        serviceSelections: serviceSelection ? [serviceSelection] : []
+      };
+
+      // Prepare draft project data with comprehensive cart data
       const draftData = insertDraftProjectSchema.parse({
         userId,
         projectName: req.body.projectName || `Draft Project ${new Date().toLocaleDateString()}`,
         description: req.body.description || '',
         totalAmount: totalAmount.toString(),
         currency: 'AED',
-        cartData: cartItems,
+        cartData: comprehensiveCartData,
         discountSelections: discountSelections,
         serviceSelections: serviceSelection ? [serviceSelection] : []
       });
@@ -2791,6 +2819,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Clear cart after saving as draft if requested
       if (req.body.clearCart !== false) {
         await storage.clearUserCart(userId);
+        
+        // Also clear all related data if requested
+        if (req.body.clearAllData !== false) {
+          try {
+            // Clear project info
+            await storage.saveCartProjectInfo(userId, { company: '', location: '', projectDescription: '' });
+            
+            // Clear project case studies
+            await storage.updateProjectCaseStudies(userId, []);
+            
+            // Note: We don't clear layout drawings and calculations as they might be reused
+            // Only clear selections and temporary data
+          } catch (clearError) {
+            console.error("Error clearing additional data:", clearError);
+            // Don't fail the entire operation if clearing fails
+          }
+        }
       }
       
       res.json(newDraft);
@@ -2856,36 +2901,198 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Clear current cart first if requested
       if (req.body.clearCart !== false) {
         await storage.clearUserCart(userId);
-      }
-
-      // Load cart items from draft
-      const cartData = draftProject.cartData as any[];
-      const loadedItems = [];
-
-      for (const item of cartData) {
-        const { id, createdAt, updatedAt, ...cartItem } = item;
-        const newItem = await storage.addToCart({ ...cartItem, userId });
-        loadedItems.push(newItem);
-      }
-
-      // Load discount selections if available
-      if (draftProject.discountSelections && Array.isArray(draftProject.discountSelections)) {
-        const discountIds = (draftProject.discountSelections as any[]).map(d => d.discountOptionId);
-        await storage.saveUserDiscountSelections(userId, discountIds);
-      }
-
-      // Load service selection if available  
-      if (draftProject.serviceSelections && Array.isArray(draftProject.serviceSelections)) {
-        const serviceSelections = draftProject.serviceSelections as any[];
-        if (serviceSelections.length > 0) {
-          await storage.saveUserServiceSelection(userId, serviceSelections[0].serviceOptionId);
+        
+        // Also clear related data when clearing cart
+        try {
+          await storage.saveCartProjectInfo(userId, { company: '', location: '', projectDescription: '' });
+          await storage.updateProjectCaseStudies(userId, []);
+        } catch (clearError) {
+          console.error("Error clearing related data:", clearError);
+          // Continue with loading even if clearing fails
         }
       }
 
-      res.json({ success: true, loadedItems });
+      const cartData = draftProject.cartData as any;
+      const loadedItems = [];
+      const restoredData = {
+        cartItems: 0,
+        projectInfo: false,
+        layoutDrawings: 0,
+        layoutMarkups: 0,
+        projectCaseStudies: 0,
+        calculations: 0,
+        discountSelections: 0,
+        serviceSelections: 0
+      };
+
+      // Handle both old format (array) and new format (object) for backward compatibility
+      if (Array.isArray(cartData)) {
+        // Old format - just cart items
+        for (const item of cartData) {
+          const { id, createdAt, updatedAt, ...cartItem } = item;
+          const newItem = await storage.addToCart({ ...cartItem, userId });
+          loadedItems.push(newItem);
+          restoredData.cartItems++;
+        }
+      } else if (cartData && typeof cartData === 'object') {
+        // New comprehensive format
+        
+        // Restore cart items
+        if (cartData.cartItems && Array.isArray(cartData.cartItems)) {
+          for (const item of cartData.cartItems) {
+            const { id, createdAt, updatedAt, ...cartItem } = item;
+            const newItem = await storage.addToCart({ ...cartItem, userId });
+            loadedItems.push(newItem);
+            restoredData.cartItems++;
+          }
+        }
+        
+        // Restore project info
+        if (cartData.projectInfo) {
+          try {
+            await storage.saveCartProjectInfo(userId, cartData.projectInfo);
+            restoredData.projectInfo = true;
+          } catch (error) {
+            console.error("Error restoring project info:", error);
+          }
+        }
+        
+        // Restore layout drawings
+        if (cartData.layoutDrawings && Array.isArray(cartData.layoutDrawings)) {
+          for (const drawing of cartData.layoutDrawings) {
+            try {
+              const { id, createdAt, updatedAt, ...drawingData } = drawing;
+              const newDrawing = await storage.createLayoutDrawing({ ...drawingData, userId });
+              restoredData.layoutDrawings++;
+              
+              // Restore markups for this drawing
+              if (cartData.layoutMarkups && Array.isArray(cartData.layoutMarkups)) {
+                const drawingMarkups = cartData.layoutMarkups.filter(m => m.layoutDrawingId === drawing.id);
+                for (const markup of drawingMarkups) {
+                  try {
+                    const { id: markupId, createdAt: markupCreated, updatedAt: markupUpdated, layoutDrawingId, ...markupData } = markup;
+                    await storage.createLayoutMarkup({ 
+                      ...markupData, 
+                      layoutDrawingId: newDrawing.id,
+                      userId 
+                    });
+                    restoredData.layoutMarkups++;
+                  } catch (markupError) {
+                    console.error("Error restoring layout markup:", markupError);
+                  }
+                }
+              }
+            } catch (error) {
+              console.error("Error restoring layout drawing:", error);
+            }
+          }
+        }
+        
+        // Restore project case studies
+        if (cartData.projectCaseStudies && Array.isArray(cartData.projectCaseStudies)) {
+          try {
+            const caseStudyIds = cartData.projectCaseStudies.map(cs => cs.caseStudyId);
+            await storage.updateProjectCaseStudies(userId, caseStudyIds);
+            restoredData.projectCaseStudies = caseStudyIds.length;
+          } catch (error) {
+            console.error("Error restoring project case studies:", error);
+          }
+        }
+        
+        // Restore calculations
+        if (cartData.impactCalculations && Array.isArray(cartData.impactCalculations)) {
+          for (const calculation of cartData.impactCalculations) {
+            try {
+              const { id, createdAt, updatedAt, ...calcData } = calculation;
+              await storage.createCalculation({ ...calcData, userId });
+              restoredData.calculations++;
+            } catch (error) {
+              console.error("Error restoring calculation:", error);
+            }
+          }
+        }
+      }
+
+      // Load discount selections (from both old and new format)
+      const discountSelections = cartData.discountSelections || draftProject.discountSelections;
+      if (discountSelections && Array.isArray(discountSelections)) {
+        try {
+          const discountIds = discountSelections.map(d => d.discountOptionId);
+          await storage.saveUserDiscountSelections(userId, discountIds);
+          restoredData.discountSelections = discountIds.length;
+        } catch (error) {
+          console.error("Error restoring discount selections:", error);
+        }
+      }
+
+      // Load service selection (from both old and new format)
+      const serviceSelections = cartData.serviceSelections || draftProject.serviceSelections;
+      if (serviceSelections && Array.isArray(serviceSelections)) {
+        try {
+          if (serviceSelections.length > 0) {
+            await storage.saveUserServiceSelection(userId, serviceSelections[0].serviceOptionId);
+            restoredData.serviceSelections = 1;
+          }
+        } catch (error) {
+          console.error("Error restoring service selection:", error);
+        }
+      }
+
+      res.json({ 
+        success: true, 
+        loadedItems,
+        restoredData,
+        message: `Successfully restored draft project with ${restoredData.cartItems} cart items, ${restoredData.layoutDrawings} layout drawings, ${restoredData.layoutMarkups} markups, ${restoredData.projectCaseStudies} case studies, and ${restoredData.calculations} calculations.`
+      });
     } catch (error) {
       console.error("Error loading draft project:", error);
       res.status(500).json({ message: "Failed to load draft project" });
+    }
+  });
+
+  // Check for existing cart data before loading drafts
+  app.post('/api/cart/check-existing-data', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Get all cart-related data
+      const cartItems = await storage.getUserCart(userId);
+      const projectInfo = await storage.getCartProjectInfo(userId);
+      const layoutDrawings = await storage.getLayoutDrawings(userId);
+      const projectCaseStudies = await storage.getProjectCaseStudies(userId);
+      const calculations = await storage.getUserCalculations(userId);
+      const discountSelections = await storage.getUserDiscountSelections(userId);
+      const serviceSelections = await storage.getUserServiceSelection(userId);
+
+      // Calculate if there's any existing data
+      const hasExistingData = {
+        cartItems: cartItems.length > 0,
+        projectInfo: !!projectInfo && (!!projectInfo.company || !!projectInfo.location || !!projectInfo.projectDescription),
+        layoutDrawings: layoutDrawings.length > 0,
+        projectCaseStudies: projectCaseStudies.length > 0,
+        calculations: calculations.length > 0,
+        discountSelections: discountSelections.length > 0,
+        serviceSelections: !!serviceSelections
+      };
+
+      const hasAnyData = Object.values(hasExistingData).some(Boolean);
+
+      res.json({
+        hasExistingData: hasAnyData,
+        existingData: {
+          cartItems,
+          projectInfo,
+          layoutDrawings,
+          projectCaseStudies,
+          calculations,
+          discountSelections,
+          serviceSelections: serviceSelections ? [serviceSelections] : []
+        },
+        breakdown: hasExistingData
+      });
+    } catch (error) {
+      console.error("Error checking existing cart data:", error);
+      res.status(500).json({ message: "Failed to check existing cart data" });
     }
   });
 
