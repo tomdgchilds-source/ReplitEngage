@@ -122,6 +122,39 @@ export function OfficeSelector({
     return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
   };
 
+  // Country flag emojis
+  const getCountryFlag = (country: string) => {
+    const flagMap: Record<string, string> = {
+      'United Kingdom': '🇬🇧',
+      'Belgium': '🇧🇪',
+      'France': '🇫🇷',
+      'Germany': '🇩🇪',
+      'Italy': '🇮🇹',
+      'Netherlands': '🇳🇱',
+      'Spain': '🇪🇸',
+      'Sweden': '🇸🇪',
+      'Denmark': '🇩🇰',
+      'Poland': '🇵🇱',
+      'Portugal': '🇵🇹',
+      'Switzerland': '🇨🇭',
+      'Iceland': '🇮🇸',
+      'Slovakia': '🇸🇰',
+      'Romania': '🇷🇴',
+      'Greece': '🇬🇷',
+      'Turkey': '🇹🇷',
+      'United Arab Emirates': '🇦🇪',
+      'Saudi Arabia': '🇸🇦',
+      'United States': '🇺🇸',
+      'Canada': '🇨🇦',
+      'Mexico': '🇲🇽',
+      'Australia': '🇦🇺',
+      'Japan': '🇯🇵',
+      'South Korea': '🇰🇷',
+      'Taiwan': '🇹🇼'
+    };
+    return flagMap[country] || '🏢';
+  };
+
   return (
     <div className={`space-y-4 ${className}`}>
       <DropdownMenu>
@@ -135,7 +168,7 @@ export function OfficeSelector({
               <MapPin className="h-4 w-4 text-asafe-yellow" />
               {selectedOffice ? (
                 <span className="font-medium">
-                  {selectedOffice.companyName.replace('A-SAFE ', '')} - {selectedOffice.city}
+                  {selectedOffice.companyName} - {selectedOffice.city}
                 </span>
               ) : (
                 <span>Select Office Location</span>
@@ -164,8 +197,9 @@ export function OfficeSelector({
                   <div className="flex items-start justify-between w-full">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
+                        <span className="text-lg">{getCountryFlag(office.country)}</span>
                         <span className="font-medium text-sm">
-                          {office.companyName.replace('A-SAFE ', '').replace(' (', ' - ').replace(')', '')}
+                          {office.companyName.replace(' (', ' - ').replace(')', '')}
                         </span>
                         {office.officeType === 'reseller' && (
                           <span className="text-xs bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
@@ -204,7 +238,7 @@ export function OfficeSelector({
                 className="hover:text-asafe-yellow transition-colors cursor-pointer group"
                 data-testid="office-address-link"
               >
-                <p className="text-sm leading-relaxed group-hover:underline">
+                <p className="text-sm leading-relaxed group-hover:underline text-gray-900 dark:text-gray-100">
                   {formatAddress(selectedOffice)}
                 </p>
                 <ExternalLink className="h-3 w-3 inline ml-1 opacity-50 group-hover:opacity-100" />
@@ -216,7 +250,7 @@ export function OfficeSelector({
             <Phone className="h-4 w-4 text-asafe-yellow flex-shrink-0" />
             <a 
               href={`tel:${selectedOffice.phone}`}
-              className="hover:text-asafe-yellow transition-colors text-sm"
+              className="hover:text-asafe-yellow transition-colors text-sm text-gray-900 dark:text-gray-100"
               data-testid="office-phone-link"
             >
               {selectedOffice.phone}
@@ -227,7 +261,7 @@ export function OfficeSelector({
             <Mail className="h-4 w-4 text-asafe-yellow flex-shrink-0" />
             <a 
               href={`mailto:${selectedOffice.email}`}
-              className="hover:text-asafe-yellow transition-colors text-sm break-all"
+              className="hover:text-asafe-yellow transition-colors text-sm break-all text-gray-900 dark:text-gray-100"
               data-testid="office-email-link"
             >
               {selectedOffice.email}
