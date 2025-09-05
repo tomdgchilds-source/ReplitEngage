@@ -42,6 +42,7 @@ import {
   siteSurveyAreas,
   adminUsers,
   userActivityLogs,
+  globalOffices,
   type User,
   type UpsertUser,
   type AdminUser,
@@ -121,6 +122,8 @@ import {
   type InsertMarketTrend,
   type Contract,
   type InsertContract,
+  type GlobalOffice,
+  type InsertGlobalOffice,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, or, sql, isNull, isNotNull, lte, gte, asc, like, inArray } from "drizzle-orm";
@@ -140,6 +143,16 @@ export interface IStorage {
   logUserActivity(log: InsertUserActivityLog): Promise<UserActivityLog>;
   getUserActivities(userId: string): Promise<UserActivityLog[]>;
   getAllUserActivities(): Promise<UserActivityLog[]>;
+  
+  // Global Offices operations
+  getGlobalOffices(filters?: { region?: string; country?: string; officeType?: string }): Promise<GlobalOffice[]>;
+  getGlobalOffice(id: string): Promise<GlobalOffice | undefined>;
+  getGlobalOfficesByRegion(region: string): Promise<GlobalOffice[]>;
+  getGlobalOfficesByCountry(country: string): Promise<GlobalOffice[]>;
+  getDefaultOfficeForRegion(region: string): Promise<GlobalOffice | undefined>;
+  createGlobalOffice(office: InsertGlobalOffice): Promise<GlobalOffice>;
+  updateGlobalOffice(id: string, updates: Partial<InsertGlobalOffice>): Promise<GlobalOffice>;
+  deleteGlobalOffice(id: string): Promise<void>;
   
   // Order operations
   getUserOrders(userId: string): Promise<Order[]>;
@@ -430,6 +443,80 @@ export class DatabaseStorage implements IStorage {
   
   async getAllUserActivities(): Promise<UserActivityLog[]> {
     return await db.select().from(userActivityLogs).orderBy(desc(userActivityLogs.createdAt)).limit(1000);
+  }
+
+  // Global Offices operations
+  async getGlobalOffices(filters?: { region?: string; country?: string; officeType?: string }): Promise<GlobalOffice[]> {
+    const whereConditions = [eq(globalOffices.isActive, true)];
+    
+    if (filters?.region) {
+      whereConditions.push(eq(globalOffices.region, filters.region));
+    }
+    
+    if (filters?.country) {
+      whereConditions.push(eq(globalOffices.country, filters.country));
+    }
+    
+    if (filters?.officeType) {
+      whereConditions.push(eq(globalOffices.officeType, filters.officeType));
+    }
+    
+    return await db
+      .select()
+      .from(globalOffices)
+      .where(and(...whereConditions))
+      .orderBy(asc(globalOffices.sortOrder), asc(globalOffices.companyName));
+  }
+
+  async getGlobalOffice(id: string): Promise<GlobalOffice | undefined> {
+    const [office] = await db.select().from(globalOffices).where(eq(globalOffices.id, id));
+    return office;
+  }
+
+  async getGlobalOfficesByRegion(region: string): Promise<GlobalOffice[]> {
+    return await db
+      .select()
+      .from(globalOffices)
+      .where(and(eq(globalOffices.region, region), eq(globalOffices.isActive, true)))
+      .orderBy(asc(globalOffices.sortOrder), asc(globalOffices.companyName));
+  }
+
+  async getGlobalOfficesByCountry(country: string): Promise<GlobalOffice[]> {
+    return await db
+      .select()
+      .from(globalOffices)
+      .where(and(eq(globalOffices.country, country), eq(globalOffices.isActive, true)))
+      .orderBy(asc(globalOffices.sortOrder), asc(globalOffices.companyName));
+  }
+
+  async getDefaultOfficeForRegion(region: string): Promise<GlobalOffice | undefined> {
+    const [office] = await db
+      .select()
+      .from(globalOffices)
+      .where(and(
+        eq(globalOffices.region, region),
+        eq(globalOffices.isDefault, true),
+        eq(globalOffices.isActive, true)
+      ));
+    return office;
+  }
+
+  async createGlobalOffice(office: InsertGlobalOffice): Promise<GlobalOffice> {
+    const [newOffice] = await db.insert(globalOffices).values(office).returning();
+    return newOffice;
+  }
+
+  async updateGlobalOffice(id: string, updates: Partial<InsertGlobalOffice>): Promise<GlobalOffice> {
+    const [updatedOffice] = await db
+      .update(globalOffices)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(globalOffices.id, id))
+      .returning();
+    return updatedOffice;
+  }
+
+  async deleteGlobalOffice(id: string): Promise<void> {
+    await db.delete(globalOffices).where(eq(globalOffices.id, id));
   }
 
   // Order operations

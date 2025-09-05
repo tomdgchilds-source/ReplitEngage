@@ -703,14 +703,14 @@ export const conversationParticipants = pgTable("conversation_participants", {
   isActive: boolean("is_active").default(true),
 });
 
-export const messages = pgTable("messages", {
+export const messages: any = pgTable("messages", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   conversationId: varchar("conversation_id").references(() => conversations.id).notNull(),
   senderId: varchar("sender_id").references(() => users.id).notNull(),
   content: text("content").notNull(),
   messageType: varchar("message_type").default("text"), // text, image, file, system
   attachments: jsonb("attachments"), // File attachments
-  replyToId: varchar("reply_to_id").references(() => messages.id),
+  replyToId: varchar("reply_to_id").references((): any => messages.id),
   isEdited: boolean("is_edited").default(false),
   editedAt: timestamp("edited_at"),
   isDeleted: boolean("is_deleted").default(false),
@@ -806,13 +806,13 @@ export const userTrainingProgress = pgTable("user_training_progress", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const forumCategories = pgTable("forum_categories", {
+export const forumCategories: any = pgTable("forum_categories", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: varchar("name").notNull(),
   description: text("description"),
   icon: varchar("icon"),
   color: varchar("color"),
-  parentId: varchar("parent_id").references(() => forumCategories.id),
+  parentId: varchar("parent_id").references((): any => forumCategories.id),
   isActive: boolean("is_active").default(true),
   sortOrder: integer("sort_order").default(0),
   createdAt: timestamp("created_at").defaultNow(),
@@ -835,12 +835,12 @@ export const forumTopics = pgTable("forum_topics", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const forumReplies = pgTable("forum_replies", {
+export const forumReplies: any = pgTable("forum_replies", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   topicId: varchar("topic_id").references(() => forumTopics.id).notNull(),
   authorId: varchar("author_id").references(() => users.id).notNull(),
   content: text("content").notNull(),
-  parentReplyId: varchar("parent_reply_id").references(() => forumReplies.id),
+  parentReplyId: varchar("parent_reply_id").references((): any => forumReplies.id),
   isAcceptedAnswer: boolean("is_accepted_answer").default(false),
   likeCount: integer("like_count").default(0),
   isEdited: boolean("is_edited").default(false),
@@ -917,6 +917,33 @@ export const userActivityLogs = pgTable("user_activity_logs", {
   index("idx_user_activity_created_at").on(table.createdAt),
 ]);
 
+// Global Offices table - for A-SAFE worldwide offices and resellers
+export const globalOffices = pgTable("global_offices", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  companyName: varchar("company_name").notNull(), // e.g., "A-SAFE UK Ltd", "A-SAFE DWC-LLC"
+  officeType: varchar("office_type").notNull(), // "office" or "reseller"
+  region: varchar("region").notNull(), // "Europe", "Middle East", "Asia Pacific", "Americas"
+  country: varchar("country").notNull(), // "United Kingdom", "United Arab Emirates", etc.
+  city: varchar("city").notNull(),
+  addressLine1: varchar("address_line1").notNull(),
+  addressLine2: varchar("address_line2"),
+  addressLine3: varchar("address_line3"),
+  postalCode: varchar("postal_code"),
+  phone: varchar("phone").notNull(),
+  email: varchar("email").notNull(),
+  imageUrl: varchar("image_url"),
+  googleMapsUrl: varchar("google_maps_url"),
+  // Coordinates for mapping
+  latitude: decimal("latitude", { precision: 10, scale: 8 }),
+  longitude: decimal("longitude", { precision: 11, scale: 8 }),
+  // Additional office details
+  isActive: boolean("is_active").default(true),
+  isDefault: boolean("is_default").default(false), // For marking default office per region
+  sortOrder: integer("sort_order").default(0), // For custom ordering
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Insert schemas for new tables
 export const insertNotificationSchema = createInsertSchema(notifications).omit({
   id: true,
@@ -988,6 +1015,12 @@ export const insertAdminUserSchema = createInsertSchema(adminUsers).omit({
 export const insertUserActivityLogSchema = createInsertSchema(userActivityLogs).omit({
   id: true,
   createdAt: true,
+});
+
+export const insertGlobalOfficeSchema = createInsertSchema(globalOffices).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
 });
 
 // Types
@@ -1089,4 +1122,6 @@ export type AdminUser = typeof adminUsers.$inferSelect;
 export type InsertAdminUser = z.infer<typeof insertAdminUserSchema>;
 export type UserActivityLog = typeof userActivityLogs.$inferSelect;
 export type InsertUserActivityLog = z.infer<typeof insertUserActivityLogSchema>;
+export type GlobalOffice = typeof globalOffices.$inferSelect;
+export type InsertGlobalOffice = z.infer<typeof insertGlobalOfficeSchema>;
 

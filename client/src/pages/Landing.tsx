@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Shield, Calculator, Package, FileText, Download, Users, Star, ExternalLink, MapPin, Mail, Phone } from "lucide-react";
+import OfficeSelector, { GlobalOffice } from "@/components/OfficeSelector";
 
 export default function Landing() {
+  const [selectedOffice, setSelectedOffice] = useState<GlobalOffice | undefined>();
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
@@ -271,65 +274,17 @@ export default function Landing() {
       {/* Footer */}
       <footer className="bg-asafe-black text-white py-8">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
-              <h3 className="font-bold mb-4 text-primary">A-SAFE Middle East</h3>
-              <div className="space-y-2 text-sm">
-                <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-primary" />
-                  <div>
-                    <a 
-                      href="https://www.google.com/maps/dir/?api=1&destination=Office+220,+Dubai+South+Business+Park,+Dubai,+UAE"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-primary transition-colors cursor-pointer"
-                    >
-                      <p>Office 220, Dubai South Business Park</p>
-                      <p>Dubai, UAE</p>
-                    </a>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 text-primary" />
-                  <a 
-                    href="tel:+97148842422"
-                    className="hover:text-primary transition-colors cursor-pointer"
-                  >
-                    <p>+971 4884 2422</p>
-                  </a>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Mail className="h-4 w-4 text-primary" />
-                  <a 
-                    href="mailto:support@asafe.ae"
-                    className="hover:text-primary transition-colors cursor-pointer"
-                  >
-                    <p>support@asafe.ae</p>
-                  </a>
-                </div>
-                
-                {/* Google Maps Rating */}
-                <div className="mt-4 pt-3 border-t border-gray-500">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="flex items-center">
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                      ))}
-                    </div>
-                    <span className="text-sm font-medium">5.0</span>
-                    <span className="text-xs text-gray-300">Written Testimonials</span>
-                  </div>
-                  <a 
-                    href="https://maps.app.goo.gl/55wf4FPkAe2NfKDHA?g_st=ipc" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-yellow-400 hover:text-yellow-300 transition-colors text-sm"
-                  >
-                    <span>Visit us on Google Maps</span>
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                </div>
-              </div>
+              <h3 className="font-bold mb-4 text-primary">Contact A-SAFE Globally</h3>
+              <OfficeSelector
+                selectedOffice={selectedOffice}
+                onOfficeSelect={setSelectedOffice}
+                showContactInfo={true}
+                defaultRegion="Middle East"
+                buttonVariant="ghost"
+                className="text-white"
+              />
             </div>
             <div>
               <h4 className="font-semibold mb-4">Industries</h4>
@@ -358,7 +313,7 @@ export default function Landing() {
             </div>
           </div>
           <div className="border-t border-gray-500 mt-8 pt-8 text-center text-sm text-gray-300">
-            <p>&copy; 2025 A-SAFE Middle East. All rights reserved. | Pioneering Workplace Safety</p>
+            <p>&copy; 2025 {selectedOffice?.companyName || 'A-SAFE'}. All rights reserved. | Pioneering Workplace Safety</p>
           </div>
         </div>
       </footer>

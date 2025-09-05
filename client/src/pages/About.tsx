@@ -22,16 +22,14 @@ import { useState } from "react";
 export default function About() {
   const [showContactModal, setShowContactModal] = useState(false);
 
-  const handleContactAction = (type: 'whatsapp' | 'email' | 'phone') => {
+  const handleContactAction = (type: 'contact' | 'whatsapp-me') => {
     switch (type) {
-      case 'whatsapp':
+      case 'contact':
+        window.location.href = '/contact';
+        break;
+      case 'whatsapp-me':
+        // Keep Middle East WhatsApp as a quick contact option
         window.open('https://wa.me/971585992500?text=Hello%2C%20I%27m%20interested%20in%20A-SAFE%20safety%20solutions%20and%20would%20like%20to%20speak%20with%20an%20expert.', '_blank');
-        break;
-      case 'email':
-        window.location.href = 'mailto:engage@asafe.ae?subject=Inquiry%20about%20A-SAFE%20Solutions&body=Hello%2C%0A%0AI%27m%20interested%20in%20learning%20more%20about%20A-SAFE%27s%20safety%20solutions%20for%20my%20workplace.%0A%0APlease%20contact%20me%20to%20discuss%20further.%0A%0AThank%20you.';
-        break;
-      case 'phone':
-        window.location.href = 'tel:+971585992500';
         break;
     }
     setShowContactModal(false);
@@ -335,47 +333,34 @@ export default function About() {
           </DialogHeader>
           
           <div className="space-y-4 mt-6">
-            {/* WhatsApp Option */}
+            {/* Full Contact Page Option */}
             <Button
-              onClick={() => handleContactAction('whatsapp')}
-              className="w-full flex items-center justify-start gap-4 h-16 bg-green-500 hover:bg-green-600 text-white"
-            >
-              <MessageCircle className="h-6 w-6" />
-              <div className="text-left">
-                <div className="font-semibold">WhatsApp</div>
-                <div className="text-sm opacity-90">Chat with our team instantly</div>
-              </div>
-            </Button>
-
-            {/* Email Option */}
-            <Button
-              onClick={() => handleContactAction('email')}
-              variant="outline"
-              className="w-full flex items-center justify-start gap-4 h-16 border-2 border-blue-500 text-blue-600 hover:bg-blue-50"
+              onClick={() => handleContactAction('contact')}
+              className="w-full flex items-center justify-start gap-4 h-16 bg-yellow-400 hover:bg-yellow-500 text-black"
             >
               <Mail className="h-6 w-6" />
               <div className="text-left">
-                <div className="font-semibold">Email</div>
-                <div className="text-sm opacity-75">Send us a detailed inquiry</div>
+                <div className="font-semibold">Contact Our Global Offices</div>
+                <div className="text-sm opacity-90">Choose your preferred office location</div>
               </div>
             </Button>
 
-            {/* Phone Option */}
+            {/* Quick WhatsApp Option */}
             <Button
-              onClick={() => handleContactAction('phone')}
+              onClick={() => handleContactAction('whatsapp-me')}
               variant="outline"
-              className="w-full flex items-center justify-start gap-4 h-16 border-2 border-yellow-400 text-yellow-600 hover:bg-yellow-50"
+              className="w-full flex items-center justify-start gap-4 h-16 border-2 border-green-500 text-green-600 hover:bg-green-50"
             >
-              <Phone className="h-6 w-6" />
+              <MessageCircle className="h-6 w-6" />
               <div className="text-left">
-                <div className="font-semibold">Call Us</div>
-                <div className="text-sm opacity-75">Speak directly with an expert</div>
+                <div className="font-semibold">Quick WhatsApp (Middle East)</div>
+                <div className="text-sm opacity-75">Instant chat with our Dubai team</div>
               </div>
             </Button>
           </div>
 
           <div className="mt-6 text-center text-sm text-muted-foreground">
-            Available Monday - Friday, 8:00 AM - 6:00 PM (UAE Time)
+            Global offices available with various time zones and contact methods
           </div>
         </DialogContent>
       </Dialog>

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { InfoPopover } from "@/components/ui/info-popover";
 import { SiFacebook, SiLinkedin, SiX, SiYoutube, SiTiktok } from "react-icons/si";
+import OfficeSelector, { GlobalOffice } from "@/components/OfficeSelector";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -28,6 +29,7 @@ export default function Contact() {
     message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedOffice, setSelectedOffice] = useState<GlobalOffice | undefined>();
   const { toast } = useToast();
 
   const handleInputChange = (field: string, value: string) => {
@@ -75,9 +77,9 @@ export default function Contact() {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4 flex items-center justify-center" data-testid="contact-title">
-            Contact A-SAFE Middle East
+            Contact A-SAFE Globally
             <InfoPopover 
-              content="Get in touch with our Dubai-based team for expert safety solutions, technical support, and consultation services."
+              content="Get in touch with our global offices for expert safety solutions, technical support, and consultation services. Select your preferred office location below."
               iconClassName="h-5 w-5 ml-2 text-gray-400 hover:text-gray-600 cursor-help"
             />
           </h1>
@@ -90,103 +92,74 @@ export default function Contact() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Building className="h-5 w-5" />
-                  Our Dubai Office
+                  {selectedOffice ? `${selectedOffice.companyName.replace('A-SAFE ', '')} Office` : 'Select Office Location'}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
-                {/* Google Maps Profile & Rating - Now at top */}
-                <div className="flex items-start gap-4">
-                  <Star className="h-6 w-6 text-yellow-500 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Visit Us on Google Maps</h3>
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="flex items-center">
-                        {[...Array(5)].map((_, i) => (
-                          <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                        ))}
+                {/* Office Selector */}
+                <OfficeSelector
+                  selectedOffice={selectedOffice}
+                  onOfficeSelect={setSelectedOffice}
+                  showContactInfo={true}
+                  defaultRegion="Middle East"
+                  buttonVariant="outline"
+                  className="w-full"
+                />
+
+                {/* WhatsApp for Middle East only */}
+                {selectedOffice?.region === "Middle East" && (
+                  <div className="flex items-start gap-4">
+                    <MessageCircle className="h-6 w-6 text-green-600 mt-1 flex-shrink-0" />
+                    <div>
+                      <h3 className="font-semibold text-black mb-1">WhatsApp</h3>
+                      <a 
+                        href="https://wa.me/971503881285" 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="text-green-600 hover:text-green-700 transition-colors"
+                      >
+                        +971 503881285
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                {/* Business Hours */}
+                {selectedOffice && (
+                  <div className="flex items-start gap-4">
+                    <Clock className="h-6 w-6 text-yellow-600 mt-1 flex-shrink-0" />
+                    <div>
+                      <h3 className="font-semibold text-black mb-1">Business Hours</h3>
+                      <div className="text-gray-600 text-sm space-y-1">
+                        {selectedOffice.region === "Middle East" ? (
+                          <>
+                            <p>Monday - Friday: 8:30 AM - 5:30 PM</p>
+                            <p>Saturday - Sunday: Closed</p>
+                            <p className="text-xs text-gray-500 mt-2">Gulf Standard Time (GST)</p>
+                          </>
+                        ) : selectedOffice.region === "Europe" ? (
+                          <>
+                            <p>Monday - Friday: 9:00 AM - 5:00 PM</p>
+                            <p>Saturday - Sunday: Closed</p>
+                            <p className="text-xs text-gray-500 mt-2">Local time zone</p>
+                          </>
+                        ) : selectedOffice.region === "Americas" ? (
+                          <>
+                            <p>Monday - Friday: 8:00 AM - 5:00 PM</p>
+                            <p>Saturday - Sunday: Closed</p>
+                            <p className="text-xs text-gray-500 mt-2">Local time zone</p>
+                          </>
+                        ) : (
+                          <>
+                            <p>Monday - Friday: 9:00 AM - 5:00 PM</p>
+                            <p>Saturday - Sunday: Closed</p>
+                            <p className="text-xs text-gray-500 mt-2">Local time zone</p>
+                          </>
+                        )}
                       </div>
-                      <span className="text-sm font-medium text-gray-700">5.0</span>
-                      <span className="text-sm text-gray-500">• Written Testimonials</span>
-                    </div>
-                    <a 
-                      href="https://maps.app.goo.gl/55wf4FPkAe2NfKDHA?g_st=ipc" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 transition-colors"
-                    >
-                      <span>View on Google Maps</span>
-                      <ExternalLink className="h-4 w-4" />
-                    </a>
-                    <p className="text-sm text-gray-600 mt-1">
-                      See our location, reviews, and get directions
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <MessageCircle className="h-6 w-6 text-green-600 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-black mb-1">WhatsApp</h3>
-                    <a 
-                      href="https://wa.me/971503881285" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-green-600 hover:text-green-700 transition-colors"
-                    >
-                      +971 503881285
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <MapPin className="h-6 w-6 text-yellow-600 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-black mb-1">Address</h3>
-                    <p className="text-gray-600">
-                      A-SAFE Middle East<br />
-                      Office 220, Dubai South Business Park<br />
-                      Dubai, United Arab Emirates
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <Mail className="h-6 w-6 text-yellow-600 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-black mb-1">Email</h3>
-                    <a 
-                      href="mailto:support@asafe.ae" 
-                      className="text-yellow-600 hover:text-yellow-700 transition-colors"
-                    >
-                      support@asafe.ae
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <Phone className="h-6 w-6 text-yellow-600 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-black mb-1">Phone</h3>
-                    <a 
-                      href="tel:+97148842422" 
-                      className="text-yellow-600 hover:text-yellow-700 transition-colors"
-                    >
-                      +971 4884 2422
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <Clock className="h-6 w-6 text-yellow-600 mt-1 flex-shrink-0" />
-                  <div>
-                    <h3 className="font-semibold text-black mb-1">Business Hours</h3>
-                    <div className="text-gray-600 text-sm space-y-1">
-                      <p>Monday - Friday: 8:30 AM - 5:30 PM</p>
-                      <p>Saturday - Sunday: Closed</p>
-                      <p className="text-xs text-gray-500 mt-2">Gulf Standard Time (GST)</p>
                     </div>
                   </div>
-                </div>
+                )}
 
                 <div className="flex items-start gap-4">
                   <Globe className="h-6 w-6 text-yellow-600 mt-1 flex-shrink-0" />

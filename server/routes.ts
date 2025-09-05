@@ -30,6 +30,7 @@ import {
   insertContractSchema,
   insertSiteSurveySchema,
   insertSiteSurveyAreaSchema,
+  insertGlobalOfficeSchema,
 } from "@shared/schema";
 import {
   ObjectStorageService,
@@ -4707,6 +4708,123 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // =============================================
+  // GLOBAL OFFICES API ENDPOINTS
+  // =============================================
+
+  // Get all global offices (public endpoint - no auth required)
+  app.get('/api/global-offices', async (req, res) => {
+    try {
+      const { region, country, officeType } = req.query;
+      const offices = await storage.getGlobalOffices({
+        region: region as string,
+        country: country as string,
+        officeType: officeType as string,
+      });
+      res.json(offices);
+    } catch (error) {
+      console.error('Error fetching global offices:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Get offices by region (public endpoint)
+  app.get('/api/global-offices/region/:region', async (req, res) => {
+    try {
+      const offices = await storage.getGlobalOfficesByRegion(req.params.region);
+      res.json(offices);
+    } catch (error) {
+      console.error('Error fetching offices by region:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Get offices by country (public endpoint)
+  app.get('/api/global-offices/country/:country', async (req, res) => {
+    try {
+      const offices = await storage.getGlobalOfficesByCountry(req.params.country);
+      res.json(offices);
+    } catch (error) {
+      console.error('Error fetching offices by country:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Get default office for region (public endpoint)
+  app.get('/api/global-offices/default/:region', async (req, res) => {
+    try {
+      const office = await storage.getDefaultOfficeForRegion(req.params.region);
+      if (!office) {
+        return res.status(404).json({ message: 'No default office found for region' });
+      }
+      res.json(office);
+    } catch (error) {
+      console.error('Error fetching default office:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Get specific office (public endpoint)
+  app.get('/api/global-offices/:id', async (req, res) => {
+    try {
+      const office = await storage.getGlobalOffice(req.params.id);
+      if (!office) {
+        return res.status(404).json({ message: 'Office not found' });
+      }
+      res.json(office);
+    } catch (error) {
+      console.error('Error fetching office:', error);
+      res.status(500).json({ message: 'Internal server error' });
+    }
+  });
+
+  // Admin endpoints for managing offices (require authentication)
+  app.post('/api/global-offices', isAuthenticated, async (req: any, res) => {
+    try {
+      // Only allow admin users to create offices
+      if (req.user?.role !== 'admin') {
+        return res.status(403).json({ message: 'Forbidden' });
+      }
+      
+      const validatedData = insertGlobalOfficeSchema.parse(req.body);
+      const office = await storage.createGlobalOffice(validatedData);
+      res.status(201).json(office);
+    } catch (error) {
+      console.error('Error creating office:', error);
+      res.status(500).json({ message: 'Failed to create office' });
+    }
+  });
+
+  app.put('/api/global-offices/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      // Only allow admin users to update offices
+      if (req.user?.role !== 'admin') {
+        return res.status(403).json({ message: 'Forbidden' });
+      }
+      
+      const validatedData = insertGlobalOfficeSchema.partial().parse(req.body);
+      const updatedOffice = await storage.updateGlobalOffice(req.params.id, validatedData);
+      res.json(updatedOffice);
+    } catch (error) {
+      console.error('Error updating office:', error);
+      res.status(500).json({ message: 'Failed to update office' });
+    }
+  });
+
+  app.delete('/api/global-offices/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      // Only allow admin users to delete offices
+      if (req.user?.role !== 'admin') {
+        return res.status(403).json({ message: 'Forbidden' });
+      }
+      
+      await storage.deleteGlobalOffice(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error('Error deleting office:', error);
+      res.status(500).json({ message: 'Failed to delete office' });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;
