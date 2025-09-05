@@ -781,11 +781,11 @@ export function Cart() {
                   variant="outline"
                   size="sm"
                   onClick={() => setIsCaseStudySelectorOpen(true)}
-                  className="text-green-600 dark:text-green-400 border-green-600 dark:border-green-500 hover:bg-green-50 dark:hover:bg-green-900/20"
+                  className="text-green-600 dark:text-green-400 border-green-600 dark:border-green-500 hover:bg-green-50 dark:hover:bg-green-900/20 text-xs sm:text-sm px-2 sm:px-3 py-1 sm:py-2 h-auto min-h-[32px] whitespace-nowrap"
                   data-testid="button-select-case-studies"
                 >
-                  <Search className="h-4 w-4 mr-1" />
-                  Select Case Studies
+                  <Search className="h-3 w-3 sm:h-4 sm:w-4 mr-1 flex-shrink-0" />
+                  <span className="truncate">Select Case Studies</span>
                 </Button>
               </div>
               
