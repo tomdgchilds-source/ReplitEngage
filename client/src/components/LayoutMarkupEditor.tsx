@@ -28,14 +28,27 @@ import type { LayoutDrawing, LayoutMarkup } from "@shared/schema";
 // Set PDF.js worker to use local static file served from public directory
 pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
 
-// Configure PDF.js for high quality rendering
+// Mobile-optimized PDF.js configuration
 const pdfOptions = {
   cMapUrl: 'https://unpkg.com/pdfjs-dist@3.11.174/cmaps/',
   cMapPacked: true,
   disableWorker: false,
-  // Enable high quality rendering
+  // Mobile performance optimizations
   renderInteractiveForms: false,
-  enableXfa: false
+  enableXfa: false,
+  // Enhanced mobile rendering settings
+  verbosity: 0, // Reduce logging overhead
+  maxImageSize: 16777216, // 16MB limit for mobile
+  cMapPacked: true,
+  standardFontDataUrl: 'https://unpkg.com/pdfjs-dist@3.11.174/standard_fonts/',
+  // Better memory management on mobile
+  useOnlyCssZoom: true,
+  textLayerMode: 0, // Disable text layer for better performance
+  disableAutoFetch: false,
+  disableStream: false,
+  disableRange: false,
+  // Mobile-specific optimizations
+  isEvalSupported: false // Better security and performance
 };
 
 interface CartItem {
@@ -109,10 +122,13 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const animationRef = useRef<number | null>(null);
   const [pdfNumPages, setPdfNumPages] = useState<number>(1);
   const [pdfPageNumber, setPdfPageNumber] = useState<number>(1);
-  const [pdfScale, setPdfScale] = useState<number>(1.5); // Optimized initial scale for performance
+  const [pdfScale, setPdfScale] = useState<number>(1.0); // Start with lower scale for better performance
   const [pdfRenderKey, setPdfRenderKey] = useState<number>(0); // Key to force re-render
   const [isZooming, setIsZooming] = useState<boolean>(false); // Track zoom state
   const zoomDebounceRef = useRef<NodeJS.Timeout | null>(null);
+  const transformRef = useRef<{ x: number; y: number; scale: number }>({ x: 0, y: 0, scale: 1 });
+  const smoothZoomRef = useRef<number | null>(null);
+  const lastFrameTimeRef = useRef<number>(0);
   const [pdfDimensions, setPdfDimensions] = useState<{ width: number; height: number }>({ width: 800, height: 1100 });
   const [isImageLoading, setIsImageLoading] = useState<boolean>(true);
   const [isPdfLoading, setIsPdfLoading] = useState<boolean>(true);
@@ -521,10 +537,16 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
   };
 
-  // Touch and drawing handlers with pinch-to-zoom - Optimized for iOS
+  // Optimized touch handlers for Google Maps-like smoothness
   const handleTouchStart = (event: React.TouchEvent) => {
     const touches = event.touches.length;
     setActiveTouches(touches);
+
+    // Cancel any ongoing smooth animations
+    if (smoothZoomRef.current) {
+      cancelAnimationFrame(smoothZoomRef.current);
+      smoothZoomRef.current = null;
+    }
 
     if (touches === 2) {
       // Two fingers - start pinch gesture and pan
@@ -544,6 +566,13 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         clientX: centerX,
         clientY: centerY
       });
+      
+      // Update transform ref for smooth calculations
+      transformRef.current = {
+        x: imagePosition.x,
+        y: imagePosition.y,
+        scale: isImageFile ? zoomLevel : pdfScale
+      };
     } else if (touches === 1 && !isPinching) {
       const touch = event.touches[0];
       
@@ -552,7 +581,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
       if (isInDrawMode && preSelectedProduct && !isPanMode && !isShiftHeld) {
         // Start drawing
         haptic.draw();
-        const coords = getRelativeCoordinates(touch.clientX, touch.clientY);
+        const coords = getRelativeCoordinatesOptimized(touch.clientX, touch.clientY);
         
         // Check if the selected product has available quantity
         const itemWithMarkings = getCartItemWithMarkings(preSelectedProduct);
@@ -587,15 +616,29 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           clientX: touch.clientX,
           clientY: touch.clientY
         });
+        
+        // Update transform ref for smooth panning
+        transformRef.current = {
+          x: imagePosition.x,
+          y: imagePosition.y,
+          scale: isImageFile ? zoomLevel : pdfScale
+        };
       }
     }
   };
 
   const handleTouchMove = useCallback((event: React.TouchEvent) => {
+    const now = performance.now();
+    
+    // Throttle touch events for optimal performance (60fps target)
+    if (now - lastFrameTimeRef.current < 16.67) {
+      return;
+    }
+    lastFrameTimeRef.current = now;
     
     if (event.touches.length === 2 && isPinching && containerRef.current) {
       event.preventDefault();
-      // Pinch zoom and two-finger pan - optimized for iOS
+      // High-performance pinch zoom and two-finger pan
       const distance = getDistance(event.touches[0], event.touches[1]);
       
       // Calculate center for panning
@@ -610,21 +653,18 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
         y: dragStart.y + deltaY
       };
       
-      // Update position immediately for responsive feel
-      setImagePosition(newPanPosition);
-      
       if (lastPinchDistance > 0) {
         const rawScale = distance / lastPinchDistance;
-        // Direct scale for immediate response on mobile
+        // Smooth scale calculation with momentum
         const scale = rawScale;
         const containerRect = containerRef.current.getBoundingClientRect();
         const pinchCenterX = (event.touches[0].clientX + event.touches[1].clientX) / 2 - containerRect.left;
         const pinchCenterY = (event.touches[0].clientY + event.touches[1].clientY) / 2 - containerRect.top;
         
         if (isImageFile) {
-          const newZoom = Math.min(Math.max(zoomLevel * scale, 0.1), 50);
-          // Add threshold to reduce jitter and improve performance
-          if (Math.abs(newZoom - zoomLevel) > 0.01) {
+          const newZoom = Math.min(Math.max(zoomLevel * scale, 0.1), 10); // Reduced max zoom for performance
+          // Reduced threshold for smoother zoom
+          if (Math.abs(newZoom - zoomLevel) > 0.005) {
             const unscaledX = (pinchCenterX - newPanPosition.x) / zoomLevel;
             const unscaledY = (pinchCenterY - newPanPosition.y) / zoomLevel;
             
@@ -633,16 +673,26 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               y: pinchCenterY - (unscaledY * newZoom)
             };
 
-            // Use RAF for smooth updates without blank screens
-            requestAnimationFrame(() => {
-              setImagePosition(zoomedPosition);
-              setZoomLevel(newZoom);
-            });
+            // Update transform ref for immediate visual feedback
+            transformRef.current = {
+              x: zoomedPosition.x,
+              y: zoomedPosition.y,
+              scale: newZoom
+            };
+
+            // Use RAF for smooth updates
+            if (!smoothZoomRef.current) {
+              smoothZoomRef.current = requestAnimationFrame(() => {
+                setImagePosition(zoomedPosition);
+                setZoomLevel(newZoom);
+                smoothZoomRef.current = null;
+              });
+            }
           }
         } else {
-          const newScale = Math.min(Math.max(pdfScale * scale, 0.1), 50);
-          // Add threshold for PDF zoom too
-          if (Math.abs(newScale - pdfScale) > 0.01) {
+          const newScale = Math.min(Math.max(pdfScale * scale, 0.1), 5); // Reduced max scale for PDF performance
+          // Reduced threshold for PDF zoom
+          if (Math.abs(newScale - pdfScale) > 0.005) {
             const unscaledX = (pinchCenterX - newPanPosition.x) / pdfScale;
             const unscaledY = (pinchCenterY - newPanPosition.y) / pdfScale;
             
@@ -651,21 +701,41 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               y: pinchCenterY - (unscaledY * newScale)
             };
 
-            // Use RAF for PDF zoom as well
-            requestAnimationFrame(() => {
-              setImagePosition(zoomedPosition);
-              setPdfScale(newScale);
-            });
+            // Update transform ref for immediate visual feedback
+            transformRef.current = {
+              x: zoomedPosition.x,
+              y: zoomedPosition.y,
+              scale: newScale
+            };
+
+            // Use RAF for smooth PDF zoom
+            if (!smoothZoomRef.current) {
+              smoothZoomRef.current = requestAnimationFrame(() => {
+                setImagePosition(zoomedPosition);
+                setPdfScale(newScale);
+                smoothZoomRef.current = null;
+              });
+            }
           }
         }
+      } else {
+        // Update position immediately for responsive pan feel
+        transformRef.current = {
+          x: newPanPosition.x,
+          y: newPanPosition.y,
+          scale: transformRef.current.scale
+        };
+        setImagePosition(newPanPosition);
       }
+      
+      // Update last distance for next frame
       setLastPinchDistance(distance);
     } else if (event.touches.length === 1 && !isPinching) {
       const touch = event.touches[0];
       
       if (isDrawing && currentPath) {
-        // Continue drawing
-        const coords = getRelativeCoordinates(touch.clientX, touch.clientY);
+        // Continue drawing with optimized coordinates
+        const coords = getRelativeCoordinatesOptimized(touch.clientX, touch.clientY);
         
         const lastPoint = currentPath.points[currentPath.points.length - 1];
         const distance = Math.sqrt(
@@ -679,8 +749,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           } : null);
         }
       } else if (isDragging && !isDrawing && !isPinching) {
-        // Pan the image with single finger - optimized for mobile
-        // Prevent default to stop page scrolling while panning
+        // High-performance pan with single finger
         event.preventDefault();
         
         const deltaX = touch.clientX - dragStart.clientX;
@@ -690,13 +759,20 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           y: dragStart.y + deltaY,
         };
         
+        // Update transform ref for immediate visual feedback
+        transformRef.current = {
+          x: newPosition.x,
+          y: newPosition.y,
+          scale: transformRef.current.scale
+        };
+        
         // Track velocity for momentum scrolling
         setVelocity({
           x: deltaX * 0.05,
           y: deltaY * 0.05
         });
         
-        // Direct state update for immediate response on mobile
+        // Direct state update for immediate response
         setImagePosition(newPosition);
       }
     }
@@ -1241,6 +1317,45 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     }
   };
 
+  // Optimized coordinate calculation with better performance and precision
+  const getRelativeCoordinatesOptimized = (clientX: number, clientY: number) => {
+    const containerRect = containerRef.current?.getBoundingClientRect();
+    if (!containerRect) return { x: 0, y: 0 };
+
+    // Get screen coordinates relative to the main container
+    const screenX = clientX - containerRect.left;
+    const screenY = clientY - containerRect.top;
+    
+    // Use transform ref for immediate coordinate calculation
+    const currentTransform = transformRef.current;
+    
+    if ((isImageFile || isBlankCanvas) && imageRef.current) {
+      // For images and blank canvas: Convert to image's natural coordinate system
+      const naturalWidth = imageRef.current.naturalWidth || 4000;
+      const naturalHeight = imageRef.current.naturalHeight || 4000;
+      
+      // Account for zoom and position using cached transform for better precision
+      const imageX = (screenX - currentTransform.x) / currentTransform.scale;
+      const imageY = (screenY - currentTransform.y) / currentTransform.scale;
+      
+      return { x: imageX, y: imageY };
+    } else {
+      // For PDFs: Use the actual PDF dimensions for coordinate mapping
+      const renderedPdfWidth = (containerRef.current?.offsetWidth || 800) * currentTransform.scale;
+      const renderedPdfHeight = renderedPdfWidth * (pdfDimensions.height / pdfDimensions.width);
+      
+      // Convert screen coordinates to PDF coordinates with better precision
+      const pdfX = (screenX - currentTransform.x);
+      const pdfY = (screenY - currentTransform.y);
+      
+      // Map to the PDF's actual coordinate system
+      const normalizedX = (pdfX / renderedPdfWidth) * pdfDimensions.width;
+      const normalizedY = (pdfY / renderedPdfHeight) * pdfDimensions.height;
+      
+      return { x: normalizedX, y: normalizedY };
+    }
+  };
+
   // Distance calculation for pinch gestures
   const getDistance = (touch1: React.Touch, touch2: React.Touch) => {
     const dx = touch1.clientX - touch2.clientX;
@@ -1285,13 +1400,46 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     setPdfPageNumber(1);
     setIsPdfLoading(false);
     
-    // Get the first page to determine PDF dimensions
+    // Mobile-optimized PDF dimensions setup
     pdf.getPage(1).then((page: any) => {
       const viewport = page.getViewport({ scale: 1 });
-      setPdfDimensions({
-        width: viewport.width,
-        height: viewport.height
-      });
+      const container = containerRef.current;
+      
+      if (container) {
+        const containerWidth = container.offsetWidth;
+        const isMobile = window.innerWidth < 768;
+        
+        // Optimize dimensions for mobile performance
+        let optimizedDimensions = {
+          width: viewport.width,
+          height: viewport.height
+        };
+        
+        if (isMobile) {
+          // Scale down large PDFs for better mobile performance
+          const maxMobileWidth = Math.min(containerWidth * 2, 1200);
+          if (viewport.width > maxMobileWidth) {
+            const scaleFactor = maxMobileWidth / viewport.width;
+            optimizedDimensions = {
+              width: viewport.width * scaleFactor,
+              height: viewport.height * scaleFactor
+            };
+          }
+          
+          // Adjust initial scale for mobile
+          if (pdfScale > 0.8) {
+            setPdfScale(0.7); // Better initial scale for mobile
+          }
+        }
+        
+        setPdfDimensions(optimizedDimensions);
+        console.log('PDF dimensions optimized for mobile:', optimizedDimensions);
+      } else {
+        setPdfDimensions({
+          width: viewport.width,
+          height: viewport.height
+        });
+      }
     });
   };
 
@@ -1894,7 +2042,12 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
     <>
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent 
-        className="fixed left-[50%] top-[50%] translate-x-[-50%] translate-y-[-50%] w-[95vw] h-[90vh] sm:w-[90vw] sm:h-[85vh] lg:w-[85vw] lg:h-[80vh] flex flex-col p-0 overflow-hidden rounded-lg bg-white dark:bg-gray-900 z-[100000] max-w-none" 
+        className="fixed left-[50%] top-[50%] translate-x-[-50%] translate-y-[-50%] w-[95vw] h-[90vh] sm:w-[90vw] sm:h-[85vh] lg:w-[85vw] lg:h-[80vh] flex flex-col p-0 overflow-hidden rounded-lg bg-white dark:bg-gray-900 z-[100000] max-w-none touch-enhanced" 
+        style={{
+          // Enhanced mobile viewport handling with safe areas
+          maxHeight: 'calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2rem)',
+          maxWidth: 'calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 1rem)',
+        }}
         onPointerDownOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={handleClose}
         onInteractOutside={(e) => e.preventDefault()}
@@ -2004,7 +2157,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
           <div className="flex-1 relative bg-gray-50 dark:bg-gray-800 overflow-hidden">
             <div 
               ref={containerRef}
-              className="w-full h-full relative overflow-hidden select-none"
+              className="w-full h-full relative overflow-hidden select-none drawing-canvas-container no-overscroll"
               onTouchStart={handleTouchStart}
               onTouchMove={handleTouchMove}
               onTouchEnd={handleTouchEnd}
@@ -2019,14 +2172,18 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 touchAction: 'none', // Always prevent default touch behavior for custom handling
                 position: 'relative',
                 zIndex: 1,
-                // iOS hardware acceleration for smoother performance
+                // Enhanced iOS hardware acceleration for smoother performance
                 transform: 'translateZ(0)',
                 WebkitTransform: 'translateZ(0)',
                 backfaceVisibility: 'hidden',
                 WebkitBackfaceVisibility: 'hidden',
                 perspective: 1000,
                 WebkitPerspective: 1000,
-                willChange: 'transform'
+                willChange: 'transform',
+                // Better mobile touch handling
+                WebkitUserSelect: 'none',
+                WebkitTouchCallout: 'none',
+                WebkitTapHighlightColor: 'transparent'
               }}
             >
               {/* Image/PDF/Canvas Display */}
@@ -2078,14 +2235,35 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     onLoadSuccess={onPdfLoadSuccess} 
                     onLoadError={handlePdfError}
                     options={pdfOptions}
+                    className="drawing-canvas"
                   >
                     <Page
-                      key={`page-${pdfScale}`}
+                      key={`page-${pdfScale}-mobile-optimized`}
                       pageNumber={pdfPageNumber}
                       renderTextLayer={false}
                       renderAnnotationLayer={false}
                       renderMode="canvas"
                       width={(containerRef.current?.offsetWidth || 800) * pdfScale}
+                      // Mobile performance optimizations
+                      devicePixelRatio={window.devicePixelRatio > 2 ? 2 : window.devicePixelRatio}
+                      canvasBackground="white"
+                      // Add loading component for better UX
+                      loading={
+                        <div className="flex items-center justify-center h-full w-full bg-gray-100 dark:bg-gray-800">
+                          <div className="text-center">
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 dark:border-white mx-auto mb-2"></div>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">Loading PDF...</p>
+                          </div>
+                        </div>
+                      }
+                      // Error handling
+                      error={
+                        <div className="flex items-center justify-center h-full w-full bg-red-50 dark:bg-red-900/20">
+                          <div className="text-center text-red-600 dark:text-red-400">
+                            <p className="text-sm">Failed to load PDF page</p>
+                          </div>
+                        </div>
+                      }
                     />
                   </Document>
                 </div>
@@ -2383,7 +2561,15 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
             )}
 
             {/* Floating Action Buttons - Mobile Optimized */}
-            <div className="absolute top-2 left-2 sm:top-4 sm:left-4 flex flex-col gap-1 sm:gap-2" style={{ zIndex: 50 }}>
+            <div 
+              className="absolute flex flex-col gap-1 sm:gap-2 touch-enhanced" 
+              style={{ 
+                zIndex: 50,
+                // Enhanced mobile positioning with safe areas
+                top: 'max(0.5rem, env(safe-area-inset-top, 0px) + 0.5rem)',
+                left: 'max(0.5rem, env(safe-area-inset-left, 0px) + 0.5rem)',
+              }}
+            >
               <Button
                 onClick={() => {
                   if (!isInDrawMode) {
@@ -2398,7 +2584,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     setPreSelectedProduct("");
                   }
                 }}
-                className={`h-12 w-12 rounded-full shadow-lg ${
+                className={`h-12 w-12 rounded-full shadow-lg touch-enhanced ${
                   isInDrawMode ? 'bg-red-600 hover:bg-red-700' : 'bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300'
                 }`}
                 data-testid="toggle-draw-mode"
@@ -2409,7 +2595,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
               {(markups && markups.length > 0) || pendingPath || currentPath ? (
                 <Button
                   onClick={handleAutoAlign}
-                  className="h-12 w-12 rounded-full shadow-lg bg-green-600 hover:bg-green-700 text-white"
+                  className="h-12 w-12 rounded-full shadow-lg bg-green-600 hover:bg-green-700 text-white touch-enhanced"
                   data-testid="auto-align"
                   disabled={!markups || markups.length === 0}
                 >
@@ -2450,10 +2636,18 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
 
           {/* Minimizable Markups List - Mobile Optimized */}
           {markups && markups.length > 0 && (
-            <div className="absolute bottom-2 right-2 sm:bottom-6 sm:right-4" style={{ zIndex: 50 }}>
+            <div 
+              className="absolute touch-enhanced" 
+              style={{ 
+                zIndex: 50,
+                // Enhanced mobile positioning with safe areas
+                bottom: 'max(0.5rem, env(safe-area-inset-bottom, 0px) + 0.5rem)',
+                right: 'max(0.5rem, env(safe-area-inset-right, 0px) + 0.5rem)',
+              }}
+            >
               {isMarkupsExpanded ? (
-                // Expanded View - Mobile Responsive
-                <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg border dark:border-gray-700 max-w-[85vw] sm:max-w-[90vw] w-max max-h-36 sm:max-h-48 overflow-y-auto">
+                // Expanded View - Enhanced Mobile Responsive
+                <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg border dark:border-gray-700 max-w-[calc(100vw-4rem)] sm:max-w-[90vw] w-max max-h-[40vh] sm:max-h-48 overflow-y-auto -webkit-overflow-scrolling-touch overscroll-behavior-contain">
                   <div className="flex items-center justify-between p-2 sm:p-3 border-b dark:border-gray-700 bg-gray-50 dark:bg-gray-900 rounded-t-lg">
                     <h3 className="text-xs sm:text-sm font-medium">Markings ({markups.length})</h3>
                     <Button 

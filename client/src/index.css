@@ -5,6 +5,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Import mobile-specific fixes for enhanced touch handling */
+@import './styles/mobile-fixes.css';
+
 /* Case Study Selector Mobile Fixes */
 @layer utilities {
   .touch-manipulation {
