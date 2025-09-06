@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calculator, AlertTriangle, ExternalLink, ShoppingCart, Camera, Image, XCircle, ChevronRight, Package } from "lucide-react";
+import { Calculator, AlertTriangle, ExternalLink, ShoppingCart, Camera, Image, XCircle, ChevronRight, Package, Truck } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Link } from "wouter";
@@ -13,7 +13,7 @@ import { ObjectUploader } from "@/components/ObjectUploader";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { useToast } from "@/hooks/use-toast";
 import { useHapticFeedback } from "@/hooks/useHapticFeedback";
-import type { Product } from "@shared/schema";
+import type { Product, VehicleType } from "@shared/schema";
 import type { UploadResult } from "@uppy/core";
 import {
   Dialog,
@@ -102,6 +102,7 @@ interface CalculationInputs {
   applicationArea: string;
   customApplicationArea: string;
   operatingZone: string;
+  selectedVehicleType: string;
   vehicleMass: number | string;
   loadMass: number | string;
   speed: number | string;
@@ -185,6 +186,7 @@ export function VehicleImpactCalculator() {
     applicationArea: "",
     customApplicationArea: "",
     operatingZone: "",
+    selectedVehicleType: "",
     vehicleMass: 2000,
     loadMass: 500,
     speed: 5,
@@ -195,6 +197,34 @@ export function VehicleImpactCalculator() {
   const [result, setResult] = useState<CalculationResult | null>(savedState?.result || null);
   const [savedCalculationId, setSavedCalculationId] = useState<string | null>(savedState?.savedCalculationId || null);
   const [operationalZoneImageUrls, setOperationalZoneImageUrls] = useState<string[]>(savedState?.operationalZoneImageUrls || []);
+  
+  // Fetch vehicle types
+  const { data: vehicleTypes, isLoading: loadingVehicleTypes } = useQuery({
+    queryKey: ["/api/vehicle-types"],
+    queryFn: async () => {
+      const response = await fetch("/api/vehicle-types");
+      if (!response.ok) throw new Error('Failed to fetch vehicle types');
+      return response.json() as Promise<VehicleType[]>;
+    },
+  });
+  
+  // Handle vehicle type selection
+  const handleVehicleTypeChange = (vehicleTypeId: string) => {
+    const selectedVehicle = vehicleTypes?.find(v => v.id === vehicleTypeId);
+    if (selectedVehicle) {
+      setInputs(prev => ({
+        ...prev,
+        selectedVehicleType: vehicleTypeId,
+        vehicleMass: parseFloat(selectedVehicle.weightTypical as string),
+        loadMass: selectedVehicle.capacityMax ? selectedVehicle.capacityMax / 2 : prev.loadMass, // Set load to half of max capacity
+      }));
+      haptic.select();
+      toast({
+        title: "Vehicle Selected",
+        description: `Weight set to ${selectedVehicle.weightTypical} kg. Adjust if needed.`,
+      });
+    }
+  };
 
   // Check for calculationId in URL query parameters and pre-fill data
   useEffect(() => {
@@ -605,6 +635,54 @@ export function VehicleImpactCalculator() {
             </div>
 
             <div>
+              <Label htmlFor="vehicleType" className="text-gray-700 dark:text-gray-300 font-semibold">
+                Vehicle Type (Optional)
+              </Label>
+              <Select
+                value={inputs.selectedVehicleType}
+                onValueChange={handleVehicleTypeChange}
+                disabled={loadingVehicleTypes}
+              >
+                <SelectTrigger className="focus:ring-yellow-400 focus:border-yellow-400" data-testid="select-vehicle-type">
+                  <SelectValue placeholder={loadingVehicleTypes ? "Loading vehicles..." : "Select a vehicle type to auto-fill weight..."}>
+                    {inputs.selectedVehicleType && vehicleTypes?.find(v => v.id === inputs.selectedVehicleType) && (
+                      <div className="flex items-center gap-2">
+                        <Truck className="h-4 w-4" />
+                        <span>{vehicleTypes?.find(v => v.id === inputs.selectedVehicleType)?.name}</span>
+                      </div>
+                    )}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent className="max-h-[300px]">
+                  <SelectItem value="">Manual Entry (Clear Selection)</SelectItem>
+                  {vehicleTypes?.map((vehicleType, index) => {
+                    const prevCategory = index > 0 ? vehicleTypes[index - 1].category : null;
+                    const showCategoryHeader = vehicleType.category !== prevCategory;
+                    
+                    return (
+                      <div key={vehicleType.id}>
+                        {showCategoryHeader && (
+                          <div className="px-2 py-1.5 text-xs font-semibold text-gray-500 uppercase bg-gray-50 dark:bg-gray-800">
+                            {vehicleType.category.replace(/-/g, ' ')}
+                          </div>
+                        )}
+                        <SelectItem value={vehicleType.id} className="pl-4">
+                          <div className="flex items-center justify-between w-full">
+                            <span>{vehicleType.name}</span>
+                            <span className="text-xs text-gray-500 ml-2">
+                              {vehicleType.weightTypical} kg
+                            </span>
+                          </div>
+                        </SelectItem>
+                      </div>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Select a vehicle to auto-populate typical weight</p>
+            </div>
+
+            <div>
               <Label htmlFor="vehicleMass" className="text-gray-700 dark:text-gray-300 font-semibold">
                 Vehicle Mass (kg)
               </Label>
@@ -617,7 +695,11 @@ export function VehicleImpactCalculator() {
                 data-testid="input-vehicle-mass"
                 placeholder="2000"
               />
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Base vehicle weight</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                {inputs.selectedVehicleType && vehicleTypes?.find(v => v.id === inputs.selectedVehicleType) 
+                  ? `Typical weight for ${vehicleTypes?.find(v => v.id === inputs.selectedVehicleType)?.name}. Adjust if needed.`
+                  : "Base vehicle weight"}
+              </p>
             </div>
 
             <div>
