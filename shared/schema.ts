@@ -149,6 +149,33 @@ export const productMedia = pgTable("product_media", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Application Types table - Different use cases for barriers
+export const applicationTypes = pgTable("application_types", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull().unique(), // "Column Protection", "Rack Protection", etc.
+  category: varchar("category").notNull(), // "structural", "traffic", "pedestrian", "storage"
+  description: text("description"),
+  iconUrl: varchar("icon_url").notNull(), // Application icon/image
+  thumbnailUrl: varchar("thumbnail_url"),
+  hexColor: varchar("hex_color"), // Brand color for UI consistency
+  sortOrder: integer("sort_order").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Product-Application Compatibility table - Links products to suitable applications
+export const productApplicationCompatibility = pgTable("product_application_compatibility", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  productId: varchar("product_id").references(() => products.id).notNull(),
+  applicationTypeId: varchar("application_type_id").references(() => applicationTypes.id).notNull(),
+  isPrimary: boolean("is_primary").default(false), // Primary/main application for this product
+  effectiveness: varchar("effectiveness"), // "excellent", "good", "adequate"
+  notes: text("notes"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Vehicle-Product Compatibility table - Links vehicles to suitable products
 export const vehicleProductCompatibility = pgTable("vehicle_product_compatibility", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -472,6 +499,17 @@ export const insertProductMediaSchema = createInsertSchema(productMedia).omit({
 });
 
 export const insertVehicleProductCompatibilitySchema = createInsertSchema(vehicleProductCompatibility).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertApplicationTypeSchema = createInsertSchema(applicationTypes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertProductApplicationCompatibilitySchema = createInsertSchema(productApplicationCompatibility).omit({
   id: true,
   createdAt: true,
 });
@@ -1128,6 +1166,10 @@ export type InsertProductMedia = z.infer<typeof insertProductMediaSchema>;
 export type ProductMedia = typeof productMedia.$inferSelect;
 export type InsertVehicleProductCompatibility = z.infer<typeof insertVehicleProductCompatibilitySchema>;
 export type VehicleProductCompatibility = typeof vehicleProductCompatibility.$inferSelect;
+export type InsertApplicationType = z.infer<typeof insertApplicationTypeSchema>;
+export type ApplicationType = typeof applicationTypes.$inferSelect;
+export type InsertProductApplicationCompatibility = z.infer<typeof insertProductApplicationCompatibilitySchema>;
+export type ProductApplicationCompatibility = typeof productApplicationCompatibility.$inferSelect;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type Order = typeof orders.$inferSelect;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
