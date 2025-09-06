@@ -14,6 +14,12 @@ import { AddToCartModal } from "@/components/AddToCartModal";
 import { useAuth } from "../hooks/useAuth";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { ProductCardSkeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Separator } from "@/components/ui/separator";
+import { ChevronLeft, Download, ShoppingCart, FileText, Truck, Zap, Shield, Info, Camera, Play, ExternalLink } from "lucide-react";
 import type { Product } from "@shared/schema";
 
 export default function Products() {
@@ -457,15 +463,348 @@ export default function Products() {
        individualProduct.name) : 
       individualProduct.name;
 
-    // Individual Product Detail View
+    // Enhanced Product Detail View
     return (
-      <div className="min-h-screen bg-gray-50 py-4 sm:py-8">
-        <div className="w-full px-2 sm:px-4 max-w-7xl mx-auto">
-          <div className="mb-4 sm:mb-6">
-            {isFromCalculator ? (
-              <Link href="/calculator">
-                <Button variant="outline" className="mb-4">
-                  <ArrowLeft className="h-4 w-4 mr-2" />
+      <div className="min-h-screen bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          {/* Navigation */}
+          <div className="flex items-center gap-4 mb-6">
+            <Button variant="outline" size="sm" onClick={() => window.history.back()}>
+              <ChevronLeft className="h-4 w-4 mr-2" />
+              Back to Products
+            </Button>
+            {isFromCalculator && (
+              <Badge variant="secondary" className="bg-blue-100 text-blue-800">
+                Recommended by Impact Calculator
+              </Badge>
+            )}
+          </div>
+
+          {/* Hero Section */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            {/* Product Images */}
+            <div className="space-y-4">
+              <div className="aspect-square bg-white rounded-lg shadow-md overflow-hidden border">
+                {individualProduct.imageUrl ? (
+                  <img 
+                    src={individualProduct.imageUrl} 
+                    alt={individualProduct.name}
+                    className="w-full h-full object-contain p-4 hover:scale-105 transition-transform duration-300"
+                    data-testid="product-detail-image"
+                  />
+                ) : (
+                  <div className="flex items-center justify-center h-full text-gray-400">
+                    <Camera className="h-16 w-16 mr-4" />
+                    <span className="text-lg">No image available</span>
+                  </div>
+                )}
+              </div>
+              
+              {/* Media Actions */}
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="outline" size="sm" className="h-12">
+                  <Play className="h-4 w-4 mr-2" />
+                  Installation Video
+                </Button>
+                <Button variant="outline" size="sm" className="h-12">
+                  <ExternalLink className="h-4 w-4 mr-2" />
+                  3D View
+                </Button>
+              </div>
+            </div>
+
+            {/* Product Information */}
+            <div className="space-y-6">
+              <div>
+                <Badge variant="outline" className="mb-2 bg-yellow-50 text-yellow-800 border-yellow-200">
+                  {individualProduct.category?.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                </Badge>
+                <h1 className="text-3xl font-bold text-black mb-4" data-testid="product-title">
+                  {displayName}
+                </h1>
+                <p className="text-gray-600 text-lg mb-6">
+                  {individualProduct.description}
+                </p>
+              </div>
+
+              {/* Key Specifications */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Info className="h-5 w-5" />
+                    Key Specifications
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 gap-4">
+                    {individualProduct.specifications?.code && (
+                      <div>
+                        <p className="text-sm text-gray-500">Product Code</p>
+                        <p className="font-semibold">{individualProduct.specifications.code}</p>
+                      </div>
+                    )}
+                    {individualProduct.specifications?.height_mm && (
+                      <div>
+                        <p className="text-sm text-gray-500">Height</p>
+                        <p className="font-semibold">{individualProduct.specifications.height_mm}mm</p>
+                      </div>
+                    )}
+                    {individualProduct.specifications?.length_mm && (
+                      <div>
+                        <p className="text-sm text-gray-500">Length</p>
+                        <p className="font-semibold">{individualProduct.specifications.length_mm}mm</p>
+                      </div>
+                    )}
+                    {individualProduct.impactRating && (
+                      <div>
+                        <p className="text-sm text-gray-500">Impact Rating</p>
+                        <p className="font-semibold flex items-center gap-1">
+                          <Zap className="h-4 w-4 text-yellow-500" />
+                          {individualProduct.impactRating}J
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Pricing & Actions */}
+              <Card>
+                <CardContent className="pt-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <p className="text-sm text-gray-500">Price</p>
+                      <p className="text-3xl font-bold text-green-600">
+                        {(() => {
+                          if (isGroupedProduct && variants.length > 1) {
+                            const prices = variants.map(v => parseFloat(String(v.price || '0'))).filter(p => p > 0).sort((a, b) => a - b);
+                            if (prices.length === 0) return 'Contact for pricing';
+                            if (prices.length === 1) return formatPrice(prices[0]);
+                            return `${formatPrice(prices[0])} - ${formatPrice(prices[prices.length - 1])}`;
+                          }
+                          return individualProduct.price ? formatPrice(parseFloat(String(individualProduct.price))) : 'Contact for pricing';
+                        })()
+                        }
+                      </p>
+                      {individualProduct.specifications?.pricing_type === 'per_item' && (
+                        <p className="text-sm text-gray-500">per item</p>
+                      )}
+                    </div>
+                  </div>
+                  
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <Button size="lg" className="flex-1 bg-yellow-400 hover:bg-yellow-500 text-black" data-testid="add-to-cart">
+                      <ShoppingCart className="h-4 w-4 mr-2" />
+                      Add to Cart
+                    </Button>
+                    <Button variant="outline" size="lg" className="flex-1" data-testid="request-quote">
+                      <FileText className="h-4 w-4 mr-2" />
+                      Request Quote
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Quick Links */}
+              <div className="flex flex-wrap gap-2">
+                <Button variant="ghost" size="sm" className="h-8">
+                  <Download className="h-3 w-3 mr-2" />
+                  Technical Sheet
+                </Button>
+                <Button variant="ghost" size="sm" className="h-8">
+                  <FileText className="h-3 w-3 mr-2" />
+                  Installation Guide
+                </Button>
+                <Button variant="ghost" size="sm" className="h-8">
+                  <Shield className="h-3 w-3 mr-2" />
+                  Certifications
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          {/* Detailed Information Tabs */}
+          <Tabs defaultValue="specifications" className="w-full">
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="specifications">Specifications</TabsTrigger>
+              <TabsTrigger value="compatibility">Vehicle Compatibility</TabsTrigger>
+              <TabsTrigger value="resources">Resources</TabsTrigger>
+              <TabsTrigger value="applications">Applications</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="specifications" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Complete Technical Specifications</CardTitle>
+                  <CardDescription>
+                    Detailed product specifications and performance data
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {individualProduct.specifications && typeof individualProduct.specifications === 'object' && 
+                      Object.entries(individualProduct.specifications as Record<string, any>)
+                        .filter(([key, value]) => value !== null && value !== undefined && String(value).trim() !== '')
+                        .map(([key, value]) => (
+                          <div key={key} className="border-l-4 border-yellow-400 pl-4">
+                            <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">
+                              {key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase()).replace(/_/g, ' ')}
+                            </p>
+                            <p className="text-lg font-semibold text-black">
+                              {Array.isArray(value) ? value.join(', ') : String(value)}
+                            </p>
+                          </div>
+                        ))
+                    }
+                  </div>
+                  
+                  {/* PAS 13 Certification Badge */}
+                  <Separator className="my-6" />
+                  <div className="flex items-center justify-center p-4 bg-green-50 rounded-lg">
+                    <Shield className="h-8 w-8 text-green-600 mr-3" />
+                    <div className="text-center">
+                      <p className="font-bold text-green-800">PAS 13 Certified</p>
+                      <p className="text-sm text-green-600">Independently tested by TÜV Nord</p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="compatibility" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Truck className="h-5 w-5" />
+                    Vehicle Compatibility Matrix
+                  </CardTitle>
+                  <CardDescription>
+                    Recommended vehicle types and safety margins for this product
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {/* Placeholder vehicle compatibility - would be populated from API */}
+                      {[
+                        { type: 'Forklift Trucks', rating: 'optimal', margin: '15%' },
+                        { type: 'Pedestrian Trucks', rating: 'suitable', margin: '25%' },
+                        { type: 'Manual Pallet Trucks', rating: 'suitable', margin: '30%' },
+                        { type: 'Delivery Vehicles', rating: 'acceptable', margin: '20%' }
+                      ].map((vehicle, index) => (
+                        <div key={index} className="border rounded-lg p-4">
+                          <div className="flex items-center justify-between mb-2">
+                            <p className="font-medium">{vehicle.type}</p>
+                            <Badge 
+                              variant={vehicle.rating === 'optimal' ? 'default' : vehicle.rating === 'suitable' ? 'secondary' : 'outline'}
+                              className={vehicle.rating === 'optimal' ? 'bg-green-500' : vehicle.rating === 'suitable' ? 'bg-yellow-500' : 'bg-orange-500'}
+                            >
+                              {vehicle.rating}
+                            </Badge>
+                          </div>
+                          <p className="text-sm text-gray-600">Safety margin: {vehicle.margin}</p>
+                        </div>
+                      ))}
+                    </div>
+                    
+                    <Button className="w-full mt-4" variant="outline">
+                      Open Impact Calculator for This Product
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="resources" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Technical Resources & Downloads</CardTitle>
+                  <CardDescription>
+                    Access comprehensive technical documentation and resources
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-4">
+                      <h4 className="font-semibold text-lg">Documentation</h4>
+                      {[
+                        { name: 'Technical Data Sheet', type: 'PDF', size: '1.2 MB' },
+                        { name: 'Installation Guide', type: 'PDF', size: '2.8 MB' },
+                        { name: 'Maintenance Manual', type: 'PDF', size: '1.5 MB' },
+                        { name: 'Certification Documents', type: 'PDF', size: '3.2 MB' }
+                      ].map((doc, index) => (
+                        <div key={index} className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50">
+                          <div className="flex items-center gap-3">
+                            <FileText className="h-5 w-5 text-red-500" />
+                            <div>
+                              <p className="font-medium">{doc.name}</p>
+                              <p className="text-sm text-gray-500">{doc.type} • {doc.size}</p>
+                            </div>
+                          </div>
+                          <Button size="sm" variant="outline">
+                            <Download className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                    
+                    <div className="space-y-4">
+                      <h4 className="font-semibold text-lg">CAD Files & Models</h4>
+                      {[
+                        { name: 'AutoCAD Drawing', type: 'DWG', size: '450 KB' },
+                        { name: 'Revit Family', type: 'RFA', size: '2.1 MB' },
+                        { name: '3D Model', type: 'STEP', size: '1.8 MB' },
+                        { name: 'SketchUp Model', type: 'SKP', size: '920 KB' }
+                      ].map((file, index) => (
+                        <div key={index} className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50">
+                          <div className="flex items-center gap-3">
+                            <FileText className="h-5 w-5 text-blue-500" />
+                            <div>
+                              <p className="font-medium">{file.name}</p>
+                              <p className="text-sm text-gray-500">{file.type} • {file.size}</p>
+                            </div>
+                          </div>
+                          <Button size="sm" variant="outline">
+                            <Download className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+            
+            <TabsContent value="applications" className="mt-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Real-World Applications</CardTitle>
+                  <CardDescription>
+                    See how this product is used across different industries
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {[
+                      { industry: 'Warehousing', description: 'Protecting loading bay areas and vehicle paths', image: '/placeholder-warehouse.jpg' },
+                      { industry: 'Manufacturing', description: 'Safeguarding production lines and equipment', image: '/placeholder-factory.jpg' },
+                      { industry: 'Retail', description: 'Securing customer areas and delivery zones', image: '/placeholder-retail.jpg' }
+                    ].map((app, index) => (
+                      <div key={index} className="border rounded-lg overflow-hidden">
+                        <div className="aspect-video bg-gray-100 flex items-center justify-center">
+                          <Camera className="h-8 w-8 text-gray-400" />
+                        </div>
+                        <div className="p-4">
+                          <h5 className="font-semibold mb-2">{app.industry}</h5>
+                          <p className="text-sm text-gray-600">{app.description}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
                   Back to Calculator
                 </Button>
               </Link>
