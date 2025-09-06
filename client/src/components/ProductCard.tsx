@@ -130,26 +130,28 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
 
         <div className="space-y-2 pt-2 sm:pt-3 border-t">
           {/* Show pricing for all products using unified pricing service */}
-          {(() => {
-            const pricingData = extractPricingData(product);
-            const priceDisplay = getPriceDisplay(product, pricingData, formatPrice);
-            
-            return priceDisplay.displayText !== 'Contact for pricing' ? (
-              <div className="text-center">
-                <div className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Price:</div>
-                <div className="text-lg font-bold text-green-600 dark:text-green-400" data-testid={`product-price-${product.id}`}>
-                  {priceDisplay.displayText}
-                </div>
-                {(product as any).hasVariants && (product as any).productVariants && (
-                  <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                    {(product as any).productVariants.length} variants available
+          <div>
+            {(() => {
+              const pricingData = extractPricingData(product);
+              const priceDisplay = getPriceDisplay(product, pricingData, formatPrice);
+              
+              return priceDisplay.displayText !== 'Contact for pricing' ? (
+                <div className="text-center">
+                  <div className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Price:</div>
+                  <div className="text-lg font-bold text-green-600 dark:text-green-400" data-testid={`product-price-${product.id}`}>
+                    {priceDisplay.displayText}
                   </div>
-                )}
-              </div>
-            ) : (
-              <div className="text-sm text-gray-500 dark:text-gray-400 text-center">Contact for pricing</div>
-            );
-          })()}
+                  {(product as any).hasVariants && (product as any).productVariants && (
+                    <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      {(product as any).productVariants.length} variants available
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-sm text-gray-500 dark:text-gray-400 text-center">Contact for pricing</div>
+              );
+            })()}
+          </div>
           
           <Button
             onClick={handleViewDetails}

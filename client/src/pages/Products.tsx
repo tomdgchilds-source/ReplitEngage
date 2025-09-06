@@ -18,6 +18,7 @@ import { CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import type { Product } from "@shared/schema";
+import { getPriceDisplay, extractPricingData } from "@shared/pricingUtils";
 
 export default function Products() {
   const params = useParams();
@@ -446,7 +447,11 @@ export default function Products() {
                     <div>
                       <p className="font-semibold">Price:</p>
                       <p className="text-green-600 font-bold">
-                        {individualProduct.price ? formatPrice(parseFloat(String(individualProduct.price))) : 'Contact for pricing'}
+                        {(() => {
+                          const pricingData = extractPricingData(individualProduct);
+                          const priceDisplay = getPriceDisplay(individualProduct, pricingData, formatPrice);
+                          return priceDisplay.displayText;
+                        })()}
                       </p>
                     </div>
                     {(individualProduct as any).specifications && typeof (individualProduct as any).specifications === 'object' && 

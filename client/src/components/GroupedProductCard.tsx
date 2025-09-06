@@ -47,7 +47,7 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
     // If we have variants but no pricing data, check variants for pricing
     if (priceDisplay.displayText === 'Contact for pricing' && variants && variants.length > 0) {
       const perMeterPrices = variants
-        .map(v => parseFloat(String(v.basePricePerMeter || '0')))
+        .map(v => parseFloat(String((v as any).basePricePerMeter || '0')))
         .filter(p => p > 0)
         .sort((a, b) => a - b);
       
