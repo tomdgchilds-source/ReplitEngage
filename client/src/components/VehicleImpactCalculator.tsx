@@ -32,6 +32,13 @@ function AuthenticatedImage({ src, alt, className }: { src: string; alt: string;
   useEffect(() => {
     const loadImage = async () => {
       try {
+        // Skip if no src or invalid URL
+        if (!src) {
+          setHasError(true);
+          setIsLoading(false);
+          return;
+        }
+        
         setIsLoading(true);
         setHasError(false);
         
@@ -54,8 +61,11 @@ function AuthenticatedImage({ src, alt, className }: { src: string; alt: string;
       }
     };
 
-    if (src) {
+    if (src && src !== '') {
       loadImage();
+    } else {
+      setHasError(true);
+      setIsLoading(false);
     }
 
     return () => {
