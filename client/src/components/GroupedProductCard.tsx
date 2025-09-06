@@ -5,6 +5,7 @@ import { ExternalLink, Download, ShoppingCart } from "lucide-react";
 import { AddToCartModal } from "@/components/AddToCartModal";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import type { Product } from "@shared/schema";
+import { getPriceDisplay, extractPricingData } from "@shared/pricingUtils";
 import { useState } from "react";
 
 interface GroupedProductCardProps {
@@ -39,82 +40,40 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
   };
 
   const getPriceRange = () => {
-    // Special handling for Cold Storage Bollard - check specification variants for prices
-    if (product.name === 'Cold Storage Bollard') {
-      const specs = typeof product.specifications === 'string' 
-        ? JSON.parse(product.specifications) 
-        : product.specifications || {};
-      const specVariants = specs.variants || [];
-      if (specVariants.length > 0) {
-        const prices = specVariants
-          .map((v: any) => parseFloat(String(v.price || '0')))
-          .filter((p: number) => p > 0)
-          .sort((a: number, b: number) => a - b);
+    // Use unified pricing service to get consistent price display
+    const pricingData = extractPricingData(product);
+    const priceDisplay = getPriceDisplay(product, pricingData, formatPrice);
+    
+    // If we have variants but no pricing data, check variants for pricing
+    if (priceDisplay.displayText === 'Contact for pricing' && variants && variants.length > 0) {
+      const perMeterPrices = variants
+        .map(v => parseFloat(String(v.basePricePerMeter || '0')))
+        .filter(p => p > 0)
+        .sort((a, b) => a - b);
+      
+      if (perMeterPrices.length > 0) {
+        if (perMeterPrices.length === 1) return formatPrice(perMeterPrices[0]) + '/m';
+        return `${formatPrice(perMeterPrices[0])} - ${formatPrice(perMeterPrices[perMeterPrices.length - 1])}/m`;
+      }
+      
+      const prices = variants
+        .map(v => parseFloat(String(v.price || '0')))
+        .filter(p => p > 0)
+        .sort((a, b) => a - b);
+      
+      if (prices.length > 0) {
+        const minPrice = prices[0];
+        const maxPrice = prices[prices.length - 1];
         
-        if (prices.length > 0) {
-          const minPrice = prices[0];
-          const maxPrice = prices[prices.length - 1];
-          return `${formatPrice(minPrice)} - ${formatPrice(maxPrice)}`;
+        if (minPrice === maxPrice && variants.length > 1) {
+          return `${formatPrice(minPrice)} (${variants.length} sizes)`;
         }
+        
+        return `${formatPrice(minPrice)} - ${formatPrice(maxPrice)}`;
       }
     }
     
-    // Check if product has server-provided min/max prices
-    const serverProduct = product as any;
-    if (serverProduct.hasVariants && serverProduct.minPrice && serverProduct.maxPrice) {
-      const min = parseFloat(String(serverProduct.minPrice));
-      const max = parseFloat(String(serverProduct.maxPrice));
-      
-      // Check if product variants have per-meter pricing
-      const hasPerMeter = serverProduct.productVariants?.some((v: any) => 
-        v.basePricePerMeter && v.basePricePerMeter > 0
-      );
-      
-      if (min === max) {
-        return formatPrice(min) + (hasPerMeter ? '/m' : '');
-      }
-      return `${formatPrice(min)} - ${formatPrice(max)}${hasPerMeter ? '/m' : ''}`;
-    }
-    
-    // For barrier products with per-meter pricing, show per-meter rate
-    const isPerMeterProduct = product.basePricePerMeter && product.basePricePerMeter > 0;
-    
-    if (!variants || variants.length === 0) {
-      if (isPerMeterProduct) {
-        return formatPrice(parseFloat(String(product.basePricePerMeter))) + '/m';
-      }
-      return product.price ? formatPrice(parseFloat(String(product.price))) : 'Contact for pricing';
-    }
-    
-    // For variants, check if they have per-meter pricing
-    const perMeterPrices = variants
-      .map(v => parseFloat(String(v.basePricePerMeter || '0')))
-      .filter(p => p > 0)
-      .sort((a, b) => a - b);
-    
-    if (perMeterPrices.length > 0) {
-      if (perMeterPrices.length === 1) return formatPrice(perMeterPrices[0]) + '/m';
-      return `${formatPrice(perMeterPrices[0])} - ${formatPrice(perMeterPrices[perMeterPrices.length - 1])}/m`;
-    }
-    
-    // For regular pricing with variants, always show price range
-    const prices = variants
-      .map(v => parseFloat(String(v.price || '0')))
-      .filter(p => p > 0)
-      .sort((a, b) => a - b);
-    
-    if (prices.length === 0) return 'Contact for pricing';
-    
-    // Always show range for products with multiple size variants
-    const minPrice = prices[0];
-    const maxPrice = prices[prices.length - 1];
-    
-    // Show range even if prices are the same (to indicate variants exist)
-    if (minPrice === maxPrice && variants.length > 1) {
-      return `${formatPrice(minPrice)} (${variants.length} sizes)`;
-    }
-    
-    return `${formatPrice(minPrice)} - ${formatPrice(maxPrice)}`;
+    return priceDisplay.displayText;
   };
 
   return (

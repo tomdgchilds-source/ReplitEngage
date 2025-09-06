@@ -5,6 +5,7 @@ import { ExternalLink, Download, ShoppingCart } from "lucide-react";
 import { AddToCartModal } from "@/components/AddToCartModal";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import type { Product } from "@shared/schema";
+import { getPriceDisplay, extractPricingData } from "@shared/pricingUtils";
 import { useState } from "react";
 // NO FALLBACK IMAGES - Only authentic images allowed
 
@@ -128,31 +129,27 @@ export function ProductCard({ product, onViewDetails }: ProductCardProps) {
         )}
 
         <div className="space-y-2 pt-2 sm:pt-3 border-t">
-          {/* Show pricing for all products - no calculator needed */}
-          {product.price && Number(product.price) > 0 ? (
-            <div className="text-center">
-              <div className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Price:</div>
-              <div className="text-lg font-bold text-green-600 dark:text-green-400" data-testid={`product-price-${product.id}`}>
-                {(product as any).hasVariants ? (
-                  `${formatPrice((product as any).minPrice)} - ${formatPrice((product as any).maxPrice)}`
-                ) : (
-                  // For barrier products with per-meter pricing, show per-meter rate
-                  (product.basePricePerMeter && product.basePricePerMeter > 0) ? 
-                    formatPrice(Number(product.basePricePerMeter)) : 
-                    formatPrice(Number(product.price))
-                )}
-                {/* Add /m suffix for per-meter products */}
-                {(product.basePricePerMeter && product.basePricePerMeter > 0) ? '/m' : ''}
-              </div>
-              {(product as any).hasVariants && (product as any).productVariants && (
-                <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  {(product as any).productVariants.length} variants available
+          {/* Show pricing for all products using unified pricing service */}
+          {(() => {
+            const pricingData = extractPricingData(product);
+            const priceDisplay = getPriceDisplay(product, pricingData, formatPrice);
+            
+            return priceDisplay.displayText !== 'Contact for pricing' ? (
+              <div className="text-center">
+                <div className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">Price:</div>
+                <div className="text-lg font-bold text-green-600 dark:text-green-400" data-testid={`product-price-${product.id}`}>
+                  {priceDisplay.displayText}
                 </div>
-              )}
-            </div>
-          ) : (
-            <div className="text-sm text-gray-500 dark:text-gray-400 text-center">Contact for pricing</div>
-          )}
+                {(product as any).hasVariants && (product as any).productVariants && (
+                  <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    {(product as any).productVariants.length} variants available
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-sm text-gray-500 dark:text-gray-400 text-center">Contact for pricing</div>
+            );
+          })()}
           
           <Button
             onClick={handleViewDetails}
