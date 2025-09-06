@@ -795,6 +795,168 @@ img {
   color: #e0e0e0 !important;
 }
 
+/* COMPREHENSIVE COLORED BACKGROUND FIXES FOR DARK MODE */
+
+/* Red/Error/Risk Backgrounds */
+.dark .bg-red-50 {
+  background-color: #1f0a0a !important; /* Dark red background */
+}
+.dark .bg-red-100 {
+  background-color: #2a1010 !important;
+}
+.dark .border-red-200 {
+  border-color: #4a2020 !important;
+}
+.dark .text-red-700 {
+  color: #ff9999 !important;
+}
+.dark .text-red-800 {
+  color: #ffaaaa !important;
+}
+.dark .text-red-600 {
+  color: #ff8888 !important;
+}
+
+/* Green/Success/Benefit Backgrounds */
+.dark .bg-green-50 {
+  background-color: #0a1f0a !important; /* Dark green background */
+}
+.dark .bg-green-100 {
+  background-color: #102a10 !important;
+}
+.dark .border-green-200 {
+  border-color: #204a20 !important;
+}
+.dark .text-green-700 {
+  color: #99ff99 !important;
+}
+.dark .text-green-800 {
+  color: #aaffaa !important;
+}
+.dark .text-green-600 {
+  color: #88ff88 !important;
+}
+
+/* Blue/Info Backgrounds */
+.dark .bg-blue-50 {
+  background-color: #0a0a1f !important; /* Dark blue background */
+}
+.dark .bg-blue-100 {
+  background-color: #10102a !important;
+}
+.dark .border-blue-200 {
+  border-color: #20204a !important;
+}
+.dark .text-blue-700 {
+  color: #9999ff !important;
+}
+.dark .text-blue-800 {
+  color: #aaaaff !important;
+}
+.dark .text-blue-600 {
+  color: #8888ff !important;
+}
+
+/* Purple/Violet Backgrounds */
+.dark .bg-purple-50 {
+  background-color: #1a0a1f !important; /* Dark purple background */
+}
+.dark .bg-purple-100 {
+  background-color: #2a102a !important;
+}
+.dark .border-purple-200 {
+  border-color: #4a204a !important;
+}
+.dark .text-purple-700 {
+  color: #dd99ff !important;
+}
+.dark .text-purple-800 {
+  color: #eeaaff !important;
+}
+.dark .text-purple-600 {
+  color: #cc88ff !important;
+}
+
+/* Yellow/Warning Backgrounds */
+.dark .bg-yellow-50 {
+  background-color: #1f1a0a !important; /* Dark yellow background */
+}
+.dark .bg-yellow-100 {
+  background-color: #2a2a10 !important;
+}
+.dark .border-yellow-200 {
+  border-color: #4a4a20 !important;
+}
+.dark .text-yellow-700 {
+  color: #ffee99 !important;
+}
+.dark .text-yellow-800 {
+  color: #ffffaa !important;
+}
+.dark .text-yellow-600 {
+  color: #ffdd88 !important;
+}
+
+/* Pink Backgrounds */
+.dark .bg-pink-50 {
+  background-color: #1f0a1a !important; /* Dark pink background */
+}
+.dark .bg-pink-100 {
+  background-color: #2a102a !important;
+}
+.dark .border-pink-200 {
+  border-color: #4a204a !important;
+}
+.dark .text-pink-700 {
+  color: #ff99dd !important;
+}
+.dark .text-pink-800 {
+  color: #ffaaee !important;
+}
+.dark .text-pink-600 {
+  color: #ff88cc !important;
+}
+
+/* Orange Backgrounds */
+.dark .bg-orange-50 {
+  background-color: #1f1a0a !important; /* Dark orange background */
+}
+.dark .bg-orange-100 {
+  background-color: #2a2010 !important;
+}
+.dark .border-orange-200 {
+  border-color: #4a3020 !important;
+}
+.dark .text-orange-700 {
+  color: #ffcc99 !important;
+}
+.dark .text-orange-800 {
+  color: #ffddaa !important;
+}
+.dark .text-orange-600 {
+  color: #ffbb88 !important;
+}
+
+/* Indigo Backgrounds */
+.dark .bg-indigo-50 {
+  background-color: #0a0a2a !important; /* Dark indigo background */
+}
+.dark .bg-indigo-100 {
+  background-color: #10103a !important;
+}
+.dark .border-indigo-200 {
+  border-color: #20205a !important;
+}
+.dark .text-indigo-700 {
+  color: #aaaaff !important;
+}
+.dark .text-indigo-800 {
+  color: #bbbbff !important;
+}
+.dark .text-indigo-600 {
+  color: #9999ff !important;
+}
+
 /* HIGH-QUALITY IMAGE RENDERING FOR TECHNICAL DRAWINGS */
 /* This ensures maximum clarity and sharpness for layout drawings and technical images */
 img {
