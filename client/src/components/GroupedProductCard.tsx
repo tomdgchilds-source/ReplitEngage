@@ -254,30 +254,28 @@ export function GroupedProductCard({ product, variants, onViewDetails }: Grouped
             )}
           </div>
 
-          <div className="flex flex-col lg:flex-row gap-1.5 sm:gap-2">
-            <AddToCartModal 
-              product={variants && variants.length > 0 ? { ...product, variants } as any : product as any}
-            >
-              <Button 
-                className="bg-green-600 hover:bg-green-700 text-white text-xs px-2 py-1.5 sm:px-3 sm:py-2 flex-1 min-w-0"
-                data-testid={`add-to-cart-${product.id}`}
-              >
-                <ShoppingCart className="h-3 w-3 mr-1 flex-shrink-0" />
-                <span className="truncate">Add to Cart</span>
-              </Button>
-            </AddToCartModal>
-
+          <Button
+            onClick={handleViewDetails}
+            className="w-full bg-black text-white hover:bg-gray-800 text-xs sm:text-sm"
+            size="sm"
+            data-testid={`button-view-details-${product.id}`}
+          >
+            <ExternalLink className="h-3 w-3 mr-1" />
+            View Details
+          </Button>
+          
+          <AddToCartModal 
+            product={variants && variants.length > 0 ? { ...product, variants } as any : product as any}
+          >
             <Button
-              variant="outline"
+              className="w-full bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm"
               size="sm"
-              onClick={handleViewDetails}
-              className="text-xs px-2 py-1.5 sm:px-3 sm:py-2 flex-1 min-w-0"
-              data-testid={`view-details-${product.id}`}
+              data-testid={`button-add-to-cart-${product.id}`}
             >
-              <ExternalLink className="h-3 w-3 mr-1 flex-shrink-0" />
-              <span className="truncate">View Details</span>
+              <ShoppingCart className="h-3 w-3 mr-1" />
+              Add to Cart
             </Button>
-          </div>
+          </AddToCartModal>
 
           {product.technicalSheetUrl && (
             <Button
