@@ -725,6 +725,7 @@ export default function SiteSurvey() {
             </div>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
 
       {/* Search Bar */}
@@ -1427,7 +1428,7 @@ export default function SiteSurvey() {
               </p>
               
               {/* Previous Calculation Selection */}
-              {previousCalculations && Array.isArray(previousCalculations) && previousCalculations.length > 0 && (
+              {previousCalculations && Array.isArray(previousCalculations) && previousCalculations.length > 0 ? (
                 <div className="space-y-2">
                   <div className="flex items-center">
                     <History className="h-4 w-4 text-blue-600 mr-2" />
@@ -1476,7 +1477,7 @@ export default function SiteSurvey() {
                     </SelectContent>
                   </Select>
                 </div>
-              )}
+              ) : null}
               
               <div className="grid grid-cols-3 gap-4">
                 <div>

@@ -2609,7 +2609,7 @@ export class DatabaseStorage implements IStorage {
       
       // Calculate area counts and risk statistics
       const totalAreas = areas.length;
-      const impactCalculations = areas.filter(area => area.impactEnergy !== null).length;
+      const impactCalculations = areas.filter(area => area.calculatedJoules !== null).length;
       const criticalConditions = areas.filter(area => area.currentCondition === 'critical').length;
       const damagedConditions = areas.filter(area => area.currentCondition === 'damaged').length;
       const unprotectedConditions = areas.filter(area => area.currentCondition === 'unprotected').length;
@@ -2665,7 +2665,7 @@ export class DatabaseStorage implements IStorage {
     
     // Calculate area counts and risk statistics
     const totalAreas = areas.length;
-    const impactCalculations = areas.filter(area => area.impactEnergy !== null).length;
+    const impactCalculations = areas.filter(area => area.calculatedJoules !== null).length;
     const criticalConditions = areas.filter(area => area.currentCondition === 'critical').length;
     const damagedConditions = areas.filter(area => area.currentCondition === 'damaged').length;
     const unprotectedConditions = areas.filter(area => area.currentCondition === 'unprotected').length;
