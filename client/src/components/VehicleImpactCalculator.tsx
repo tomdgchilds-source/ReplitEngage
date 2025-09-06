@@ -210,6 +210,23 @@ export function VehicleImpactCalculator() {
   
   // Handle vehicle type selection
   const handleVehicleTypeChange = (vehicleTypeId: string) => {
+    // Handle manual entry selection (clear vehicle type)
+    if (vehicleTypeId === "manual") {
+      setInputs(prev => ({
+        ...prev,
+        selectedVehicleType: "",
+        // Keep existing manual values or reset to defaults
+        vehicleMass: prev.vehicleMass || 2000,
+        loadMass: prev.loadMass || 500,
+      }));
+      haptic.select();
+      toast({
+        title: "Manual Entry Selected",
+        description: "Enter vehicle weight manually.",
+      });
+      return;
+    }
+    
     const selectedVehicle = vehicleTypes?.find(v => v.id === vehicleTypeId);
     if (selectedVehicle) {
       setInputs(prev => ({
@@ -247,6 +264,7 @@ export function VehicleImpactCalculator() {
           applicationArea: calculation.operatingZone || "",
           customApplicationArea: "",
           operatingZone: calculation.operatingZone || "",
+          selectedVehicleType: "", // No saved vehicle type, use manual entry
           vehicleMass: parseFloat(calculation.vehicleMass) || 2000,
           loadMass: parseFloat(calculation.loadMass) || 500,
           speed: parseFloat(calculation.speed) || 5,
@@ -654,7 +672,7 @@ export function VehicleImpactCalculator() {
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent className="max-h-[300px]">
-                  <SelectItem value="">Manual Entry (Clear Selection)</SelectItem>
+                  <SelectItem value="manual">Manual Entry (Clear Selection)</SelectItem>
                   {vehicleTypes?.map((vehicleType, index) => {
                     const prevCategory = index > 0 ? vehicleTypes[index - 1].category : null;
                     const showCategoryHeader = vehicleType.category !== prevCategory;
