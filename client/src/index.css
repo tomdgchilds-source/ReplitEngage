@@ -253,28 +253,42 @@ img {
 }
 
 .dark {
-  --background: hsl(0, 0%, 8%);
-  --foreground: hsl(0, 0%, 98%);
-  --muted: hsl(0, 0%, 15%);
-  --muted-foreground: hsl(0, 0%, 75%);
-  --popover: hsl(0, 0%, 8%);
-  --popover-foreground: hsl(0, 0%, 98%);
-  --card: hsl(0, 0%, 10%);
-  --card-foreground: hsl(0, 0%, 98%);
-  --border: hsl(0, 0%, 20%);
-  --input: hsl(0, 0%, 18%);
+  /* Deep black backgrounds for elegant appearance */
+  --background: hsl(0, 0%, 4%); /* #0a0a0a - Deepest black */
+  --foreground: hsl(0, 0%, 100%); /* Pure white text for maximum contrast */
+  --muted: hsl(0, 0%, 10%); /* #1a1a1a - Slightly elevated surface */
+  --muted-foreground: hsl(0, 0%, 88%); /* #e0e0e0 - Secondary text */
+  
+  /* No white panels - all dark surfaces */
+  --popover: hsl(0, 0%, 6%); /* #0f0f0f - Dark popover background */
+  --popover-foreground: hsl(0, 0%, 100%);
+  --card: hsl(0, 0%, 7%); /* #121212 - Card background */
+  --card-foreground: hsl(0, 0%, 100%);
+  
+  /* Subtle borders for element separation */
+  --border: hsl(0, 0%, 16%); /* #2a2a2a - Subtle gray borders */
+  --input: hsl(0, 0%, 10%); /* #1a1a1a - Dark input backgrounds */
+  
+  /* A-SAFE Yellow as accent */
   --primary: #FFC72C;
   --primary-foreground: hsl(0, 0%, 0%);
-  --secondary: hsl(0, 0%, 15%);
-  --secondary-foreground: hsl(0, 0%, 98%);
-  --accent: hsl(0, 0%, 15%);
-  --accent-foreground: hsl(0, 0%, 98%);
+  --secondary: hsl(0, 0%, 10%); /* #1a1a1a */
+  --secondary-foreground: hsl(0, 0%, 100%);
+  --accent: hsl(0, 0%, 14%); /* #242424 - Slightly elevated accent */
+  --accent-foreground: hsl(0, 0%, 100%);
+  
+  /* Error states */
   --destructive: hsl(0, 62.8%, 30.6%);
   --destructive-foreground: hsl(0, 0%, 98%);
   --ring: #FFC72C;
   
   /* A-SAFE Dark Mode - Professional Black Aesthetic */
-  --asafe-light-bg: hsl(0, 0%, 12%);
+  --asafe-light-bg: hsl(0, 0%, 8%); /* #141414 - Alternative surface */
+  
+  /* Additional dark mode specific variables */
+  --dialog-bg: hsl(0, 0%, 5%); /* #0d0d0d - Modal backgrounds */
+  --hover-bg: hsl(0, 0%, 12%); /* #1f1f1f - Hover states */
+  --selected-bg: hsla(45, 100%, 58%, 0.1); /* Yellow tint for selections */
 }
 
 
@@ -320,6 +334,15 @@ img {
 
 .asafe-section-alt {
   background-color: var(--asafe-light-bg);
+}
+
+/* Dark mode specific overrides for complete dark experience */
+.dark .asafe-section {
+  @apply bg-[#0a0a0a];
+}
+
+.dark .asafe-section-alt {
+  @apply bg-[#121212];
 }
 
 .asafe-heading {
@@ -443,6 +466,225 @@ img {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
+}
+
+/* COMPREHENSIVE DARK MODE OVERRIDES - NO WHITE PANELS */
+/* Ensure all components use dark backgrounds in dark mode */
+
+/* Dialog and Modal dark backgrounds */
+.dark [role="dialog"] {
+  background-color: #0a0a0a !important;
+  color: #ffffff !important;
+}
+
+.dark [data-state="open"][data-side] {
+  background-color: #0a0a0a !important;
+}
+
+/* Remove all white backgrounds from cards and panels */
+.dark .bg-white {
+  background-color: #0a0a0a !important;
+}
+
+.dark .bg-gray-50 {
+  background-color: #121212 !important;
+}
+
+.dark .bg-gray-100 {
+  background-color: #1a1a1a !important;
+}
+
+/* Input fields with dark backgrounds */
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: #1a1a1a !important;
+  border-color: #2a2a2a !important;
+  color: #ffffff !important;
+}
+
+.dark input:focus,
+.dark textarea:focus,
+.dark select:focus {
+  border-color: #FFC72C !important;
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(255, 199, 44, 0.2) !important;
+}
+
+/* Buttons and interactive elements */
+.dark button[type="button"]:not(.bg-yellow-600):not(.bg-yellow-500):not(.bg-primary) {
+  background-color: #1a1a1a !important;
+  color: #ffffff !important;
+  border-color: #2a2a2a !important;
+}
+
+.dark button[type="button"]:not(.bg-yellow-600):not(.bg-yellow-500):not(.bg-primary):hover {
+  background-color: #242424 !important;
+  border-color: #3a3a3a !important;
+}
+
+/* Select dropdowns and menus */
+.dark [role="combobox"],
+.dark [role="listbox"],
+.dark [data-radix-popper-content-wrapper] {
+  background-color: #0a0a0a !important;
+  border-color: #2a2a2a !important;
+}
+
+/* Table styling */
+.dark table {
+  background-color: #0a0a0a !important;
+}
+
+.dark tbody tr {
+  border-color: #2a2a2a !important;
+}
+
+.dark tbody tr:hover {
+  background-color: #1a1a1a !important;
+}
+
+.dark th {
+  background-color: #121212 !important;
+  color: #ffffff !important;
+  border-color: #2a2a2a !important;
+}
+
+.dark td {
+  border-color: #2a2a2a !important;
+  color: #e0e0e0 !important;
+}
+
+/* Dropdown menus and popovers */
+.dark [role="menu"],
+.dark [role="menuitem"],
+.dark [data-state="open"] > div {
+  background-color: #0a0a0a !important;
+  color: #ffffff !important;
+}
+
+.dark [role="menuitem"]:hover {
+  background-color: #1a1a1a !important;
+}
+
+/* Tabs and navigation */
+.dark [role="tablist"] {
+  background-color: #0a0a0a !important;
+  border-color: #2a2a2a !important;
+}
+
+.dark [role="tab"][data-state="active"] {
+  background-color: #1a1a1a !important;
+  border-color: #FFC72C !important;
+  color: #ffffff !important;
+}
+
+/* Accordion and collapsible elements */
+.dark [data-state="open"] > button,
+.dark [data-state="closed"] > button {
+  background-color: #121212 !important;
+  color: #ffffff !important;
+}
+
+/* Alert and toast notifications */
+.dark [role="alert"] {
+  background-color: #121212 !important;
+  border-color: #2a2a2a !important;
+  color: #ffffff !important;
+}
+
+/* Badges and tags */
+.dark .rounded-full:not(.bg-yellow-500):not(.bg-green-100) {
+  background-color: #1a1a1a !important;
+  color: #e0e0e0 !important;
+  border-color: #2a2a2a !important;
+}
+
+/* Progress bars */
+.dark [role="progressbar"] {
+  background-color: #1a1a1a !important;
+}
+
+/* Scrollbars */
+.dark ::-webkit-scrollbar {
+  background-color: #0a0a0a;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background-color: #0a0a0a;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: #2a2a2a;
+  border-radius: 4px;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: #3a3a3a;
+}
+
+/* Text contrast fixes */
+.dark .text-gray-500 {
+  color: #a0a0a0 !important;
+}
+
+.dark .text-gray-600 {
+  color: #9a9a9a !important;
+}
+
+.dark .text-gray-700 {
+  color: #e0e0e0 !important;
+}
+
+.dark .text-gray-800 {
+  color: #ffffff !important;
+}
+
+.dark .text-gray-900 {
+  color: #ffffff !important;
+}
+
+/* Border color consistency */
+.dark .border-gray-200 {
+  border-color: #2a2a2a !important;
+}
+
+.dark .border-gray-300 {
+  border-color: #2a2a2a !important;
+}
+
+.dark .divide-gray-200 > * + * {
+  border-color: #2a2a2a !important;
+}
+
+/* Shadow adjustments for dark mode */
+.dark .shadow-sm {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.dark .shadow {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.6);
+}
+
+.dark .shadow-md {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.6);
+}
+
+.dark .shadow-lg {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.7);
+}
+
+/* Special case for yellow/primary buttons - maintain visibility */
+.dark .bg-yellow-600,
+.dark .bg-yellow-500,
+.dark .bg-primary {
+  background-color: #FFC72C !important;
+  color: #000000 !important;
+}
+
+.dark .bg-yellow-600:hover,
+.dark .bg-yellow-500:hover {
+  background-color: #FFB800 !important;
 }
 
 /* HIGH-QUALITY IMAGE RENDERING FOR TECHNICAL DRAWINGS */
