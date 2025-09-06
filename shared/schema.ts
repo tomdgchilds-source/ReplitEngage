@@ -79,6 +79,14 @@ export const orders = pgTable("orders", {
   installationComplexity: varchar("installation_complexity").default("standard"),
   // Impact calculation data
   impactCalculationId: varchar("impact_calculation_id").references(() => impactCalculations.id),
+  // Comprehensive project data
+  applicationAreas: jsonb("application_areas"), // Array of areas with their impact calculations
+  layoutDrawingId: varchar("layout_drawing_id").references(() => layoutDrawings.id),
+  layoutMarkups: jsonb("layout_markups"), // Stored markups with product positions
+  uploadedImages: jsonb("uploaded_images"), // Array of area and product images
+  projectCaseStudies: jsonb("project_case_studies"), // Array of relevant case study IDs
+  reciprocalCommitments: jsonb("reciprocal_commitments"), // Full commitment details
+  serviceCareDetails: jsonb("service_care_details"), // Breakdown of service package services
   // Signature tracking
   technicalSignature: jsonb("technical_signature"), // {signed: boolean, signedAt: timestamp, signedBy: string}
   commercialSignature: jsonb("commercial_signature"), // {signed: boolean, signedAt: timestamp, signedBy: string}
