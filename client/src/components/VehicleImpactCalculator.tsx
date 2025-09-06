@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calculator, AlertTriangle, ExternalLink, ShoppingCart, Camera, Image, XCircle, ChevronRight, Package, Truck } from "lucide-react";
+import { Calculator, AlertTriangle, ExternalLink, ShoppingCart, Camera, Image, XCircle, ChevronRight, Package, Truck, Check, Users, Settings } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Link } from "wouter";
@@ -102,7 +102,7 @@ interface CalculationInputs {
   applicationArea: string;
   customApplicationArea: string;
   operatingZone: string;
-  selectedVehicleType: string;
+  selectedVehicleTypes: string[]; // Changed to array for multi-select
   vehicleMass: number | string;
   loadMass: number | string;
   speed: number | string;
@@ -186,13 +186,15 @@ export function VehicleImpactCalculator() {
     applicationArea: "",
     customApplicationArea: "",
     operatingZone: "",
-    selectedVehicleType: "",
+    selectedVehicleTypes: [], // Changed to empty array for multi-select
     vehicleMass: 2000,
     loadMass: 500,
     speed: 5,
     speedUnit: "kmh",
     impactAngle: 90,
   });
+  
+  const [showVehicleSelector, setShowVehicleSelector] = useState(false);
 
   const [result, setResult] = useState<CalculationResult | null>(savedState?.result || null);
   const [savedCalculationId, setSavedCalculationId] = useState<string | null>(savedState?.savedCalculationId || null);
@@ -208,39 +210,49 @@ export function VehicleImpactCalculator() {
     },
   });
   
-  // Handle vehicle type selection
-  const handleVehicleTypeChange = (vehicleTypeId: string) => {
-    // Handle manual entry selection (clear vehicle type)
-    if (vehicleTypeId === "manual") {
-      setInputs(prev => ({
+  // Handle vehicle type selection (now multi-select)
+  const handleVehicleToggle = (vehicleTypeId: string) => {
+    setInputs(prev => {
+      const isSelected = prev.selectedVehicleTypes.includes(vehicleTypeId);
+      let newSelectedTypes: string[];
+      
+      if (isSelected) {
+        // Remove from selection
+        newSelectedTypes = prev.selectedVehicleTypes.filter(id => id !== vehicleTypeId);
+      } else {
+        // Add to selection
+        newSelectedTypes = [...prev.selectedVehicleTypes, vehicleTypeId];
+      }
+      
+      // Calculate heaviest vehicle weight from all selected
+      let maxWeight = 2000; // Default weight
+      let maxLoadCapacity = 500; // Default load
+      
+      if (newSelectedTypes.length > 0 && vehicleTypes) {
+        const selectedVehicles = vehicleTypes.filter(v => newSelectedTypes.includes(v.id));
+        const heaviestVehicle = selectedVehicles.reduce((max, vehicle) => {
+          const vehicleWeight = parseFloat(vehicle.weightTypical as string);
+          const maxWeight = parseFloat(max.weightTypical as string);
+          return vehicleWeight > maxWeight ? vehicle : max;
+        }, selectedVehicles[0]);
+        
+        maxWeight = parseFloat(heaviestVehicle.weightTypical as string);
+        maxLoadCapacity = heaviestVehicle.capacityMax ? heaviestVehicle.capacityMax / 2 : 500;
+        
+        haptic.select();
+        toast({
+          title: isSelected ? "Vehicle Removed" : "Vehicle Added",
+          description: `Using heaviest vehicle: ${heaviestVehicle.name} (${maxWeight} kg)`,
+        });
+      }
+      
+      return {
         ...prev,
-        selectedVehicleType: "",
-        // Keep existing manual values or reset to defaults
-        vehicleMass: prev.vehicleMass || 2000,
-        loadMass: prev.loadMass || 500,
-      }));
-      haptic.select();
-      toast({
-        title: "Manual Entry Selected",
-        description: "Enter vehicle weight manually.",
-      });
-      return;
-    }
-    
-    const selectedVehicle = vehicleTypes?.find(v => v.id === vehicleTypeId);
-    if (selectedVehicle) {
-      setInputs(prev => ({
-        ...prev,
-        selectedVehicleType: vehicleTypeId,
-        vehicleMass: parseFloat(selectedVehicle.weightTypical as string),
-        loadMass: selectedVehicle.capacityMax ? selectedVehicle.capacityMax / 2 : prev.loadMass, // Set load to half of max capacity
-      }));
-      haptic.select();
-      toast({
-        title: "Vehicle Selected",
-        description: `Weight set to ${selectedVehicle.weightTypical} kg. Adjust if needed.`,
-      });
-    }
+        selectedVehicleTypes: newSelectedTypes,
+        vehicleMass: maxWeight,
+        loadMass: maxLoadCapacity,
+      };
+    });
   };
 
   // Check for calculationId in URL query parameters and pre-fill data
@@ -264,7 +276,7 @@ export function VehicleImpactCalculator() {
           applicationArea: calculation.operatingZone || "",
           customApplicationArea: "",
           operatingZone: calculation.operatingZone || "",
-          selectedVehicleType: "", // No saved vehicle type, use manual entry
+          selectedVehicleTypes: [], // No saved vehicle types
           vehicleMass: parseFloat(calculation.vehicleMass) || 2000,
           loadMass: parseFloat(calculation.loadMass) || 500,
           speed: parseFloat(calculation.speed) || 5,
@@ -653,51 +665,38 @@ export function VehicleImpactCalculator() {
             </div>
 
             <div>
-              <Label htmlFor="vehicleType" className="text-gray-700 dark:text-gray-300 font-semibold">
-                Vehicle Type (Optional)
+              <Label className="text-gray-700 dark:text-gray-300 font-semibold">
+                Vehicle Types (Select all that apply)
               </Label>
-              <Select
-                value={inputs.selectedVehicleType}
-                onValueChange={handleVehicleTypeChange}
-                disabled={loadingVehicleTypes}
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full justify-between"
+                onClick={() => setShowVehicleSelector(true)}
+                data-testid="button-select-vehicles"
               >
-                <SelectTrigger className="focus:ring-yellow-400 focus:border-yellow-400" data-testid="select-vehicle-type">
-                  <SelectValue placeholder={loadingVehicleTypes ? "Loading vehicles..." : "Select a vehicle type to auto-fill weight..."}>
-                    {inputs.selectedVehicleType && vehicleTypes?.find(v => v.id === inputs.selectedVehicleType) && (
-                      <div className="flex items-center gap-2">
-                        <Truck className="h-4 w-4" />
-                        <span>{vehicleTypes?.find(v => v.id === inputs.selectedVehicleType)?.name}</span>
-                      </div>
-                    )}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent className="max-h-[300px]">
-                  <SelectItem value="manual">Manual Entry (Clear Selection)</SelectItem>
-                  {vehicleTypes?.map((vehicleType, index) => {
-                    const prevCategory = index > 0 ? vehicleTypes[index - 1].category : null;
-                    const showCategoryHeader = vehicleType.category !== prevCategory;
-                    
-                    return (
-                      <div key={vehicleType.id}>
-                        {showCategoryHeader && (
-                          <div className="px-2 py-1.5 text-xs font-semibold text-gray-500 uppercase bg-gray-50 dark:bg-gray-800">
-                            {vehicleType.category.replace(/-/g, ' ')}
-                          </div>
-                        )}
-                        <SelectItem value={vehicleType.id} className="pl-4">
-                          <div className="flex items-center justify-between w-full">
-                            <span>{vehicleType.name}</span>
-                            <span className="text-xs text-gray-500 ml-2">
-                              {vehicleType.weightTypical} kg
-                            </span>
-                          </div>
-                        </SelectItem>
-                      </div>
-                    );
-                  })}
-                </SelectContent>
-              </Select>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Select a vehicle to auto-populate typical weight</p>
+                <div className="flex items-center gap-2">
+                  <Truck className="h-4 w-4" />
+                  <span>
+                    {inputs.selectedVehicleTypes.length === 0
+                      ? "Select vehicle types..."
+                      : `${inputs.selectedVehicleTypes.length} vehicle${inputs.selectedVehicleTypes.length === 1 ? '' : 's'} selected`}
+                  </span>
+                </div>
+                <Settings className="h-4 w-4" />
+              </Button>
+              {inputs.selectedVehicleTypes.length > 0 && vehicleTypes && (
+                <p className="text-sm text-gray-600 mt-2">
+                  Using heaviest: {vehicleTypes
+                    .filter(v => inputs.selectedVehicleTypes.includes(v.id))
+                    .reduce((max, v) => {
+                      const weight = parseFloat(v.weightTypical as string);
+                      const maxWeight = parseFloat(max.weightTypical as string);
+                      return weight > maxWeight ? v : max;
+                    }, vehicleTypes.filter(v => inputs.selectedVehicleTypes.includes(v.id))[0])
+                    ?.name} ({inputs.vehicleMass} kg)
+                </p>
+              )}
             </div>
 
             <div>
@@ -714,8 +713,8 @@ export function VehicleImpactCalculator() {
                 placeholder="2000"
               />
               <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                {inputs.selectedVehicleType && vehicleTypes?.find(v => v.id === inputs.selectedVehicleType) 
-                  ? `Typical weight for ${vehicleTypes?.find(v => v.id === inputs.selectedVehicleType)?.name}. Adjust if needed.`
+                {inputs.selectedVehicleTypes.length > 0 && vehicleTypes 
+                  ? `Weight from heaviest selected vehicle. Adjust if needed.`
                   : "Base vehicle weight"}
               </p>
             </div>
@@ -1064,6 +1063,112 @@ export function VehicleImpactCalculator() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Visual Vehicle Selector Dialog */}
+      <Dialog open={showVehicleSelector} onOpenChange={setShowVehicleSelector}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Select Vehicle Types</DialogTitle>
+            <DialogDescription>
+              Select all vehicle types that operate in this area. The calculation will use the heaviest vehicle weight.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-6 mt-4">
+            {loadingVehicleTypes ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="animate-spin h-6 w-6 border-2 border-yellow-400 border-t-transparent rounded-full"></div>
+                <span className="ml-2">Loading vehicles...</span>
+              </div>
+            ) : (
+              vehicleTypes && (
+                <div className="space-y-6">
+                  {/* Group vehicles by category */}
+                  {Array.from(new Set(vehicleTypes.map(v => v.category))).map(category => (
+                    <div key={category} className="space-y-3">
+                      <h3 className="font-semibold text-sm uppercase text-gray-600">
+                        {category.replace(/-/g, ' ')}
+                      </h3>
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        {vehicleTypes
+                          .filter(v => v.category === category)
+                          .map(vehicle => {
+                            const isSelected = inputs.selectedVehicleTypes.includes(vehicle.id);
+                            return (
+                              <div
+                                key={vehicle.id}
+                                onClick={() => handleVehicleToggle(vehicle.id)}
+                                className={`relative cursor-pointer rounded-lg border-2 p-3 transition-all hover:shadow-md ${
+                                  isSelected
+                                    ? 'border-yellow-500 bg-yellow-50'
+                                    : 'border-gray-200 hover:border-gray-300'
+                                }`}
+                                data-testid={`vehicle-option-${vehicle.id}`}
+                              >
+                                {/* Selection indicator */}
+                                {isSelected && (
+                                  <div className="absolute top-2 right-2 w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center">
+                                    <Check className="w-4 h-4 text-white" />
+                                  </div>
+                                )}
+                                
+                                {/* Vehicle image */}
+                                <div className="aspect-square mb-2 bg-gray-100 rounded flex items-center justify-center">
+                                  {vehicle.iconUrl ? (
+                                    <AuthenticatedImage
+                                      src={vehicle.iconUrl}
+                                      alt={vehicle.name}
+                                      className="w-full h-full object-contain p-2"
+                                    />
+                                  ) : (
+                                    <Truck className="w-12 h-12 text-gray-400" />
+                                  )}
+                                </div>
+                                
+                                {/* Vehicle details */}
+                                <div className="space-y-1">
+                                  <p className="font-medium text-sm line-clamp-2">{vehicle.name}</p>
+                                  <p className="text-xs text-gray-600">
+                                    {vehicle.weightTypical} kg
+                                  </p>
+                                  {vehicle.capacityMax && (
+                                    <p className="text-xs text-gray-500">
+                                      Cap: {vehicle.capacityMax} kg
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )
+            )}
+          </div>
+          
+          <div className="flex justify-between items-center mt-6 pt-4 border-t">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setInputs(prev => ({ ...prev, selectedVehicleTypes: [] }));
+                toast({ title: "Selection Cleared", description: "All vehicle selections have been removed." });
+              }}
+            >
+              Clear All
+            </Button>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setShowVehicleSelector(false)}>
+                Cancel
+              </Button>
+              <Button onClick={() => setShowVehicleSelector(false)} className="bg-yellow-600 hover:bg-yellow-700">
+                Apply Selection
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
