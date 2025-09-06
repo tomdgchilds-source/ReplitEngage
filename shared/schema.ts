@@ -158,57 +158,34 @@ export const vehicleProductCompatibility = pgTable("vehicle_product_compatibilit
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-// Enhanced Products table
+// Products table (aligned with actual database structure)
 export const products = pgTable("products", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: varchar("name").notNull(),
   category: varchar("category").notNull(), // traffic-guardrails, pedestrian-guardrails, bollards, etc.
   subcategory: varchar("subcategory"),
   description: text("description").notNull(),
-  shortDescription: text("short_description"), // For product cards
   // Enhanced technical specifications
   specifications: jsonb("specifications"), // Technical specs
   impactRating: integer("impact_rating"), // Joule rating
   heightMin: integer("height_min"), // Minimum height in mm
   heightMax: integer("height_max"), // Maximum height in mm
-  impactHeightMin: integer("impact_height_min"), // Impact zone minimum in mm
-  impactHeightMax: integer("impact_height_max"), // Impact zone maximum in mm
-  // Material and construction
-  materialType: varchar("material_type"), // "Memaplex", "Monoplex", etc.
-  railDiameter: integer("rail_diameter"), // Rail diameter in mm
-  postType: varchar("post_type"), // "multi-directional", "fixed", etc.
-  // Performance specifications
-  maxImpactEnergy: integer("max_impact_energy"), // Maximum impact energy in Joules
-  deflectionDistance: integer("deflection_distance"), // Max deflection in mm
-  temperatureMin: integer("temperature_min"), // Minimum operating temperature in °C
-  temperatureMax: integer("temperature_max"), // Maximum operating temperature in °C
-  // Pricing (existing fields)
+  // Pricing
   price: decimal("price", { precision: 10, scale: 2 }),
   basePricePerMeter: decimal("base_price_per_meter", { precision: 10, scale: 2 }), // Per-meter pricing for barriers
   currency: varchar("currency").default("AED"),
-  // Media (enhanced with primary references)
-  primaryImageUrl: varchar("primary_image_url"), // Main product image
-  imageUrl: varchar("image_url"), // Legacy field for compatibility
+  // Media
+  imageUrl: varchar("image_url"),
   technicalSheetUrl: varchar("technical_sheet_url"),
-  installationVideoUrl: varchar("installation_video_url"),
-  // Classification and filtering (existing + enhanced)
+  // Classification and filtering
   applications: jsonb("applications"), // Array of application areas
   industries: jsonb("industries"), // Array of suitable industries
   features: jsonb("features"), // Array of key features
-  certifications: jsonb("certifications"), // Array of certifications ("PAS 13", "TÜV Nord")
-  colors: jsonb("colors"), // Available colors
-  // Product relationships
-  productFamily: varchar("product_family"), // "iFlex", "Atlas", "mFlex", etc.
-  relatedProducts: jsonb("related_products"), // Array of related product IDs
-  // SEO and content
-  slug: varchar("slug").unique(), // URL-friendly identifier
-  metaTitle: varchar("meta_title"),
-  metaDescription: text("meta_description"),
-  keywords: jsonb("keywords"), // SEO keywords array
-  // Status and ordering (existing + enhanced)
+  // Pricing logic and ordering
+  pricingLogic: varchar("pricing_logic"), // "per_meter", "per_unit", etc.
+  minimumOrderMeters: decimal("minimum_order_meters", { precision: 8, scale: 2 }),
+  // Metadata
   isActive: boolean("is_active").default(true),
-  isFeatured: boolean("is_featured").default(false),
-  sortOrder: integer("sort_order").default(0),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
