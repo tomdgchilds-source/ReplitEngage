@@ -10,7 +10,16 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
-import { ClipboardCheck, MapPin, Camera, AlertTriangle, FileText, Plus, Edit, Trash2, Upload, ShoppingCart, Download, Shield, AlertCircle, History } from 'lucide-react';
+import { ClipboardCheck, MapPin, Camera, AlertTriangle, FileText, Plus, Edit, Trash2, Upload, ShoppingCart, Download, Shield, AlertCircle, History, Search, Clock, ChevronDown } from 'lucide-react';
+import { format, formatDistanceToNow } from 'date-fns';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { InfoPopover } from '@/components/ui/info-popover';
 import { generateSiteSurveyPdf } from '@/utils/siteSurveyPdfGenerator';
 import { useToast } from '@/hooks/use-toast';
@@ -179,6 +188,8 @@ export default function SiteSurvey() {
   const [selectedSurvey, setSelectedSurvey] = useState<any>(null);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showAreaDialog, setShowAreaDialog] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showLoadSurveyDropdown, setShowLoadSurveyDropdown] = useState(false);
   const [newSurvey, setNewSurvey] = useState({
     title: '',
     facilityName: '',
@@ -531,23 +542,77 @@ export default function SiteSurvey() {
     );
   }
 
+  // Filter surveys based on search query
+  const filteredSurveys = (surveys as any[])?.filter((survey: any) => {
+    if (!searchQuery) return true;
+    const query = searchQuery.toLowerCase();
+    return (
+      survey.title?.toLowerCase().includes(query) ||
+      survey.facilityName?.toLowerCase().includes(query) ||
+      survey.facilityLocation?.toLowerCase().includes(query) ||
+      survey.description?.toLowerCase().includes(query)
+    );
+  });
+
+  // Get recently viewed surveys for quick load dropdown
+  const recentSurveys = (surveys as any[])
+    ?.filter((survey: any) => survey.lastViewed)
+    ?.sort((a, b) => new Date(b.lastViewed).getTime() - new Date(a.lastViewed).getTime())
+    ?.slice(0, 5);
+
   return (
     <div className="container mx-auto p-6 space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Site Survey</h1>
           <p className="text-gray-600 mt-2">
             Conduct facility walkthroughs and identify areas requiring safety protection
           </p>
         </div>
-        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogTrigger asChild>
-            <Button className="bg-yellow-600 hover:bg-yellow-700 text-white" data-testid="button-new-survey">
-              <Plus className="h-4 w-4 mr-2" />
-              New Survey
-            </Button>
-          </DialogTrigger>
+        <div className="flex items-center gap-2">
+          {/* Quick Load Dropdown */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="flex items-center gap-2" data-testid="button-load-survey">
+                <History className="h-4 w-4" />
+                Load Saved Survey
+                <ChevronDown className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-80">
+              <DropdownMenuLabel>Recent Surveys</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {recentSurveys && recentSurveys.length > 0 ? (
+                recentSurveys.map((survey: any) => (
+                  <DropdownMenuItem
+                    key={survey.id}
+                    onClick={() => setSelectedSurvey(survey)}
+                    className="cursor-pointer"
+                    data-testid={`dropdown-item-survey-${survey.id}`}
+                  >
+                    <div className="flex flex-col gap-1 w-full">
+                      <div className="font-medium">{survey.title}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {survey.facilityName} • Last viewed {formatDistanceToNow(new Date(survey.lastViewed), { addSuffix: true })}
+                      </div>
+                    </div>
+                  </DropdownMenuItem>
+                ))
+              ) : (
+                <DropdownMenuItem disabled>No recent surveys</DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          
+          {/* New Survey Button */}
+          <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+            <DialogTrigger asChild>
+              <Button className="bg-yellow-600 hover:bg-yellow-700 text-white" data-testid="button-new-survey">
+                <Plus className="h-4 w-4 mr-2" />
+                New Survey
+              </Button>
+            </DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Create New Site Survey</DialogTitle>
@@ -662,9 +727,24 @@ export default function SiteSurvey() {
         </Dialog>
       </div>
 
+      {/* Search Bar */}
+      <div className="flex items-center gap-2 max-w-md">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            type="text"
+            placeholder="Search surveys by title, facility, or location..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10"
+            data-testid="input-search-surveys"
+          />
+        </div>
+      </div>
+
       {/* Surveys List */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {(surveys as any[])?.map((survey: any) => (
+        {filteredSurveys?.map((survey: any) => (
           <Card key={survey.id} className="cursor-pointer hover:shadow-lg transition-shadow" data-testid={`card-survey-${survey.id}`}>
             <CardHeader>
               <div className="flex justify-between items-start">
@@ -683,6 +763,20 @@ export default function SiteSurvey() {
                   <MapPin className="h-4 w-4 mr-1" />
                   {survey.facilityLocation}
                 </div>
+                
+                {/* Timestamps */}
+                <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                  {survey.lastViewed && (
+                    <span className="flex items-center">
+                      <Clock className="h-3 w-3 mr-1" />
+                      Last viewed {formatDistanceToNow(new Date(survey.lastViewed), { addSuffix: true })}
+                    </span>
+                  )}
+                  <span>
+                    Created {format(new Date(survey.createdAt), 'MMM d, yyyy')}
+                  </span>
+                </div>
+                
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="flex items-center text-muted-foreground">
