@@ -437,6 +437,7 @@ export const siteSurveys = pgTable("site_surveys", {
   htmlReportUrl: varchar("html_report_url"),
   sharedWithManagement: boolean("shared_with_management").default(false),
   sharedAt: timestamp("shared_at"),
+  lastViewed: timestamp("last_viewed"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
