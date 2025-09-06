@@ -167,14 +167,38 @@ export function VehicleImpactCalculator() {
   const { toast } = useToast();
   const haptic = useHapticFeedback();
   
-  // Load saved state from sessionStorage
+  // Load saved state from sessionStorage with migration logic
   const loadSavedState = useCallback(() => {
     const saved = sessionStorage.getItem('impactCalculatorState');
     if (saved) {
       try {
-        return JSON.parse(saved);
+        const parsedState = JSON.parse(saved);
+        
+        // Migrate old state format to new format
+        if (parsedState?.inputs) {
+          // Check if using old format with selectedVehicleType (singular)
+          if ('selectedVehicleType' in parsedState.inputs && !('selectedVehicleTypes' in parsedState.inputs)) {
+            // Convert old format to new format
+            const oldVehicleType = parsedState.inputs.selectedVehicleType;
+            parsedState.inputs.selectedVehicleTypes = oldVehicleType ? [oldVehicleType] : [];
+            delete parsedState.inputs.selectedVehicleType;
+            
+            // Save migrated state back to sessionStorage
+            sessionStorage.setItem('impactCalculatorState', JSON.stringify(parsedState));
+            console.log('Migrated old calculator state to new format');
+          }
+          
+          // Ensure selectedVehicleTypes exists and is an array
+          if (!parsedState.inputs.selectedVehicleTypes || !Array.isArray(parsedState.inputs.selectedVehicleTypes)) {
+            parsedState.inputs.selectedVehicleTypes = [];
+          }
+        }
+        
+        return parsedState;
       } catch (e) {
         console.error('Error loading saved state:', e);
+        // Clear corrupted state
+        sessionStorage.removeItem('impactCalculatorState');
       }
     }
     return null;
@@ -182,16 +206,16 @@ export function VehicleImpactCalculator() {
   
   const savedState = loadSavedState();
   
-  const [inputs, setInputs] = useState<CalculationInputs>(savedState?.inputs || {
-    applicationArea: "",
-    customApplicationArea: "",
-    operatingZone: "",
-    selectedVehicleTypes: [], // Changed to empty array for multi-select
-    vehicleMass: 2000,
-    loadMass: 500,
-    speed: 5,
-    speedUnit: "kmh",
-    impactAngle: 90,
+  const [inputs, setInputs] = useState<CalculationInputs>({
+    applicationArea: savedState?.inputs?.applicationArea || "",
+    customApplicationArea: savedState?.inputs?.customApplicationArea || "",
+    operatingZone: savedState?.inputs?.operatingZone || "",
+    selectedVehicleTypes: savedState?.inputs?.selectedVehicleTypes || [], // Ensure array
+    vehicleMass: savedState?.inputs?.vehicleMass || 2000,
+    loadMass: savedState?.inputs?.loadMass || 500,
+    speed: savedState?.inputs?.speed || 5,
+    speedUnit: savedState?.inputs?.speedUnit || "kmh",
+    impactAngle: savedState?.inputs?.impactAngle || 90,
   });
   
   const [showVehicleSelector, setShowVehicleSelector] = useState(false);
@@ -213,15 +237,17 @@ export function VehicleImpactCalculator() {
   // Handle vehicle type selection (now multi-select)
   const handleVehicleToggle = (vehicleTypeId: string) => {
     setInputs(prev => {
-      const isSelected = prev.selectedVehicleTypes.includes(vehicleTypeId);
+      // Ensure selectedVehicleTypes exists and is an array
+      const currentTypes = prev.selectedVehicleTypes || [];
+      const isSelected = currentTypes.includes(vehicleTypeId);
       let newSelectedTypes: string[];
       
       if (isSelected) {
         // Remove from selection
-        newSelectedTypes = prev.selectedVehicleTypes.filter(id => id !== vehicleTypeId);
+        newSelectedTypes = currentTypes.filter(id => id !== vehicleTypeId);
       } else {
         // Add to selection
-        newSelectedTypes = [...prev.selectedVehicleTypes, vehicleTypeId];
+        newSelectedTypes = [...currentTypes, vehicleTypeId];
       }
       
       // Calculate heaviest vehicle weight from all selected
@@ -678,14 +704,14 @@ export function VehicleImpactCalculator() {
                 <div className="flex items-center gap-2">
                   <Truck className="h-4 w-4" />
                   <span>
-                    {inputs.selectedVehicleTypes.length === 0
+                    {(!inputs.selectedVehicleTypes || inputs.selectedVehicleTypes.length === 0)
                       ? "Select vehicle types..."
                       : `${inputs.selectedVehicleTypes.length} vehicle${inputs.selectedVehicleTypes.length === 1 ? '' : 's'} selected`}
                   </span>
                 </div>
                 <Settings className="h-4 w-4" />
               </Button>
-              {inputs.selectedVehicleTypes.length > 0 && vehicleTypes && (
+              {inputs.selectedVehicleTypes && inputs.selectedVehicleTypes.length > 0 && vehicleTypes && (
                 <p className="text-sm text-gray-600 mt-2">
                   Using heaviest: {vehicleTypes
                     .filter(v => inputs.selectedVehicleTypes.includes(v.id))
@@ -1093,7 +1119,7 @@ export function VehicleImpactCalculator() {
                         {vehicleTypes
                           .filter(v => v.category === category)
                           .map(vehicle => {
-                            const isSelected = inputs.selectedVehicleTypes.includes(vehicle.id);
+                            const isSelected = (inputs.selectedVehicleTypes || []).includes(vehicle.id);
                             return (
                               <div
                                 key={vehicle.id}
