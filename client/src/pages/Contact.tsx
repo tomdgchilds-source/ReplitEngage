@@ -106,19 +106,19 @@ export default function Contact() {
                   className="w-full"
                 />
 
-                {/* WhatsApp for Middle East only */}
-                {selectedOffice?.region === "Middle East" && (
+                {/* WhatsApp for UAE and Saudi Arabia only */}
+                {(selectedOffice?.country === "United Arab Emirates" || selectedOffice?.country === "Saudi Arabia") && (
                   <div className="flex items-start gap-4">
                     <MessageCircle className="h-6 w-6 text-green-600 mt-1 flex-shrink-0" />
                     <div>
                       <h3 className="font-semibold text-black mb-1">WhatsApp</h3>
                       <a 
-                        href="https://wa.me/971503881285" 
+                        href={selectedOffice?.country === "Saudi Arabia" ? "https://wa.me/966530356116" : "https://wa.me/971503881285"}
                         target="_blank" 
                         rel="noopener noreferrer"
                         className="text-green-600 hover:text-green-700 transition-colors"
                       >
-                        +971 503881285
+                        {selectedOffice?.country === "Saudi Arabia" ? "+966 530356116" : "+971 503881285"}
                       </a>
                     </div>
                   </div>
@@ -131,7 +131,13 @@ export default function Contact() {
                     <div>
                       <h3 className="font-semibold text-black mb-1">Business Hours</h3>
                       <div className="text-gray-600 text-sm space-y-1">
-                        {selectedOffice.region === "Middle East" ? (
+                        {selectedOffice.country === "Saudi Arabia" ? (
+                          <>
+                            <p>Sunday - Thursday: 8:30 AM - 5:30 PM</p>
+                            <p>Friday - Saturday: Closed</p>
+                            <p className="text-xs text-gray-500 mt-2">Gulf Standard Time (GST)</p>
+                          </>
+                        ) : selectedOffice.region === "Middle East" ? (
                           <>
                             <p>Monday - Friday: 8:30 AM - 5:30 PM</p>
                             <p>Saturday - Sunday: Closed</p>
@@ -225,100 +231,104 @@ export default function Contact() {
               </CardContent>
             </Card>
 
-            {/* Quick Contact Options */}
-            <Card className="bg-yellow-50 border-yellow-200">
-              <CardHeader>
-                <CardTitle>Quick Contact Options</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <Button 
-                  asChild 
-                  className="w-full bg-green-500 hover:bg-green-600 text-white"
-                  data-testid="whatsapp-contact"
-                >
-                  <a 
-                    href="https://wa.me/971503881285" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2"
+            {/* Quick Contact Options - Only for UAE and Saudi Arabia */}
+            {(selectedOffice?.country === "United Arab Emirates" || selectedOffice?.country === "Saudi Arabia") && (
+              <Card className="bg-yellow-50 border-yellow-200">
+                <CardHeader>
+                  <CardTitle>Quick Contact Options</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Button 
+                    asChild 
+                    className="w-full bg-green-500 hover:bg-green-600 text-white"
+                    data-testid="whatsapp-contact"
                   >
-                    <MessageCircle className="h-4 w-4" />
-                    Chat on WhatsApp
-                  </a>
-                </Button>
+                    <a 
+                      href={selectedOffice?.country === "Saudi Arabia" ? "https://wa.me/966530356116" : "https://wa.me/971503881285"}
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-2"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      Chat on WhatsApp
+                    </a>
+                  </Button>
 
-                <Button 
-                  asChild 
-                  variant="outline" 
-                  className="w-full"
-                  data-testid="email-contact"
-                >
-                  <a 
-                    href="mailto:support@asafe.ae"
-                    className="flex items-center justify-center gap-2"
+                  <Button 
+                    asChild 
+                    variant="outline" 
+                    className="w-full"
+                    data-testid="email-contact"
                   >
-                    <Mail className="h-4 w-4" />
-                    Send Email
-                  </a>
-                </Button>
+                    <a 
+                      href={selectedOffice?.country === "Saudi Arabia" ? "mailto:sales@asafe.sa" : "mailto:support@asafe.ae"}
+                      className="flex items-center justify-center gap-2"
+                    >
+                      <Mail className="h-4 w-4" />
+                      Send Email
+                    </a>
+                  </Button>
 
-                <Button 
-                  asChild 
-                  variant="outline" 
-                  className="w-full"
-                  data-testid="phone-contact"
-                >
-                  <a 
-                    href="tel:+97148842422"
-                    className="flex items-center justify-center gap-2"
+                  <Button 
+                    asChild 
+                    variant="outline" 
+                    className="w-full"
+                    data-testid="phone-contact"
                   >
-                    <Phone className="h-4 w-4" />
-                    Call Us
-                  </a>
-                </Button>
-              </CardContent>
-            </Card>
+                    <a 
+                      href={selectedOffice?.country === "Saudi Arabia" ? "tel:+966530356116" : "tel:+97148842422"}
+                      className="flex items-center justify-center gap-2"
+                    >
+                      <Phone className="h-4 w-4" />
+                      Call Us
+                    </a>
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
 
-            {/* Service Areas */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Globe className="h-5 w-5" />
-                  Service Areas
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-gray-600 mb-4">
-                  A-SAFE provides comprehensive safety solutions around the world:
-                </p>
-                <div className="grid grid-cols-2 gap-2 text-sm">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-yellow-400 rounded-full"></span>
-                    United Arab Emirates
+            {/* Service Areas - Only for UAE and Saudi Arabia */}
+            {(selectedOffice?.country === "United Arab Emirates" || selectedOffice?.country === "Saudi Arabia") && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Globe className="h-5 w-5" />
+                    Service Areas
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-600 mb-4">
+                    A-SAFE provides comprehensive safety solutions around the world:
+                  </p>
+                  <div className="grid grid-cols-2 gap-2 text-sm">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 bg-yellow-400 rounded-full"></span>
+                      United Arab Emirates
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 bg-yellow-400 rounded-full"></span>
+                      Saudi Arabia
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 bg-yellow-400 rounded-full"></span>
+                      Qatar
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 bg-yellow-400 rounded-full"></span>
+                      Kuwait
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 bg-yellow-400 rounded-full"></span>
+                      Bahrain
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 bg-yellow-400 rounded-full"></span>
+                      Oman
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-yellow-400 rounded-full"></span>
-                    Saudi Arabia
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-yellow-400 rounded-full"></span>
-                    Qatar
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-yellow-400 rounded-full"></span>
-                    Kuwait
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-yellow-400 rounded-full"></span>
-                    Bahrain
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-yellow-400 rounded-full"></span>
-                    Oman
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+            )}
           </div>
 
           {/* Contact Form */}
@@ -448,10 +458,12 @@ export default function Contact() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <Button asChild size="sm" variant="outline" className="border-red-300 text-red-700 hover:bg-red-50">
-                    <a href="tel:+971503881285">Call Emergency Line</a>
+                    <a href={selectedOffice?.country === "Saudi Arabia" ? "tel:+966530356116" : "tel:+971503881285"}>
+                      Call Emergency Line
+                    </a>
                   </Button>
                   <Button asChild size="sm" variant="outline" className="border-red-300 text-red-700 hover:bg-red-50">
-                    <a href="https://wa.me/971503881285" target="_blank" rel="noopener noreferrer">
+                    <a href={selectedOffice?.country === "Saudi Arabia" ? "https://wa.me/966530356116" : "https://wa.me/971503881285"} target="_blank" rel="noopener noreferrer">
                       Emergency WhatsApp
                     </a>
                   </Button>
