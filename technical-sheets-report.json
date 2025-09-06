@@ -1,0 +1,411 @@
+{
+  "timestamp": "2025-09-06T06:23:12.184Z",
+  "summary": {
+    "total": 58,
+    "matched": 54,
+    "unmatched": 4,
+    "matchRate": "93.1%"
+  },
+  "matched": [
+    {
+      "pdf": "AlarmBar_PRH-1036-A-SAFE-20122024-4_1757139199756.pdf",
+      "extractedName": "Alarm Bar",
+      "matchedTo": "Alarm Bar – Yellow 2000 mm",
+      "productId": "family-alarm-bar---yellow-2000-mm",
+      "url": "/attached_assets/AlarmBar_PRH-1036-A-SAFE-20122024-4_1757139199756.pdf"
+    },
+    {
+      "pdf": "AtlasDoubleTrafficBarrier+_PRH-1044-A-SAFE-07022024-2 1_1757139199759.pdf",
+      "extractedName": "Atlas Double Traffic Barrier+",
+      "matchedTo": "Atlas Double Traffic Barrier",
+      "productId": "family-atlas-double-traffic-barrier",
+      "url": "/attached_assets/AtlasDoubleTrafficBarrier+_PRH-1044-A-SAFE-07022024-2 1_1757139199759.pdf"
+    },
+    {
+      "pdf": "AtlasDoubleTrafficBarrier_PRH-1041-A-SAFE-07022024-2 2_1757139199759.pdf",
+      "extractedName": "Atlas Double Traffic Barrier",
+      "matchedTo": "Atlas Double Traffic Barrier",
+      "productId": "family-atlas-double-traffic-barrier",
+      "url": "/attached_assets/AtlasDoubleTrafficBarrier_PRH-1041-A-SAFE-07022024-2 2_1757139199759.pdf"
+    },
+    {
+      "pdf": "CarStop_PRH-1083-A-SAFE-10052024-1_1757139160399.pdf",
+      "extractedName": "CarStop",
+      "matchedTo": "iFlex Single Car Park Barrier",
+      "productId": "family-iflex-single-car-park-barrier",
+      "url": "/attached_assets/CarStop_PRH-1083-A-SAFE-10052024-1_1757139160399.pdf"
+    },
+    {
+      "pdf": "CoachStop_PRH-1084-A-SAFE-10052024-1_1757139160398.pdf",
+      "extractedName": "CoachStop",
+      "matchedTo": "Car Stop",
+      "productId": "family-car-stop",
+      "url": "/attached_assets/CoachStop_PRH-1084-A-SAFE-10052024-1_1757139160398.pdf"
+    },
+    {
+      "pdf": "ColdStorageForkGuard_PRH-1059-A-SAFE-04072024-3-2_1757139160401.pdf",
+      "extractedName": "CS - ForkGuard",
+      "matchedTo": "iFlex RackGuard – 600mm",
+      "productId": "family-iflex-rackguard---600mm",
+      "url": "/attached_assets/ColdStorageForkGuard_PRH-1059-A-SAFE-04072024-3-2_1757139160401.pdf"
+    },
+    {
+      "pdf": "ColdStorageSingleRackEnd_PRH-1064-A-SAFE-07022024-2 1_1757139160401.pdf",
+      "extractedName": "CS - Rack End Barrier",
+      "matchedTo": "eFlex Single Rack End Barrier – 2400 mm",
+      "productId": "family-eflex-single-rack-end-barrier---2400-mm---2400-mm",
+      "url": "/attached_assets/ColdStorageSingleRackEnd_PRH-1064-A-SAFE-07022024-2 1_1757139160401.pdf"
+    },
+    {
+      "pdf": "DockBuffer_PRH-1068-A-SAFE-08022024-2 2_1757139160400.pdf",
+      "extractedName": "Dock Buffer",
+      "matchedTo": "Dock Buffer (Pair)",
+      "productId": "family-dock-buffer-pair",
+      "url": "/attached_assets/DockBuffer_PRH-1068-A-SAFE-08022024-2 2_1757139160400.pdf"
+    },
+    {
+      "pdf": "FlexiShieldColumnGuard_PRH-1034-A-SAFE-23112023-1_1757139275172.pdf",
+      "extractedName": "FlexiShield Column Guard",
+      "matchedTo": "FlexiShield Column Guard – 300x300 mm",
+      "productId": "family-flexishield-column-guard---300x300-mm---300-mm",
+      "url": "/attached_assets/FlexiShieldColumnGuard_PRH-1034-A-SAFE-23112023-1_1757139275172.pdf"
+    },
+    {
+      "pdf": "FlexiShieldCornerGuard_PRH-1046-A-SAFE-5122023-1_1757139160399.pdf",
+      "extractedName": "FlexiShield Corner Guard",
+      "matchedTo": "FlexiShield Corner Guard - Yellow",
+      "productId": "family-flexishield-corner-guard---yellow",
+      "url": "/attached_assets/FlexiShieldCornerGuard_PRH-1046-A-SAFE-5122023-1_1757139160399.pdf"
+    },
+    {
+      "pdf": "ForkGuard_PRH-1021-A-SAFE-04072024-3-1_1757139275174.pdf",
+      "extractedName": "ForkGuard",
+      "matchedTo": "iFlex RackGuard – 600mm",
+      "productId": "family-iflex-rackguard---600mm",
+      "url": "/attached_assets/ForkGuard_PRH-1021-A-SAFE-04072024-3-1_1757139275174.pdf"
+    },
+    {
+      "pdf": "HDForkGuard_PRH-1022-A-SAFE-04072024-3-1_1757139275173.pdf",
+      "extractedName": "ForkGuard HD",
+      "matchedTo": "iFlex RackGuard – 600mm",
+      "productId": "family-iflex-rackguard---600mm",
+      "url": "/attached_assets/HDForkGuard_PRH-1022-A-SAFE-04072024-3-1_1757139275173.pdf"
+    },
+    {
+      "pdf": "HDToppleBarrier_PRH-1019-A-SAFE-15022024-2 1_1757139275172.pdf",
+      "extractedName": "HD Topple Barrier",
+      "matchedTo": "iFlex Topple Barrier",
+      "productId": "family-iflex-topple-barrier",
+      "url": "/attached_assets/HDToppleBarrier_PRH-1019-A-SAFE-15022024-2 1_1757139275172.pdf"
+    },
+    {
+      "pdf": "MonoplexBollard130_PRH-1074-A-SAFE-13022024-1-2_1757139450130.pdf",
+      "extractedName": "Monoplex Bollard 130",
+      "matchedTo": "Monoplex Bollard – 130 OD",
+      "productId": "family-monoplex-bollard---130-od",
+      "url": "/attached_assets/MonoplexBollard130_PRH-1074-A-SAFE-13022024-1-2_1757139450130.pdf"
+    },
+    {
+      "pdf": "MonoplexBollard190_PRH-1075-A-SAFE-13022024-1-2_1757139450130.pdf",
+      "extractedName": "Monoplex Bollard 190",
+      "matchedTo": "Monoplex Bollard – 190 OD",
+      "productId": "family-monoplex-bollard---190-od",
+      "url": "/attached_assets/MonoplexBollard190_PRH-1075-A-SAFE-13022024-1-2_1757139450130.pdf"
+    },
+    {
+      "pdf": "RackGuard_PRH-1023-A-SAFE-10112023-3_1757139199755.pdf",
+      "extractedName": "RackGuard",
+      "matchedTo": "iFlex RackGuard – 600mm",
+      "productId": "family-iflex-rackguard---600mm",
+      "url": "/attached_assets/RackGuard_PRH-1023-A-SAFE-10112023-3_1757139199755.pdf"
+    },
+    {
+      "pdf": "SignCap_PRH-1066-A-SAFE-14122023-1_1757139160399.pdf",
+      "extractedName": "Sign Cap",
+      "matchedTo": "Sign Cap",
+      "productId": "family-sign-cap",
+      "url": "/attached_assets/SignCap_PRH-1066-A-SAFE-14122023-1_1757139160399.pdf"
+    },
+    {
+      "pdf": "SignPost_PRH-1067-A-SAFE-15022024-2 1_1757139160400.pdf",
+      "extractedName": "Sign Post 1",
+      "matchedTo": "Sign Post",
+      "productId": "family-sign-post",
+      "url": "/attached_assets/SignPost_PRH-1067-A-SAFE-15022024-2 1_1757139160400.pdf"
+    },
+    {
+      "pdf": "StepGuard_PRH-1020-A-SAFE-15022024-2 1_1757139160400.pdf",
+      "extractedName": "Step Guard 1",
+      "matchedTo": "Step Guard – 600 mm",
+      "productId": "family-step-guard---600-mm---600-mm",
+      "url": "/attached_assets/StepGuard_PRH-1020-A-SAFE-15022024-2 1_1757139160400.pdf"
+    },
+    {
+      "pdf": "ToppleBarrier_PRH-1018-A-SAFE-15022024-2 1_1757139275172.pdf",
+      "extractedName": "Topple Barrier",
+      "matchedTo": "iFlex Topple Barrier",
+      "productId": "family-iflex-topple-barrier",
+      "url": "/attached_assets/ToppleBarrier_PRH-1018-A-SAFE-15022024-2 1_1757139275172.pdf"
+    },
+    {
+      "pdf": "TrafficGate_PRH-1024-A-SAFE-10042024-3 1_1757139275172.pdf",
+      "extractedName": "Traffic Gate",
+      "matchedTo": "Traffic Gate – 2000 mm",
+      "productId": "family-traffic-gate---2000-mm---2000-mm",
+      "url": "/attached_assets/TrafficGate_PRH-1024-A-SAFE-10042024-3 1_1757139275172.pdf"
+    },
+    {
+      "pdf": "TruckStop_PRH-1082-A-SAFE-10052024-1_1757139160398.pdf",
+      "extractedName": "Truck Stop",
+      "matchedTo": "Truck Stop",
+      "productId": "family-truck-stop",
+      "url": "/attached_assets/TruckStop_PRH-1082-A-SAFE-10052024-1_1757139160398.pdf"
+    },
+    {
+      "pdf": "eFlexDoubleRackEndBarrierWithFG_PRH-1056-A-SAFE-09022024-3-2_1757139199757.pdf",
+      "extractedName": "eFlex Double Rack End Barrier",
+      "matchedTo": "eFlex Double Rack End Barrier – 2300 mm",
+      "productId": "family-eflex-double-rack-end-barrier---2300-mm---2300-mm",
+      "url": "/attached_assets/eFlexDoubleRackEndBarrierWithFG_PRH-1056-A-SAFE-09022024-3-2_1757139199757.pdf"
+    },
+    {
+      "pdf": "eFlexDoubleRackEndBarrier_PRH-1027-A-SAFE-09022024-2 1_1757139199757.pdf",
+      "extractedName": "eFlex Double Rack End Barrier",
+      "matchedTo": "eFlex Double Rack End Barrier – 2300 mm",
+      "productId": "family-eflex-double-rack-end-barrier---2300-mm---2300-mm",
+      "url": "/attached_assets/eFlexDoubleRackEndBarrier_PRH-1027-A-SAFE-09022024-2 1_1757139199757.pdf"
+    },
+    {
+      "pdf": "eFlexPedestrian3RailBarrier_PRH-1015-A-SAFE-09022024-2 1_1757139199758.pdf",
+      "extractedName": "eFlex Pedestrian Barrier 3 Rail",
+      "matchedTo": "eFlex Pedestrian Barrier 3 Rail",
+      "productId": "family-eflex-pedestrian-barrier-3-rail",
+      "url": "/attached_assets/eFlexPedestrian3RailBarrier_PRH-1015-A-SAFE-09022024-2 1_1757139199758.pdf"
+    },
+    {
+      "pdf": "eFlexSingleRackEndBarrier_PRH-1026-A-SAFE-15022024-2 1_1757139199758.pdf",
+      "extractedName": "eFlex Single Rack End Barrier",
+      "matchedTo": "eFlex Single Rack End Barrier – 2400 mm",
+      "productId": "family-eflex-single-rack-end-barrier---2400-mm---2400-mm",
+      "url": "/attached_assets/eFlexSingleRackEndBarrier_PRH-1026-A-SAFE-15022024-2 1_1757139199758.pdf"
+    },
+    {
+      "pdf": "eFlexSingleRackEndBarrierwithFG_PRH-1055-15022024-3-2_1757139199758.pdf",
+      "extractedName": "eFlex Single Rack End Barrier",
+      "matchedTo": "eFlex Single Rack End Barrier – 2400 mm",
+      "productId": "family-eflex-single-rack-end-barrier---2400-mm---2400-mm",
+      "url": "/attached_assets/eFlexSingleRackEndBarrierwithFG_PRH-1055-15022024-3-2_1757139199758.pdf"
+    },
+    {
+      "pdf": "eFlexSingleTrafficBarrier+_PRH-1033-A-SAFE-15022024-2 1_1757139199758.pdf",
+      "extractedName": "eFlex Single Traffic Plus",
+      "matchedTo": "eFlex Single Traffic Barrier Plus",
+      "productId": "29a56b0e-6321-4ac0-adb4-997cbbbf15ea",
+      "url": "/attached_assets/eFlexSingleTrafficBarrier+_PRH-1033-A-SAFE-15022024-2 1_1757139199758.pdf"
+    },
+    {
+      "pdf": "eFlexSingleTrafficBarrier_PRH-1032-A-SAFE-15022024-2 1_1757139199758.pdf",
+      "extractedName": "eFlex Single Traffic",
+      "matchedTo": "eFlex Single Traffic Barrier",
+      "productId": "c777ef4f-1551-432d-99ec-8bf6a4ab5de1",
+      "url": "/attached_assets/eFlexSingleTrafficBarrier_PRH-1032-A-SAFE-15022024-2 1_1757139199758.pdf"
+    },
+    {
+      "pdf": "iFlexBollard_PRH-1025-A-SAFE-15022024-2 1_1757139199759.pdf",
+      "extractedName": "iFlex Bollard 190 OD",
+      "matchedTo": "Bollard, Yellow – 190 OD x 2000 mm",
+      "productId": "family-bollard-yellow-190-od-x-2000-mm",
+      "url": "/attached_assets/iFlexBollard_PRH-1025-A-SAFE-15022024-2 1_1757139199759.pdf"
+    },
+    {
+      "pdf": "iFlexColdStorageBollard_PRH-1060-A-SAFE-15022024-2 1_1757139160400.pdf",
+      "extractedName": "CS - iFlex Bollard",
+      "matchedTo": "Bollard, Yellow – 190 OD x 2000 mm",
+      "productId": "family-bollard-yellow-190-od-x-2000-mm",
+      "url": "/attached_assets/iFlexColdStorageBollard_PRH-1060-A-SAFE-15022024-2 1_1757139160400.pdf"
+    },
+    {
+      "pdf": "iFlexColdStorageHeightRestrictor_PRH-1063-A-SAFE-15022024-2 1_1757139160401.pdf",
+      "extractedName": "CS - Height Restrictor",
+      "matchedTo": "iFlex Height Restrictor",
+      "productId": "family-iflex-height-restrictor",
+      "url": "/attached_assets/iFlexColdStorageHeightRestrictor_PRH-1063-A-SAFE-15022024-2 1_1757139160401.pdf"
+    },
+    {
+      "pdf": "iFlexColdStoragePedestrian3Rail_PRH-1049-A-SAFE-15022024-2 1_1757139160402.pdf",
+      "extractedName": "CS - iFlex Pedestrian Barrier 3 Rail",
+      "matchedTo": "iFlex Pedestrian Barrier 3 Rail Cold Storage",
+      "productId": "family-iflex-pedestrian-barrier-3-rail-cold-storage",
+      "url": "/attached_assets/iFlexColdStoragePedestrian3Rail_PRH-1049-A-SAFE-15022024-2 1_1757139160402.pdf"
+    },
+    {
+      "pdf": "iFlexColdStorageRackGuard_PRH-1065-A-SAFE-14122023-2_1757139160402.pdf",
+      "extractedName": "CS - RackGuard",
+      "matchedTo": "iFlex RackGuard – 600mm",
+      "productId": "family-iflex-rackguard---600mm",
+      "url": "/attached_assets/iFlexColdStorageRackGuard_PRH-1065-A-SAFE-14122023-2_1757139160402.pdf"
+    },
+    {
+      "pdf": "iFlexColdStorageSingleTraffic+_PRH-1062-A-SAFE-15022024-2 1_1757139160401.pdf",
+      "extractedName": "CS - iFlex Single Traffic Plus",
+      "matchedTo": "iFlex Single Traffic Plus",
+      "productId": "family-iflex-single-traffic-plus",
+      "url": "/attached_assets/iFlexColdStorageSingleTraffic+_PRH-1062-A-SAFE-15022024-2 1_1757139160401.pdf"
+    },
+    {
+      "pdf": "iFlexColdStorageSingleTraffic_PRH-1061-A-SAFE-15022024-2 1_1757139160401.pdf",
+      "extractedName": "CS - iFlex Single Traffic",
+      "matchedTo": "iFlex Single Traffic Barrier - Cold Storage",
+      "productId": "family-iflex-single-traffic-cold-storage",
+      "url": "/attached_assets/iFlexColdStorageSingleTraffic_PRH-1061-A-SAFE-15022024-2 1_1757139160401.pdf"
+    },
+    {
+      "pdf": "iFlexDoubleTraffic+_PRH-1017-A-SAFE-15022024-2 1_1757139275174.pdf",
+      "extractedName": "iFlex Double Traffic Plus",
+      "matchedTo": "iFlex Double Traffic Plus",
+      "productId": "family-iflex-double-traffic-plus",
+      "url": "/attached_assets/iFlexDoubleTraffic+_PRH-1017-A-SAFE-15022024-2 1_1757139275174.pdf"
+    },
+    {
+      "pdf": "iFlexDoubleTraffic_PRH-1015-A-SAFE-15022024-2 1_1757139275174.pdf",
+      "extractedName": "iFlex Double Traffic",
+      "matchedTo": "iFlex Double Traffic Barrier",
+      "productId": "family-iflex-double-traffic-barrier",
+      "url": "/attached_assets/iFlexDoubleTraffic_PRH-1015-A-SAFE-15022024-2 1_1757139275174.pdf"
+    },
+    {
+      "pdf": "iFlexHDBollard_PRH-1037-A-SAFE-15022024-2 1_1757139199759.pdf",
+      "extractedName": "iFlex Heavy Duty Bollard",
+      "matchedTo": "Heavy Duty Bollard, Yellow, GALV – 210 OD x 1200 mm",
+      "productId": "family-heavy-duty-bollard-yellow-galv-210-od-x-1200-mm",
+      "url": "/attached_assets/iFlexHDBollard_PRH-1037-A-SAFE-15022024-2 1_1757139199759.pdf"
+    },
+    {
+      "pdf": "iFlexHeightRestrictor_PRH-1035-A-SAFE-15022024-2 1_1757139275172.pdf",
+      "extractedName": "Height Restrictor",
+      "matchedTo": "iFlex Height Restrictor",
+      "productId": "family-iflex-height-restrictor",
+      "url": "/attached_assets/iFlexHeightRestrictor_PRH-1035-A-SAFE-15022024-2 1_1757139275172.pdf"
+    },
+    {
+      "pdf": "iFlexPedestrian3Rail_PRH-1014-A-SAFE-15022024-2 1_1757139450129.pdf",
+      "extractedName": "iFlex Pedestrian Barrier 3 Rail",
+      "matchedTo": "iFlex Pedestrian Barrier 3 Rail",
+      "productId": "family-iflex-pedestrian-barrier-3-rail",
+      "url": "/attached_assets/iFlexPedestrian3Rail_PRH-1014-A-SAFE-15022024-2 1_1757139450129.pdf"
+    },
+    {
+      "pdf": "iFlexRailColumnGuard+_PRH-1048-A-SAFE-15022024-2 1_1757139275173.pdf",
+      "extractedName": "iFlex Rail Column Guard Plus",
+      "matchedTo": "iFlex Rail Column Guard+",
+      "productId": "family-iflex-rail-column-guard+",
+      "url": "/attached_assets/iFlexRailColumnGuard+_PRH-1048-A-SAFE-15022024-2 1_1757139275173.pdf"
+    },
+    {
+      "pdf": "iFlexRailColumnGuard_PRH-1047-A-SAFE-15022024-2 1_1757139275173.pdf",
+      "extractedName": "iFlex Rail Column Guard",
+      "matchedTo": "iFlex Rail Column Guard",
+      "productId": "family-iflex-rail-column-guard",
+      "url": "/attached_assets/iFlexRailColumnGuard_PRH-1047-A-SAFE-15022024-2 1_1757139275173.pdf"
+    },
+    {
+      "pdf": "iFlexSingleCarParkBarrier_PRH-1070-A-SAFE-15022024-2 1_1757139275173.pdf",
+      "extractedName": "iFlex Single Car Park Barrier",
+      "matchedTo": "iFlex Single Car Park Barrier",
+      "productId": "family-iflex-single-car-park-barrier",
+      "url": "/attached_assets/iFlexSingleCarParkBarrier_PRH-1070-A-SAFE-15022024-2 1_1757139275173.pdf"
+    },
+    {
+      "pdf": "iFlexSingleRackEndWithFG_PRH-1058-A-SAFE-15022024-3-2_1757139275174.pdf",
+      "extractedName": "iFlex Single Rack End Barrier",
+      "matchedTo": "iFlex Single Rack End Barrier",
+      "productId": "family-iflex-single-rack-end-barrier",
+      "url": "/attached_assets/iFlexSingleRackEndWithFG_PRH-1058-A-SAFE-15022024-3-2_1757139275174.pdf"
+    },
+    {
+      "pdf": "iFlexSingleRackEnd_PRH-1057-A-SAFE-15022024-2 1_1757139275174.pdf",
+      "extractedName": "iFlex Single Rack End Barrier",
+      "matchedTo": "iFlex Single Rack End Barrier",
+      "productId": "family-iflex-single-rack-end-barrier",
+      "url": "/attached_assets/iFlexSingleRackEnd_PRH-1057-A-SAFE-15022024-2 1_1757139275174.pdf"
+    },
+    {
+      "pdf": "iFlexSingleTraffic+_PRH-1006-A-SAFE-15022024-2 1_1757139275174.pdf",
+      "extractedName": "iFlex Single Traffic Plus",
+      "matchedTo": "iFlex Single Traffic Plus",
+      "productId": "family-iflex-single-traffic-plus",
+      "url": "/attached_assets/iFlexSingleTraffic+_PRH-1006-A-SAFE-15022024-2 1_1757139275174.pdf"
+    },
+    {
+      "pdf": "iFlexSingleTraffic_PRH-1016-A-SAFE-15022024-2 1_1757139275175.pdf",
+      "extractedName": "iFlex Single Traffic",
+      "matchedTo": "iFlex Single Traffic Barrier - Cold Storage",
+      "productId": "family-iflex-single-traffic-cold-storage",
+      "url": "/attached_assets/iFlexSingleTraffic_PRH-1016-A-SAFE-15022024-2 1_1757139275175.pdf"
+    },
+    {
+      "pdf": "iFlexSlideGate_PRH-1040-A-SAFE-15022024-2 1_1757139275171.pdf",
+      "extractedName": "iFlex Slide Gate",
+      "matchedTo": "Traffic Gate – 2000 mm",
+      "productId": "family-traffic-gate---2000-mm---2000-mm",
+      "url": "/attached_assets/iFlexSlideGate_PRH-1040-A-SAFE-15022024-2 1_1757139275171.pdf"
+    },
+    {
+      "pdf": "iFlexSwingGateLong_PRH-1038-A-SAFE-15022024-3 1_1757139275171.pdf",
+      "extractedName": "iFlex Swing Gate Long",
+      "matchedTo": "Traffic Gate – 2000 mm",
+      "productId": "family-traffic-gate---2000-mm---2000-mm",
+      "url": "/attached_assets/iFlexSwingGateLong_PRH-1038-A-SAFE-15022024-3 1_1757139275171.pdf"
+    },
+    {
+      "pdf": "iFlexSwingGateShort_PRH-1039-A-SAFE-15022024-2 1_1757139275171.pdf",
+      "extractedName": "iFlex Swing Gate Short",
+      "matchedTo": "Traffic Gate – 2000 mm",
+      "productId": "family-traffic-gate---2000-mm---2000-mm",
+      "url": "/attached_assets/iFlexSwingGateShort_PRH-1039-A-SAFE-15022024-2 1_1757139275171.pdf"
+    },
+    {
+      "pdf": "mFlexDoubleTrafficBarrier_PRH-1031-A-SAFE-04092024-3_1757139199756.pdf",
+      "extractedName": "mFlex Double Traffic",
+      "matchedTo": "mFlex Double Traffic Barrier",
+      "productId": "family-mflex-double-traffic-barrier",
+      "url": "/attached_assets/mFlexDoubleTrafficBarrier_PRH-1031-A-SAFE-04092024-3_1757139199756.pdf"
+    },
+    {
+      "pdf": "mFlexSingleTrafficBarrierGroundLevel_PRH-1029-04092024-3_1757139199757.pdf",
+      "extractedName": "mFlex Single Traffic",
+      "matchedTo": "mFlex Single Traffic Barrier",
+      "productId": "family-mflex-single-traffic-barrier",
+      "url": "/attached_assets/mFlexSingleTrafficBarrierGroundLevel_PRH-1029-04092024-3_1757139199757.pdf"
+    },
+    {
+      "pdf": "mFlexSingleTrafficBarrier_PRH-1030-A-SAFE-04092024-3_1757139199757.pdf",
+      "extractedName": "mFlex Single Traffic",
+      "matchedTo": "mFlex Single Traffic Barrier",
+      "productId": "family-mflex-single-traffic-barrier",
+      "url": "/attached_assets/mFlexSingleTrafficBarrier_PRH-1030-A-SAFE-04092024-3_1757139199757.pdf"
+    }
+  ],
+  "unmatched": [
+    {
+      "pdf": "RetractableBarrier_PRH-1066-A-SAFE-14122023-1 2_1757139450130.pdf",
+      "extractedName": "Retractable Barrier",
+      "suggestedUrl": "/attached_assets/RetractableBarrier_PRH-1066-A-SAFE-14122023-1 2_1757139450130.pdf"
+    },
+    {
+      "pdf": "SliderBasePlates_PRH-1071-A-SAFE-15022024-2 1_1757139160399.pdf",
+      "extractedName": "Slider Base Plates 1",
+      "suggestedUrl": "/attached_assets/SliderBasePlates_PRH-1071-A-SAFE-15022024-2 1_1757139160399.pdf"
+    },
+    {
+      "pdf": "UnderGuardWithHDFG_PRH-1054-A-SAFE-15022024-3 1_1757139160397.pdf",
+      "extractedName": "Under Guard With HDFG 1",
+      "suggestedUrl": "/attached_assets/UnderGuardWithHDFG_PRH-1054-A-SAFE-15022024-3 1_1757139160397.pdf"
+    },
+    {
+      "pdf": "UnderGuard_PRH-1053-A-SAFE-15022024-2 1_1757139160398.pdf",
+      "extractedName": "Under Guard 1",
+      "suggestedUrl": "/attached_assets/UnderGuard_PRH-1053-A-SAFE-15022024-2 1_1757139160398.pdf"
+    }
+  ]
+}
