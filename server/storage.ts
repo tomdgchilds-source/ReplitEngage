@@ -2654,6 +2654,12 @@ export class DatabaseStorage implements IStorage {
     const [survey] = await db.select().from(siteSurveys).where(eq(siteSurveys.id, id));
     if (!survey) return undefined;
     
+    // Update lastViewed timestamp
+    await db
+      .update(siteSurveys)
+      .set({ lastViewed: new Date() })
+      .where(eq(siteSurveys.id, id));
+    
     // Calculate statistics from areas
     const areas = await this.getSiteSurveyAreas(survey.id);
     
