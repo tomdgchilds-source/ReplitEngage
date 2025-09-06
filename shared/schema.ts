@@ -95,26 +95,120 @@ export const orders = pgTable("orders", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Products table
+// Vehicle Types table - Comprehensive vehicle catalog with weight specifications
+export const vehicleTypes = pgTable("vehicle_types", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(), // "Electric Pallet Truck", "Counterbalance Forklift", etc.
+  category: varchar("category").notNull(), // "forklift", "pedestrian", "airport", "truck", etc.
+  description: text("description"),
+  // Weight specifications (in kg for consistency)
+  weightMin: decimal("weight_min", { precision: 8, scale: 2 }).notNull(), // Minimum weight in kg
+  weightMax: decimal("weight_max", { precision: 8, scale: 2 }).notNull(), // Maximum weight in kg
+  weightTypical: decimal("weight_typical", { precision: 8, scale: 2 }).notNull(), // Most common weight in kg
+  // Vehicle specifications
+  maxSpeed: integer("max_speed"), // Typical max speed in km/h
+  capacityMin: integer("capacity_min"), // Min lifting capacity in kg
+  capacityMax: integer("capacity_max"), // Max lifting capacity in kg
+  // Visual and UI
+  iconUrl: varchar("icon_url").notNull(), // Standardized vehicle icon/image
+  thumbnailUrl: varchar("thumbnail_url"),
+  hexColor: varchar("hex_color"), // Brand color for UI consistency
+  // Classification
+  applicationAreas: jsonb("application_areas"), // Array of where this vehicle is typically used
+  industries: jsonb("industries"), // Array of industries that commonly use this vehicle
+  isActive: boolean("is_active").default(true),
+  sortOrder: integer("sort_order").default(0), // For UI ordering
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Product Media table - Multiple images, videos, documents per product
+export const productMedia = pgTable("product_media", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  productId: varchar("product_id").references(() => products.id).notNull(),
+  mediaType: varchar("media_type").notNull(), // "image", "video", "document", "3d_model"
+  mediaUrl: varchar("media_url").notNull(),
+  thumbnailUrl: varchar("thumbnail_url"),
+  title: varchar("title"),
+  description: text("description"),
+  fileSize: integer("file_size"), // In bytes
+  mimeType: varchar("mime_type"),
+  // Categorization
+  category: varchar("category"), // "gallery", "technical", "installation", "test_video", "datasheet"
+  tags: jsonb("tags"), // Array of tags for searchability
+  sortOrder: integer("sort_order").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Vehicle-Product Compatibility table - Links vehicles to suitable products
+export const vehicleProductCompatibility = pgTable("vehicle_product_compatibility", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  vehicleTypeId: varchar("vehicle_type_id").references(() => vehicleTypes.id).notNull(),
+  productId: varchar("product_id").references(() => products.id).notNull(),
+  compatibilityLevel: varchar("compatibility_level").notNull(), // "optimal", "suitable", "acceptable", "not_recommended"
+  // Impact calculation context
+  recommendedSpeed: integer("recommended_speed"), // Recommended max speed for this combination
+  safetyMargin: decimal("safety_margin", { precision: 5, scale: 2 }), // Safety margin percentage
+  notes: text("notes"), // Specific notes about this vehicle-product combination
+  // Validation and metadata
+  testedConfiguration: boolean("tested_configuration").default(false), // Whether this combo has been physically tested
+  certificationStandard: varchar("certification_standard"), // "PAS 13", "TÜV Nord", etc.
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Enhanced Products table
 export const products = pgTable("products", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: varchar("name").notNull(),
   category: varchar("category").notNull(), // traffic-guardrails, pedestrian-guardrails, bollards, etc.
   subcategory: varchar("subcategory"),
   description: text("description").notNull(),
+  shortDescription: text("short_description"), // For product cards
+  // Enhanced technical specifications
   specifications: jsonb("specifications"), // Technical specs
   impactRating: integer("impact_rating"), // Joule rating
   heightMin: integer("height_min"), // Minimum height in mm
   heightMax: integer("height_max"), // Maximum height in mm
+  impactHeightMin: integer("impact_height_min"), // Impact zone minimum in mm
+  impactHeightMax: integer("impact_height_max"), // Impact zone maximum in mm
+  // Material and construction
+  materialType: varchar("material_type"), // "Memaplex", "Monoplex", etc.
+  railDiameter: integer("rail_diameter"), // Rail diameter in mm
+  postType: varchar("post_type"), // "multi-directional", "fixed", etc.
+  // Performance specifications
+  maxImpactEnergy: integer("max_impact_energy"), // Maximum impact energy in Joules
+  deflectionDistance: integer("deflection_distance"), // Max deflection in mm
+  temperatureMin: integer("temperature_min"), // Minimum operating temperature in °C
+  temperatureMax: integer("temperature_max"), // Maximum operating temperature in °C
+  // Pricing (existing fields)
   price: decimal("price", { precision: 10, scale: 2 }),
   basePricePerMeter: decimal("base_price_per_meter", { precision: 10, scale: 2 }), // Per-meter pricing for barriers
   currency: varchar("currency").default("AED"),
-  imageUrl: varchar("image_url"),
+  // Media (enhanced with primary references)
+  primaryImageUrl: varchar("primary_image_url"), // Main product image
+  imageUrl: varchar("image_url"), // Legacy field for compatibility
   technicalSheetUrl: varchar("technical_sheet_url"),
+  installationVideoUrl: varchar("installation_video_url"),
+  // Classification and filtering (existing + enhanced)
   applications: jsonb("applications"), // Array of application areas
   industries: jsonb("industries"), // Array of suitable industries
   features: jsonb("features"), // Array of key features
+  certifications: jsonb("certifications"), // Array of certifications ("PAS 13", "TÜV Nord")
+  colors: jsonb("colors"), // Available colors
+  // Product relationships
+  productFamily: varchar("product_family"), // "iFlex", "Atlas", "mFlex", etc.
+  relatedProducts: jsonb("related_products"), // Array of related product IDs
+  // SEO and content
+  slug: varchar("slug").unique(), // URL-friendly identifier
+  metaTitle: varchar("meta_title"),
+  metaDescription: text("meta_description"),
+  keywords: jsonb("keywords"), // SEO keywords array
+  // Status and ordering (existing + enhanced)
   isActive: boolean("is_active").default(true),
+  isFeatured: boolean("is_featured").default(false),
+  sortOrder: integer("sort_order").default(0),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -379,6 +473,22 @@ export const insertOrderSchema = createInsertSchema(orders).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+});
+
+export const insertVehicleTypeSchema = createInsertSchema(vehicleTypes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertProductMediaSchema = createInsertSchema(productMedia).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertVehicleProductCompatibilitySchema = createInsertSchema(vehicleProductCompatibility).omit({
+  id: true,
+  createdAt: true,
 });
 
 export const insertProductSchema = createInsertSchema(products).omit({
@@ -1027,6 +1137,12 @@ export const insertGlobalOfficeSchema = createInsertSchema(globalOffices).omit({
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+export type InsertVehicleType = z.infer<typeof insertVehicleTypeSchema>;
+export type VehicleType = typeof vehicleTypes.$inferSelect;
+export type InsertProductMedia = z.infer<typeof insertProductMediaSchema>;
+export type ProductMedia = typeof productMedia.$inferSelect;
+export type InsertVehicleProductCompatibility = z.infer<typeof insertVehicleProductCompatibilitySchema>;
+export type VehicleProductCompatibility = typeof vehicleProductCompatibility.$inferSelect;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type Order = typeof orders.$inferSelect;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
