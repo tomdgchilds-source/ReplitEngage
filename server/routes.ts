@@ -31,6 +31,10 @@ import {
   insertSiteSurveySchema,
   insertSiteSurveyAreaSchema,
   insertGlobalOfficeSchema,
+  // Enhanced product catalog schemas
+  insertVehicleTypeSchema,
+  insertProductMediaSchema,
+  insertVehicleProductCompatibilitySchema,
 } from "@shared/schema";
 import {
   ObjectStorageService,
@@ -1870,6 +1874,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // =============================================
+  // VEHICLE TYPES ROUTES (Enhanced Product Catalog)
+  // =============================================
+  
+  // Get all vehicle types
+  app.get('/api/vehicle-types', async (req, res) => {
+    try {
+      console.log('Getting all vehicle types');
+      const vehicleTypes = await storage.getVehicleTypes();
+      console.log(`Found ${vehicleTypes.length} vehicle types`);
+      res.json(vehicleTypes);
+    } catch (error) {
+      console.error('Error fetching vehicle types:', error);
+      res.status(500).json({ message: 'Failed to fetch vehicle types' });
+    }
+  });
+  
+  // Get specific vehicle type
+  app.get('/api/vehicle-types/:id', async (req, res) => {
+    try {
+      const vehicleType = await storage.getVehicleTypeById(req.params.id);
+      if (!vehicleType) {
+        return res.status(404).json({ message: 'Vehicle type not found' });
+      }
+      res.json(vehicleType);
+    } catch (error) {
+      console.error('Error fetching vehicle type:', error);
+      res.status(500).json({ message: 'Failed to fetch vehicle type' });
+    }
+  });
+  
+  // Get products suitable for a specific vehicle type
+  app.get('/api/products-by-vehicle/:vehicleTypeId', async (req, res) => {
+    try {
+      const products = await storage.getProductsByVehicleType(req.params.vehicleTypeId);
+      res.json(products);
+    } catch (error) {
+      console.error('Error fetching products by vehicle type:', error);
+      res.status(500).json({ message: 'Failed to fetch products for vehicle type' });
+    }
+  });
+  
+  // Get media for a specific product
+  app.get('/api/product-media/:productId', async (req, res) => {
+    try {
+      const media = await storage.getProductMedia(req.params.productId);
+      res.json(media);
+    } catch (error) {
+      console.error('Error fetching product media:', error);
+      res.status(500).json({ message: 'Failed to fetch product media' });
+    }
+  });
+
+  // =============================================
+  // PRODUCT ROUTES (Enhanced with Vehicle Filtering)
+  // =============================================
+  
   // Product routes
   app.get('/api/products', async (req, res) => {
     try {

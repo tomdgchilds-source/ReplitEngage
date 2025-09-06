@@ -22,6 +22,10 @@ import {
   chatConversations,
   chatMessages,
   solutionRequests,
+  // Enhanced product catalog tables
+  vehicleTypes,
+  productMedia,
+  vehicleProductCompatibility,
   // New advanced feature tables
   notifications,
   conversations,
@@ -73,6 +77,13 @@ import {
   type CartItem,
   type InsertCartItem,
   type ProductPricing,
+  // Enhanced product catalog types
+  type VehicleType,
+  type InsertVehicleType,
+  type ProductMedia,
+  type InsertProductMedia,
+  type VehicleProductCompatibility,
+  type InsertVehicleProductCompatibility,
   type InsertProductPricing,
   type DiscountOption,
   type InsertDiscountOption,
@@ -563,7 +574,91 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Product operations
-  async getProducts(filters?: { category?: string; industry?: string; search?: string }): Promise<Product[]> {
+  // Vehicle Types
+  async getVehicleTypes(): Promise<VehicleType[]> {
+    return await db.select().from(vehicleTypes)
+      .where(eq(vehicleTypes.isActive, true))
+      .orderBy(vehicleTypes.sortOrder, vehicleTypes.name);
+  }
+
+  async createVehicleType(vehicleType: InsertVehicleType): Promise<VehicleType> {
+    const [newVehicleType] = await db.insert(vehicleTypes).values(vehicleType).returning();
+    return newVehicleType;
+  }
+
+  async getVehicleTypeById(id: string): Promise<VehicleType | undefined> {
+    const [vehicleType] = await db.select().from(vehicleTypes).where(eq(vehicleTypes.id, id));
+    return vehicleType;
+  }
+
+  async getProductsByVehicleType(vehicleTypeId: string): Promise<Product[]> {
+    return await db
+      .select({
+        id: products.id,
+        name: products.name,
+        category: products.category,
+        subcategory: products.subcategory,
+        description: products.description,
+        specifications: products.specifications,
+        impactRating: products.impactRating,
+        heightMin: products.heightMin,
+        heightMax: products.heightMax,
+        price: products.price,
+        basePricePerMeter: products.basePricePerMeter,
+        currency: products.currency,
+        imageUrl: products.imageUrl,
+        technicalSheetUrl: products.technicalSheetUrl,
+        applications: products.applications,
+        industries: products.industries,
+        features: products.features,
+        isActive: products.isActive,
+        createdAt: products.createdAt,
+        updatedAt: products.updatedAt,
+        compatibilityLevel: vehicleProductCompatibility.compatibilityLevel,
+        safetyMargin: vehicleProductCompatibility.safetyMargin,
+      })
+      .from(products)
+      .innerJoin(vehicleProductCompatibility, eq(products.id, vehicleProductCompatibility.productId))
+      .where(and(
+        eq(vehicleProductCompatibility.vehicleTypeId, vehicleTypeId),
+        eq(vehicleProductCompatibility.isActive, true),
+        eq(products.isActive, true)
+      ))
+      .orderBy(products.impactRating, products.name);
+  }
+
+  // Product Media
+  async getProductMedia(productId: string): Promise<ProductMedia[]> {
+    return await db.select().from(productMedia)
+      .where(and(eq(productMedia.productId, productId), eq(productMedia.isActive, true)))
+      .orderBy(productMedia.sortOrder, productMedia.createdAt);
+  }
+
+  async createProductMedia(media: InsertProductMedia): Promise<ProductMedia> {
+    const [newMedia] = await db.insert(productMedia).values(media).returning();
+    return newMedia;
+  }
+
+  // Vehicle-Product Compatibility  
+  async getVehicleProductCompatibility(vehicleTypeId?: string, productId?: string): Promise<VehicleProductCompatibility[]> {
+    let whereConditions = [eq(vehicleProductCompatibility.isActive, true)];
+    
+    if (vehicleTypeId) {
+      whereConditions.push(eq(vehicleProductCompatibility.vehicleTypeId, vehicleTypeId));
+    }
+    if (productId) {
+      whereConditions.push(eq(vehicleProductCompatibility.productId, productId));
+    }
+    
+    return await db.select().from(vehicleProductCompatibility).where(and(...whereConditions));
+  }
+
+  async createVehicleProductCompatibility(compatibility: InsertVehicleProductCompatibility): Promise<VehicleProductCompatibility> {
+    const [newCompatibility] = await db.insert(vehicleProductCompatibility).values(compatibility).returning();
+    return newCompatibility;
+  }
+
+  async getProducts(filters?: { category?: string; industry?: string; search?: string; vehicleTypeId?: string }): Promise<Product[]> {
     const whereConditions = [eq(products.isActive, true)];
     
     if (filters?.category) {
@@ -587,6 +682,26 @@ export class DatabaseStorage implements IStorage {
       );
       if (searchConditions) {
         whereConditions.push(searchConditions);
+      }
+    }
+    
+    // Vehicle type filtering through compatibility table
+    if (filters?.vehicleTypeId) {
+      const compatibleProductIds = await db
+        .select({ productId: vehicleProductCompatibility.productId })
+        .from(vehicleProductCompatibility)
+        .where(and(
+          eq(vehicleProductCompatibility.vehicleTypeId, filters.vehicleTypeId),
+          eq(vehicleProductCompatibility.isActive, true)
+        ));
+      
+      if (compatibleProductIds.length > 0) {
+        whereConditions.push(
+          inArray(products.id, compatibleProductIds.map(p => p.productId))
+        );
+      } else {
+        // No compatible products found, return empty result
+        return [];
       }
     }
     
