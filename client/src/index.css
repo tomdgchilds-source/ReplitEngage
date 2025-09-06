@@ -957,6 +957,163 @@ img {
   color: #9999ff !important;
 }
 
+/* MODAL AND DIALOG SPECIFIC FIXES */
+.dark [role="dialog"] {
+  background-color: #0a0a0a !important;
+}
+
+.dark .add-to-cart-modal-content {
+  background-color: #0a0a0a !important;
+}
+
+/* Gray backgrounds (replace white/light gray with dark) */
+.dark .bg-gray-50 {
+  background-color: #0a0a0a !important;
+}
+.dark .bg-gray-100 {
+  background-color: #121212 !important;
+}
+.dark .bg-gray-200 {
+  background-color: #1a1a1a !important;
+}
+.dark .border-gray-200 {
+  border-color: #2a2a2a !important;
+}
+.dark .text-gray-700 {
+  color: #e0e0e0 !important;
+}
+.dark .text-gray-800 {
+  color: #f0f0f0 !important;
+}
+.dark .text-gray-600 {
+  color: #d0d0d0 !important;
+}
+
+/* ENSURE ALL TEXT IS READABLE */
+.dark .text-muted-foreground {
+  color: #a0a0a0 !important;
+}
+
+.dark .text-foreground {
+  color: #ffffff !important;
+}
+
+.dark .text-card-foreground {
+  color: #ffffff !important;
+}
+
+.dark .text-popover-foreground {
+  color: #ffffff !important;
+}
+
+.dark .text-primary {
+  color: #FFC72C !important;
+}
+
+.dark .text-secondary {
+  color: #e0e0e0 !important;
+}
+
+/* Fix Select and Dropdown backgrounds */
+.dark [role="option"] {
+  background-color: #121212 !important;
+}
+
+.dark [role="option"]:hover {
+  background-color: #1a1a1a !important;
+}
+
+.dark [role="listbox"] {
+  background-color: #0a0a0a !important;
+}
+
+/* Fix Input and Textarea backgrounds */
+.dark input:not([type="checkbox"]):not([type="radio"]),
+.dark textarea,
+.dark select {
+  background-color: #121212 !important;
+  border-color: #2a2a2a !important;
+  color: #ffffff !important;
+}
+
+.dark input:not([type="checkbox"]):not([type="radio"]):focus,
+.dark textarea:focus,
+.dark select:focus {
+  background-color: #1a1a1a !important;
+  border-color: #FFC72C !important;
+}
+
+/* Fix placeholder text */
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #606060 !important;
+}
+
+/* Ensure all buttons have proper contrast */
+.dark button {
+  color: inherit !important;
+}
+
+.dark button[disabled] {
+  opacity: 0.5 !important;
+}
+
+/* Fix accordion and collapsible backgrounds */
+.dark [data-state="open"] > div,
+.dark [data-state="closed"] > div {
+  background-color: transparent !important;
+}
+
+/* Specific fixes for info sections */
+.dark .space-y-3.border {
+  background-color: #0a0a0a !important;
+  border-color: #2a2a2a !important;
+}
+
+/* Remove any remaining white backgrounds */
+.dark .bg-white {
+  background-color: #0a0a0a !important;
+}
+
+.dark .bg-background {
+  background-color: #0a0a0a !important;
+}
+
+.dark .bg-card {
+  background-color: #121212 !important;
+}
+
+.dark .bg-popover {
+  background-color: #121212 !important;
+}
+
+.dark .bg-muted {
+  background-color: #1a1a1a !important;
+}
+
+/* Tabs and navigation backgrounds */
+.dark [role="tablist"] {
+  background-color: #0a0a0a !important;
+}
+
+.dark [role="tab"] {
+  background-color: #121212 !important;
+}
+
+.dark [role="tab"][data-state="active"] {
+  background-color: #1a1a1a !important;
+  border-color: #FFC72C !important;
+}
+
+/* Sheet and drawer backgrounds */
+.dark [data-vaul-drawer] {
+  background-color: #0a0a0a !important;
+}
+
+.dark .sheet-content {
+  background-color: #0a0a0a !important;
+}
+
 /* HIGH-QUALITY IMAGE RENDERING FOR TECHNICAL DRAWINGS */
 /* This ensures maximum clarity and sharpness for layout drawings and technical images */
 img {
