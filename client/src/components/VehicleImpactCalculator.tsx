@@ -882,12 +882,28 @@ export function VehicleImpactCalculator() {
             ) : recommendations && recommendations.length > 0 ? (
               <div className="space-y-4">
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                  Products suitable for {Math.floor(result.kineticEnergy * 1.2).toLocaleString()}J+ impact rating (with 20% safety margin):
+                  Recommended products for {Math.floor(result.kineticEnergy).toLocaleString()}J impact:
                 </p>
                 <div className="grid grid-cols-1 gap-4">
-                  {recommendations.map((product: any) => (
-                    <div key={product.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow bg-white" data-testid={`recommendation-${product.id}`}>
-                      <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
+                  {recommendations.map((product: any) => {
+                    // Calculate individual safety margin for this product
+                    const productImpactRating = parseInt(product.impactRating) || 0;
+                    const requiredEnergy = Math.floor(result.kineticEnergy);
+                    const safetyMargin = productImpactRating > 0 
+                      ? Math.round(((productImpactRating - requiredEnergy) / requiredEnergy) * 100)
+                      : 0;
+                    
+                    return (
+                      <div key={product.id} className="border rounded-lg p-4 hover:shadow-md transition-shadow bg-white" data-testid={`recommendation-${product.id}`}>
+                        {/* Safety margin badge */}
+                        {safetyMargin > 0 && (
+                          <div className="mb-2">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                              {safetyMargin}% safety margin
+                            </span>
+                          </div>
+                        )}
+                        <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-4">
                         <div className="flex-1">
                           <div className="flex flex-wrap items-center gap-2 mb-2">
                             <h4 className="font-semibold text-black">{product.name}</h4>
@@ -1000,7 +1016,8 @@ export function VehicleImpactCalculator() {
                         </div>
                       </div>
                     </div>
-                  ))}
+                  );
+                })}
                 </div>
               </div>
             ) : (
