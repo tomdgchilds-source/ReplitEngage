@@ -910,6 +910,177 @@ export function OrderForm() {
           </Card>
         )}
 
+        {/* Application Areas with Impact Calculations */}
+        {orderData.applicationAreas && orderData.applicationAreas.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MapPin className="h-5 w-5" />
+                Application Areas & Impact Calculations
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-6">
+                {orderData.applicationAreas.map((area: any, index: number) => (
+                  <div key={index} className="border rounded-lg p-4 bg-gray-50 dark:bg-gray-800">
+                    <div className="mb-4">
+                      <h4 className="font-semibold text-lg flex items-center gap-2">
+                        <MapPin className="h-4 w-4 text-yellow-600" />
+                        {area.operatingZone || `Area ${index + 1}`}
+                      </h4>
+                      {area.operationalZoneImageUrl && (
+                        <div className="mt-3">
+                          <img 
+                            src={area.operationalZoneImageUrl} 
+                            alt={`Operational zone: ${area.operatingZone}`}
+                            className="w-full max-w-md rounded-lg border cursor-pointer hover:opacity-90 transition-opacity"
+                            onClick={() => window.open(area.operationalZoneImageUrl, '_blank')}
+                          />
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                      <div>
+                        <Label className="text-xs text-gray-600 dark:text-gray-400">Vehicle Type</Label>
+                        <p className="font-medium">{area.vehicleType || 'Standard Vehicle'}</p>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-gray-600 dark:text-gray-400">Vehicle Mass</Label>
+                        <p className="font-medium">{area.vehicleMass} kg</p>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-gray-600 dark:text-gray-400">Load Mass</Label>
+                        <p className="font-medium">{area.loadMass} kg</p>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-gray-600 dark:text-gray-400">Speed</Label>
+                        <p className="font-medium">{area.speed} {area.speedUnit}</p>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-gray-600 dark:text-gray-400">Impact Angle</Label>
+                        <p className="font-medium">{area.impactAngle}°</p>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-gray-600 dark:text-gray-400">Kinetic Energy</Label>
+                        <p className="font-bold text-yellow-600">{area.kineticEnergy} Joules</p>
+                      </div>
+                    </div>
+                    
+                    {area.recommendedProducts && area.recommendedProducts.length > 0 && (
+                      <div>
+                        <Label className="text-sm font-medium mb-2 block">Recommended Products for this Area:</Label>
+                        <div className="bg-white dark:bg-gray-900 rounded p-3 space-y-2">
+                          {area.recommendedProducts.map((product: any, pIndex: number) => (
+                            <div key={pIndex} className="flex items-center justify-between text-sm">
+                              <span>{product.name || product}</span>
+                              {product.quantity && (
+                                <Badge variant="outline">Qty: {product.quantity}</Badge>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Layout Drawing with Markups and Legend */}
+        {orderData.layoutDrawingId && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Image className="h-5 w-5" />
+                Layout Drawing & Product Positioning
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {/* Drawing Display */}
+                <div className="relative bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden">
+                  <div className="aspect-video relative">
+                    {/* This would be replaced with actual drawing component */}
+                    <div className="absolute inset-0 flex items-center justify-center text-gray-500">
+                      <div className="text-center">
+                        <Image className="h-12 w-12 mx-auto mb-2" />
+                        <p>Layout drawing with marked product positions</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Markup Legend */}
+                {orderData.layoutMarkups && orderData.layoutMarkups.length > 0 && (
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                    <Label className="font-semibold mb-3 block">Product Position Legend:</Label>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {orderData.layoutMarkups.map((markup: any, index: number) => (
+                        <div key={index} className="flex items-center gap-3">
+                          <div 
+                            className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-xs"
+                            style={{ backgroundColor: markup.color || '#FFC72C' }}
+                          >
+                            {index + 1}
+                          </div>
+                          <div className="flex-1">
+                            <p className="font-medium text-sm">{markup.productName}</p>
+                            {markup.comment && (
+                              <p className="text-xs text-gray-600 dark:text-gray-400">{markup.comment}</p>
+                            )}
+                            {markup.calculatedLength && (
+                              <p className="text-xs text-gray-500">Length: {(markup.calculatedLength / 1000).toFixed(2)}m</p>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Uploaded Images Gallery */}
+        {orderData.uploadedImages && orderData.uploadedImages.length > 0 && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Image className="h-5 w-5" />
+                Project Images
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {orderData.uploadedImages.map((image: any, index: number) => (
+                  <div key={index} className="relative group">
+                    <div className="aspect-square bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden">
+                      <img 
+                        src={image.url} 
+                        alt={image.caption || `Project image ${index + 1}`}
+                        className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform"
+                        onClick={() => window.open(image.url, '_blank')}
+                      />
+                    </div>
+                    {image.caption && (
+                      <p className="text-xs text-gray-600 dark:text-gray-400 mt-1 text-center">{image.caption}</p>
+                    )}
+                    {image.area && (
+                      <Badge variant="outline" className="absolute top-2 left-2 text-xs">
+                        {image.area}
+                      </Badge>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Product Items */}
         <Card>
           <CardHeader>
@@ -1255,13 +1426,13 @@ export function OrderForm() {
           </Card>
         )}
 
-        {/* Service Package */}
-        {orderData.servicePackage && (
+        {/* Service Care Package - Enhanced with Full Breakdown */}
+        {(orderData.serviceCareDetails || orderData.servicePackage) && (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Shield className="h-5 w-5" />
-                Service Package
+                Service Care Package
                 {!isFormEditable && (
                   <Badge variant="outline" className="text-xs">
                     <Lock className="h-3 w-3 mr-1" />
@@ -1369,8 +1540,8 @@ export function OrderForm() {
           </Card>
         )}
 
-        {/* Reciprocal Value Commitments - matching cart format */}
-        {orderData.discountOptions && orderData.discountOptions.length > 0 && (
+        {/* Reciprocal Value Commitments - Enhanced with Explanation */}
+        {(orderData.reciprocalCommitments || orderData.discountOptions) && (orderData.reciprocalCommitments?.commitments?.length > 0 || orderData.discountOptions?.length > 0) && (
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -1379,29 +1550,45 @@ export function OrderForm() {
               </CardTitle>
             </CardHeader>
             <CardContent>
+              {/* Partnership Explanation */}
+              <div className="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                <p className="text-sm text-blue-800 dark:text-blue-300 leading-relaxed">
+                  {orderData.reciprocalCommitments?.explanationText || 
+                   "At A-SAFE, we believe in creating partnerships that benefit both sides. That's why we offer added value through a reciprocal approach meaning if you share your safety successes, such as a testimonial, referrals, or a LinkedIn post, we can recognize your achievements, promote safer work practices, and celebrate your improvements while enhancing the overall value you receive on your project."}
+                </p>
+              </div>
+
+              {/* Commitments List */}
               <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-4">
-                <div className="space-y-2">
-                  {orderData.discountOptions.map((selection: any, index: number) => {
+                <Label className="font-semibold mb-3 block">Selected Commitments:</Label>
+                <div className="space-y-3">
+                  {(orderData.reciprocalCommitments?.commitments || orderData.discountOptions || []).map((selection: any, index: number) => {
                     // Handle both direct objects and ID references
                     const discount = selection.discountPercent !== undefined 
                       ? selection 
                       : discountOptions?.find((opt: any) => opt.id === (selection.discountOptionId || selection));
                     
                     return (
-                      <div key={index} className="flex items-center justify-between text-sm">
-                        <span className="text-gray-700 dark:text-gray-300">{discount?.title || 'Discount Applied'}</span>
-                        <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
-                          {discount?.discountPercent || 0}% Off
-                        </Badge>
+                      <div key={index} className="border-b border-yellow-200 dark:border-yellow-700 pb-2 last:border-0">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="font-medium text-gray-700 dark:text-gray-300">{discount?.title || 'Commitment'}</span>
+                          <Badge variant="secondary" className="bg-yellow-100 text-yellow-800">
+                            {discount?.discountPercent || 0}% Off
+                          </Badge>
+                        </div>
+                        {discount?.description && (
+                          <p className="text-xs text-gray-600 dark:text-gray-400">{discount.description}</p>
+                        )}
                       </div>
                     );
                   })}
                   <Separator className="my-2" />
-                  <div className="flex items-center justify-between font-medium">
-                    <span>Total Discount Applied:</span>
+                  <div className="flex items-center justify-between font-medium text-lg">
+                    <span>Total Reciprocal Value:</span>
                     <span className="text-green-600">
-                      {Math.min(
-                        orderData.discountOptions.reduce((total: number, sel: any) => {
+                      {orderData.reciprocalCommitments?.totalDiscountPercent || 
+                       Math.min(
+                        (orderData.discountOptions || []).reduce((total: number, sel: any) => {
                           if (sel.discountPercent !== undefined) {
                             return total + sel.discountPercent;
                           }
@@ -1409,7 +1596,7 @@ export function OrderForm() {
                           return total + (discount?.discountPercent || 0);
                         }, 0),
                         23
-                      )}%
+                      )}% Savings
                     </span>
                   </div>
                 </div>
