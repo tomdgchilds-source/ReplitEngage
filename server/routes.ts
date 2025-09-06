@@ -1468,7 +1468,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         revisionInfo,
         projectName,
         projectLocation,
-        projectDescription
+        projectDescription,
+        // Comprehensive project data
+        applicationAreas,
+        layoutDrawingId,
+        layoutMarkups,
+        uploadedImages,
+        projectCaseStudies,
+        reciprocalCommitments,
+        serviceCareDetails
       } = req.body;
 
       // Generate order number
@@ -1530,6 +1538,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
       }));
 
+      // Gather comprehensive project data
+      let fullApplicationAreas = applicationAreas;
+      let fullLayoutMarkups = layoutMarkups;
+      let fullUploadedImages = uploadedImages;
+      let fullProjectCaseStudies = projectCaseStudies;
+      
+      // If not provided, try to gather from related data
+      if (!fullApplicationAreas && impactCalculationId) {
+        // Get all impact calculations for this user's current project
+        const userCalculations = await storage.getUserImpactCalculations(userId);
+        fullApplicationAreas = userCalculations || [];
+      }
+      
+      // Get layout markups if layout drawing is provided
+      if (layoutDrawingId && !fullLayoutMarkups) {
+        const markups = await storage.getLayoutMarkups(layoutDrawingId);
+        fullLayoutMarkups = markups || [];
+      }
+      
+      // Build comprehensive reciprocal commitments data
+      const fullReciprocalCommitments = reciprocalCommitments || {
+        commitments: discountOptions,
+        explanationText: "At A-SAFE, we believe in creating partnerships that benefit both sides. That's why we offer added value through a reciprocal approach meaning if you share your safety successes, such as a testimonial, referrals, or a LinkedIn post, we can recognize your achievements, promote safer work practices, and celebrate your improvements while enhancing the overall value you receive on your project.",
+        totalDiscountPercent: appliedDiscountPercent
+      };
+      
+      // Build comprehensive service care details
+      const fullServiceCareDetails = serviceCareDetails || (servicePackage ? {
+        packageName: servicePackage.title,
+        packageTier: servicePackage.id,
+        services: servicePackage.features || [],
+        cost: servicePackageCost,
+        chargeable: servicePackage.chargeable
+      } : null);
+
       const orderData = {
         userId,
         orderNumber,
@@ -1556,6 +1599,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...(projectName ? { projectName } : {}),
         ...(projectLocation ? { projectLocation } : {}),
         ...(projectDescription ? { projectDescription } : {}),
+        // Include comprehensive project data
+        ...(fullApplicationAreas ? { applicationAreas: fullApplicationAreas } : {}),
+        ...(layoutDrawingId ? { layoutDrawingId } : {}),
+        ...(fullLayoutMarkups ? { layoutMarkups: fullLayoutMarkups } : {}),
+        ...(fullUploadedImages ? { uploadedImages: fullUploadedImages } : {}),
+        ...(fullProjectCaseStudies ? { projectCaseStudies: fullProjectCaseStudies } : {}),
+        ...(fullReciprocalCommitments ? { reciprocalCommitments: fullReciprocalCommitments } : {}),
+        ...(fullServiceCareDetails ? { serviceCareDetails: fullServiceCareDetails } : {}),
         ...(isForUser ? {} : {
           customerName,
           customerJobTitle,
