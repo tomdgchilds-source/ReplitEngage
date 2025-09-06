@@ -29,39 +29,102 @@ function AuthenticatedImage({ src, alt, className }: { src: string; alt: string;
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
 
+  // Helper function to validate URL
+  const isValidUrl = (url: string): boolean => {
+    if (!url || typeof url !== 'string') return false;
+    
+    // Check for data URLs (already base64 encoded)
+    if (url.startsWith('data:')) return true;
+    
+    // Check for blob URLs
+    if (url.startsWith('blob:')) return true;
+    
+    // Check for relative URLs (starting with /)
+    if (url.startsWith('/')) return true;
+    
+    // Check for absolute URLs
+    try {
+      new URL(url);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   useEffect(() => {
+    let abortController: AbortController | null = null;
+    
     const loadImage = async () => {
       try {
-        // Skip if no src or invalid URL
-        if (!src) {
+        // Validate URL first
+        if (!src || !isValidUrl(src)) {
           setHasError(true);
           setIsLoading(false);
+          return;
+        }
+        
+        // Handle data URLs directly
+        if (src.startsWith('data:') || src.startsWith('blob:')) {
+          setImageSrc(src);
+          setIsLoading(false);
+          setHasError(false);
           return;
         }
         
         setIsLoading(true);
         setHasError(false);
         
-        const response = await fetch(src, {
-          credentials: 'include'
-        });
+        // Create abort controller for timeout
+        abortController = new AbortController();
+        const timeoutId = setTimeout(() => abortController?.abort(), 10000); // 10 second timeout
         
-        if (!response.ok) {
-          throw new Error(`Failed to load image: ${response.status}`);
+        try {
+          const response = await fetch(src, {
+            credentials: 'include',
+            signal: abortController.signal
+          });
+          
+          clearTimeout(timeoutId);
+          
+          // Check if response is ok
+          if (!response.ok) {
+            // Don't throw, just mark as error
+            setHasError(true);
+            setIsLoading(false);
+            return;
+          }
+          
+          // Check if response is actually an image
+          const contentType = response.headers.get('content-type');
+          if (!contentType || !contentType.startsWith('image/')) {
+            setHasError(true);
+            setIsLoading(false);
+            return;
+          }
+          
+          const blob = await response.blob();
+          const imageUrl = URL.createObjectURL(blob);
+          setImageSrc(imageUrl);
+          setHasError(false);
+        } catch (fetchError: any) {
+          // Handle fetch errors silently
+          if (fetchError.name === 'AbortError') {
+            // Timeout occurred
+            setHasError(true);
+          } else {
+            // Network or other error
+            setHasError(true);
+          }
         }
-        
-        const blob = await response.blob();
-        const imageUrl = URL.createObjectURL(blob);
-        setImageSrc(imageUrl);
-      } catch (error) {
-        console.error('Error loading authenticated image:', error);
+      } catch {
+        // Catch any unexpected errors silently
         setHasError(true);
       } finally {
         setIsLoading(false);
       }
     };
 
-    if (src && src !== '') {
+    if (src && src.trim() !== '') {
       loadImage();
     } else {
       setHasError(true);
@@ -69,7 +132,11 @@ function AuthenticatedImage({ src, alt, className }: { src: string; alt: string;
     }
 
     return () => {
-      if (imageSrc) {
+      // Cleanup
+      if (abortController) {
+        abortController.abort();
+      }
+      if (imageSrc && imageSrc.startsWith('blob:')) {
         URL.revokeObjectURL(imageSrc);
       }
     };
@@ -86,7 +153,7 @@ function AuthenticatedImage({ src, alt, className }: { src: string; alt: string;
   if (hasError) {
     return (
       <div className={`${className} bg-gray-100 border-2 border-dashed border-gray-300 flex items-center justify-center`}>
-        <XCircle className="h-6 w-6 text-gray-400" />
+        <Truck className="h-6 w-6 text-gray-400" />
       </div>
     );
   }
@@ -96,6 +163,11 @@ function AuthenticatedImage({ src, alt, className }: { src: string; alt: string;
       src={imageSrc} 
       alt={alt} 
       className={className}
+      onError={() => {
+        // Final fallback if image fails to render
+        setHasError(true);
+        setImageSrc('');
+      }}
     />
   );
 }
