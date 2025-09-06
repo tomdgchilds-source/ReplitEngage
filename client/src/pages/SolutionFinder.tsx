@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -27,11 +27,38 @@ import {
   Package,
   AlertTriangle,
   Calendar,
-  ShoppingCart
+  ShoppingCart,
+  Truck,
+  Image,
+  XCircle,
+  Building2,
+  Factory,
+  Store,
+  Heart,
+  Utensils,
+  Plane,
+  Droplet,
+  HardHat,
+  Pickaxe,
+  School,
+  Briefcase,
+  Warehouse,
+  Home,
+  Trees,
+  ParkingCircle,
+  Waypoints,
+  Cog,
+  Check
 } from "lucide-react";
 import { InfoPopover } from "@/components/ui/info-popover";
 import { ConsolidatedProductCard } from "@/components/ConsolidatedProductCard";
-
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -43,6 +70,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import type { VehicleType } from "@shared/schema";
 
 const solutionRequestSchema = z.object({
   problemTitle: z.string().min(5, "Title must be at least 5 characters"),
@@ -59,29 +87,29 @@ const solutionRequestSchema = z.object({
 type SolutionRequestForm = z.infer<typeof solutionRequestSchema>;
 
 const industries = [
-  "automotive",
-  "Warehousing & Logistics",
-  "manufacturing",
-  "retail",
-  "healthcare",
-  "Food & Beverage",
-  "aerospace",
-  "oil-gas",
-  "construction",
-  "mining",
-  "public-sector",
-  "education"
+  { id: "automotive", name: "Automotive", icon: Truck },
+  { id: "warehousing-logistics", name: "Warehousing & Logistics", icon: Warehouse },
+  { id: "manufacturing", name: "Manufacturing", icon: Factory },
+  { id: "retail", name: "Retail", icon: Store },
+  { id: "healthcare", name: "Healthcare", icon: Heart },
+  { id: "food-beverage", name: "Food & Beverage", icon: Utensils },
+  { id: "aerospace", name: "Aerospace", icon: Plane },
+  { id: "oil-gas", name: "Oil & Gas", icon: Droplet },
+  { id: "construction", name: "Construction", icon: HardHat },
+  { id: "mining", name: "Mining", icon: Pickaxe },
+  { id: "public-sector", name: "Public Sector", icon: Building2 },
+  { id: "education", name: "Education", icon: School }
 ];
 
 const workplaceTypes = [
-  "warehouse",
-  "manufacturing",
-  "office",
-  "outdoor",
-  "loading-dock",
-  "parking",
-  "corridor",
-  "production-line"
+  { id: "warehouse", name: "Warehouse", icon: Warehouse },
+  { id: "manufacturing", name: "Manufacturing Floor", icon: Factory },
+  { id: "office", name: "Office", icon: Briefcase },
+  { id: "outdoor", name: "Outdoor", icon: Trees },
+  { id: "loading-dock", name: "Loading Dock", icon: Truck },
+  { id: "parking", name: "Parking Area", icon: ParkingCircle },
+  { id: "corridor", name: "Corridor", icon: Waypoints },
+  { id: "production-line", name: "Production Line", icon: Cog }
 ];
 
 const vehicleTypes = [
@@ -95,14 +123,104 @@ const vehicleTypes = [
   "other"
 ];
 
+// Component to handle authenticated image loading
+function AuthenticatedImage({ src, alt, className }: { src: string; alt: string; className: string }) {
+  const [imageSrc, setImageSrc] = useState<string>('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    const loadImage = async () => {
+      try {
+        // Skip if no src or invalid URL
+        if (!src) {
+          setHasError(true);
+          setIsLoading(false);
+          return;
+        }
+        
+        setIsLoading(true);
+        setHasError(false);
+        
+        const response = await fetch(src, {
+          credentials: 'include'
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Failed to load image: ${response.status}`);
+        }
+        
+        const blob = await response.blob();
+        const imageUrl = URL.createObjectURL(blob);
+        setImageSrc(imageUrl);
+      } catch (error) {
+        console.error('Error loading authenticated image:', error);
+        setHasError(true);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (src && src !== '') {
+      loadImage();
+    } else {
+      setHasError(true);
+      setIsLoading(false);
+    }
+
+    return () => {
+      if (imageSrc) {
+        URL.revokeObjectURL(imageSrc);
+      }
+    };
+  }, [src]);
+
+  if (isLoading) {
+    return (
+      <div className={`${className} bg-gray-200 animate-pulse flex items-center justify-center`}>
+        <Image className="h-6 w-6 text-gray-400" />
+      </div>
+    );
+  }
+
+  if (hasError) {
+    return (
+      <div className={`${className} bg-gray-100 border-2 border-dashed border-gray-300 flex items-center justify-center`}>
+        <XCircle className="h-6 w-6 text-gray-400" />
+      </div>
+    );
+  }
+
+  return (
+    <img 
+      src={imageSrc} 
+      alt={alt} 
+      className={className}
+    />
+  );
+}
+
 export function SolutionFinder() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [recommendations, setRecommendations] = useState<any>(null);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
   const [showRequestHistory, setShowRequestHistory] = useState(false);
   const [showOtherVehicleInput, setShowOtherVehicleInput] = useState(false);
+  const [showVehicleSelector, setShowVehicleSelector] = useState(false);
+  const [showIndustrySelector, setShowIndustrySelector] = useState(false);
+  const [showWorkplaceSelector, setShowWorkplaceSelector] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Fetch vehicle types from API
+  const { data: vehicleTypesData, isLoading: loadingVehicleTypes } = useQuery({
+    queryKey: ["/api/vehicle-types"],
+    queryFn: async () => {
+      const response = await fetch("/api/vehicle-types");
+      if (!response.ok) throw new Error('Failed to fetch vehicle types');
+      return response.json() as Promise<VehicleType[]>;
+    },
+  });
 
   const form = useForm<SolutionRequestForm>({
     resolver: zodResolver(solutionRequestSchema),
@@ -137,14 +255,13 @@ export function SolutionFinder() {
       }
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (_, requestId) => {
       queryClient.invalidateQueries({ queryKey: ["/api/solution-requests"] });
       toast({
         title: "Request Deleted",
         description: "Solution request has been removed from your history."
       });
-      const deletedId = requestId;
-      if (selectedRequest?.id === deletedId) {
+      if (selectedRequest?.id === requestId) {
         setSelectedRequest(null);
         setRecommendations(null);
       }
@@ -321,7 +438,7 @@ export function SolutionFinder() {
                       )}
                     />
 
-                    {/* Industry & Workplace Type */}
+                    {/* Industry & Workplace Type - Visual Selectors */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <FormField
                         control={form.control}
@@ -329,20 +446,32 @@ export function SolutionFinder() {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>Industry *</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger data-testid="select-industry">
-                                  <SelectValue placeholder="Select industry" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                {industries.map((industry) => (
-                                  <SelectItem key={industry} value={industry}>
-                                    {industry.replace("-", " ").replace(/\b\w/g, l => l.toUpperCase())}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <FormControl>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setShowIndustrySelector(true)}
+                                className="w-full justify-start text-left font-normal"
+                                data-testid="button-select-industry"
+                              >
+                                {field.value ? (
+                                  <div className="flex items-center">
+                                    {(() => {
+                                      const selected = industries.find(i => i.id === field.value);
+                                      const IconComponent = selected?.icon;
+                                      return (
+                                        <>
+                                          {IconComponent && <IconComponent className="h-4 w-4 mr-2" />}
+                                          {selected?.name}
+                                        </>
+                                      );
+                                    })()}
+                                  </div>
+                                ) : (
+                                  <span className="text-muted-foreground">Select industry</span>
+                                )}
+                              </Button>
+                            </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
@@ -354,92 +483,71 @@ export function SolutionFinder() {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>Workplace Type *</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger data-testid="select-workplace-type">
-                                  <SelectValue placeholder="Select workplace type" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                {workplaceTypes.map((type) => (
-                                  <SelectItem key={type} value={type}>
-                                    {type.replace("-", " ").replace(/\b\w/g, l => l.toUpperCase())}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                            <FormControl>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setShowWorkplaceSelector(true)}
+                                className="w-full justify-start text-left font-normal"
+                                data-testid="button-select-workplace"
+                              >
+                                {field.value ? (
+                                  <div className="flex items-center">
+                                    {(() => {
+                                      const selected = workplaceTypes.find(w => w.id === field.value);
+                                      const IconComponent = selected?.icon;
+                                      return (
+                                        <>
+                                          {IconComponent && <IconComponent className="h-4 w-4 mr-2" />}
+                                          {selected?.name}
+                                        </>
+                                      );
+                                    })()}
+                                  </div>
+                                ) : (
+                                  <span className="text-muted-foreground">Select workplace type</span>
+                                )}
+                              </Button>
+                            </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
                     </div>
 
-                    {/* Vehicle Types */}
+                    {/* Vehicle Types - Visual Selector */}
                     <FormField
                       control={form.control}
                       name="vehicleTypes"
-                      render={() => (
+                      render={({ field }) => (
                         <FormItem>
                           <FormLabel>Vehicle Types Involved (Optional)</FormLabel>
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-2">
-                            {vehicleTypes.map((vehicle) => (
-                              <FormField
-                                key={vehicle}
-                                control={form.control}
-                                name="vehicleTypes"
-                                render={({ field }) => {
-                                  return (
-                                    <FormItem
-                                      key={vehicle}
-                                      className="flex items-center space-x-3 space-y-0"
-                                    >
-                                      <FormControl>
-                                        <Checkbox
-                                          checked={field.value?.includes(vehicle)}
-                                          onCheckedChange={(checked) => {
-                                            if (vehicle === "other") {
-                                              setShowOtherVehicleInput(checked as boolean);
-                                              if (!checked) {
-                                                form.setValue("otherVehicleType", "");
-                                              }
-                                            }
-                                            return checked
-                                              ? field.onChange([...(field.value || []), vehicle])
-                                              : field.onChange(
-                                                  field.value?.filter((value) => value !== vehicle)
-                                                );
-                                          }}
-                                          data-testid={`checkbox-vehicle-${vehicle}`}
-                                        />
-                                      </FormControl>
-                                      <FormLabel className="text-sm font-normal">
-                                        {vehicle.replace(/\b\w/g, (l: string) => l.toUpperCase())}
-                                      </FormLabel>
-                                    </FormItem>
-                                  );
-                                }}
-                              />
-                            ))} 
-                          </div>
-                          {/* Other Vehicle Type Input */}
-                          {showOtherVehicleInput && (
-                            <FormField
-                              control={form.control}
-                              name="otherVehicleType"
-                              render={({ field }) => (
-                                <FormItem className="mt-3">
-                                  <FormControl>
-                                    <Input 
-                                      placeholder="Please specify the vehicle type"
-                                      {...field}
-                                      data-testid="input-other-vehicle-type"
-                                    />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
+                          <FormControl>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={() => setShowVehicleSelector(true)}
+                              className="w-full justify-start text-left font-normal"
+                              data-testid="button-select-vehicles"
+                            >
+                              {field.value && field.value.length > 0 ? (
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <Truck className="h-4 w-4" />
+                                  <span>{field.value.length} vehicle type{field.value.length > 1 ? 's' : ''} selected</span>
+                                  {vehicleTypesData && (
+                                    <span className="text-xs text-muted-foreground">
+                                      ({field.value.map(id => 
+                                        vehicleTypesData.find(v => v.id === id)?.name || id
+                                      ).join(', ')})
+                                    </span>
+                                  )}
+                                </div>
+                              ) : (
+                                <span className="text-muted-foreground">Select vehicle types</span>
                               )}
-                            />
-                          )}
+                            </Button>
+                          </FormControl>
+                          <FormMessage />
                         </FormItem>
                       )}
                     />
@@ -1340,6 +1448,210 @@ export function SolutionFinder() {
           </div>
         )}
       </div>
+
+      {/* Visual Industry Selector Dialog */}
+      <Dialog open={showIndustrySelector} onOpenChange={setShowIndustrySelector}>
+        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Select Industry</DialogTitle>
+            <DialogDescription>
+              Choose the industry that best describes your workplace
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
+            {industries.map(industry => {
+              const isSelected = form.watch("industry") === industry.id;
+              const IconComponent = industry.icon;
+              return (
+                <div
+                  key={industry.id}
+                  onClick={() => {
+                    form.setValue("industry", industry.id);
+                    setShowIndustrySelector(false);
+                  }}
+                  className={`relative cursor-pointer rounded-lg border-2 p-4 transition-all hover:shadow-md ${
+                    isSelected
+                      ? 'border-yellow-500 bg-yellow-50'
+                      : 'border-gray-200 hover:border-gray-300'
+                  }`}
+                  data-testid={`industry-option-${industry.id}`}
+                >
+                  {isSelected && (
+                    <div className="absolute top-2 right-2 w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center">
+                      <Check className="w-4 h-4 text-white" />
+                    </div>
+                  )}
+                  
+                  <div className="flex flex-col items-center text-center space-y-2">
+                    <IconComponent className="h-8 w-8 text-gray-600" />
+                    <p className="font-medium text-sm">{industry.name}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Visual Workplace Selector Dialog */}
+      <Dialog open={showWorkplaceSelector} onOpenChange={setShowWorkplaceSelector}>
+        <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Select Workplace Type</DialogTitle>
+            <DialogDescription>
+              Choose the type of workplace area requiring protection
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-4">
+            {workplaceTypes.map(workplace => {
+              const isSelected = form.watch("workplaceType") === workplace.id;
+              const IconComponent = workplace.icon;
+              return (
+                <div
+                  key={workplace.id}
+                  onClick={() => {
+                    form.setValue("workplaceType", workplace.id);
+                    setShowWorkplaceSelector(false);
+                  }}
+                  className={`relative cursor-pointer rounded-lg border-2 p-4 transition-all hover:shadow-md ${
+                    isSelected
+                      ? 'border-yellow-500 bg-yellow-50'
+                      : 'border-gray-200 hover:border-gray-300'
+                  }`}
+                  data-testid={`workplace-option-${workplace.id}`}
+                >
+                  {isSelected && (
+                    <div className="absolute top-2 right-2 w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center">
+                      <Check className="w-4 h-4 text-white" />
+                    </div>
+                  )}
+                  
+                  <div className="flex flex-col items-center text-center space-y-2">
+                    <IconComponent className="h-8 w-8 text-gray-600" />
+                    <p className="font-medium text-sm">{workplace.name}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Visual Vehicle Selector Dialog */}
+      <Dialog open={showVehicleSelector} onOpenChange={setShowVehicleSelector}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Select Vehicle Types</DialogTitle>
+            <DialogDescription>
+              Select all vehicle types that operate in this area (multiple selection allowed)
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-6 mt-4">
+            {loadingVehicleTypes ? (
+              <div className="flex items-center justify-center py-8">
+                <div className="animate-spin h-6 w-6 border-2 border-yellow-400 border-t-transparent rounded-full"></div>
+                <span className="ml-2">Loading vehicles...</span>
+              </div>
+            ) : (
+              vehicleTypesData && (
+                <div className="space-y-6">
+                  {/* Group vehicles by category */}
+                  {Array.from(new Set(vehicleTypesData.map(v => v.category))).map(category => (
+                    <div key={category} className="space-y-3">
+                      <h3 className="font-semibold text-sm uppercase text-gray-600">
+                        {category.replace(/-/g, ' ')}
+                      </h3>
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        {vehicleTypesData
+                          .filter(v => v.category === category)
+                          .map(vehicle => {
+                            const currentTypes = form.watch("vehicleTypes") || [];
+                            const isSelected = currentTypes.includes(vehicle.id);
+                            return (
+                              <div
+                                key={vehicle.id}
+                                onClick={() => {
+                                  const current = form.getValues("vehicleTypes") || [];
+                                  if (isSelected) {
+                                    form.setValue("vehicleTypes", current.filter(id => id !== vehicle.id));
+                                  } else {
+                                    form.setValue("vehicleTypes", [...current, vehicle.id]);
+                                  }
+                                }}
+                                className={`relative cursor-pointer rounded-lg border-2 p-3 transition-all hover:shadow-md ${
+                                  isSelected
+                                    ? 'border-yellow-500 bg-yellow-50'
+                                    : 'border-gray-200 hover:border-gray-300'
+                                }`}
+                                data-testid={`vehicle-option-${vehicle.id}`}
+                              >
+                                {/* Selection indicator */}
+                                {isSelected && (
+                                  <div className="absolute top-2 right-2 w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center">
+                                    <Check className="w-4 h-4 text-white" />
+                                  </div>
+                                )}
+                                
+                                {/* Vehicle image */}
+                                <div className="aspect-square mb-2 bg-gray-100 rounded flex items-center justify-center">
+                                  {vehicle.iconUrl ? (
+                                    <AuthenticatedImage
+                                      src={vehicle.iconUrl}
+                                      alt={vehicle.name}
+                                      className="w-full h-full object-contain p-2"
+                                    />
+                                  ) : (
+                                    <Truck className="w-12 h-12 text-gray-400" />
+                                  )}
+                                </div>
+                                
+                                {/* Vehicle details */}
+                                <div className="space-y-1">
+                                  <p className="font-medium text-sm line-clamp-2">{vehicle.name}</p>
+                                  <p className="text-xs text-gray-600">
+                                    {vehicle.weightTypical} kg
+                                  </p>
+                                  {vehicle.capacityMax && (
+                                    <p className="text-xs text-gray-500">
+                                      Cap: {vehicle.capacityMax} kg
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )
+            )}
+          </div>
+          
+          <div className="flex justify-between items-center mt-6 pt-4 border-t">
+            <Button
+              variant="outline"
+              onClick={() => {
+                form.setValue("vehicleTypes", []);
+                toast({ title: "Selection Cleared", description: "All vehicle selections have been removed." });
+              }}
+            >
+              Clear All
+            </Button>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setShowVehicleSelector(false)}>
+                Cancel
+              </Button>
+              <Button onClick={() => setShowVehicleSelector(false)} className="bg-yellow-600 hover:bg-yellow-700">
+                Apply Selection
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
