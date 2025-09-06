@@ -2148,9 +2148,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // URL decode the product ID to handle special characters like em-dashes
       const productId = decodeURIComponent(req.params.id);
       console.log('Fetching product with ID:', productId);
+      console.log('Raw param received:', req.params.id);
       
-      const product = await storage.getProduct(productId);
+      let product = await storage.getProduct(productId);
+      
+      // If not found, try converting em-dashes to triple hyphens (common ID format issue)
+      if (!product && productId.includes('–')) {
+        const alternativeId = productId.replace(/–/g, '---');
+        console.log(`Trying alternative ID format: ${alternativeId}`);
+        product = await storage.getProduct(alternativeId);
+      }
+      
+      // If still not found, try converting triple hyphens to em-dashes  
+      if (!product && productId.includes('---')) {
+        const alternativeId = productId.replace(/---/g, '–');
+        console.log(`Trying em-dash ID format: ${alternativeId}`);
+        product = await storage.getProduct(alternativeId);
+      }
+      
+      // Also try searching by name if ID lookup fails
       if (!product) {
+        console.log(`Attempting product lookup by name similarity`);
+        const nameBasedProduct = await storage.getProductByNameSimilarity(productId);
+        if (nameBasedProduct) {
+          product = nameBasedProduct;
+        }
+      }
+      
+      if (!product) {
+        console.log(`Product not found after all attempts: ${productId}`);
         return res.status(404).json({ message: "Product not found" });
       }
       

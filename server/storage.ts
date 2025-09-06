@@ -728,6 +728,33 @@ export class DatabaseStorage implements IStorage {
     return product;
   }
 
+  async getProductByNameSimilarity(searchTerm: string): Promise<Product | undefined> {
+    // Try exact name match first
+    const exactMatch = await this.getProductByName(searchTerm);
+    if (exactMatch) return exactMatch;
+    
+    // Try similar name matching - convert search term to likely product name
+    const cleanedSearch = searchTerm
+      .replace(/family-/gi, '')
+      .replace(/-{3,}/g, ' – ') // Convert triple hyphens to em dash
+      .replace(/-+/g, ' ') // Convert remaining hyphens to spaces
+      .replace(/\b\w/g, l => l.toUpperCase()) // Title case
+      .trim();
+    
+    console.log(`Searching for product name similarity: "${cleanedSearch}"`);
+    
+    const [similarProduct] = await db
+      .select()
+      .from(products)
+      .where(and(
+        ilike(products.name, `%${cleanedSearch}%`),
+        eq(products.isActive, true)
+      ))
+      .limit(1);
+    
+    return similarProduct;
+  }
+
   async createProduct(product: InsertProduct): Promise<Product> {
     const [newProduct] = await db.insert(products).values(product).returning();
     return newProduct;
