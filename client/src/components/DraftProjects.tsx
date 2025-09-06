@@ -259,7 +259,7 @@ export function DraftProjects() {
             <div className="space-y-2">
               {drafts.length > 0 ? (
                 drafts.map((draft: any) => (
-                  <div key={draft.id} className="flex items-center justify-between bg-white rounded p-3 border">
+                  <div key={draft.id} className="flex items-center justify-between bg-white dark:bg-[#121212] rounded p-3 border border-gray-200 dark:border-[#2a2a2a]">
                     <div className="flex-1">
                       <h4 className="font-medium text-sm">{draft.projectName}</h4>
                       <p className="text-xs text-gray-500">

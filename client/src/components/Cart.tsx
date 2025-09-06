@@ -792,7 +792,7 @@ export function Cart() {
               {selectedCaseStudyDetails.length > 0 ? (
                 <div className="space-y-3">
                   {selectedCaseStudyDetails.map((caseStudy) => (
-                    <div key={caseStudy.id} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-3">
+                    <div key={caseStudy.id} className="bg-white dark:bg-[#121212] border border-gray-200 dark:border-[#2a2a2a] rounded-lg p-3">
                       <div className="flex items-start space-x-3">
                         {caseStudy.imageUrl ? (
                           <img
@@ -969,7 +969,7 @@ export function Cart() {
               <Separator />
 
               {/* Service Care Package Selection */}
-              <div className="bg-white border rounded-lg p-3 sm:p-4">
+              <div className="bg-white dark:bg-[#121212] border border-gray-200 dark:border-[#2a2a2a] rounded-lg p-3 sm:p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-0 mb-4">
                   <h3 className="font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
                     <Shield className="h-5 w-5 text-blue-600" />
@@ -1010,7 +1010,7 @@ export function Cart() {
               </div>
 
               {/* Partner Rates Discount Box */}
-              <div className="bg-white border rounded-lg p-3 sm:p-4">
+              <div className="bg-white dark:bg-[#121212] border border-gray-200 dark:border-[#2a2a2a] rounded-lg p-3 sm:p-4">
                 <div className="flex flex-col gap-3">
                   <h3 className="font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
                     <Gift className="h-5 w-5 text-purple-600" />
@@ -1054,7 +1054,7 @@ export function Cart() {
               </div>
 
               {/* Cart Summary */}
-              <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+              <div className="bg-gray-50 dark:bg-[#0a0a0a] rounded-lg p-4 space-y-3">
                 <h3 className="font-semibold text-gray-800 dark:text-gray-200">Order Summary</h3>
                 
                 <div className="space-y-2 text-sm">
@@ -1242,7 +1242,7 @@ export function Cart() {
       {/* Save Draft Modal */}
       {saveDraftModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+          <div className="bg-white dark:bg-[#0a0a0a] rounded-lg p-6 w-full max-w-md mx-4 border border-gray-200 dark:border-[#2a2a2a]">
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
               <Save className="h-5 w-5 text-yellow-500" />
               Save Cart as Draft Project
