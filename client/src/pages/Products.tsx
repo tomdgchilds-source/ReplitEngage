@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Search, Filter, Package, Zap, ArrowLeft, ExternalLink, ChevronLeft, Download, ShoppingCart, FileText, Truck, Shield, Info, Camera, Play } from "lucide-react";
+import { Search, Filter, Package, Zap, ArrowLeft, ExternalLink, ChevronLeft, Download, ShoppingCart, FileText, Truck, Shield, Info, Camera, Play, Car } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
 import { GroupedProductCard } from "@/components/GroupedProductCard";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
@@ -17,7 +17,7 @@ import { ProductCardSkeleton } from "@/components/ui/skeleton";
 import { CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import type { Product } from "@shared/schema";
+import type { Product, VehicleType } from "@shared/schema";
 import { getPriceDisplay, extractPricingData } from "@shared/pricingUtils";
 
 export default function Products() {
@@ -27,6 +27,7 @@ export default function Products() {
   const [searchTerm, setSearchTerm] = useState("");
   const [tempSearchTerm, setTempSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedVehicleType, setSelectedVehicleType] = useState("all");
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   
@@ -37,9 +38,19 @@ export default function Products() {
   const { user } = useAuth();
   const { formatPrice } = useCurrency();
 
+  // Fetch vehicle types for filter
+  const { data: vehicleTypes } = useQuery({
+    queryKey: ["/api/vehicle-types"],
+    queryFn: async () => {
+      const response = await fetch("/api/vehicle-types");
+      if (!response.ok) throw new Error('Failed to fetch vehicle types');
+      return response.json() as Promise<VehicleType[]>;
+    },
+  });
+
   // If we have a product ID, fetch individual product, otherwise fetch all products
   const { data: products, isLoading, error } = useQuery({
-    queryKey: productId ? ["/api/products", productId] : ["/api/products", selectedCategory, searchTerm],
+    queryKey: productId ? ["/api/products", productId] : ["/api/products", selectedCategory, searchTerm, selectedVehicleType],
     queryFn: async () => {
       if (productId) {
         const response = await fetch(`/api/products/${productId}`);
@@ -49,6 +60,7 @@ export default function Products() {
         const params = new URLSearchParams();
         if (selectedCategory !== 'all') params.append('category', selectedCategory);
         if (searchTerm) params.append('search', searchTerm);
+        if (selectedVehicleType !== 'all') params.append('vehicleTypeId', selectedVehicleType);
         // Don't append 'grouped=false' to let server group variants automatically
         
         const response = await fetch(`/api/products?${params.toString()}`);
@@ -197,12 +209,12 @@ export default function Products() {
       });
 
       // Convert manual grouping to grouped format
-      for (const [baseName, groupProducts] of manualGrouping) {
+      Array.from(manualGrouping.entries()).forEach(([baseName, groupProducts]) => {
         if (groupProducts.length === 1) {
           grouped.push({ product: groupProducts[0] });
         } else {
           // Sort variants by dimensions then price
-          const sortedVariants = groupProducts.sort((a, b) => {
+          const sortedVariants = groupProducts.sort((a: Product, b: Product) => {
             // Extract dimension for sorting
             const extractDimension = (product: Product): number => {
               const name = product.name;
@@ -250,7 +262,7 @@ export default function Products() {
             variants: sortedVariants
           });
         }
-      }
+      });
     }
 
     return grouped.sort((a, b) => {
@@ -527,7 +539,7 @@ export default function Products() {
           <CardContent className="p-3 sm:p-4 lg:p-6">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4">
               {/* Search */}
-              <div className="md:col-span-6 xl:col-span-7">
+              <div className="md:col-span-5 xl:col-span-5">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                   <Input
@@ -542,7 +554,7 @@ export default function Products() {
               </div>
               
               {/* Category Filter */}
-              <div className="md:col-span-4 xl:col-span-3">
+              <div className="md:col-span-3 xl:col-span-3">
                 <Select value={selectedCategory} onValueChange={setSelectedCategory}>
                   <SelectTrigger className="h-10 sm:h-11" data-testid="category-filter">
                     <Filter className="h-4 w-4 mr-2" />
@@ -559,20 +571,55 @@ export default function Products() {
                 </Select>
               </div>
               
+              {/* Vehicle Type Filter */}
+              <div className="md:col-span-3 xl:col-span-3">
+                <Select value={selectedVehicleType} onValueChange={setSelectedVehicleType}>
+                  <SelectTrigger className="h-10 sm:h-11" data-testid="vehicle-filter">
+                    <Car className="h-4 w-4 mr-2" />
+                    <SelectValue placeholder="All Vehicles" />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-[300px]">
+                    <SelectItem value="all">All Vehicles</SelectItem>
+                    {vehicleTypes?.map((vehicleType, index) => {
+                      const prevCategory = index > 0 ? vehicleTypes[index - 1].category : null;
+                      const showCategoryHeader = vehicleType.category !== prevCategory;
+                      
+                      return (
+                        <div key={vehicleType.id}>
+                          {showCategoryHeader && (
+                            <div className="px-2 py-1.5 text-xs font-semibold text-gray-500 uppercase bg-gray-50 dark:bg-gray-800 sticky top-0">
+                              {vehicleType.category.replace(/-/g, ' ')}
+                            </div>
+                          )}
+                          <SelectItem value={vehicleType.id}>
+                            <div className="flex items-center justify-between w-full">
+                              <span>{vehicleType.name}</span>
+                              <span className="text-xs text-gray-500 ml-2">
+                                {vehicleType.weightTypical} kg
+                              </span>
+                            </div>
+                          </SelectItem>
+                        </div>
+                      );
+                    })}
+                  </SelectContent>
+                </Select>
+              </div>
+              
               {/* Search Button */}
-              <div className="md:col-span-2">
+              <div className="md:col-span-1">
                 <Button 
                   onClick={handleSearch} 
-                  className="w-full bg-yellow-400 hover:bg-yellow-500 text-black h-10 sm:h-11"
+                  className="w-full bg-yellow-400 hover:bg-yellow-500 text-black h-10 sm:h-11 px-2"
                   data-testid="search-button"
                 >
-                  Search
+                  <Search className="h-4 w-4" />
                 </Button>
               </div>
             </div>
             
             {/* Active filters display */}
-            {(searchTerm || selectedCategory !== 'all') && (
+            {(searchTerm || selectedCategory !== 'all' || selectedVehicleType !== 'all') && (
               <div className="flex flex-wrap items-center gap-2 mt-3 sm:mt-4">
                 <span className="text-sm text-gray-600">Active filters:</span>
                 {searchTerm && (
@@ -591,6 +638,17 @@ export default function Products() {
                     Category: {categories.find(c => c.value === selectedCategory)?.label}
                     <button 
                       onClick={() => setSelectedCategory("all")}
+                      className="ml-2 hover:text-red-500"
+                    >
+                      ×
+                    </button>
+                  </Badge>
+                )}
+                {selectedVehicleType !== 'all' && (
+                  <Badge variant="secondary" className="text-xs">
+                    Vehicle: {vehicleTypes?.find(v => v.id === selectedVehicleType)?.name}
+                    <button 
+                      onClick={() => setSelectedVehicleType("all")}
                       className="ml-2 hover:text-red-500"
                     >
                       ×
