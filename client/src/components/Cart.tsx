@@ -1256,6 +1256,7 @@ export function Cart() {
         partnerDiscountCode={partnerDiscountCode}
         partnerDiscountPercent={partnerDiscountPercent}
         installationComplexity={installationComplexity}
+        companyLogoUrl={companyLogoUrl}
       />
 
       <LayoutMarkupEditor
