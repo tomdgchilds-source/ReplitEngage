@@ -93,35 +93,59 @@ export default function Contact() {
                 <CardTitle className="flex items-center gap-2">
                   {selectedOffice ? (
                     <>
-                      {selectedOffice.region === "International" ? (
-                        <Globe className="h-5 w-5" />
-                      ) : selectedOffice.country === "United Arab Emirates" ? (
-                        <span>🇦🇪</span>
-                      ) : selectedOffice.country === "Saudi Arabia" ? (
-                        <span>🇸🇦</span>
-                      ) : selectedOffice.country === "United Kingdom" ? (
-                        <span>🇬🇧</span>
-                      ) : selectedOffice.country === "USA" ? (
-                        <span>🇺🇸</span>
-                      ) : selectedOffice.country === "Canada" ? (
-                        <span>🇨🇦</span>
-                      ) : selectedOffice.country === "Mexico" ? (
-                        <span>🇲🇽</span>
-                      ) : selectedOffice.country === "Germany" ? (
-                        <span>🇩🇪</span>
-                      ) : selectedOffice.country === "France" ? (
-                        <span>🇫🇷</span>
-                      ) : selectedOffice.country === "India" ? (
-                        <span>🇮🇳</span>
-                      ) : selectedOffice.country === "China" ? (
-                        <span>🇨🇳</span>
-                      ) : selectedOffice.country === "Japan" ? (
-                        <span>🇯🇵</span>
-                      ) : selectedOffice.country === "Australia" ? (
-                        <span>🇦🇺</span>
-                      ) : (
-                        <Building className="h-5 w-5" />
-                      )}
+                      {(() => {
+                        // Map of all countries to their flag emojis
+                        const flagMap: Record<string, string> = {
+                          'United Arab Emirates': '🇦🇪',
+                          'Saudi Arabia': '🇸🇦',
+                          'United Kingdom': '🇬🇧',
+                          'United States': '🇺🇸',
+                          'Canada': '🇨🇦',
+                          'Mexico': '🇲🇽',
+                          'Australia': '🇦🇺',
+                          'Japan': '🇯🇵',
+                          'South Korea': '🇰🇷',
+                          'Taiwan': '🇹🇼',
+                          'Belgium': '🇧🇪',
+                          'France': '🇫🇷',
+                          'Germany': '🇩🇪',
+                          'Italy': '🇮🇹',
+                          'Netherlands': '🇳🇱',
+                          'Spain': '🇪🇸',
+                          'Sweden': '🇸🇪',
+                          'Denmark': '🇩🇰',
+                          'Poland': '🇵🇱',
+                          'Portugal': '🇵🇹',
+                          'Switzerland': '🇨🇭',
+                          'Iceland': '🇮🇸',
+                          'Slovakia': '🇸🇰',
+                          'Romania': '🇷🇴',
+                          'Greece': '🇬🇷',
+                          'Turkey': '🇹🇷',
+                          'India': '🇮🇳',
+                          'China': '🇨🇳',
+                          'Singapore': '🇸🇬',
+                          'Malaysia': '🇲🇾',
+                          'Thailand': '🇹🇭',
+                          'Indonesia': '🇮🇩',
+                          'Philippines': '🇵🇭',
+                          'Vietnam': '🇻🇳',
+                          'New Zealand': '🇳🇿',
+                          'South Africa': '🇿🇦',
+                          'Brazil': '🇧🇷',
+                          'Argentina': '🇦🇷',
+                          'Chile': '🇨🇱',
+                          'Colombia': '🇨🇴'
+                        };
+                        
+                        if (selectedOffice.region === "International") {
+                          return <Globe className="h-5 w-5" />;
+                        } else if (flagMap[selectedOffice.country]) {
+                          return <span className="text-xl">{flagMap[selectedOffice.country]}</span>;
+                        } else {
+                          return <Building className="h-5 w-5" />;
+                        }
+                      })()}
                       {selectedOffice.region === "International" ? "International Coverage" : selectedOffice.country}
                     </>
                   ) : (
