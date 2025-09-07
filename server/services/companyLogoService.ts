@@ -541,4 +541,12 @@ export class CompanyLogoService {
       return false;
     }
   }
+  
+  // Alias for backward compatibility
+  async findBestLogo(companyName: string): Promise<LogoSearchResult | null> {
+    return this.searchCompanyLogo(companyName);
+  }
 }
+
+// Export singleton instance
+export const companyLogoService = new CompanyLogoService();
