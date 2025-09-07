@@ -37,11 +37,24 @@ interface Product {
 }
 
 interface AddToCartModalProps {
-  product: Product;
+  product: Product & {
+    existingCartItem?: {
+      id: string;
+      quantity: number;
+      notes?: string;
+      applicationArea?: string;
+      requiresDelivery?: boolean;
+      deliveryAddress?: string;
+      requiresInstallation?: boolean;
+      pricingType?: string;
+      calculationContext?: any;
+    };
+  };
   children?: React.ReactNode;
   impactCalculationId?: string | null;
   variants?: Product[];
   showVariantSelector?: boolean;
+  isEditMode?: boolean;
   calculationContext?: {
     operatingZone: string;
     vehicleMass: number | string;
@@ -63,23 +76,27 @@ interface PricingData {
   tier: string;
 }
 
-export function AddToCartModal({ product, children, impactCalculationId, calculationContext, variants, showVariantSelector, calculatorImages }: AddToCartModalProps) {
+export function AddToCartModal({ product, children, impactCalculationId, calculationContext, variants, showVariantSelector, calculatorImages, isEditMode = false }: AddToCartModalProps) {
+  const existingItem = product.existingCartItem;
+  
   const [open, setOpen] = useState(false);
-  const [quantity, setQuantity] = useState(0);
-  const [notes, setNotes] = useState("");
-  const [applicationArea, setApplicationArea] = useState("");
+  const [quantity, setQuantity] = useState(existingItem?.quantity || 0);
+  const [notes, setNotes] = useState(existingItem?.notes || "");
+  const [applicationArea, setApplicationArea] = useState(existingItem?.applicationArea || "");
   const [pricingData, setPricingData] = useState<PricingData | null>(null);
   const [isLoadingPrice, setIsLoadingPrice] = useState(false);
   const [selectedVariant, setSelectedVariant] = useState<any>(null);
   
   // Delivery options
-  const [requiresDelivery, setRequiresDelivery] = useState(true);
+  const [requiresDelivery, setRequiresDelivery] = useState(existingItem?.requiresDelivery ?? true);
   const [showDeliveryOptions, setShowDeliveryOptions] = useState(false);
-  const [deliveryLocation, setDeliveryLocation] = useState<{ address: string; lat: number; lng: number } | null>(null);
-  const [manualAddress, setManualAddress] = useState("");
+  const [deliveryLocation, setDeliveryLocation] = useState<{ address: string; lat: number; lng: number } | null>(
+    existingItem?.deliveryAddress ? { address: existingItem.deliveryAddress, lat: 0, lng: 0 } : null
+  );
+  const [manualAddress, setManualAddress] = useState(existingItem?.deliveryAddress || "");
   
   // Installation options
-  const [requiresInstallation, setRequiresInstallation] = useState(true);
+  const [requiresInstallation, setRequiresInstallation] = useState(existingItem?.requiresInstallation ?? true);
   
   // Site reference images
   const [referenceImages, setReferenceImages] = useState<any[]>([]);
@@ -933,6 +950,22 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       // Determine delivery address - prefer map location, fallback to manual address
       const finalDeliveryAddress = deliveryLocation?.address || manualAddress.trim() || null;
       
+      // If in edit mode, update the existing cart item
+      if (isEditMode && existingItem?.id) {
+        const response = await apiRequest(`/api/cart/${existingItem.id}`, "PATCH", {
+          quantity,
+          notes: notes.trim() || undefined,
+          applicationArea: applicationArea.trim() || undefined,
+          requiresDelivery,
+          deliveryAddress: requiresDelivery ? finalDeliveryAddress : null,
+          requiresInstallation,
+          referenceImages: referenceImages.length > 0 ? referenceImages : undefined,
+          installationLocation: installationLocation.trim() || undefined,
+        });
+        return response.json();
+      }
+      
+      // Otherwise, add a new item to the cart
       const response = await apiRequest("/api/cart", "POST", {
         productName: selectedVariant ? selectedVariant.name : product.name,
         quantity,
@@ -988,7 +1021,9 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       queryClient.invalidateQueries({ queryKey: ["/api/cart"] });
       toast({
         title: "Success",
-        description: `${selectedVariant ? selectedVariant.name : product.name} added to cart`,
+        description: isEditMode 
+          ? `${selectedVariant ? selectedVariant.name : product.name} updated in cart`
+          : `${selectedVariant ? selectedVariant.name : product.name} added to cart`,
       });
       setOpen(false);
       setQuantity(minQuantity);
@@ -1147,9 +1182,9 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         </DialogTrigger>
         <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto add-to-cart-modal-content" data-testid={`modal-add-to-cart-${product.id}`}>
           <DialogHeader>
-            <DialogTitle>Add to Cart</DialogTitle>
+            <DialogTitle>{isEditMode ? "Modify Cart Item" : "Add to Cart"}</DialogTitle>
             <DialogDescription>
-              Configure quantity and options for {product.name}
+              {isEditMode ? `Update quantity and options for ${product.name}` : `Configure quantity and options for ${product.name}`}
             </DialogDescription>
           </DialogHeader>
 
@@ -2462,7 +2497,12 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
               className="flex-1"
               data-testid="button-confirm-add-to-cart"
             >
-              {addToCartMutation.isPending ? "Adding..." : !pricingData ? "Contact for Quote" : "Add to Cart"}
+              {addToCartMutation.isPending 
+                ? (isEditMode ? "Updating..." : "Adding...") 
+                : !pricingData 
+                  ? "Contact for Quote" 
+                  : (isEditMode ? "Update Cart" : "Add to Cart")
+              }
             </Button>
           </div>
         </div>
