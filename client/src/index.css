@@ -594,10 +594,38 @@ img {
 }
 
 /* Badges and tags */
-.dark .rounded-full:not(.bg-yellow-500):not(.bg-green-100) {
+.dark .rounded-full:not(.bg-yellow-500):not(.bg-green-100):not([class*="bg-[#FFC72C]"]) {
   background-color: #1a1a1a !important;
   color: #e0e0e0 !important;
   border-color: #2a2a2a !important;
+}
+
+/* Dashboard number badges - Always yellow in dark mode */
+.dark .rounded-full[class*="bg-[#FFC72C]"] {
+  background-color: #FFC72C !important;
+  color: #000000 !important;
+}
+
+/* Loading spinners - Enhanced visibility in dark mode */
+.dark .animate-spin {
+  border-color: #4a4a4a !important; /* Visible gray for the full border */
+}
+
+.dark .animate-spin.border-t-transparent {
+  border-top-color: transparent !important; /* Keep top transparent for animation effect */
+  border-right-color: #FFC72C !important; /* A-SAFE yellow for right */
+  border-bottom-color: #FFC72C !important; /* A-SAFE yellow for bottom */
+  border-left-color: #FFC72C !important; /* A-SAFE yellow for left */
+}
+
+/* Alternative spinner with yellow accent */
+.dark .border-yellow-400.border-t-transparent,
+.dark .border-yellow-500.border-t-transparent,
+.dark .border-yellow-600.border-t-transparent {
+  border-top-color: transparent !important;
+  border-right-color: #FFC72C !important;
+  border-bottom-color: #FFC72C !important;
+  border-left-color: #FFC72C !important;
 }
 
 /* Progress bars */
