@@ -16,6 +16,157 @@ interface LogoSearchOptions {
 }
 
 export class CompanyLogoService {
+  // Expanded company database - A-SAFE customer focused
+  private knownLogos: Record<string, string> = {
+    // LOGISTICS & SHIPPING COMPANIES
+    'dhl': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/DHL_Logo.svg/2560px-DHL_Logo.svg.png',
+    'deutschepost': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/DHL_Logo.svg/2560px-DHL_Logo.svg.png',
+    'fedex': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/FedEx_Corporation_-_2016_Logo.svg/2560px-FedEx_Corporation_-_2016_Logo.svg.png',
+    'federalexpress': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/FedEx_Corporation_-_2016_Logo.svg/2560px-FedEx_Corporation_-_2016_Logo.svg.png',
+    'ups': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/United_Parcel_Service_logo_2014.svg/2560px-United_Parcel_Service_logo_2014.svg.png',
+    'unitedparcelservice': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/United_Parcel_Service_logo_2014.svg/2560px-United_Parcel_Service_logo_2014.svg.png',
+    'aramex': 'https://www.aramex.com/Sitefinity/WebsiteTemplates/Aramex/App_Themes/Aramex/Images/logo.svg',
+    'maersk': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Maersk_Group_Logo.svg/2560px-Maersk_Group_Logo.svg.png',
+    'kuehnenagel': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Kuehne_%2B_Nagel_logo.svg/2560px-Kuehne_%2B_Nagel_logo.svg.png',
+    'kuehne': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Kuehne_%2B_Nagel_logo.svg/2560px-Kuehne_%2B_Nagel_logo.svg.png',
+    'nagel': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Kuehne_%2B_Nagel_logo.svg/2560px-Kuehne_%2B_Nagel_logo.svg.png',
+    'dbschenker': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/DB_Schenker_logo.svg/2560px-DB_Schenker_logo.svg.png',
+    'schenker': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/DB_Schenker_logo.svg/2560px-DB_Schenker_logo.svg.png',
+    'xpo': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/XPO_Logistics_logo.svg/2560px-XPO_Logistics_logo.svg.png',
+    'xpologistics': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/XPO_Logistics_logo.svg/2560px-XPO_Logistics_logo.svg.png',
+    'dsv': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/DSV_logo.svg/2560px-DSV_logo.svg.png',
+    'geodis': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Geodis_logo.svg/2560px-Geodis_logo.svg.png',
+    'ryder': 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Ryder_System_logo.svg/2560px-Ryder_System_logo.svg.png',
+    'penske': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Penske_Corporation_logo.svg/2560px-Penske_Corporation_logo.svg.png',
+    'tnttransport': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/TNT-Express-Logo.svg/2560px-TNT-Express-Logo.svg.png',
+    'tnt': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/TNT-Express-Logo.svg/2560px-TNT-Express-Logo.svg.png',
+    
+    // AIRLINES & AIRPORTS
+    'emirates': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Emirates_logo.svg/2560px-Emirates_logo.svg.png',
+    'emiratesairlines': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Emirates_logo.svg/2560px-Emirates_logo.svg.png',
+    'emiratesairline': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Emirates_logo.svg/2560px-Emirates_logo.svg.png',
+    'etihad': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Etihad-airways-logo.svg/2560px-Etihad-airways-logo.svg.png',
+    'etihadairways': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Etihad-airways-logo.svg/2560px-Etihad-airways-logo.svg.png',
+    'dnata': 'https://www.dnata.com/sites/all/themes/dnata_v2/images/dnata-logo.svg',
+    'qatarairways': 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9b/Qatar_Airways_Logo.svg/2560px-Qatar_Airways_Logo.svg.png',
+    'qatar': 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9b/Qatar_Airways_Logo.svg/2560px-Qatar_Airways_Logo.svg.png',
+    'singaporeairlines': 'https://upload.wikimedia.org/wikipedia/en/thumb/6/6b/Singapore_Airlines_Logo_2.svg/2560px-Singapore_Airlines_Logo_2.svg.png',
+    'singapore': 'https://upload.wikimedia.org/wikipedia/en/thumb/6/6b/Singapore_Airlines_Logo_2.svg/2560px-Singapore_Airlines_Logo_2.svg.png',
+    'sia': 'https://upload.wikimedia.org/wikipedia/en/thumb/6/6b/Singapore_Airlines_Logo_2.svg/2560px-Singapore_Airlines_Logo_2.svg.png',
+    'lufthansa': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Lufthansa_Logo_2018.svg/2560px-Lufthansa_Logo_2018.svg.png',
+    'britishairways': 'https://upload.wikimedia.org/wikipedia/en/thumb/4/42/British_Airways_Logo.svg/2560px-British_Airways_Logo.svg.png',
+    'ba': 'https://upload.wikimedia.org/wikipedia/en/thumb/4/42/British_Airways_Logo.svg/2560px-British_Airways_Logo.svg.png',
+    'airfrance': 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Air_France_Logo.svg/2560px-Air_France_Logo.svg.png',
+    'klm': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/KLM_logo.svg/2560px-KLM_logo.svg.png',
+    'delta': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Delta_logo_2007.svg/2560px-Delta_logo_2007.svg.png',
+    'deltaairlines': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Delta_logo_2007.svg/2560px-Delta_logo_2007.svg.png',
+    'american': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/American_Airlines_logo_2013.svg/2560px-American_Airlines_logo_2013.svg.png',
+    'americanairlines': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/American_Airlines_logo_2013.svg/2560px-American_Airlines_logo_2013.svg.png',
+    'aa': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/American_Airlines_logo_2013.svg/2560px-American_Airlines_logo_2013.svg.png',
+    'united': 'https://upload.wikimedia.org/wikipedia/en/thumb/e/e0/United_Airlines_Logo.svg/2560px-United_Airlines_Logo.svg.png',
+    'unitedairlines': 'https://upload.wikimedia.org/wikipedia/en/thumb/e/e0/United_Airlines_Logo.svg/2560px-United_Airlines_Logo.svg.png',
+    'ua': 'https://upload.wikimedia.org/wikipedia/en/thumb/e/e0/United_Airlines_Logo.svg/2560px-United_Airlines_Logo.svg.png',
+    'southwest': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Southwest_Airlines_logo_2014.svg/2560px-Southwest_Airlines_logo_2014.svg.png',
+    'jetblue': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/JetBlue_Airways_Logo.svg/2560px-JetBlue_Airways_Logo.svg.png',
+    'ryanair': 'https://upload.wikimedia.org/wikipedia/en/thumb/d/d2/Ryanair_logo_2013.svg/2560px-Ryanair_logo_2013.svg.png',
+    'easyjet': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/EasyJet_logo.svg/2560px-EasyJet_logo.svg.png',
+    
+    // FOOD & BEVERAGE MANUFACTURERS
+    'nestle': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Nestl%C3%A9_logo.svg/2560px-Nestl%C3%A9_logo.svg.png',
+    'unilever': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Unilever.svg/2560px-Unilever.svg.png',
+    'pepsico': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Pepsi_logo_2014.svg/2560px-Pepsi_logo_2014.svg.png',
+    'pepsi': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Pepsi_logo_2014.svg/2560px-Pepsi_logo_2014.svg.png',
+    'cocacola': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/2560px-Coca-Cola_logo.svg.png',
+    'coke': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/2560px-Coca-Cola_logo.svg.png',
+    'coca': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/2560px-Coca-Cola_logo.svg.png',
+    'cola': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/2560px-Coca-Cola_logo.svg.png',
+    'kraftheinz': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Kraft_Heinz_logo.svg/2560px-Kraft_Heinz_logo.svg.png',
+    'kraft': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Kraft_Heinz_logo.svg/2560px-Kraft_Heinz_logo.svg.png',
+    'heinz': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Kraft_Heinz_logo.svg/2560px-Kraft_Heinz_logo.svg.png',
+    'generalmills': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/General_Mills_logo.svg/2560px-General_Mills_logo.svg.png',
+    'kelloggs': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Kellogg%27s_logo.svg/2560px-Kellogg%27s_logo.svg.png',
+    'kellogg': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Kellogg%27s_logo.svg/2560px-Kellogg%27s_logo.svg.png',
+    'mondelez': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Mondelez_international_2012_logo.svg/2560px-Mondelez_international_2012_logo.svg.png',
+    'danone': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Danone_logo_2017.svg/2560px-Danone_logo_2017.svg.png',
+    'mars': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Mars_Inc_logo.svg/2560px-Mars_Inc_logo.svg.png',
+    'ferrero': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Ferrero_logo.svg/2560px-Ferrero_logo.svg.png',
+    'tyson': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Tyson_Foods_logo.svg/2560px-Tyson_Foods_logo.svg.png',
+    'tysonfoods': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Tyson_Foods_logo.svg/2560px-Tyson_Foods_logo.svg.png',
+    'jbs': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/JBS_logo.svg/2560px-JBS_logo.svg.png',
+    'cargill': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Cargill_logo.svg/2560px-Cargill_logo.svg.png',
+    'mcdonalds': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/McDonald%27s_Golden_Arches.svg/2560px-McDonald%27s_Golden_Arches.svg.png',
+    'starbucks': 'https://upload.wikimedia.org/wikipedia/en/thumb/d/d3/Starbucks_Corporation_Logo_2011.svg/2560px-Starbucks_Corporation_Logo_2011.svg.png',
+    'subway': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Subway_2016_logo.svg/2560px-Subway_2016_logo.svg.png',
+    'burgerking': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Burger_King_logo_%281999%29.svg/2560px-Burger_King_logo_%281999%29.svg.png',
+    'kfc': 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/2560px-KFC_logo.svg.png',
+    'pizzahut': 'https://upload.wikimedia.org/wikipedia/sco/thumb/d/d2/Pizza_Hut_logo.svg/2560px-Pizza_Hut_logo.svg.png',
+    'dominos': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Dominos_pizza_logo.svg/2560px-Dominos_pizza_logo.svg.png',
+    
+    // E-COMMERCE & RETAIL
+    'amazon': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Amazon_logo.svg/2560px-Amazon_logo.svg.png',
+    'alibaba': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Alibaba-Group-Logo.svg/2560px-Alibaba-Group-Logo.svg.png',
+    'walmart': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Walmart_logo.svg/2560px-Walmart_logo.svg.png',
+    'target': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Target_Corporation_logo.svg/2560px-Target_Corporation_logo.svg.png',
+    'costco': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Costco_Wholesale_logo_2010-10-26.svg/2560px-Costco_Wholesale_logo_2010-10-26.svg.png',
+    'homedepot': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/TheHomeDepot.svg/2560px-TheHomeDepot.svg.png',
+    'lowes': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Logo_of_Lowe%27s.svg/2560px-Logo_of_Lowe%27s.svg.png',
+    'ebay': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/EBay_logo.svg/2560px-EBay_logo.svg.png',
+    'shopify': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Shopify_logo_2018.svg/2560px-Shopify_logo_2018.svg.png',
+    'wayfair': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Wayfair_logo_with_tagline.svg/2560px-Wayfair_logo_with_tagline.svg.png',
+    'zalando': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Zalando_logo.svg/2560px-Zalando_logo.svg.png',
+    'otto': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Otto_GmbH_logo.svg/2560px-Otto_GmbH_logo.svg.png',
+    'noon': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Noon_logo.svg/2560px-Noon_logo.svg.png',
+    'souq': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Souq_logo.svg/2560px-Souq_logo.svg.png',
+    
+    // TECHNOLOGY & ELECTRONICS MANUFACTURERS
+    'apple': 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Apple_logo_black.svg/2560px-Apple_logo_black.svg.png',
+    'samsung': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/24/Samsung_Logo.svg/2560px-Samsung_Logo.svg.png',
+    'microsoft': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Microsoft_logo_%282012%29.svg/2560px-Microsoft_logo_%282012%29.svg.png',
+    'google': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Google_2015_logo.svg/2560px-Google_2015_logo.svg.png',
+    'intel': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Intel_logo_%282006-2020%29.svg/2560px-Intel_logo_%282006-2020%29.svg.png',
+    'ibm': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/IBM_logo.svg/2560px-IBM_logo.svg.png',
+    'dell': 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/Dell_Logo.svg/2560px-Dell_Logo.svg.png',
+    'hp': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/HP_logo_2012.svg/2560px-HP_logo_2012.svg.png',
+    'lenovo': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Lenovo_logo_2015.svg/2560px-Lenovo_logo_2015.svg.png',
+    'sony': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Sony_logo.svg/2560px-Sony_logo.svg.png',
+    'lg': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/LG_symbol.svg/2560px-LG_symbol.svg.png',
+    'panasonic': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Panasonic_logo_%28Blue%29.svg/2560px-Panasonic_logo_%28Blue%29.svg.png',
+    'siemens': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Siemens-logo.svg/2560px-Siemens-logo.svg.png',
+    'bosch': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Robert_Bosch_Logo_2019.svg/2560px-Robert_Bosch_Logo_2019.svg.png',
+    'philips': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Philips_logo_new.svg/2560px-Philips_logo_new.svg.png',
+    
+    // AUTOMOTIVE MANUFACTURERS
+    'toyota': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Toyota_carlogo.svg/2560px-Toyota_carlogo.svg.png',
+    'volkswagen': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Volkswagen_logo_2019.svg/2560px-Volkswagen_logo_2019.svg.png',
+    'vw': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Volkswagen_logo_2019.svg/2560px-Volkswagen_logo_2019.svg.png',
+    'ford': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Ford_logo_flat.svg/2560px-Ford_logo_flat.svg.png',
+    'bmw': 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/BMW.svg/2560px-BMW.svg.png',
+    'mercedes': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Mercedes-Logo.svg/2560px-Mercedes-Logo.svg.png',
+    'mercedesbenz': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Mercedes-Logo.svg/2560px-Mercedes-Logo.svg.png',
+    'audi': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Audi-Logo_2016.svg/2560px-Audi-Logo_2016.svg.png',
+    'nissan': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Nissan_logo_2020.svg/2560px-Nissan_logo_2020.svg.png',
+    'honda': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Honda_logo.svg/2560px-Honda_logo.svg.png',
+    'hyundai': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Hyundai_Motor_Company_logo.svg/2560px-Hyundai_Motor_Company_logo.svg.png',
+    'gm': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/General_Motors_logo_%282021%29.svg/2560px-General_Motors_logo_%282021%29.svg.png',
+    'generalmotors': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/General_Motors_logo_%282021%29.svg/2560px-General_Motors_logo_%282021%29.svg.png',
+    'chevrolet': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Chevrolet-logo.png/2560px-Chevrolet-logo.png',
+    'tesla': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Tesla_Motors.svg/2560px-Tesla_Motors.svg.png',
+    
+    // PHARMACEUTICAL & HEALTHCARE
+    'pfizer': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Pfizer_%282021%29.svg/2560px-Pfizer_%282021%29.svg.png',
+    'johnson': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Johnson_and_Johnson_Logo.svg/2560px-Johnson_and_Johnson_Logo.svg.png',
+    'johnsonandjohnson': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Johnson_and_Johnson_Logo.svg/2560px-Johnson_and_Johnson_Logo.svg.png',
+    'jnj': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Johnson_and_Johnson_Logo.svg/2560px-Johnson_and_Johnson_Logo.svg.png',
+    'novartis': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Novartis-Logo.svg/2560px-Novartis-Logo.svg.png',
+    'roche': 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Hoffmann-La_Roche_logo.svg/2560px-Hoffmann-La_Roche_logo.svg.png',
+    'bayer': 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Logo_Bayer.svg/2560px-Logo_Bayer.svg.png',
+    'merck': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Merck_%26_Co.svg/2560px-Merck_%26_Co.svg.png',
+    'gsk': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/GSK_logo_2022.svg/2560px-GSK_logo_2022.svg.png',
+    'astrazeneca': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/AstraZeneca_logo.svg/2560px-AstraZeneca_logo.svg.png',
+    'sanofi': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Sanofi_logo.svg/2560px-Sanofi_logo.svg.png',
+    'abbvie': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/AbbVie_logo.svg/2560px-AbbVie_logo.svg.png',
+  };
+
   // Search for company logo using web search
   async searchCompanyLogo(
     companyName: string,
@@ -62,334 +213,247 @@ export class CompanyLogoService {
   // Perform the actual web search for logo
   private async performLogoSearch(companyName: string): Promise<LogoSearchResult | null> {
     try {
-      // First check our known company database
-      const knownLogo = await this.checkKnownDatabase(companyName);
-      if (knownLogo) {
-        return knownLogo;
-      }
+      // Generate variations of the company name for better matching
+      const variations = this.generateNameVariations(companyName);
       
-      // Build search queries
-      const queries = [
-        `${companyName} official logo transparent PNG`,
-        `${companyName} company logo`,
-        `${companyName} brand logo high resolution`
-      ];
-      
-      // Try each query until we find a good result
-      for (const query of queries) {
-        const result = await this.searchWeb(query);
-        if (result) {
-          // Validate that it's likely a logo
-          const confidence = this.calculateLogoConfidence(result, companyName);
-          if (confidence > 0.5) {
+      // First check our known database with all variations
+      for (const variation of variations) {
+        const knownLogo = this.findInKnownDatabase(variation);
+        if (knownLogo) {
+          // Validate the URL is still accessible
+          const isValid = await this.validateLogoUrl(knownLogo.url);
+          if (isValid) {
             return {
-              ...result,
-              confidence
-            };
-          }
-        }
-      }
-      
-      return null;
-    } catch (error) {
-      console.error('Error in logo web search:', error);
-      return null;
-    }
-  }
-  
-  // Check our known company database first
-  private async checkKnownDatabase(companyName: string): Promise<LogoSearchResult | null> {
-    try {
-      // Search with the direct query first
-      const result = await this.searchWeb(companyName);
-      if (result && result.source === 'known_database') {
-        return {
-          ...result,
-          confidence: 0.95 // High confidence for known logos
-        };
-      }
-      return null;
-    } catch (error) {
-      console.error('Error checking known database:', error);
-      return null;
-    }
-  }
-  
-  // Perform web search using real web search functionality
-  private async searchWeb(query: string): Promise<Omit<LogoSearchResult, 'confidence'> | null> {
-    try {
-      console.log(`Searching for: ${query}`);
-      
-      // Use fetch to search for logos using known CDN and logo hosting services
-      // We'll check multiple sources for company logos
-      
-      // Extract company name from the search query
-      // Remove common logo search terms to get just the company name
-      const companyName = query
-        .replace(/\s+(official|logo|company|brand|transparent|png|high resolution)/gi, '')
-        .trim();
-      
-      // Clean up company name for better matching
-      const cleanCompanyName = companyName
-        .replace(/[^a-z0-9]/gi, '')
-        .toLowerCase();
-      
-      // Known logo CDN patterns to try
-      const logoPatterns = [
-        // Clearbit Logo API (free tier)
-        `https://logo.clearbit.com/${cleanCompanyName}.com`,
-        `https://logo.clearbit.com/${cleanCompanyName}.ae`,
-        `https://logo.clearbit.com/${cleanCompanyName}.net`,
-        // Brandfetch
-        `https://cdn.brandfetch.io/${cleanCompanyName}.com/w/400/h/400`,
-        // Common CDN patterns
-        `https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/${cleanCompanyName}.svg`,
-        // Company website patterns
-        `https://www.${cleanCompanyName}.com/logo.png`,
-        `https://www.${cleanCompanyName}.com/images/logo.png`,
-        `https://www.${cleanCompanyName}.com/assets/logo.png`,
-        `https://www.${cleanCompanyName}.ae/logo.png`,
-      ];
-      
-      // A-SAFE Customer-focused logo database
-      // Organized by industry: Logistics, Airports, Food & Beverage, E-commerce, Manufacturing
-      const knownLogos: Record<string, string> = {
-        // LOGISTICS & SHIPPING COMPANIES
-        'dhl': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/DHL_Logo.svg/2560px-DHL_Logo.svg.png',
-        'fedex': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/FedEx_Corporation_-_2016_Logo.svg/2560px-FedEx_Corporation_-_2016_Logo.svg.png',
-        'ups': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/United_Parcel_Service_logo_2014.svg/2560px-United_Parcel_Service_logo_2014.svg.png',
-        'aramex': 'https://www.aramex.com/Sitefinity/WebsiteTemplates/Aramex/App_Themes/Aramex/Images/logo.svg',
-        'maersk': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Maersk_Group_Logo.svg/2560px-Maersk_Group_Logo.svg.png',
-        'kuehnenagel': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Kuehne_%2B_Nagel_logo.svg/2560px-Kuehne_%2B_Nagel_logo.svg.png',
-        'dbschenker': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/DB_Schenker_logo.svg/2560px-DB_Schenker_logo.svg.png',
-        'xpo': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/XPO_Logistics_logo.svg/2560px-XPO_Logistics_logo.svg.png',
-        'dsv': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/DSV_logo.svg/2560px-DSV_logo.svg.png',
-        'geodis': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Geodis_logo.svg/2560px-Geodis_logo.svg.png',
-        'ryder': 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Ryder_System_logo.svg/2560px-Ryder_System_logo.svg.png',
-        'penske': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Penske_Corporation_logo.svg/2560px-Penske_Corporation_logo.svg.png',
-        
-        // AIRLINES & AIRPORTS
-        'emirates': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Emirates_logo.svg/2560px-Emirates_logo.svg.png',
-        'emiratesairlines': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Emirates_logo.svg/2560px-Emirates_logo.svg.png',
-        'emiratesairline': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Emirates_logo.svg/2560px-Emirates_logo.svg.png',
-        'etihad': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Etihad-airways-logo.svg/2560px-Etihad-airways-logo.svg.png',
-        'etihadairways': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Etihad-airways-logo.svg/2560px-Etihad-airways-logo.svg.png',
-        'dnata': 'https://www.dnata.com/sites/all/themes/dnata_v2/images/dnata-logo.svg',
-        'qatarairways': 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9b/Qatar_Airways_Logo.svg/2560px-Qatar_Airways_Logo.svg.png',
-        'qatar': 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9b/Qatar_Airways_Logo.svg/2560px-Qatar_Airways_Logo.svg.png',
-        'singaporeairlines': 'https://upload.wikimedia.org/wikipedia/en/thumb/6/6b/Singapore_Airlines_Logo_2.svg/2560px-Singapore_Airlines_Logo_2.svg.png',
-        'lufthansa': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Lufthansa_Logo_2018.svg/2560px-Lufthansa_Logo_2018.svg.png',
-        'britishairways': 'https://upload.wikimedia.org/wikipedia/en/thumb/4/42/British_Airways_Logo.svg/2560px-British_Airways_Logo.svg.png',
-        'airfrance': 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Air_France_Logo.svg/2560px-Air_France_Logo.svg.png',
-        'klm': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/KLM_logo.svg/2560px-KLM_logo.svg.png',
-        'delta': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Delta_logo_2007.svg/2560px-Delta_logo_2007.svg.png',
-        'american': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/American_Airlines_logo_2013.svg/2560px-American_Airlines_logo_2013.svg.png',
-        'americanairlines': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/American_Airlines_logo_2013.svg/2560px-American_Airlines_logo_2013.svg.png',
-        'united': 'https://upload.wikimedia.org/wikipedia/en/thumb/e/e0/United_Airlines_Logo.svg/2560px-United_Airlines_Logo.svg.png',
-        'unitedairlines': 'https://upload.wikimedia.org/wikipedia/en/thumb/e/e0/United_Airlines_Logo.svg/2560px-United_Airlines_Logo.svg.png',
-        
-        // FOOD & BEVERAGE MANUFACTURERS
-        'nestle': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Nestl%C3%A9_logo.svg/2560px-Nestl%C3%A9_logo.svg.png',
-        'unilever': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Unilever.svg/2560px-Unilever.svg.png',
-        'pepsico': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Pepsi_logo_2014.svg/2560px-Pepsi_logo_2014.svg.png',
-        'pepsi': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Pepsi_logo_2014.svg/2560px-Pepsi_logo_2014.svg.png',
-        'cocacola': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/2560px-Coca-Cola_logo.svg.png',
-        'coke': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/2560px-Coca-Cola_logo.svg.png',
-        'kraftheinz': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Kraft_Heinz_logo.svg/2560px-Kraft_Heinz_logo.svg.png',
-        'kraft': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Kraft_Heinz_logo.svg/2560px-Kraft_Heinz_logo.svg.png',
-        'heinz': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Kraft_Heinz_logo.svg/2560px-Kraft_Heinz_logo.svg.png',
-        'generalmills': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/General_Mills_logo.svg/2560px-General_Mills_logo.svg.png',
-        'kelloggs': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Kellogg%27s_logo.svg/2560px-Kellogg%27s_logo.svg.png',
-        'kellogg': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/Kellogg%27s_logo.svg/2560px-Kellogg%27s_logo.svg.png',
-        'mondelez': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Mondelez_international_2012_logo.svg/2560px-Mondelez_international_2012_logo.svg.png',
-        'danone': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Danone_logo_2017.svg/2560px-Danone_logo_2017.svg.png',
-        'mars': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Mars_Inc_logo.svg/2560px-Mars_Inc_logo.svg.png',
-        'ferrero': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Ferrero_logo.svg/2560px-Ferrero_logo.svg.png',
-        'tyson': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Tyson_Foods_logo.svg/2560px-Tyson_Foods_logo.svg.png',
-        'tysonfoods': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Tyson_Foods_logo.svg/2560px-Tyson_Foods_logo.svg.png',
-        'jbs': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/JBS_logo.svg/2560px-JBS_logo.svg.png',
-        'cargill': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Cargill_logo.svg/2560px-Cargill_logo.svg.png',
-        
-        // E-COMMERCE & RETAIL
-        'amazon': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Amazon_logo.svg/2560px-Amazon_logo.svg.png',
-        'alibaba': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Alibaba-Group-Logo.svg/2560px-Alibaba-Group-Logo.svg.png',
-        'walmart': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Walmart_logo.svg/2560px-Walmart_logo.svg.png',
-        'target': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Target_Corporation_logo.svg/2560px-Target_Corporation_logo.svg.png',
-        'costco': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Costco_Wholesale_logo_2010-10-26.svg/2560px-Costco_Wholesale_logo_2010-10-26.svg.png',
-        'homedepot': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/TheHomeDepot.svg/2560px-TheHomeDepot.svg.png',
-        'lowes': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Logo_of_Lowe%27s.svg/2560px-Logo_of_Lowe%27s.svg.png',
-        'ebay': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/EBay_logo.svg/2560px-EBay_logo.svg.png',
-        'shopify': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Shopify_logo_2018.svg/2560px-Shopify_logo_2018.svg.png',
-        'wayfair': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Wayfair_logo_with_tagline.svg/2560px-Wayfair_logo_with_tagline.svg.png',
-        'zalando': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Zalando_logo.svg/2560px-Zalando_logo.svg.png',
-        'otto': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Otto_GmbH_logo.svg/2560px-Otto_GmbH_logo.svg.png',
-        'jdcom': 'https://upload.wikimedia.org/wikipedia/en/thumb/2/2e/JD.com_logo.svg/2560px-JD.com_logo.svg.png',
-        'rakuten': 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Rakuten_Global_Brand_Logo.svg/2560px-Rakuten_Global_Brand_Logo.svg.png',
-        
-        // ADDITIONAL MIDDLE EAST COMPANIES
-        'almarai': 'https://www.almarai.com/wp-content/themes/almarai/assets/images/almarai-logo-en.svg',
-        'saudia': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Saudia_Logo.svg/2560px-Saudia_Logo.svg.png',
-        'saudiaairlines': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Saudia_Logo.svg/2560px-Saudia_Logo.svg.png',
-        'flynas': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Flynas_logo.svg/2560px-Flynas_logo.svg.png',
-        'flydubai': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Flydubai_logo.svg/2560px-Flydubai_logo.svg.png',
-        'dubaiairports': 'https://www.dubaiairports.ae/images/logo.svg',
-        'dxb': 'https://www.dubaiairports.ae/images/logo.svg',
-        'adnoc': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/ADNOC_logo.svg/2560px-ADNOC_logo.svg.png',
-        'sabic': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/SABIC_logo.svg/2560px-SABIC_logo.svg.png',
-        'emaar': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Emaar_Properties_logo.svg/2560px-Emaar_Properties_logo.svg.png',
-        'majid': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Majid_Al_Futtaim_logo.svg/2560px-Majid_Al_Futtaim_logo.svg.png',
-        'majidalfuttaim': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Majid_Al_Futtaim_logo.svg/2560px-Majid_Al_Futtaim_logo.svg.png',
-        'carrefour': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Carrefour_logo.svg/2560px-Carrefour_logo.svg.png',
-        'lulu': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/LuLu_Hypermarket_Logo.svg/2560px-LuLu_Hypermarket_Logo.svg.png',
-        'noon': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Noon_logo.svg/2560px-Noon_logo.svg.png',
-        
-        // WAREHOUSE & DISTRIBUTION CENTERS
-        'prologis': 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Prologis_logo.svg/2560px-Prologis_logo.svg.png',
-        'segro': 'https://www.segro.com/media/1032/segro-logo.svg',
-        'gazeley': 'https://www.gazeley.com/wp-content/themes/gazeley/images/logo.svg',
-        
-        // AUTOMOTIVE MANUFACTURERS (often need safety barriers)
-        'toyota': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Toyota.svg/2560px-Toyota.svg.png',
-        'ford': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Ford_logo_flat.svg/2560px-Ford_logo_flat.svg.png',
-        'gm': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/General_Motors_logo.svg/2560px-General_Motors_logo.svg.png',
-        'generalmotors': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/General_Motors_logo.svg/2560px-General_Motors_logo.svg.png',
-        'bmw': 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/BMW.svg/2048px-BMW.svg.png',
-        'mercedesbenz': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Mercedes-Logo.svg/2048px-Mercedes-Logo.svg.png',
-        'mercedes': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Mercedes-Logo.svg/2048px-Mercedes-Logo.svg.png',
-        'volkswagen': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Volkswagen_logo_2019.svg/2048px-Volkswagen_logo_2019.svg.png',
-        'vw': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Volkswagen_logo_2019.svg/2048px-Volkswagen_logo_2019.svg.png',
-        'nissan': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Nissan_logo_2020.svg/2560px-Nissan_logo_2020.svg.png',
-        'honda': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Honda_logo.svg/2560px-Honda_logo.svg.png',
-        'stellantis': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Stellantis_logo.svg/2560px-Stellantis_logo.svg.png',
-        'hyundai': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Hyundai_Motor_Company_logo.svg/2560px-Hyundai_Motor_Company_logo.svg.png',
-        
-        // TECHNOLOGY & DATA CENTERS
-        'microsoft': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Microsoft_logo_%282012%29.svg/2560px-Microsoft_logo_%282012%29.svg.png',
-        'google': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Google_2015_logo.svg/2560px-Google_2015_logo.svg.png',
-        'apple': 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Apple_logo_black.svg/1667px-Apple_logo_black.svg.png',
-        'aws': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Amazon_Web_Services_Logo.svg/2560px-Amazon_Web_Services_Logo.svg.png',
-        'amazonwebservices': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Amazon_Web_Services_Logo.svg/2560px-Amazon_Web_Services_Logo.svg.png',
-        'azure': 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Microsoft_Azure.svg/2560px-Microsoft_Azure.svg.png',
-        'oracle': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Oracle_logo.svg/2560px-Oracle_logo.svg.png',
-        'ibm': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/IBM_logo.svg/2560px-IBM_logo.svg.png',
-        'sap': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/SAP_2011_logo.svg/2560px-SAP_2011_logo.svg.png',
-        'salesforce': 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Salesforce.com_logo.svg/2560px-Salesforce.com_logo.svg.png',
-        
-        // PHARMACEUTICAL & HEALTHCARE (warehouse safety)
-        'pfizer': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Pfizer_logo.svg/2560px-Pfizer_logo.svg.png',
-        'johnsoandjohnson': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Johnson_%26_Johnson_Logo.svg/2560px-Johnson_%26_Johnson_Logo.svg.png',
-        'jnj': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Johnson_%26_Johnson_Logo.svg/2560px-Johnson_%26_Johnson_Logo.svg.png',
-        'novartis': 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Novartis_logo.svg/2560px-Novartis_logo.svg.png',
-        'roche': 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Hoffmann-La_Roche_logo.svg/2560px-Hoffmann-La_Roche_logo.svg.png',
-        'gsk': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/GSK_logo.svg/2560px-GSK_logo.svg.png',
-        'astrazeneca': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/AstraZeneca_logo.svg/2560px-AstraZeneca_logo.svg.png',
-        'abbvie': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/AbbVie_logo.svg/2560px-AbbVie_logo.svg.png',
-        'merck': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Merck_%26_Co.svg/2560px-Merck_%26_Co.svg.png',
-        'sanofi': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Sanofi_logo.svg/2560px-Sanofi_logo.svg.png',
-        'bayer': 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Bayer_logo.svg/2560px-Bayer_logo.svg.png'
-      };
-      
-      // Check if we have a known logo for this company
-      if (knownLogos[cleanCompanyName]) {
-        return {
-          url: knownLogos[cleanCompanyName],
-          thumbnailUrl: knownLogos[cleanCompanyName],
-          source: 'known_database',
-          metadata: { companyName: cleanCompanyName }
-        };
-      }
-      
-      // Also check for partial matches and common variations
-      // This handles cases like "Emirates" matching "emirates" or "emiratesairlines"
-      const knownKeys = Object.keys(knownLogos);
-      for (const key of knownKeys) {
-        if (cleanCompanyName.includes(key) || key.includes(cleanCompanyName)) {
-          // Additional check to avoid false positives
-          const lengthDiff = Math.abs(key.length - cleanCompanyName.length);
-          if (lengthDiff <= 8) { // Allow some variation but not too much
-            return {
-              url: knownLogos[key],
-              thumbnailUrl: knownLogos[key],
+              url: knownLogo.url,
               source: 'known_database',
-              metadata: { companyName: key }
+              confidence: knownLogo.confidence
             };
           }
         }
       }
       
-      // Only use Clearbit as a last resort and never for companies we know
-      // Check if this might be a company we should know
-      const skipClearbitCompanies = [
-        'emirates', 'etihad', 'dnata', 'aramex', 'dhl', 'fedex', 'ups',
-        'amazon', 'walmart', 'carrefour', 'lulu', 'noon', 'majid',
-        'nestle', 'unilever', 'pepsi', 'coca', 'kraft', 'tyson'
-      ];
-      
-      const shouldSkipClearbit = skipClearbitCompanies.some(known => 
-        cleanCompanyName.includes(known) || known.includes(cleanCompanyName)
-      );
-      
-      if (shouldSkipClearbit) {
-        // Return null - we don't want Clearbit to guess wrongly
-        return null;
-      }
-      
-      // Only use Clearbit for companies not in our database and not on skip list
-      for (const pattern of logoPatterns.slice(0, 3)) {
-        try {
-          const testUrl = pattern;
-          if (pattern.includes('clearbit')) {
+      // Try Clearbit API with validation for unknown companies
+      for (const variation of variations) {
+        const cleanName = variation.replace(/[^a-z0-9]/gi, '').toLowerCase();
+        if (cleanName.length < 2) continue;
+        
+        const clearbitUrls = [
+          `https://logo.clearbit.com/${cleanName}.com`,
+          `https://logo.clearbit.com/${cleanName}.ae`,
+          `https://logo.clearbit.com/${cleanName}.net`,
+          `https://logo.clearbit.com/${cleanName}.co`,
+          `https://logo.clearbit.com/${cleanName}.io`,
+          `https://logo.clearbit.com/${cleanName}.org`
+        ];
+        
+        for (const url of clearbitUrls) {
+          const isValid = await this.validateLogoUrl(url);
+          if (isValid) {
             return {
-              url: testUrl,
-              thumbnailUrl: testUrl,
+              url,
+              thumbnailUrl: url,
               source: 'clearbit',
-              metadata: { companyName: cleanCompanyName }
+              confidence: 0.7
             };
           }
-        } catch (err) {
-          // Continue to next pattern
         }
       }
       
-      // Return null if no logo found
       return null;
     } catch (error) {
-      console.error('Web search error:', error);
+      console.error('Error in logo search:', error);
       return null;
     }
   }
   
-  // Calculate confidence score for a found logo
-  private calculateLogoConfidence(result: any, companyName: string): number {
-    let confidence = 0.5; // Base confidence
+  // Generate name variations for fuzzy matching
+  private generateNameVariations(companyName: string): string[] {
+    const variations = new Set<string>();
     
-    // Check if URL contains company name
-    const normalizedName = companyName.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const normalizedUrl = result.url.toLowerCase();
+    // Original name
+    const normalized = companyName.toLowerCase().trim();
+    variations.add(normalized);
     
-    if (normalizedUrl.includes(normalizedName)) {
-      confidence += 0.2;
+    // Remove common suffixes
+    const suffixes = [
+      ' inc', ' corp', ' corporation', ' company', ' co', ' ltd', ' limited', 
+      ' llc', ' group', ' holdings', ' international', ' global', ' airlines', 
+      ' airways', ' foods', ' motors', ' systems', ' technologies', ' tech',
+      ' logistics', ' transport', ' shipping', ' express', ' cargo'
+    ];
+    
+    let baseName = normalized;
+    for (const suffix of suffixes) {
+      if (baseName.endsWith(suffix)) {
+        baseName = baseName.slice(0, -suffix.length).trim();
+        variations.add(baseName);
+      }
     }
     
-    // Check if it's from a trusted source
-    const trustedDomains = ['wikipedia.org', 'wikimedia.org', companyName.toLowerCase() + '.com'];
-    if (trustedDomains.some(domain => normalizedUrl.includes(domain))) {
-      confidence += 0.2;
+    // Remove spaces and special characters
+    variations.add(normalized.replace(/[^a-z0-9]/g, ''));
+    variations.add(normalized.replace(/\s+/g, ''));
+    variations.add(normalized.replace(/\s+/g, '-'));
+    variations.add(normalized.replace(/[^a-z0-9]/g, '').toLowerCase());
+    
+    // Handle common abbreviations and aliases
+    const aliases: Record<string, string[]> = {
+      'cocacola': ['coke', 'coca cola', 'coca', 'cola'],
+      'coca cola': ['cocacola', 'coke', 'coca', 'cola'],
+      'coke': ['cocacola', 'coca cola', 'coca', 'cola'],
+      'pepsico': ['pepsi'],
+      'pepsi': ['pepsico'],
+      'federal express': ['fedex'],
+      'fedex': ['federal express', 'federalexpress'],
+      'united parcel service': ['ups'],
+      'ups': ['united parcel service', 'unitedparcelservice'],
+      'deutsche post': ['dhl'],
+      'dhl': ['deutsche post', 'deutschepost'],
+      'british airways': ['ba', 'britishairways'],
+      'ba': ['british airways', 'britishairways'],
+      'american airlines': ['aa', 'americanairlines', 'american'],
+      'aa': ['american airlines', 'americanairlines'],
+      'united airlines': ['ua', 'unitedairlines', 'united'],
+      'ua': ['united airlines', 'unitedairlines'],
+      'singapore airlines': ['sia', 'singaporeairlines', 'singapore'],
+      'sia': ['singapore airlines', 'singaporeairlines'],
+      'johnson and johnson': ['jnj', 'johnsonandjohnson', 'johnson'],
+      'jnj': ['johnson and johnson', 'johnsonandjohnson'],
+      'procter and gamble': ['pg', 'p&g', 'procterandgamble'],
+      'pg': ['procter and gamble', 'procterandgamble'],
+      'volkswagen': ['vw'],
+      'vw': ['volkswagen'],
+      'general motors': ['gm', 'generalmotors'],
+      'gm': ['general motors', 'generalmotors'],
+      'mercedes benz': ['mercedes', 'mercedesbenz'],
+      'mercedes': ['mercedes benz', 'mercedesbenz']
+    };
+    
+    // Add all possible aliases
+    for (const [key, values] of Object.entries(aliases)) {
+      if (normalized.includes(key) || values.some(v => normalized.includes(v))) {
+        variations.add(key);
+        values.forEach(v => variations.add(v));
+      }
     }
     
-    // Check file extension (prefer SVG and PNG)
-    if (normalizedUrl.endsWith('.svg')) {
-      confidence += 0.15;
-    } else if (normalizedUrl.endsWith('.png')) {
-      confidence += 0.1;
+    return Array.from(variations);
+  }
+  
+  // Find logo in known database with fuzzy matching
+  private findInKnownDatabase(searchName: string): { url: string, confidence: number } | null {
+    // Normalize search name for matching
+    const normalized = searchName.toLowerCase().replace(/[^a-z0-9]/g, '');
+    
+    // First check exact match
+    if (this.knownLogos[normalized]) {
+      return { url: this.knownLogos[normalized], confidence: 1.0 };
     }
     
-    // Check if source indicates it's official
-    if (result.source && result.source.toLowerCase().includes('official')) {
-      confidence += 0.1;
+    // Check for partial matches with confidence scoring
+    let bestMatch: { url: string, confidence: number } | null = null;
+    let bestScore = 0;
+    
+    for (const [key, url] of Object.entries(this.knownLogos)) {
+      const keyNormalized = key.toLowerCase().replace(/[^a-z0-9]/g, '');
+      
+      // Exact match after normalization
+      if (keyNormalized === normalized) {
+        return { url, confidence: 0.95 };
+      }
+      
+      // Calculate similarity score
+      let score = 0;
+      
+      // One contains the other
+      if (normalized.includes(keyNormalized)) {
+        score = keyNormalized.length / normalized.length;
+      } else if (keyNormalized.includes(normalized)) {
+        score = normalized.length / keyNormalized.length;
+      }
+      
+      // Levenshtein distance for close matches
+      if (score === 0) {
+        const distance = this.levenshteinDistance(normalized, keyNormalized);
+        const maxLength = Math.max(normalized.length, keyNormalized.length);
+        const similarity = 1 - (distance / maxLength);
+        
+        if (similarity > 0.7) {
+          score = similarity;
+        }
+      }
+      
+      if (score > bestScore) {
+        bestScore = score;
+        bestMatch = { url, confidence: score };
+      }
     }
     
-    return Math.min(confidence, 1.0); // Cap at 1.0
+    // Return best match if confidence is high enough
+    if (bestMatch && bestMatch.confidence > 0.7) {
+      return bestMatch;
+    }
+    
+    return null;
+  }
+  
+  // Calculate Levenshtein distance for fuzzy matching
+  private levenshteinDistance(str1: string, str2: string): number {
+    const matrix: number[][] = [];
+    
+    for (let i = 0; i <= str2.length; i++) {
+      matrix[i] = [i];
+    }
+    
+    for (let j = 0; j <= str1.length; j++) {
+      matrix[0][j] = j;
+    }
+    
+    for (let i = 1; i <= str2.length; i++) {
+      for (let j = 1; j <= str1.length; j++) {
+        if (str2.charAt(i - 1) === str1.charAt(j - 1)) {
+          matrix[i][j] = matrix[i - 1][j - 1];
+        } else {
+          matrix[i][j] = Math.min(
+            matrix[i - 1][j - 1] + 1,
+            matrix[i][j - 1] + 1,
+            matrix[i - 1][j] + 1
+          );
+        }
+      }
+    }
+    
+    return matrix[str2.length][str1.length];
+  }
+  
+  // Validate that a logo URL is accessible
+  private async validateLogoUrl(url: string): Promise<boolean> {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 3000); // 3 second timeout
+      
+      const response = await fetch(url, {
+        method: 'HEAD',
+        signal: controller.signal
+      });
+      
+      clearTimeout(timeout);
+      
+      // Check if the response is successful and is an image
+      if (response.ok) {
+        const contentType = response.headers.get('content-type');
+        // Accept various image types and SVG
+        return contentType ? (
+          contentType.startsWith('image/') || 
+          contentType.includes('svg')
+        ) : false;
+      }
+      
+      return false;
+    } catch (error) {
+      // URL is not accessible or timed out
+      return false;
+    }
   }
   
   // Get cached logo from database
@@ -477,34 +541,4 @@ export class CompanyLogoService {
       return false;
     }
   }
-  
-  // Search for logo using multiple strategies
-  async findBestLogo(companyName: string): Promise<LogoSearchResult | null> {
-    // Strategy 1: Try exact company name
-    let result = await this.searchCompanyLogo(companyName);
-    
-    if (!result || result.confidence < 0.7) {
-      // Strategy 2: Try with common suffixes
-      const suffixes = ['Inc', 'LLC', 'Ltd', 'Corporation', 'Corp', 'Company', 'Co'];
-      const baseName = companyName.replace(new RegExp(`\\s+(${suffixes.join('|')})\.?$`, 'i'), '');
-      
-      if (baseName !== companyName) {
-        const baseResult = await this.searchCompanyLogo(baseName);
-        if (baseResult && baseResult.confidence > (result?.confidence || 0)) {
-          result = baseResult;
-        }
-      }
-      
-      // Strategy 3: Try with domain format
-      const domainName = baseName.replace(/\s+/g, '').toLowerCase();
-      const domainResult = await this.searchCompanyLogo(domainName);
-      if (domainResult && domainResult.confidence > (result?.confidence || 0)) {
-        result = domainResult;
-      }
-    }
-    
-    return result;
-  }
 }
-
-export const companyLogoService = new CompanyLogoService();
