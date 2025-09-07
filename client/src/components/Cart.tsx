@@ -23,6 +23,7 @@ import { CreateOrderModal } from "@/components/CreateOrderModal";
 import { LayoutDrawingUpload } from "@/components/LayoutDrawingUpload";
 import { LayoutMarkupEditor } from "@/components/LayoutMarkupEditor";
 import { CaseStudySelector } from "@/components/CaseStudySelector";
+import { CompanyLogoFinder } from "@/components/CompanyLogoFinder";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useHapticFeedback } from "@/hooks/useHapticFeedback";
@@ -103,6 +104,7 @@ export function Cart() {
   // Local state
   const [editingQuantity, setEditingQuantity] = useState<{ [key: string]: number }>({});
   const [company, setCompany] = useState('');
+  const [companyLogoUrl, setCompanyLogoUrl] = useState('');
   const [location, setLocation] = useState('');
   const [projectDescription, setProjectDescription] = useState('');
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
@@ -774,6 +776,18 @@ export function Cart() {
                   />
                 </div>
               </div>
+              
+              {/* Company Logo Finder */}
+              {company && (
+                <div className="mt-4">
+                  <CompanyLogoFinder
+                    companyName={company}
+                    currentLogoUrl={companyLogoUrl}
+                    onLogoConfirmed={(logoUrl) => setCompanyLogoUrl(logoUrl)}
+                    className="bg-white dark:bg-gray-900"
+                  />
+                </div>
+              )}
             </div>
           )}
 
