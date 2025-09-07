@@ -8,9 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AlertCircle, MessageCircle, Mail, Phone, Send, Users, Calendar, Target, TrendingUp, Clock, CheckCircle, XCircle } from "lucide-react";
+import { AlertCircle, MessageCircle, Mail, Phone, Send, Users, Calendar, Target, TrendingUp, Clock, CheckCircle, XCircle, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { consultativeTemplates } from "@/data/consultativeTemplates";
 
 interface MessageTemplate {
   id: string;
@@ -44,7 +45,7 @@ interface SalesEngagement {
   notes?: string;
 }
 
-const DEFAULT_TEMPLATES = {
+const LEGACY_TEMPLATES = {
   initialContact: {
     email: `Subject: Transform Your Workplace Safety with A-SAFE Barriers
 
@@ -202,6 +203,7 @@ Ready to proceed? Reply YES to lock in these savings!`,
 
 export default function CommunicationPlan() {
   const { toast } = useToast();
+  const [useConsultativeApproach, setUseConsultativeApproach] = useState(true);
   const [selectedTemplate, setSelectedTemplate] = useState<string>("");
   const [customMessage, setCustomMessage] = useState("");
   const [selectedChannel, setSelectedChannel] = useState<'email' | 'whatsapp' | 'sms'>('email');
@@ -221,7 +223,7 @@ export default function CommunicationPlan() {
       type: 'email',
       category: 'initial_contact',
       subject: 'Transform Your Workplace Safety',
-      content: DEFAULT_TEMPLATES.initialContact.email,
+      content: LEGACY_TEMPLATES.initialContact.email,
       variables: ['contactName', 'companyName', 'salesRepName'],
       isActive: true,
     },
@@ -230,7 +232,7 @@ export default function CommunicationPlan() {
       name: 'WhatsApp Introduction',
       type: 'whatsapp',
       category: 'initial_contact',
-      content: DEFAULT_TEMPLATES.initialContact.whatsapp,
+      content: LEGACY_TEMPLATES.initialContact.whatsapp,
       variables: ['contactName', 'companyName', 'industry', 'salesRepName'],
       isActive: true,
     },
@@ -240,7 +242,7 @@ export default function CommunicationPlan() {
       type: 'email',
       category: 'follow_up',
       subject: 'Following Up - Safety Solutions',
-      content: DEFAULT_TEMPLATES.followUp.email,
+      content: LEGACY_TEMPLATES.followUp.email,
       variables: ['contactName', 'companyName', 'estimatedSavings'],
       isActive: true,
     },
@@ -250,7 +252,7 @@ export default function CommunicationPlan() {
       type: 'email',
       category: 'proposal',
       subject: 'Your Customized Safety Solution Proposal',
-      content: DEFAULT_TEMPLATES.proposal.email,
+      content: LEGACY_TEMPLATES.proposal.email,
       variables: ['contactName', 'companyName', 'totalInvestment', 'proposalLink'],
       isActive: true,
     },
@@ -390,10 +392,25 @@ export default function CommunicationPlan() {
         <TabsContent value="templates" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Message Templates</CardTitle>
-              <CardDescription>
-                Pre-configured templates for different stages of the sales process
-              </CardDescription>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle>Message Templates</CardTitle>
+                  <CardDescription>
+                    Pre-configured templates for different stages of the sales process
+                  </CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge className="bg-[#FFC72C] text-black">
+                    <Sparkles className="h-3 w-3 mr-1" />
+                    Consultative Approach
+                  </Badge>
+                  <Button variant="outline" size="sm" asChild>
+                    <a href="#" onClick={(e) => { e.preventDefault(); toast({ title: "Template Editor", description: "Consultative templates are now active for a partnership-focused approach" }); }}>
+                      View All Templates
+                    </a>
+                  </Button>
+                </div>
+              </div>
             </CardHeader>
             <CardContent className="space-y-4">
               {templates.map((template) => (

@@ -29,7 +29,8 @@ import {
   Compass,
   Video,
   Download,
-  CheckCircle
+  CheckCircle,
+  BarChart3
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { isUnauthorizedError } from "../lib/authUtils";
@@ -117,6 +118,11 @@ export default function Dashboard() {
 
   const { data: draftProjects } = useQuery({
     queryKey: ["/api/draft-projects"],
+    enabled: isAuthenticated,
+  });
+
+  const { data: analytics } = useQuery({
+    queryKey: ["/api/analytics/quotes"],
     enabled: isAuthenticated,
   });
 
