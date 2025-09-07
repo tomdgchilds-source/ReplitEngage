@@ -52,15 +52,16 @@ export function SiteReferenceUploader({
     new Uppy({
       restrictions: {
         maxNumberOfFiles: 5,
-        maxFileSize: 10485760, // 10MB
+        maxFileSize: 10485760, // 10MB per file
         allowedFileTypes: ['image/*', '.jpg', '.jpeg', '.png', '.webp']
       },
       autoProceed: false,
+      allowMultipleUploadBatches: true, // Allow multiple batches
     })
       .use(Webcam, {
         modes: ['picture'],
         mirror: false,
-        showVideoSourcePicker: true,
+        // Note: showVideoSourcePicker is not a valid option, camera selection is automatic
       })
       .use(AwsS3, {
         shouldUseMultipart: false,
@@ -93,9 +94,12 @@ export function SiteReferenceUploader({
       .on("complete", async (result) => {
         if (result.successful && result.successful.length > 0) {
           const newImages: SiteReferenceImage[] = [];
+          const totalFiles = result.successful.length;
+          let processedFiles = 0;
+          let failedFiles = 0;
           
-          for (const file of result.successful) {
-            // Update the object ACL and get the final URL
+          // Process all uploaded files
+          await Promise.all(result.successful.map(async (file, index) => {
             try {
               const response = await fetch('/api/site-references', {
                 method: 'PUT',
@@ -106,7 +110,7 @@ export function SiteReferenceUploader({
                 body: JSON.stringify({ 
                   imageUrl: file.uploadURL,
                   productName,
-                  caption: imageCaption || `${productName} installation site`,
+                  caption: `${imageCaption || productName} - Image ${index + 1}`,
                   type: imageType
                 })
               });
@@ -115,31 +119,52 @@ export function SiteReferenceUploader({
                 const { objectPath } = await response.json();
                 const newImage: SiteReferenceImage = {
                   url: objectPath,
-                  caption: imageCaption || `${productName} installation site`,
+                  caption: `${imageCaption || productName} - Image ${index + 1}`,
                   uploadedAt: new Date(),
                   type: imageType
                 };
                 newImages.push(newImage);
+                processedFiles++;
+              } else {
+                failedFiles++;
+                console.error(`Failed to save image ${index + 1}`);
               }
             } catch (error) {
-              console.error('Error saving image reference:', error);
+              failedFiles++;
+              console.error(`Error saving image reference ${index + 1}:`, error);
             }
-          }
+          }));
           
           if (newImages.length > 0) {
             const allImages = [...uploadedImages, ...newImages];
             setUploadedImages(allImages);
             onImagesUploaded(allImages);
             
+            // Show appropriate message based on results
+            if (failedFiles > 0) {
+              toast({
+                title: "Partial Upload Success",
+                description: `${processedFiles} of ${totalFiles} images uploaded successfully`,
+                variant: "default",
+              });
+            } else {
+              toast({
+                title: "Images Uploaded",
+                description: `All ${newImages.length} image${newImages.length !== 1 ? 's' : ''} uploaded successfully`,
+              });
+            }
+          } else if (failedFiles > 0) {
             toast({
-              title: "Images uploaded",
-              description: `${newImages.length} site reference image${newImages.length > 1 ? 's' : ''} added successfully`,
+              title: "Upload Failed",
+              description: "Failed to upload images. Please try again.",
+              variant: "destructive",
             });
           }
           
           setShowUploadModal(false);
           setImageCaption("");
-          uppy.clearUploadedFiles();
+          // Reset Uppy for next upload batch
+          uppy.cancelAll();
         }
       })
   );
