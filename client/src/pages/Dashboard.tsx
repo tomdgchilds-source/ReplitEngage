@@ -115,6 +115,11 @@ export default function Dashboard() {
     enabled: isAuthenticated,
   });
 
+  const { data: draftProjects } = useQuery({
+    queryKey: ["/api/draft-projects"],
+    enabled: isAuthenticated,
+  });
+
   useEffect(() => {
     if (ordersError && isUnauthorizedError(ordersError as Error)) {
       toast({
@@ -161,7 +166,7 @@ export default function Dashboard() {
   };
 
   // Calculate counts for dashboard cards
-  const draftProjectsCount = Array.isArray(layoutDrawings) ? layoutDrawings.length : 0;
+  const draftProjectsCount = Array.isArray(draftProjects) ? draftProjects.length : 0;
   const cartItemCount = Array.isArray(cartData) ? cartData.length : 0;
   const ordersCount = Array.isArray(orders) ? orders.length : 0;
   const calculationsCount = Array.isArray(calculations) ? calculations.length : 0;
@@ -172,8 +177,16 @@ export default function Dashboard() {
     ['pending', 'processing', 'shipped'].includes(order.status)
   ) : [];
 
-  // Define dashboard cards with A-SAFE brand colors
+  // Define dashboard cards with A-SAFE brand colors - Natural workflow order
   const primaryCards: DashboardCard[] = [
+    {
+      id: 'start-new-project',
+      title: 'Start New Project',
+      icon: Target,
+      count: 8,
+      color: 'bg-white dark:bg-gray-800',
+      description: 'Choose from 8 ways to begin'
+    },
     {
       id: 'draft-projects',
       title: 'Draft Projects',
@@ -191,19 +204,12 @@ export default function Dashboard() {
       description: 'Items ready for quote or order'
     },
     {
-      id: 'recent-activities',
-      title: 'Recent Activities',
+      id: 'recent-orders',
+      title: 'Recent Orders',
       icon: Activity,
-      count: calculationsCount + ordersCount,
+      count: ordersCount,
       color: 'bg-white dark:bg-gray-800',
-      description: 'Your latest calculations and orders'
-    },
-    {
-      id: 'quick-actions',
-      title: 'Quick Actions',
-      icon: Target,
-      color: 'bg-white dark:bg-gray-800',
-      description: 'Frequently used tools and features'
+      description: 'Your order history and status'
     }
   ];
 
@@ -259,16 +265,16 @@ export default function Dashboard() {
       case 'project-cart':
         return <Cart />;
       
-      case 'recent-activities':
+      case 'recent-orders':
         return (
           <div className="space-y-6">
             {/* Recent Orders */}
-            {Array.isArray(orders) && orders.length > 0 && (
+            {Array.isArray(orders) && orders.length > 0 ? (
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-lg font-semibold flex items-center gap-2">
                     <FileText className="h-5 w-5" />
-                    Recent Orders
+                    Order History
                   </h3>
                   <Button 
                     variant="outline" 
@@ -279,13 +285,16 @@ export default function Dashboard() {
                   </Button>
                 </div>
                 <div className="space-y-3">
-                  {orders.slice(0, 3).map((order: any) => (
+                  {orders.slice(0, 5).map((order: any) => (
                     <div key={order.id} className="p-3 border rounded-lg">
                       <div className="flex items-center justify-between">
                         <div>
                           <p className="font-semibold">Order #{order.orderNumber}</p>
                           <p className="text-sm text-gray-600">
                             {formatCurrencyValue(parseFloat(order.totalAmount), order.currency)}
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            {new Date(order.orderDate).toLocaleDateString()}
                           </p>
                         </div>
                         <Badge className={getStatusColor(order.status)}>
@@ -296,45 +305,17 @@ export default function Dashboard() {
                   ))}
                 </div>
               </div>
-            )}
-
-            {/* Recent Calculations */}
-            {Array.isArray(calculations) && calculations.length > 0 && (
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-lg font-semibold flex items-center gap-2">
-                    <Calculator className="h-5 w-5" />
-                    Recent Calculations
-                  </h3>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => setLocation('/calculations-history')}
-                  >
-                    View All ({calculationsCount})
-                  </Button>
-                </div>
-                <div className="space-y-3">
-                  {calculations.slice(0, 3).map((calc: any) => (
-                    <div key={calc.id} className="p-3 border rounded-lg">
-                      <p className="font-semibold">
-                        {Math.round(calc.kineticEnergy).toLocaleString()} J
-                      </p>
-                      <p className="text-sm text-gray-600">
-                        {Math.round(parseFloat(calc.vehicleMass) + parseFloat(calc.loadMass)).toLocaleString()}kg @ {calc.speed} {calc.speedUnit}
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        {new Date(calc.createdAt).toLocaleDateString()}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+            ) : (
+              <div className="text-center py-8 text-gray-500">
+                <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <p>No orders yet</p>
+                <p className="text-sm mt-2">Your order history will appear here</p>
               </div>
             )}
           </div>
         );
       
-      case 'quick-actions':
+      case 'start-new-project':
         return (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <Button asChild className="h-20 flex-col bg-[#FFC72C] text-black hover:bg-[#FFB700] font-semibold">
