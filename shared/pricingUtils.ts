@@ -28,6 +28,12 @@ export function getPriceDisplay(
   pricingData?: PricingData,
   formatPrice: (price: number) => string = (p) => `AED ${p.toLocaleString()}`
 ): PriceDisplay {
+  // Check if this is a height restrictor or topple barrier (should display highest to lowest)
+  const isHeightRestrictorOrTopple = product.name?.toLowerCase().includes('height restrictor') ||
+                                     product.name?.toLowerCase().includes('topple barrier') ||
+                                     product.category?.toLowerCase().includes('overhead-protection') ||
+                                     product.subcategory?.toLowerCase().includes('height-control');
+  
   // Check for tiered pricing from productPricing table
   if (pricingData?.tiers && pricingData.tiers.length > 0) {
     const prices = pricingData.tiers.map(t => t.price);
@@ -36,8 +42,13 @@ export function getPriceDisplay(
     
     // For linear_meter products, show per-meter range
     if (pricingData.pricingType === 'linear_meter' || pricingData.pricingType === 'per_meter') {
+      // Show highest to lowest for height restrictors and topple barriers
+      const displayText = isHeightRestrictorOrTopple && minPrice !== maxPrice
+        ? `${formatPrice(maxPrice)} - ${formatPrice(minPrice)}/m`
+        : `${formatPrice(minPrice)} - ${formatPrice(maxPrice)}/m`;
+      
       return {
-        displayText: `${formatPrice(minPrice)} - ${formatPrice(maxPrice)}/m`,
+        displayText,
         minPrice,
         maxPrice,
         isPerMeter: true,
@@ -47,8 +58,13 @@ export function getPriceDisplay(
     
     // For standard items with quantity discounts
     if (pricingData.pricingType === 'standard_item') {
+      // Show highest to lowest for height restrictors and topple barriers
+      const displayText = isHeightRestrictorOrTopple && minPrice !== maxPrice
+        ? `${formatPrice(maxPrice)} - ${formatPrice(minPrice)}`
+        : `${formatPrice(minPrice)} - ${formatPrice(maxPrice)}`;
+      
       return {
-        displayText: `${formatPrice(minPrice)} - ${formatPrice(maxPrice)}`,
+        displayText,
         minPrice,
         maxPrice,
         isPerMeter: false,
@@ -81,8 +97,13 @@ export function getPriceDisplay(
           };
         }
         
+        // Show highest to lowest for height restrictors and topple barriers
+        const displayText = isHeightRestrictorOrTopple
+          ? `${formatPrice(maxPrice)} - ${formatPrice(minPrice)}${isPerMeter ? '/m' : ''}`
+          : `${formatPrice(minPrice)} - ${formatPrice(maxPrice)}${isPerMeter ? '/m' : ''}`;
+        
         return {
-          displayText: `${formatPrice(minPrice)} - ${formatPrice(maxPrice)}${isPerMeter ? '/m' : ''}`,
+          displayText,
           minPrice,
           maxPrice,
           isPerMeter,
@@ -112,8 +133,13 @@ export function getPriceDisplay(
       };
     }
     
+    // Show highest to lowest for height restrictors and topple barriers
+    const displayText = isHeightRestrictorOrTopple
+      ? `${formatPrice(maxPrice)} - ${formatPrice(minPrice)}${isPerMeterProduct ? '/m' : ''}`
+      : `${formatPrice(minPrice)} - ${formatPrice(maxPrice)}${isPerMeterProduct ? '/m' : ''}`;
+    
     return {
-      displayText: `${formatPrice(minPrice)} - ${formatPrice(maxPrice)}${isPerMeterProduct ? '/m' : ''}`,
+      displayText,
       minPrice,
       maxPrice,
       isPerMeter: isPerMeterProduct,
