@@ -84,6 +84,10 @@ Preferred communication style: Simple, everyday language.
 - **Email Integration**: Contact form submissions and notifications
 
 ## Recent Changes
+- **January 2025**: Completely overhauled Resources section with proper resource type categorization, accurate filtering counts, enhanced search functionality including product categories, and improved dark mode styling
+- **January 2025**: Added resource_type column to database schema for better resource organization, categorizing 52 resources into Technical Specifications (28), Installation Guides (23), Video Guides (3), and Certificates (1)
+- **January 2025**: Significantly enhanced company logo discovery system with intelligent fuzzy matching using Levenshtein distance algorithm, supporting 150+ companies across logistics, airlines, food manufacturers, and e-commerce sectors
+- **January 2025**: Fixed dark mode issues in dashboard badges and loading spinners for better visibility and contrast
 - **September 2025**: Enhanced mobile haptic feedback support with cross-platform compatibility for iOS and Android devices
 - **September 2025**: Improved mobile responsiveness across all pages with optimized touch interfaces and dynamic layouts
 - **September 2025**: Added comprehensive mobile device detection and fallback haptic mechanisms for better user experience
