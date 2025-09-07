@@ -2335,8 +2335,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Resource routes
   app.get('/api/resources', async (req, res) => {
     try {
-      const { category } = req.query;
-      const resources = await storage.getResources(category as string);
+      const { resourceType } = req.query;
+      const resources = await storage.getResources(resourceType as string);
       res.json(resources);
     } catch (error) {
       console.error("Error fetching resources:", error);

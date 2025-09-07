@@ -977,24 +977,24 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Resource operations
-  async getResources(category?: string): Promise<Resource[]> {
+  async getResources(resourceType?: string): Promise<Resource[]> {
     try {
-      console.log('Getting resources with category:', category);
+      console.log('Getting resources with resourceType:', resourceType);
       
       // Use raw SQL query to avoid any Drizzle mapping issues
       let query = `
-        SELECT id, title, category, description, file_url as "fileUrl", file_size as "fileSize", 
+        SELECT id, title, category, resource_type as "resourceType", description, file_url as "fileUrl", file_size as "fileSize", 
                file_type as "fileType", download_count as "downloadCount", is_active as "isActive",
                created_at as "createdAt", updated_at as "updatedAt"
         FROM resources 
         WHERE is_active = true
       `;
       
-      if (category) {
-        query += ` AND category = '${category}'`;
+      if (resourceType) {
+        query += ` AND resource_type = '${resourceType}'`;
       }
       
-      query += ` ORDER BY created_at DESC`;
+      query += ` ORDER BY download_count DESC, created_at DESC`;
       
       const result = await db.execute(sql.raw(query));
       console.log('Resources query result:', result.rows.length, 'rows');

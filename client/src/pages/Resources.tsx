@@ -11,15 +11,15 @@ import { apiRequest } from "@/lib/queryClient";
 import type { Resource } from "@shared/schema";
 
 export default function Resources() {
-  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedResourceType, setSelectedResourceType] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const queryClient = useQueryClient();
 
   const { data: resources = [], isLoading, error } = useQuery<Resource[]>({
-    queryKey: ["/api/resources", selectedCategory],
+    queryKey: ["/api/resources", selectedResourceType],
     queryFn: async () => {
-      const url = selectedCategory 
-        ? `/api/resources?category=${selectedCategory}` 
+      const url = selectedResourceType 
+        ? `/api/resources?resourceType=${selectedResourceType}` 
         : `/api/resources`;
       const res = await fetch(url, { credentials: "include" });
       if (!res.ok) {
@@ -40,34 +40,34 @@ export default function Resources() {
     },
   });
 
-  const categories = [
+  const resourceTypes = [
     { 
       value: "Technical Specifications", 
       label: "Product Catalogs & Specs", 
       icon: FileText,
       description: "Complete product guides, technical specifications, and detailed drawings",
-      color: "bg-orange-100 text-orange-800"
+      color: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
     },
     { 
       value: "Video Guides", 
       label: "Video Guides", 
       icon: ClipboardList,
       description: "Installation tutorials, product demonstrations, and educational videos",
-      color: "bg-green-100 text-green-800"
+      color: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
     },
     { 
       value: "Certificates", 
       label: "PAS 13 Certificates", 
       icon: Shield,
       description: "Official testing certifications and compliance documents",
-      color: "bg-purple-100 text-purple-800"
+      color: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
     },
     { 
       value: "Installation Guides", 
       label: "Installation Guides", 
       icon: Wrench,
       description: "Step-by-step installation procedures and best practices",
-      color: "bg-cyan-100 text-cyan-800"
+      color: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
     },
   ];
 
@@ -79,7 +79,8 @@ export default function Resources() {
   const filteredResources = resources.filter((resource: Resource) => {
     const matchesSearch = !searchTerm || 
       resource.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      resource.description?.toLowerCase().includes(searchTerm.toLowerCase());
+      resource.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      resource.category?.toLowerCase().includes(searchTerm.toLowerCase());
     
     return matchesSearch;
   });
@@ -142,8 +143,9 @@ export default function Resources() {
                 variant="outline"
                 onClick={() => {
                   setSearchTerm("");
-                  setSelectedCategory("");
+                  setSelectedResourceType("");
                 }}
+                className="bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700"
                 data-testid="clear-filters"
               >
                 Clear Filters
@@ -152,37 +154,36 @@ export default function Resources() {
           </CardContent>
         </Card>
 
-        {/* Resource Categories - Only show when no category is selected */}
-        {!selectedCategory && (
+        {/* Resource Types - Only show when no type is selected */}
+        {!selectedResourceType && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 mb-4 sm:mb-6">
-            {categories.map((category) => {
-              const Icon = category.icon;
-              const categoryResources = resources?.filter((r: Resource) => r.category === category.value) || [];
+            {resourceTypes.map((resourceType) => {
+              const Icon = resourceType.icon;
+              const typeResources = resources?.filter((r: Resource) => r.resourceType === resourceType.value) || [];
             
               return (
                 <Card 
-                  key={category.value} 
-                  className="hover:shadow-lg transition-shadow cursor-pointer group"
-                  onClick={() => setSelectedCategory(category.value)}
-                  data-testid={`category-${category.value}`}
+                  key={resourceType.value} 
+                  className="hover:shadow-lg transition-all duration-200 cursor-pointer group bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                  onClick={() => setSelectedResourceType(resourceType.value)}
+                  data-testid={`resource-type-${resourceType.value}`}
                 >
                   <CardHeader className="pb-2">
                     <div className="flex items-center justify-between">
-                      <Icon className="h-8 w-8 text-gray-700 dark:text-gray-300 group-hover:text-yellow-500 transition-colors" />
-                      <Badge variant="secondary" className={category.color}>
-                        {categoryResources.length}
+                      <Icon className="h-8 w-8 text-gray-700 dark:text-gray-300 group-hover:text-yellow-500 dark:group-hover:text-yellow-400 transition-colors" />
+                      <Badge variant="secondary" className={resourceType.color}>
+                        {typeResources.length}
                       </Badge>
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="flex items-center gap-2 mb-2">
+                    <div className="flex flex-col gap-1">
                       <h3 className="font-semibold text-gray-900 dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">
-                        {category.label}
+                        {resourceType.label}
                       </h3>
-                      <InfoPopover 
-                        content={category.description}
-                        iconClassName="h-4 w-4 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer"
-                      />
+                      <p className="text-xs text-gray-600 dark:text-gray-400">
+                        {resourceType.description}
+                      </p>
                     </div>
                   </CardContent>
                 </Card>
@@ -200,20 +201,20 @@ export default function Resources() {
         ) : filteredResources.length > 0 ? (
           <>
             <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-4">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white">
                   Resources ({filteredResources.length})
                 </h2>
-                {(searchTerm || selectedCategory) && (
-                  <div className="flex gap-2">
+                {(searchTerm || selectedResourceType) && (
+                  <div className="flex flex-wrap gap-2">
                     {searchTerm && (
-                      <Badge variant="secondary">
+                      <Badge variant="secondary" className="bg-gray-100 dark:bg-gray-700">
                         Search: "{searchTerm}"
                       </Badge>
                     )}
-                    {selectedCategory && (
-                      <Badge variant="secondary">
-                        Category: {categories.find(c => c.value === selectedCategory)?.label}
+                    {selectedResourceType && (
+                      <Badge variant="secondary" className="bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200">
+                        Type: {resourceTypes.find(t => t.value === selectedResourceType)?.label}
                       </Badge>
                     )}
                   </div>
@@ -237,18 +238,19 @@ export default function Resources() {
               <Download className="h-16 w-16 text-gray-300 mx-auto mb-4" />
               <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">No Resources Found</h3>
               <p className="text-gray-600 dark:text-gray-300 mb-4">
-                {searchTerm || selectedCategory
+                {searchTerm || selectedResourceType
                   ? "No resources match your current search. Try adjusting your search criteria."
                   : "No resources are currently available. Please check back later."
                 }
               </p>
-              {(searchTerm || selectedCategory) && (
+              {(searchTerm || selectedResourceType) && (
                 <Button
                   variant="outline"
                   onClick={() => {
                     setSearchTerm("");
-                    setSelectedCategory("");
+                    setSelectedResourceType("");
                   }}
+                  className="bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700"
                 >
                   Clear Search
                 </Button>
@@ -287,7 +289,7 @@ export default function Resources() {
 
         {/* Download Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
-          <Card className="text-center">
+          <Card className="text-center bg-white dark:bg-gray-800">
             <CardContent className="p-4">
               <div className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
                 {resources.reduce((total: number, r: Resource) => total + (r.downloadCount || 0), 0)}
@@ -296,28 +298,28 @@ export default function Resources() {
             </CardContent>
           </Card>
           
-          <Card className="text-center">
+          <Card className="text-center bg-white dark:bg-gray-800">
             <CardContent className="p-4">
               <div className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
-                {resources.filter((r: Resource) => r.category === 'installation-guides').length}
+                {resources.filter((r: Resource) => r.resourceType === 'Installation Guides').length}
               </div>
               <p className="text-xs text-gray-600 dark:text-gray-300">Installation Guides</p>
             </CardContent>
           </Card>
           
-          <Card className="text-center">
+          <Card className="text-center bg-white dark:bg-gray-800">
             <CardContent className="p-4">
               <div className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
-                {resources.filter((r: Resource) => r.category === 'certificates').length}
+                {resources.filter((r: Resource) => r.resourceType === 'Certificates').length}
               </div>
               <p className="text-xs text-gray-600 dark:text-gray-300">Certificates</p>
             </CardContent>
           </Card>
           
-          <Card className="text-center">
+          <Card className="text-center bg-white dark:bg-gray-800">
             <CardContent className="p-4">
               <div className="text-2xl font-bold text-gray-900 dark:text-white mb-1">
-                {resources.filter((r: Resource) => r.category === 'technical-specs').length}
+                {resources.filter((r: Resource) => r.resourceType === 'Technical Specifications').length}
               </div>
               <p className="text-xs text-gray-600 dark:text-gray-300">Technical Specs</p>
             </CardContent>
