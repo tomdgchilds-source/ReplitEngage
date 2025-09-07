@@ -394,6 +394,9 @@ export const cartItems = pgTable("cart_items", {
   // Impact calculation linkage
   impactCalculationId: varchar("impact_calculation_id").references(() => impactCalculations.id),
   calculationContext: jsonb("calculation_context"), // Store calculation details for display
+  // Site reference images
+  referenceImages: jsonb("reference_images"), // Array of {url: string, caption: string, uploadedAt: timestamp}
+  installationLocation: text("installation_location"), // Where this product will be installed
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
