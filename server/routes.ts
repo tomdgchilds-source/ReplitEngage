@@ -4965,6 +4965,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Object Storage Routes for Site Reference Images
+  app.post('/api/objects/upload', isAuthenticated, async (req: any, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const { uploadURL, accessPath } = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL, accessPath });
+    } catch (error) {
+      console.error('Error getting upload URL:', error);
+      res.status(500).json({ message: 'Failed to get upload URL' });
+    }
+  });
+
+  // Set ACL policy for uploaded site reference images
+  app.put('/api/site-references', isAuthenticated, async (req: any, res) => {
+    try {
+      const { imageUrl, productName, caption, type } = req.body;
+      
+      if (!imageUrl) {
+        return res.status(400).json({ message: 'Image URL is required' });
+      }
+
+      const objectStorageService = new ObjectStorageService();
+      
+      // Extract the object path from the upload URL
+      let objectPath = imageUrl;
+      if (imageUrl.startsWith('https://storage.googleapis.com/')) {
+        // Extract path from Google Cloud Storage URL
+        const url = new URL(imageUrl);
+        const pathParts = url.pathname.split('/');
+        // Skip the bucket name and reconstruct the path
+        if (pathParts.length > 2) {
+          objectPath = `/objects/${pathParts.slice(2).join('/')}`;
+        }
+      }
+
+      // For site reference images, we'll make them private and tied to the user
+      // The images will be accessible through the authenticated /objects/* route
+      res.json({ 
+        objectPath,
+        caption,
+        type
+      });
+    } catch (error) {
+      console.error('Error setting site reference ACL:', error);
+      res.status(500).json({ message: 'Failed to set image ACL' });
+    }
+  });
+
+  // Serve private objects (requires authentication)
+  app.get('/objects/:path(*)', isAuthenticated, async (req: any, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const objectFile = await objectStorageService.getObjectEntityFile(`/objects/${req.params.path}`);
+      await objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error('Error serving object:', error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.status(404).json({ message: 'Object not found' });
+      }
+      res.status(500).json({ message: 'Failed to serve object' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

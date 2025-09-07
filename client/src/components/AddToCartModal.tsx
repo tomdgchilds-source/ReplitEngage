@@ -25,6 +25,7 @@ import { useHapticFeedback } from "@/hooks/useHapticFeedback";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { GoogleMapSelector } from "./GoogleMapSelector";
+import { SiteReferenceUploader } from "./SiteReferenceUploader";
 
 interface Product {
   id: string;
@@ -79,6 +80,10 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
   
   // Installation options
   const [requiresInstallation, setRequiresInstallation] = useState(true);
+  
+  // Site reference images
+  const [referenceImages, setReferenceImages] = useState<any[]>([]);
+  const [installationLocation, setInstallationLocation] = useState("");
   
   // Column guard specific options
   const [columnLength, setColumnLength] = useState("");
@@ -962,6 +967,9 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         calculationContext,
         // Calculator images (if provided)
         calculatorImages: calculatorImages || [],
+        // Site reference images
+        referenceImages: referenceImages.length > 0 ? referenceImages : undefined,
+        installationLocation: installationLocation.trim() || undefined,
         // Selected variant information
         selectedVariant: selectedVariant ? {
           itemId: selectedVariant.itemId,
@@ -992,6 +1000,9 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       setDeliveryLocation(null);
       setManualAddress("");
       setRequiresInstallation(false);
+      // Reset site reference images
+      setReferenceImages([]);
+      setInstallationLocation("");
       // Reset variant selection
       setSelectedVariant(null);
       // Reset column guard specific fields
@@ -2394,7 +2405,17 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
             </div>
           </div>
 
-
+          {/* Site Reference Images */}
+          <div className="space-y-4">
+            <Separator />
+            <SiteReferenceUploader
+              productName={selectedVariant ? selectedVariant.name : product.name}
+              onImagesUploaded={setReferenceImages}
+              existingImages={referenceImages}
+              installationLocation={installationLocation}
+              onLocationChange={setInstallationLocation}
+            />
+          </div>
 
           <div className="space-y-2">
             <Label htmlFor="application-area">
