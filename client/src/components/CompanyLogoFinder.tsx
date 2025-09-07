@@ -147,7 +147,7 @@ export function CompanyLogoFinder({
           Company Logo
         </CardTitle>
         <CardDescription>
-          Search for your company logo or upload a custom one
+          Automatically finds your company logo from our database
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -212,7 +212,7 @@ export function CompanyLogoFinder({
         {/* Search result */}
         {searchResult && !currentLogoUrl && (
           <div className="border rounded-lg p-4 space-y-3">
-            <div className="flex items-start justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div className="space-y-2">
                 <img
                   src={searchResult.thumbnailUrl || searchResult.url}
@@ -222,7 +222,7 @@ export function CompanyLogoFinder({
                     (e.target as HTMLImageElement).src = searchResult.url;
                   }}
                 />
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="outline" className={getConfidenceColor(searchResult.confidence)}>
                     {getConfidenceLabel(searchResult.confidence)}
                   </Badge>
@@ -231,12 +231,13 @@ export function CompanyLogoFinder({
                   </span>
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 w-full sm:w-auto">
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => handleSearch(true)}
                   disabled={isSearching}
+                  className="flex-shrink-0"
                 >
                   <RefreshCw className="h-4 w-4" />
                 </Button>
@@ -244,7 +245,7 @@ export function CompanyLogoFinder({
                   size="sm"
                   variant="default"
                   onClick={() => handleConfirmLogo(searchResult.url)}
-                  className="bg-[#FFC72C] hover:bg-[#FFD54C] text-black"
+                  className="bg-[#FFC72C] hover:bg-[#FFD54C] text-black flex-1 sm:flex-initial"
                 >
                   <Check className="mr-1 h-4 w-4" />
                   Use This Logo

@@ -634,12 +634,12 @@ export default function SiteSurvey() {
                 />
               </div>
               <div>
-                <Label htmlFor="facilityName">Facility Name</Label>
+                <Label htmlFor="facilityName">Company Facility Name</Label>
                 <Input
                   id="facilityName"
                   value={newSurvey.facilityName}
                   onChange={(e) => setNewSurvey({ ...newSurvey, facilityName: e.target.value })}
-                  placeholder="e.g., Main Warehouse"
+                  placeholder="e.g., DHL, Amazon, Coca-Cola, Emirates"
                   data-testid="input-facility-name"
                 />
               </div>
