@@ -172,14 +172,14 @@ export default function Dashboard() {
     ['pending', 'processing', 'shipped'].includes(order.status)
   ) : [];
 
-  // Define dashboard cards
+  // Define dashboard cards with A-SAFE brand colors
   const primaryCards: DashboardCard[] = [
     {
       id: 'draft-projects',
       title: 'Draft Projects',
       icon: Briefcase,
       count: draftProjectsCount,
-      color: 'from-blue-500 to-blue-600',
+      color: 'bg-white dark:bg-gray-800',
       description: 'Saved project layouts and configurations'
     },
     {
@@ -187,7 +187,7 @@ export default function Dashboard() {
       title: 'Project Cart',
       icon: ShoppingCart,
       count: cartItemCount,
-      color: 'from-green-500 to-green-600',
+      color: 'bg-white dark:bg-gray-800',
       description: 'Items ready for quote or order'
     },
     {
@@ -195,14 +195,14 @@ export default function Dashboard() {
       title: 'Recent Activities',
       icon: Activity,
       count: calculationsCount + ordersCount,
-      color: 'from-purple-500 to-purple-600',
+      color: 'bg-white dark:bg-gray-800',
       description: 'Your latest calculations and orders'
     },
     {
       id: 'quick-actions',
       title: 'Quick Actions',
       icon: Target,
-      color: 'from-yellow-500 to-yellow-600',
+      color: 'bg-white dark:bg-gray-800',
       description: 'Frequently used tools and features'
     }
   ];
@@ -212,7 +212,7 @@ export default function Dashboard() {
       id: 'site-surveys',
       title: 'Site Surveys',
       icon: ClipboardList,
-      color: 'from-indigo-500 to-indigo-600',
+      color: 'bg-white dark:bg-gray-800',
       badge: 'Tool',
       description: 'Conduct site assessments'
     },
@@ -220,7 +220,7 @@ export default function Dashboard() {
       id: 'solution-finder',
       title: 'Solution Finder',
       icon: Lightbulb,
-      color: 'from-orange-500 to-orange-600',
+      color: 'bg-white dark:bg-gray-800',
       badge: 'Tool',
       description: 'Find the right safety solutions'
     },
@@ -229,7 +229,7 @@ export default function Dashboard() {
       title: 'Analytics & Reports',
       icon: ChartBar,
       count: quotesCount,
-      color: 'from-pink-500 to-pink-600',
+      color: 'bg-white dark:bg-gray-800',
       description: 'View quotes and performance'
     },
     {
@@ -237,7 +237,7 @@ export default function Dashboard() {
       title: 'Resources Library',
       icon: BookOpen,
       count: resourcesCount,
-      color: 'from-teal-500 to-teal-600',
+      color: 'bg-white dark:bg-gray-800',
       badge: 'New!',
       description: 'Documentation and guides'
     }
@@ -337,49 +337,49 @@ export default function Dashboard() {
       case 'quick-actions':
         return (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <Button asChild className="h-20 flex-col bg-yellow-400 text-black hover:bg-yellow-500">
+            <Button asChild className="h-20 flex-col bg-[#FFC72C] text-black hover:bg-[#FFB700] font-semibold">
               <Link href="/calculator">
                 <Calculator className="h-6 w-6 mb-2" />
                 <span className="text-sm">Impact Calculator</span>
               </Link>
             </Button>
-            <Button asChild variant="outline" className="h-20 flex-col">
+            <Button asChild variant="outline" className="h-20 flex-col hover:border-[#FFC72C] hover:bg-[#FFC72C]/10">
               <Link href="/products">
                 <Package className="h-6 w-6 mb-2" />
                 <span className="text-sm">Browse Products</span>
               </Link>
             </Button>
-            <Button asChild variant="outline" className="h-20 flex-col">
+            <Button asChild variant="outline" className="h-20 flex-col hover:border-[#FFC72C] hover:bg-[#FFC72C]/10">
               <Link href="/solution-finder">
                 <Lightbulb className="h-6 w-6 mb-2" />
                 <span className="text-sm">Solution Finder</span>
               </Link>
             </Button>
-            <Button asChild variant="outline" className="h-20 flex-col">
+            <Button asChild variant="outline" className="h-20 flex-col hover:border-[#FFC72C] hover:bg-[#FFC72C]/10">
               <Link href="/pas13-compliance">
                 <Shield className="h-6 w-6 mb-2" />
                 <span className="text-sm">PAS 13 Check</span>
               </Link>
             </Button>
-            <Button asChild variant="outline" className="h-20 flex-col">
+            <Button asChild variant="outline" className="h-20 flex-col hover:border-[#FFC72C] hover:bg-[#FFC72C]/10">
               <Link href="/site-survey">
                 <ClipboardList className="h-6 w-6 mb-2" />
                 <span className="text-sm">Site Survey</span>
               </Link>
             </Button>
-            <Button asChild variant="outline" className="h-20 flex-col">
+            <Button asChild variant="outline" className="h-20 flex-col hover:border-[#FFC72C] hover:bg-[#FFC72C]/10">
               <Link href="/resources">
                 <Download className="h-6 w-6 mb-2" />
                 <span className="text-sm">Resources</span>
               </Link>
             </Button>
-            <Button asChild variant="outline" className="h-20 flex-col">
+            <Button asChild variant="outline" className="h-20 flex-col hover:border-[#FFC72C] hover:bg-[#FFC72C]/10">
               <a href="https://virtualtour.asafe.com/" target="_blank" rel="noopener noreferrer">
                 <Building className="h-6 w-6 mb-2" />
                 <span className="text-sm">Virtual Tour</span>
               </a>
             </Button>
-            <Button asChild variant="outline" className="h-20 flex-col">
+            <Button asChild variant="outline" className="h-20 flex-col hover:border-[#FFC72C] hover:bg-[#FFC72C]/10">
               <Link href="/case-studies">
                 <FileCheck className="h-6 w-6 mb-2" />
                 <span className="text-sm">Case Studies</span>
@@ -535,8 +535,8 @@ export default function Dashboard() {
                     >
                       <Card
                         className={cn(
-                          "cursor-pointer hover:shadow-lg transition-all duration-200",
-                          "bg-gradient-to-br text-white overflow-hidden relative",
+                          "cursor-pointer transition-all duration-200 border-2 border-gray-200 dark:border-gray-700",
+                          "hover:border-[#FFC72C] hover:shadow-lg hover:shadow-[#FFC72C]/20",
                           card.color
                         )}
                         onClick={() => handleCardClick(card.id)}
@@ -544,21 +544,21 @@ export default function Dashboard() {
                       >
                         <CardContent className="p-4 sm:p-6">
                           <div className="flex flex-col items-center text-center space-y-2">
-                            <card.icon className="h-8 w-8 sm:h-10 sm:w-10 opacity-90" />
-                            <h3 className="font-semibold text-sm sm:text-base">
+                            <card.icon className="h-8 w-8 sm:h-10 sm:w-10 text-black dark:text-white" />
+                            <h3 className="font-semibold text-sm sm:text-base text-gray-900 dark:text-white">
                               {card.title}
                             </h3>
                             {card.count !== undefined && (
-                              <div className="text-2xl sm:text-3xl font-bold">
+                              <div className="text-2xl sm:text-3xl font-bold bg-[#FFC72C] text-black rounded-full w-16 h-16 flex items-center justify-center mx-auto">
                                 {card.count}
                               </div>
                             )}
                             {card.badge && (
-                              <Badge className="bg-white/20 text-white border-white/30">
+                              <Badge className="bg-[#FFC72C] text-black border-0 font-semibold">
                                 {card.badge}
                               </Badge>
                             )}
-                            <p className="text-xs opacity-80 hidden sm:block">
+                            <p className="text-xs text-gray-600 dark:text-gray-400 hidden sm:block">
                               {card.description}
                             </p>
                           </div>
@@ -583,8 +583,8 @@ export default function Dashboard() {
                     >
                       <Card
                         className={cn(
-                          "cursor-pointer hover:shadow-lg transition-all duration-200",
-                          "bg-gradient-to-br text-white overflow-hidden relative",
+                          "cursor-pointer transition-all duration-200 border-2 border-gray-200 dark:border-gray-700",
+                          "hover:border-[#FFC72C] hover:shadow-lg hover:shadow-[#FFC72C]/20",
                           card.color
                         )}
                         onClick={() => handleCardClick(card.id)}
@@ -592,21 +592,21 @@ export default function Dashboard() {
                       >
                         <CardContent className="p-4 sm:p-6">
                           <div className="flex flex-col items-center text-center space-y-2">
-                            <card.icon className="h-8 w-8 sm:h-10 sm:w-10 opacity-90" />
-                            <h3 className="font-semibold text-sm sm:text-base">
+                            <card.icon className="h-8 w-8 sm:h-10 sm:w-10 text-black dark:text-white" />
+                            <h3 className="font-semibold text-sm sm:text-base text-gray-900 dark:text-white">
                               {card.title}
                             </h3>
                             {card.count !== undefined && (
-                              <div className="text-2xl sm:text-3xl font-bold">
+                              <div className="text-2xl sm:text-3xl font-bold bg-[#FFC72C] text-black rounded-full w-16 h-16 flex items-center justify-center mx-auto">
                                 {card.count}
                               </div>
                             )}
                             {card.badge && (
-                              <Badge className="bg-white/20 text-white border-white/30">
+                              <Badge className="bg-[#FFC72C] text-black border-0 font-semibold">
                                 {card.badge}
                               </Badge>
                             )}
-                            <p className="text-xs opacity-80 hidden sm:block">
+                            <p className="text-xs text-gray-600 dark:text-gray-400 hidden sm:block">
                               {card.description}
                             </p>
                           </div>

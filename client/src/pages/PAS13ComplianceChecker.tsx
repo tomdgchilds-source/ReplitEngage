@@ -166,7 +166,7 @@ Code of practice for safety barriers used in traffic management within workplace
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="flex items-center gap-3 mb-6">
-        <Shield className="h-8 w-8 text-blue-600" />
+        <Shield className="h-8 w-8 text-[#FFC72C]" />
         <div>
           <h1 className="text-3xl font-bold">PAS 13:2017 Compliance Checker</h1>
           <p className="text-gray-600 dark:text-gray-400">
@@ -175,10 +175,10 @@ Code of practice for safety barriers used in traffic management within workplace
         </div>
       </div>
 
-      <Alert className="bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
-        <Info className="h-4 w-4 text-blue-600" />
-        <AlertTitle className="text-blue-800 dark:text-blue-200">About PAS 13:2017</AlertTitle>
-        <AlertDescription className="text-blue-700 dark:text-blue-300">
+      <Alert className="bg-[#FFC72C]/10 dark:bg-[#FFC72C]/20 border-[#FFC72C]/30 dark:border-[#FFC72C]/40">
+        <Info className="h-4 w-4 text-[#FFC72C]" />
+        <AlertTitle className="text-gray-900 dark:text-white font-semibold">About PAS 13:2017</AlertTitle>
+        <AlertDescription className="text-gray-700 dark:text-gray-300">
           PAS 13:2017 is the British Standard code of practice for safety barriers used in traffic 
           management within workplace environments. This tool helps verify compliance with key requirements.
         </AlertDescription>
@@ -356,7 +356,7 @@ Code of practice for safety barriers used in traffic management within workplace
 
               <Button 
                 onClick={checkCompliance}
-                className="w-full bg-blue-600 hover:bg-blue-700"
+                className="w-full bg-[#FFC72C] hover:bg-[#FFB700] text-black font-semibold"
               >
                 <Shield className="h-4 w-4 mr-2" />
                 Check PAS 13 Compliance

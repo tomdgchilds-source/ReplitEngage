@@ -215,8 +215,8 @@ export function Layout({ children }: LayoutProps) {
                         className={cn(
                           "w-full justify-start transition-colors duration-100 h-auto py-2 px-3 text-left whitespace-normal",
                           isActive 
-                            ? "bg-primary text-primary-foreground hover:bg-primary/90" 
-                            : "text-foreground hover:bg-muted hover:text-primary"
+                            ? "bg-[#FFC72C] text-black hover:bg-[#FFB700] font-semibold" 
+                            : "text-foreground hover:bg-[#FFC72C]/10 hover:text-foreground"
                         )}
                         data-testid={`nav-${item.name.toLowerCase().replace(' ', '-')}`}
                         onClick={onItemClick}
@@ -257,7 +257,7 @@ export function Layout({ children }: LayoutProps) {
               {/* Mobile Menu Trigger */}
               <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="sm" className="md:hidden p-1.5 sm:p-2 touch-manipulation" data-testid="mobile-menu-trigger">
+                  <Button variant="ghost" size="sm" className="md:hidden p-1.5 sm:p-2 touch-manipulation hover:bg-[#FFC72C]/10" data-testid="mobile-menu-trigger">
                     <Menu className="h-5 w-5" />
                   </Button>
                 </SheetTrigger>
@@ -293,7 +293,7 @@ export function Layout({ children }: LayoutProps) {
                           handleLogout();
                           setIsSheetOpen(false);
                         }}
-                        className="w-full"
+                        className="w-full hover:bg-[#FFC72C]/10 hover:border-[#FFC72C]"
                         data-testid="mobile-logout"
                       >
                         <LogOut className="mr-2 h-4 w-4" />
@@ -311,7 +311,7 @@ export function Layout({ children }: LayoutProps) {
                   alt="A-SAFE"
                   className="h-6 sm:h-8 w-auto"
                 />
-                <span className="font-bold text-xs sm:text-sm md:text-lg text-primary hidden min-[400px]:block">ENGAGE</span>
+                <span className="font-bold text-xs sm:text-sm md:text-lg text-[#FFC72C] hidden min-[400px]:block">ENGAGE</span>
               </Link>
             </div>
 
