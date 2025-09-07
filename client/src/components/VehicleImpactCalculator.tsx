@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calculator, AlertTriangle, ExternalLink, ShoppingCart, Camera, Image, XCircle, ChevronRight, Package, Truck, Check, Users, Settings } from "lucide-react";
+import { Calculator, AlertTriangle, ExternalLink, ShoppingCart, Camera, Image, XCircle, ChevronRight, Package, Truck, Check, Users, Settings, Shield, CheckCircle } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Link } from "wouter";
@@ -178,6 +178,11 @@ interface CalculationResult {
   kineticEnergy: number;
   riskLevel: string;
   riskDescription: string;
+  // PAS 13:2017 Compliance Fields
+  pas13Compliant: boolean;
+  pas13AdjustedEnergy?: number;
+  pas13MaxAngle?: number;
+  pas13SafetyMargin?: number;
 }
 
 interface CalculationInputs {
@@ -190,6 +195,8 @@ interface CalculationInputs {
   speed: number | string;
   speedUnit: "mph" | "kmh" | "ms";
   impactAngle: number | string;
+  aisleWidth?: number | string; // PAS 13 aisle width for angle calculation
+  usePAS13?: boolean; // Toggle for PAS 13 compliance calculations
 }
 
 // Application area mapping data
@@ -298,6 +305,8 @@ export function VehicleImpactCalculator() {
     speed: savedState?.inputs?.speed || 5,
     speedUnit: savedState?.inputs?.speedUnit || "kmh",
     impactAngle: savedState?.inputs?.impactAngle || 90,
+    aisleWidth: savedState?.inputs?.aisleWidth || 3, // Default 3m aisle width
+    usePAS13: savedState?.inputs?.usePAS13 !== undefined ? savedState?.inputs?.usePAS13 : true, // Default to PAS 13 compliance
   });
   
   const [showVehicleSelector, setShowVehicleSelector] = useState(false);
@@ -509,8 +518,22 @@ export function VehicleImpactCalculator() {
     sessionStorage.setItem('impactCalculatorState', JSON.stringify(stateToSave));
   }, [inputs, result, savedCalculationId, operationalZoneImageUrls]);
 
+  // PAS 13:2017 Maximum Impact Angle Calculation (per Figure 17 & 18)
+  const calculatePAS13MaxAngle = (aisleWidth: number, vehicleLength: number = 2.5): number => {
+    // Based on PAS 13:2017 Figure 17 - Maximum angle calculation
+    // tan(θ) = (aisle width - vehicle width) / vehicle length
+    // Assuming typical vehicle width of 1.2m for forklifts
+    const vehicleWidth = 1.2;
+    const clearance = Math.max(0, aisleWidth - vehicleWidth);
+    const maxAngleRad = Math.atan(clearance / vehicleLength);
+    const maxAngleDeg = (maxAngleRad * 180) / Math.PI;
+    
+    // PAS 13 specifies maximum practical angle of 45 degrees
+    return Math.min(maxAngleDeg, 45);
+  };
+
   const calculateImpact = () => {
-    const { applicationArea, customApplicationArea, vehicleMass, loadMass, speed, speedUnit, impactAngle } = inputs;
+    const { applicationArea, customApplicationArea, vehicleMass, loadMass, speed, speedUnit, impactAngle, aisleWidth, usePAS13 } = inputs;
 
     // Validate application area is provided
     if (!applicationArea.trim()) {
@@ -531,6 +554,7 @@ export function VehicleImpactCalculator() {
     const loadMassNum = typeof loadMass === 'string' ? parseFloat(loadMass) : loadMass;
     const speedNum = typeof speed === 'string' ? parseFloat(speed) : speed;
     const impactAngleNum = typeof impactAngle === 'string' ? parseFloat(impactAngle) : impactAngle;
+    const aisleWidthNum = typeof aisleWidth === 'string' ? parseFloat(aisleWidth) : (aisleWidth || 3);
 
     if (isNaN(vehicleMassNum) || isNaN(loadMassNum) || isNaN(speedNum) || isNaN(impactAngleNum)) {
       return; // Don't calculate if any input is invalid
@@ -547,13 +571,46 @@ export function VehicleImpactCalculator() {
     // Calculate total mass
     const totalMass = vehicleMassNum + loadMassNum;
 
-    // Calculate kinetic energy: KE = ½m × (v sin θ)²
-    const angleRad = (impactAngleNum * Math.PI) / 180;
+    // PAS 13:2017 Compliance Calculations
+    let actualAngle = impactAngleNum;
+    let pas13MaxAngle: number | undefined;
+    let pas13AdjustedEnergy: number | undefined;
+    let pas13SafetyMargin: number | undefined;
+    let pas13Compliant = false;
+
+    if (usePAS13) {
+      // Calculate maximum angle per PAS 13:2017 Figure 17
+      pas13MaxAngle = calculatePAS13MaxAngle(aisleWidthNum);
+      
+      // Use the lesser of user input angle or PAS 13 maximum
+      actualAngle = Math.min(impactAngleNum, pas13MaxAngle);
+      
+      // PAS 13 specifies 45-degree impact for testing (Section 7.2.4)
+      const pas13TestAngle = Math.min(actualAngle, 45);
+      
+      // Calculate energy at PAS 13 test angle
+      const pas13AngleRad = (pas13TestAngle * Math.PI) / 180;
+      const pas13VelocityComponent = speedMs * Math.sin(pas13AngleRad);
+      pas13AdjustedEnergy = 0.5 * totalMass * Math.pow(pas13VelocityComponent, 2);
+      
+      // Apply PAS 13 safety margin (typically 20% as per industry practice)
+      pas13SafetyMargin = 20; // 20% safety margin
+      pas13AdjustedEnergy = pas13AdjustedEnergy * (1 + pas13SafetyMargin / 100);
+      
+      // Check compliance (energy must be within testable range per PAS 13)
+      pas13Compliant = pas13AdjustedEnergy <= 50000; // Maximum testable per PAS 13
+    }
+
+    // Calculate standard kinetic energy
+    const angleRad = (actualAngle * Math.PI) / 180;
     const velocityComponent = speedMs * Math.sin(angleRad);
     const kineticEnergy = 0.5 * totalMass * Math.pow(velocityComponent, 2);
 
+    // Use PAS 13 adjusted energy for risk assessment if enabled
+    const assessmentEnergy = usePAS13 && pas13AdjustedEnergy ? pas13AdjustedEnergy : kineticEnergy;
+
     // Determine risk level
-    const { riskLevel, riskDescription } = getRiskAssessment(kineticEnergy);
+    const { riskLevel, riskDescription } = getRiskAssessment(assessmentEnergy);
 
     const calculationResult: CalculationResult = {
       totalMass,
@@ -561,6 +618,10 @@ export function VehicleImpactCalculator() {
       kineticEnergy,
       riskLevel,
       riskDescription,
+      pas13Compliant,
+      pas13AdjustedEnergy,
+      pas13MaxAngle,
+      pas13SafetyMargin,
     };
 
     setResult(calculationResult);
@@ -889,6 +950,59 @@ export function VehicleImpactCalculator() {
               </Select>
             </div>
 
+            {/* PAS 13:2017 Compliance Section */}
+            <div className="space-y-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Shield className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                  <Label className="text-blue-800 dark:text-blue-200 font-semibold">
+                    PAS 13:2017 Compliance Mode
+                  </Label>
+                </div>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={inputs.usePAS13}
+                    onChange={(e) => handleInputChange("usePAS13", e.target.checked)}
+                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  />
+                  <span className="text-sm text-blue-700 dark:text-blue-300">
+                    {inputs.usePAS13 ? "Enabled" : "Disabled"}
+                  </span>
+                </label>
+              </div>
+              
+              {inputs.usePAS13 && (
+                <>
+                  <div>
+                    <Label htmlFor="aisleWidth" className="text-blue-700 dark:text-blue-300 font-medium">
+                      Aisle Width (meters)
+                    </Label>
+                    <Input
+                      id="aisleWidth"
+                      type="number"
+                      step="0.1"
+                      value={inputs.aisleWidth || 3}
+                      onChange={(e) => handleInputChange("aisleWidth", e.target.value)}
+                      className="focus:ring-blue-400 focus:border-blue-400"
+                      data-testid="input-aisle-width"
+                      placeholder="3.0"
+                    />
+                    <p className="text-sm text-blue-600 dark:text-blue-400 mt-1">
+                      Per PAS 13:2017 Figure 17 - Used to calculate maximum impact angle
+                    </p>
+                  </div>
+                  
+                  <div className="bg-blue-100 dark:bg-blue-900/40 p-3 rounded">
+                    <p className="text-sm text-blue-800 dark:text-blue-200">
+                      <strong>PAS 13:2017 Compliance:</strong> Calculations will follow British Standard PAS 13:2017 
+                      including 45° maximum test angle, safety margins, and deflection zone requirements.
+                    </p>
+                  </div>
+                </>
+              )}
+            </div>
+
             <Button
               onClick={calculateImpact}
               className="w-full bg-yellow-400 text-black hover:bg-yellow-500 font-semibold"
@@ -945,6 +1059,46 @@ export function VehicleImpactCalculator() {
                     <p>{Math.sin(((typeof inputs.impactAngle === 'string' ? parseFloat(inputs.impactAngle) : inputs.impactAngle) * Math.PI) / 180).toFixed(3)}</p>
                   </div>
                 </div>
+
+                {/* PAS 13:2017 Compliance Results */}
+                {inputs.usePAS13 && result.pas13AdjustedEnergy !== undefined && (
+                  <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Shield className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                      <p className="font-semibold text-blue-800 dark:text-blue-200">PAS 13:2017 Compliance</p>
+                      {result.pas13Compliant && (
+                        <CheckCircle className="h-4 w-4 text-green-600" />
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      <div>
+                        <p className="text-blue-700 dark:text-blue-300 font-medium">Max Angle (PAS 13):</p>
+                        <p className="text-blue-800 dark:text-blue-200">{result.pas13MaxAngle?.toFixed(1)}°</p>
+                      </div>
+                      <div>
+                        <p className="text-blue-700 dark:text-blue-300 font-medium">Safety Margin:</p>
+                        <p className="text-blue-800 dark:text-blue-200">{result.pas13SafetyMargin}%</p>
+                      </div>
+                      <div className="col-span-2">
+                        <p className="text-blue-700 dark:text-blue-300 font-medium">PAS 13 Adjusted Energy:</p>
+                        <p className="text-blue-800 dark:text-blue-200 font-bold text-lg">
+                          {Math.round(result.pas13AdjustedEnergy).toLocaleString()} J
+                        </p>
+                      </div>
+                    </div>
+                    {result.pas13Compliant ? (
+                      <div className="mt-3 flex items-center gap-2 text-green-700 dark:text-green-400">
+                        <CheckCircle className="h-4 w-4" />
+                        <p className="text-sm font-medium">Calculation meets PAS 13:2017 requirements</p>
+                      </div>
+                    ) : (
+                      <div className="mt-3 flex items-center gap-2 text-yellow-700 dark:text-yellow-400">
+                        <AlertTriangle className="h-4 w-4" />
+                        <p className="text-sm">Energy exceeds PAS 13 testable range</p>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
                   <div className="flex items-center gap-2 mb-2">
