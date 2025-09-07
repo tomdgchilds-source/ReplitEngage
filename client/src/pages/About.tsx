@@ -98,10 +98,10 @@ export default function About() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-8">
               {/* A-SAFE Team Collaboration */}
               <div className="text-center">
-                <div className="rounded-lg shadow-lg w-full h-48 mb-4 bg-gradient-to-br from-yellow-100 to-yellow-200 flex items-center justify-center border-2 border-yellow-300">
+                <div className="rounded-lg shadow-lg w-full h-48 mb-4 bg-[#FFC72C] flex items-center justify-center border-2 border-black">
                   <div className="text-center">
-                    <Users className="h-12 w-12 text-yellow-600 mx-auto mb-2" />
-                    <div className="text-sm font-medium text-yellow-800">Industry Partnership</div>
+                    <Users className="h-12 w-12 text-black mx-auto mb-2" />
+                    <div className="text-sm font-medium text-black">Industry Partnership</div>
                   </div>
                 </div>
                 <h3 className="font-semibold text-lg">Working with Industry Leaders</h3>
@@ -110,10 +110,10 @@ export default function About() {
               
               {/* Engineering Team */}
               <div className="text-center">
-                <div className="rounded-lg shadow-lg w-full h-48 mb-4 bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center border-2 border-blue-300">
+                <div className="rounded-lg shadow-lg w-full h-48 mb-4 bg-black dark:bg-gray-900 flex items-center justify-center border-2 border-[#FFC72C]">
                   <div className="text-center">
-                    <Building2 className="h-12 w-12 text-blue-600 mx-auto mb-2" />
-                    <div className="text-sm font-medium text-blue-800">Engineering Innovation</div>
+                    <Building2 className="h-12 w-12 text-[#FFC72C] mx-auto mb-2" />
+                    <div className="text-sm font-medium text-[#FFC72C]">Engineering Innovation</div>
                   </div>
                 </div>
                 <h3 className="font-semibold text-lg">Innovation Through Teamwork</h3>
@@ -122,10 +122,10 @@ export default function About() {
               
               {/* Customer Partnership */}
               <div className="text-center">
-                <div className="rounded-lg shadow-lg w-full h-48 mb-4 bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center border-2 border-green-300">
+                <div className="rounded-lg shadow-lg w-full h-48 mb-4 bg-gray-100 dark:bg-gray-800 flex items-center justify-center border-2 border-[#FFC72C]">
                   <div className="text-center">
-                    <Handshake className="h-12 w-12 text-green-600 mx-auto mb-2" />
-                    <div className="text-sm font-medium text-green-800">Customer Success</div>
+                    <Handshake className="h-12 w-12 text-black dark:text-[#FFC72C] mx-auto mb-2" />
+                    <div className="text-sm font-medium text-black dark:text-[#FFC72C]">Customer Success</div>
                   </div>
                 </div>
                 <h3 className="font-semibold text-lg">Customer Success Stories</h3>

@@ -91,8 +91,45 @@ export default function Contact() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Building className="h-5 w-5" />
-                  {selectedOffice ? `${selectedOffice.companyName.replace('A-SAFE ', '')} Office` : 'Select Office Location'}
+                  {selectedOffice ? (
+                    <>
+                      {selectedOffice.region === "International" ? (
+                        <Globe className="h-5 w-5" />
+                      ) : selectedOffice.country === "United Arab Emirates" ? (
+                        <span>🇦🇪</span>
+                      ) : selectedOffice.country === "Saudi Arabia" ? (
+                        <span>🇸🇦</span>
+                      ) : selectedOffice.country === "United Kingdom" ? (
+                        <span>🇬🇧</span>
+                      ) : selectedOffice.country === "USA" ? (
+                        <span>🇺🇸</span>
+                      ) : selectedOffice.country === "Canada" ? (
+                        <span>🇨🇦</span>
+                      ) : selectedOffice.country === "Mexico" ? (
+                        <span>🇲🇽</span>
+                      ) : selectedOffice.country === "Germany" ? (
+                        <span>🇩🇪</span>
+                      ) : selectedOffice.country === "France" ? (
+                        <span>🇫🇷</span>
+                      ) : selectedOffice.country === "India" ? (
+                        <span>🇮🇳</span>
+                      ) : selectedOffice.country === "China" ? (
+                        <span>🇨🇳</span>
+                      ) : selectedOffice.country === "Japan" ? (
+                        <span>🇯🇵</span>
+                      ) : selectedOffice.country === "Australia" ? (
+                        <span>🇦🇺</span>
+                      ) : (
+                        <Building className="h-5 w-5" />
+                      )}
+                      {selectedOffice.region === "International" ? "International Coverage" : selectedOffice.country}
+                    </>
+                  ) : (
+                    <>
+                      <Building className="h-5 w-5" />
+                      Select Office Location
+                    </>
+                  )}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-6">
