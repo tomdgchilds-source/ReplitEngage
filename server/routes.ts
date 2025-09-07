@@ -2868,6 +2868,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Cart Reference Image Upload Routes
+  app.post('/api/cart-reference-images/upload', isAuthenticated, async (req: any, res) => {
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const { uploadURL, accessPath } = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL, accessPath });
+    } catch (error) {
+      console.error('Error getting cart image upload URL:', error);
+      res.status(500).json({ message: 'Failed to get upload URL' });
+    }
+  });
+
+  app.put('/api/cart-reference-images', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { imageUrl, fileName } = req.body;
+      
+      if (!imageUrl) {
+        return res.status(400).json({ message: 'Image URL is required' });
+      }
+
+      const objectStorageService = new ObjectStorageService();
+      
+      // Set ACL policy for the uploaded image (public for cart reference images)
+      const objectPath = await objectStorageService.trySetObjectEntityAclPolicy(
+        imageUrl,
+        {
+          owner: userId,
+          visibility: "public", // Cart reference images should be viewable
+          aclRules: []
+        }
+      );
+
+      res.json({ objectPath });
+    } catch (error) {
+      console.error('Error finalizing cart image upload:', error);
+      res.status(500).json({ message: 'Failed to finalize image upload' });
+    }
+  });
+
   // Draft Project routes
   app.get('/api/draft-projects', isAuthenticated, async (req: any, res) => {
     try {

@@ -22,44 +22,60 @@ interface CartItemProps {
   removeItemMutation: any;
 }
 
-// Helper function to compress image
-const compressImage = (file: File, maxWidth: number = 1200): Promise<string> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = document.createElement('img');
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let width = img.width;
-        let height = img.height;
-        
-        // Calculate new dimensions while maintaining aspect ratio
-        if (width > maxWidth) {
-          height = (maxWidth / width) * height;
-          width = maxWidth;
-        }
-        
-        canvas.width = width;
-        canvas.height = height;
-        
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          reject(new Error('Could not get canvas context'));
-          return;
-        }
-        
-        ctx.drawImage(img, 0, 0, width, height);
-        
-        // Convert to base64 with compression
-        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.8);
-        resolve(compressedBase64);
-      };
-      img.onerror = reject;
-      img.src = e.target?.result as string;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
+// Helper function to upload image to object storage
+const uploadImageToStorage = async (file: File): Promise<string> => {
+  try {
+    // Get upload URL from server
+    const uploadResponse = await fetch('/api/cart-reference-images/upload', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+    
+    if (!uploadResponse.ok) {
+      throw new Error('Failed to get upload URL');
+    }
+    
+    const { uploadURL } = await uploadResponse.json();
+    
+    // Upload file directly to object storage
+    const putResponse = await fetch(uploadURL, {
+      method: 'PUT',
+      body: file,
+      headers: {
+        'Content-Type': file.type,
+      },
+    });
+    
+    if (!putResponse.ok) {
+      throw new Error('Failed to upload file');
+    }
+    
+    // Update ACL and get final URL
+    const finalizeResponse = await fetch('/api/cart-reference-images', {
+      method: 'PUT',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ 
+        imageUrl: uploadURL,
+        fileName: file.name,
+      })
+    });
+    
+    if (!finalizeResponse.ok) {
+      throw new Error('Failed to finalize upload');
+    }
+    
+    const { objectPath } = await finalizeResponse.json();
+    return objectPath;
+  } catch (error) {
+    console.error('Error uploading image:', error);
+    throw error;
+  }
 };
 
 export function CartItem({ 
@@ -111,9 +127,9 @@ export function CartItem({
 
     setUploadingImage(true);
     try {
-      // Compress image before converting to base64
-      const compressedBase64 = await compressImage(file, 1200);
-      const newImages = [...referenceImages, compressedBase64];
+      // Upload image to object storage
+      const objectPath = await uploadImageToStorage(file);
+      const newImages = [...referenceImages, objectPath];
       setReferenceImages(newImages);
       
       // Update the cart item with the new reference images
