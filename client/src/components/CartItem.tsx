@@ -6,6 +6,7 @@ import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Calculator, ChevronD
 import { useAutoMinimize } from "@/hooks/useAutoMinimize";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { AddToCartModal } from "@/components/AddToCartModal";
 
 interface CartItemProps {
   item: any;
@@ -166,13 +167,21 @@ export function CartItem({
     });
   };
 
-  const handleProductClick = () => {
-    if (productDetails) {
-      // For now, editing cart items is done through quantity controls
-      // Future enhancement: open product details page for modification
-      window.location.href = `/products/${productDetails.id}`;
+  // Create product object for AddToCartModal with existing cart item data
+  const productForModal = productDetails ? {
+    ...productDetails,
+    existingCartItem: {
+      id: item.id,
+      quantity: item.quantity,
+      notes: item.notes,
+      applicationArea: item.applicationArea,
+      requiresDelivery: item.requiresDelivery,
+      deliveryAddress: item.deliveryAddress,
+      requiresInstallation: item.requiresInstallation,
+      pricingType: item.pricingType,
+      calculationContext: item.calculationContext
     }
-  };
+  } : null;
 
   return (
     <div
@@ -199,9 +208,8 @@ export function CartItem({
           </div>
           <div className="flex-1 min-w-0">
             <h4 
-              className="font-medium text-gray-900 dark:text-white text-sm truncate hover:text-primary transition-colors cursor-pointer" 
-              title={`${item.productName} - Click to modify`}
-              onClick={handleProductClick}
+              className="font-medium text-gray-900 dark:text-white text-sm truncate" 
+              title={item.productName}
             >
               {item.productName}
             </h4>
@@ -242,16 +250,30 @@ export function CartItem({
             className="hidden"
             onChange={(e) => handleImageUpload(e, item.id)}
           />
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleProductClick}
-            className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 h-8 w-8 p-0"
-            data-testid={`button-edit-${item.id}`}
-            title="Modify item"
-          >
-            <Edit className="h-4 w-4" />
-          </Button>
+          {productForModal ? (
+            <AddToCartModal product={productForModal} isEditMode={true}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 h-8 w-8 p-0"
+                data-testid={`button-edit-${item.id}`}
+                title="Modify item"
+              >
+                <Edit className="h-4 w-4" />
+              </Button>
+            </AddToCartModal>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled
+              className="text-gray-400 h-8 w-8 p-0"
+              data-testid={`button-edit-${item.id}`}
+              title="Product details not available"
+            >
+              <Edit className="h-4 w-4" />
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="sm"
@@ -302,10 +324,9 @@ export function CartItem({
 
               <div className="flex-1 min-w-0">
                 <h4 
-                  className="font-semibold text-gray-900 dark:text-white leading-tight mb-2 text-sm sm:text-base break-words line-clamp-2 hover:text-primary transition-colors cursor-pointer" 
+                  className="font-semibold text-gray-900 dark:text-white leading-tight mb-2 text-sm sm:text-base break-words line-clamp-2" 
                   data-testid={`text-product-name-${item.id}`}
-                  title={`${item.productName} - Click to modify`}
-                  onClick={handleProductClick}
+                  title={item.productName}
                 >
                   {item.productName}
                 </h4>
