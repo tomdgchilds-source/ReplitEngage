@@ -281,7 +281,8 @@ export const solutionRequests = pgTable("solution_requests", {
 export const resources = pgTable("resources", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   title: varchar("title").notNull(),
-  category: varchar("category").notNull(), // installation-guides, certificates, safety-templates, technical-specs
+  category: varchar("category").notNull(), // Product categories: Traffic Guardrails, Bollards, Column Guards, etc.
+  resourceType: varchar("resource_type"), // Resource types: Technical Specifications, Video Guides, Certificates, Installation Guides
   description: text("description"),
   fileUrl: varchar("file_url").notNull(),
   fileSize: integer("file_size"), // in bytes
