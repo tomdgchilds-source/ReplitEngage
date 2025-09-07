@@ -205,6 +205,13 @@ export const products = pgTable("products", {
   impactRating: integer("impact_rating"), // Joule rating
   heightMin: integer("height_min"), // Minimum height in mm
   heightMax: integer("height_max"), // Maximum height in mm
+  // PAS 13:2017 Compliance
+  pas13Compliant: boolean("pas_13_compliant").default(false), // Whether product meets PAS 13:2017 standards
+  pas13TestMethod: varchar("pas_13_test_method"), // "pendulum", "vehicle", "sled" as per PAS 13
+  pas13TestJoules: integer("pas_13_test_joules"), // Actual joules tested to per PAS 13
+  pas13Sections: jsonb("pas_13_sections"), // Array of PAS 13 sections this product complies with
+  pas13CertificationDate: timestamp("pas_13_certification_date"), // When PAS 13 testing was conducted
+  deflectionZone: integer("deflection_zone"), // Deflection zone in mm per PAS 13 requirements
   // Pricing
   price: decimal("price", { precision: 10, scale: 2 }),
   basePricePerMeter: decimal("base_price_per_meter", { precision: 10, scale: 2 }), // Per-meter pricing for barriers
@@ -308,6 +315,12 @@ export const impactCalculations = pgTable("impact_calculations", {
   speedUnit: varchar("speed_unit").notNull(), // mph, kmh, ms
   impactAngle: decimal("impact_angle", { precision: 5, scale: 2 }).notNull(),
   kineticEnergy: decimal("kinetic_energy", { precision: 10, scale: 2 }).notNull(),
+  // PAS 13:2017 Calculation Fields
+  aisleWidth: decimal("aisle_width", { precision: 6, scale: 2 }), // Aisle width in meters for PAS 13 angle calculation
+  maxImpactAngle: decimal("max_impact_angle", { precision: 5, scale: 2 }), // Maximum angle per PAS 13 Figure 17
+  pas13AdjustedEnergy: decimal("pas_13_adjusted_energy", { precision: 10, scale: 2 }), // Energy with PAS 13 45° adjustment
+  pas13Compliant: boolean("pas_13_compliant").default(false), // Whether calculation meets PAS 13 requirements
+  pas13SafetyMargin: decimal("pas_13_safety_margin", { precision: 5, scale: 2 }), // Safety margin percentage applied
   recommendedProducts: jsonb("recommended_products"), // Array of product IDs
   createdAt: timestamp("created_at").defaultNow(),
 });
