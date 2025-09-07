@@ -34,6 +34,8 @@ export function CompanyLogoFinder({
   const [customUrl, setCustomUrl] = useState("");
   const [showCustomInput, setShowCustomInput] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [imageLoadError, setImageLoadError] = useState(false);
+  const [imageLoading, setImageLoading] = useState(true);
   const { toast } = useToast();
 
   // Auto-search when company name changes (if valid)
@@ -66,8 +68,11 @@ export function CompanyLogoFinder({
       if (response.success && response.logo) {
         setSearchResult(response.logo);
         setShowCustomInput(false);
+        setImageLoadError(false);
+        setImageLoading(true);
       } else {
         setSearchResult(null);
+        setImageLoadError(false);
         toast({
           title: "No logo found",
           description: "We couldn't find a logo for this company. You can upload a custom logo instead.",
@@ -214,14 +219,34 @@ export function CompanyLogoFinder({
           <div className="border rounded-lg p-4 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div className="space-y-2">
-                <img
-                  src={searchResult.thumbnailUrl || searchResult.url}
-                  alt="Found logo"
-                  className="h-16 w-auto object-contain"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).src = searchResult.url;
-                  }}
-                />
+                {!imageLoadError ? (
+                  <div className="relative h-16 min-w-[128px]">
+                    {imageLoading && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+                      </div>
+                    )}
+                    <img
+                      src={searchResult.thumbnailUrl || searchResult.url}
+                      alt="Found logo"
+                      className={`h-16 w-auto object-contain ${imageLoading ? 'opacity-0' : 'opacity-100'} transition-opacity`}
+                      onLoad={() => setImageLoading(false)}
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        if (searchResult.thumbnailUrl && target.src === searchResult.thumbnailUrl && searchResult.url !== searchResult.thumbnailUrl) {
+                          target.src = searchResult.url;
+                        } else {
+                          setImageLoadError(true);
+                          setImageLoading(false);
+                        }
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <div className="h-16 w-32 bg-gray-100 dark:bg-gray-800 rounded flex items-center justify-center">
+                    <Building2 className="h-8 w-8 text-gray-400" />
+                  </div>
+                )}
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="outline" className={getConfidenceColor(searchResult.confidence)}>
                     {getConfidenceLabel(searchResult.confidence)}
