@@ -204,16 +204,83 @@ Ready to proceed? Reply YES to lock in these savings!`,
 export default function CommunicationPlan() {
   const { toast } = useToast();
   const [useConsultativeApproach, setUseConsultativeApproach] = useState(true);
-  const [selectedTemplate, setSelectedTemplate] = useState<string>("");
+  const [selectedTemplate, setSelectedTemplate] = useState<string>('initial_discovery.first_contact');
   const [customMessage, setCustomMessage] = useState("");
-  const [selectedChannel, setSelectedChannel] = useState<'email' | 'whatsapp' | 'sms'>('email');
-  const [selectedStage, setSelectedStage] = useState<string>('initial_contact');
+  const [selectedChannel, setSelectedChannel] = useState<'email' | 'whatsapp'>('email');
+  const [selectedStage, setSelectedStage] = useState<string>('initial_discovery');
   const [recipientDetails, setRecipientDetails] = useState({
     name: '',
     email: '',
     phone: '',
     company: '',
   });
+  const [templateVariables, setTemplateVariables] = useState<Record<string, string>>({});
+
+  // Get available templates based on channel
+  const getAvailableTemplates = () => {
+    const templatesList: { value: string; label: string; content: string; subject?: string }[] = [];
+    
+    Object.entries(consultativeTemplates).forEach(([stageName, stage]) => {
+      Object.entries(stage).forEach(([templateName, template]) => {
+        if (template[selectedChannel]) {
+          const templateData = template[selectedChannel];
+          templatesList.push({
+            value: `${stageName}.${templateName}`,
+            label: `${stageName.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())} - ${templateName.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}`,
+            content: typeof templateData === 'string' ? templateData : templateData.content,
+            subject: typeof templateData === 'object' ? templateData.subject : undefined
+          });
+        }
+      });
+    });
+    
+    return templatesList;
+  };
+
+  // Extract variables from template
+  const extractVariables = (template: string) => {
+    const regex = /\{\{(\w+)\}\}/g;
+    const variables = new Set<string>();
+    let match;
+    while ((match = regex.exec(template)) !== null) {
+      variables.add(match[1]);
+    }
+    return Array.from(variables);
+  };
+
+  // Replace variables in template
+  const replaceVariables = (template: string, variables: Record<string, string>) => {
+    let result = template;
+    Object.entries(variables).forEach(([key, value]) => {
+      const regex = new RegExp(`\\{\\{${key}\\}\\}`, 'g');
+      result = result.replace(regex, value || `{{${key}}}`);
+    });
+    return result;
+  };
+
+  // Update custom message when template changes
+  useEffect(() => {
+    const templates = getAvailableTemplates();
+    const selected = templates.find((t: any) => t.value === selectedTemplate);
+    if (selected) {
+      const variables = extractVariables(selected.content);
+      const initialVars: Record<string, string> = {};
+      variables.forEach((v: string) => {
+        initialVars[v] = templateVariables[v] || '';
+      });
+      setTemplateVariables(initialVars);
+      setCustomMessage(replaceVariables(selected.content, initialVars));
+    }
+  }, [selectedTemplate, selectedChannel]);
+
+  // Update message when variables change
+  useEffect(() => {
+    const templates = getAvailableTemplates();
+    const selected = templates.find((t: any) => t.value === selectedTemplate);
+    if (selected) {
+      setCustomMessage(replaceVariables(selected.content, templateVariables));
+    }
+  }, [templateVariables]);
 
   // Simulated data for demo
   const [templates] = useState<MessageTemplate[]>([
@@ -294,6 +361,27 @@ export default function CommunicationPlan() {
     },
   ]);
 
+  const handleSendMessage = () => {
+    if (!recipientDetails.email && !recipientDetails.phone) {
+      toast({
+        title: "Error",
+        description: "Please provide either email or phone number",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    toast({
+      title: "Message Sent",
+      description: `${selectedChannel === 'email' ? 'Email' : 'WhatsApp'} message sent to ${recipientDetails.name || 'recipient'}`,
+    });
+
+    // Reset form
+    setCustomMessage("");
+    setRecipientDetails({ name: '', email: '', phone: '', company: '' });
+    setTemplateVariables({});
+  };
+
   const communicationStages: CommunicationStage[] = [
     {
       name: 'Initial Contact',
@@ -326,27 +414,6 @@ export default function CommunicationPlan() {
       channels: ['email', 'phone'],
     },
   ];
-
-  const handleSendMessage = () => {
-    if (!recipientDetails.name || (!recipientDetails.email && !recipientDetails.phone)) {
-      toast({
-        title: "Missing Information",
-        description: "Please provide recipient name and contact details",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    // Simulate sending message
-    toast({
-      title: "Message Sent",
-      description: `${selectedChannel === 'email' ? 'Email' : 'WhatsApp'} sent to ${recipientDetails.name}`,
-    });
-
-    // Reset form
-    setRecipientDetails({ name: '', email: '', phone: '', company: '' });
-    setCustomMessage('');
-  };
 
   const getStageColor = (stage: string) => {
     const colors: Record<string, string> = {
@@ -635,12 +702,6 @@ export default function CommunicationPlan() {
                         WhatsApp
                       </div>
                     </SelectItem>
-                    <SelectItem value="sms">
-                      <div className="flex items-center gap-2">
-                        <Phone className="h-4 w-4" />
-                        SMS
-                      </div>
-                    </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -651,26 +712,49 @@ export default function CommunicationPlan() {
                   <SelectTrigger>
                     <SelectValue placeholder="Select a template" />
                   </SelectTrigger>
-                  <SelectContent>
-                    {templates
-                      .filter((t) => t.type === selectedChannel)
-                      .map((template) => (
-                        <SelectItem key={template.id} value={template.id}>
-                          {template.name}
-                        </SelectItem>
-                      ))}
+                  <SelectContent className="max-h-[400px]">
+                    {getAvailableTemplates().map((template) => (
+                      <SelectItem key={template.value} value={template.value}>
+                        <div className="flex flex-col">
+                          <span className="font-medium text-sm">{template.label}</span>
+                          {template.subject && (
+                            <span className="text-xs text-muted-foreground">Subject: {template.subject.substring(0, 50)}...</span>
+                          )}
+                        </div>
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
 
+              {/* Template Variables */}
+              {Object.keys(templateVariables).length > 0 && (
+                <div className="space-y-2">
+                  <Label>Template Variables</Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {Object.entries(templateVariables).map(([key, value]) => (
+                      <div key={key}>
+                        <Label className="text-xs">{key.replace(/([A-Z])/g, ' $1').trim()}</Label>
+                        <Input
+                          placeholder={`Enter ${key}`}
+                          value={value}
+                          onChange={(e) => setTemplateVariables({ ...templateVariables, [key]: e.target.value })}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-2">
-                <Label htmlFor="message">Message</Label>
+                <Label htmlFor="message">Message Preview</Label>
                 <Textarea
                   id="message"
-                  value={customMessage || templates.find(t => t.id === selectedTemplate)?.content || ''}
+                  value={customMessage}
                   onChange={(e) => setCustomMessage(e.target.value)}
                   placeholder="Type your message here..."
                   rows={10}
+                  className="font-mono text-sm"
                 />
               </div>
 

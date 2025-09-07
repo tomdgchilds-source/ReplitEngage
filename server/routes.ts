@@ -5274,7 +5274,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/analytics/quotes', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const quotes = await storage.getQuoteRequests(userId);
+      const quotes = await storage.getUserQuoteRequests(userId);
       const orders = await storage.getUserOrders(userId);
       
       // Calculate metrics
@@ -5344,7 +5344,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/reminders/quotes', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const quotes = await storage.getQuoteRequests(userId);
+      const quotes = await storage.getUserQuoteRequests(userId);
       const now = new Date();
       
       const reminders = quotes
