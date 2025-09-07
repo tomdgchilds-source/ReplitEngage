@@ -38,6 +38,7 @@ const SolutionFinder = lazy(() => import("@/pages/SolutionFinder").then(m => ({ 
 const StartNewProject = lazy(() => import("@/pages/StartNewProject"));
 const SiteSurvey = lazy(() => import("@/pages/SiteSurvey"));
 const HapticTestPage = lazy(() => import("@/pages/HapticTestPage"));
+const PAS13ComplianceChecker = lazy(() => import("@/pages/PAS13ComplianceChecker").then(m => ({ default: m.PAS13ComplianceChecker })));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
 // Loading fallback component - use mobile optimized version
@@ -70,6 +71,7 @@ function Router() {
             <Route path="/products/:id" component={Products} />
             <Route path="/calculator" component={Calculator} />
             <Route path="/calculations-history" component={CalculationsHistory} />
+            <Route path="/pas13-compliance" component={PAS13ComplianceChecker} />
             <Route path="/solution-finder" component={SolutionFinder} />
             <Route path="/start-new-project" component={StartNewProject} />
             <Route path="/site-survey" component={SiteSurvey} />
