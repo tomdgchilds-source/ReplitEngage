@@ -318,11 +318,16 @@ export function Cart() {
       if (context?.previousCart) {
         queryClient.setQueryData(['/api/cart'], context.previousCart);
       }
-      toast({
-        title: "Error",
-        description: "Failed to update item quantity",
-        variant: "destructive"
-      });
+      
+      // Only show error toast if it's a genuine error, not a pricing recalculation
+      const errorMessage = err?.message || '';
+      if (!errorMessage.includes('price') && !errorMessage.includes('calculation')) {
+        toast({
+          title: "Error",
+          description: "Failed to update item quantity",
+          variant: "destructive"
+        });
+      }
     },
     onSettled: () => {
       // Always refetch after error or success to sync with server
@@ -531,11 +536,20 @@ export function Cart() {
     const item = cartItems.find(i => i.id === id);
     if (!item) return;
     
-    const minQty = item.pricingType === 'linear_meter' ? 0.2 : 1;
-    const validQuantity = Math.max(minQty, quantity);
+    // Validate quantity is a positive number
+    if (isNaN(quantity) || quantity <= 0) {
+      console.warn('Invalid quantity provided:', quantity);
+      return;
+    }
     
-    // Update immediately in UI for better UX
-    updateItemMutation.mutate({ id, quantity: validQuantity });
+    const minQty = item.pricingType === 'linear_meter' ? 0.2 : 1;
+    const maxQty = 10000; // Reasonable maximum
+    const validQuantity = Math.min(Math.max(minQty, quantity), maxQty);
+    
+    // Only update if the quantity actually changed
+    if (item.quantity !== validQuantity) {
+      updateItemMutation.mutate({ id, quantity: validQuantity });
+    }
   };
 
   const handleQuantityInputChange = (id: string, value: string) => {
