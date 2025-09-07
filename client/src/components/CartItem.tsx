@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Calculator, ChevronDown, ChevronUp, Edit, ImagePlus, X, Image } from "lucide-react";
 import { useAutoMinimize } from "@/hooks/useAutoMinimize";
 import { Link } from "wouter";
+import { useToast } from "@/hooks/use-toast";
 
 interface CartItemProps {
   item: any;
@@ -20,6 +21,46 @@ interface CartItemProps {
   updateItemMutation: any;
   removeItemMutation: any;
 }
+
+// Helper function to compress image
+const compressImage = (file: File, maxWidth: number = 1200): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = document.createElement('img');
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+        
+        // Calculate new dimensions while maintaining aspect ratio
+        if (width > maxWidth) {
+          height = (maxWidth / width) * height;
+          width = maxWidth;
+        }
+        
+        canvas.width = width;
+        canvas.height = height;
+        
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Could not get canvas context'));
+          return;
+        }
+        
+        ctx.drawImage(img, 0, 0, width, height);
+        
+        // Convert to base64 with compression
+        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.8);
+        resolve(compressedBase64);
+      };
+      img.onerror = reject;
+      img.src = e.target?.result as string;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+};
 
 export function CartItem({ 
   item, 
@@ -38,6 +79,7 @@ export function CartItem({
   const itemAutoMinimize = useAutoMinimize(true);
   const [referenceImages, setReferenceImages] = useState<string[]>(item.referenceImages || []);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const { toast } = useToast();
   
   // Get product details to find the product ID
   const productDetails = getProductDetails(item.productName);
@@ -46,27 +88,55 @@ export function CartItem({
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, itemId: string) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    
+    // Check 5-image limit
+    if (referenceImages.length >= 5) {
+      toast({
+        title: "Image Limit Reached",
+        description: "Maximum 5 reference images allowed per item",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Check file size (max 10MB per image)
+    if (file.size > 10 * 1024 * 1024) {
+      toast({
+        title: "File Too Large",
+        description: "Please select an image smaller than 10MB",
+        variant: "destructive"
+      });
+      return;
+    }
 
     setUploadingImage(true);
     try {
-      // Convert image to base64 for storage
-      const reader = new FileReader();
-      reader.onloadend = async () => {
-        const base64String = reader.result as string;
-        const newImages = [...referenceImages, base64String];
-        setReferenceImages(newImages);
-        
-        // Update the cart item with the new reference images
-        await updateItemMutation.mutateAsync({
-          id: itemId,
-          referenceImages: newImages
-        });
-      };
-      reader.readAsDataURL(file);
+      // Compress image before converting to base64
+      const compressedBase64 = await compressImage(file, 1200);
+      const newImages = [...referenceImages, compressedBase64];
+      setReferenceImages(newImages);
+      
+      // Update the cart item with the new reference images
+      await updateItemMutation.mutateAsync({
+        id: itemId,
+        referenceImages: newImages
+      });
+      
+      toast({
+        title: "Image Added",
+        description: `Reference image added (${newImages.length}/5)`,
+      });
     } catch (error) {
       console.error('Error uploading image:', error);
+      toast({
+        title: "Upload Failed",
+        description: "Failed to upload image. Please try again.",
+        variant: "destructive"
+      });
     } finally {
       setUploadingImage(false);
+      // Reset file input
+      if (e.target) e.target.value = '';
     }
   };
 
@@ -131,11 +201,23 @@ export function CartItem({
             variant="ghost"
             size="sm"
             onClick={() => document.getElementById(`image-upload-${item.id}`)?.click()}
-            className="text-purple-600 hover:text-purple-700 hover:bg-purple-50 h-8 w-8 p-0"
+            className="text-purple-600 hover:text-purple-700 hover:bg-purple-50 h-8 w-8 p-0 relative"
             data-testid={`button-add-image-${item.id}`}
-            title="Add reference image"
+            title={referenceImages.length >= 5 ? "Maximum 5 images reached" : `Add reference image (${referenceImages.length}/5)`}
+            disabled={uploadingImage || referenceImages.length >= 5}
           >
-            <ImagePlus className="h-4 w-4" />
+            {uploadingImage ? (
+              <div className="h-4 w-4 border-2 border-purple-600 border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <>
+                <ImagePlus className="h-4 w-4" />
+                {referenceImages.length > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-purple-600 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">
+                    {referenceImages.length}
+                  </span>
+                )}
+              </>
+            )}
           </Button>
           <input
             id={`image-upload-${item.id}`}
@@ -279,11 +361,25 @@ export function CartItem({
             {/* Reference Images Section - Full width */}
             {(referenceImages.length > 0 || item.calculatorImages?.length > 0) && (
               <div className="md:col-span-12">
-                <div className="border rounded-lg p-3 bg-gray-50">
-                  <p className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
-                    <Image className="h-4 w-4" />
-                    Reference Images
-                  </p>
+                <div className="border rounded-lg p-3 bg-gray-50 dark:bg-gray-900">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-medium text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                      <Image className="h-4 w-4" />
+                      Reference Images ({referenceImages.length}/5)
+                    </p>
+                    {referenceImages.length < 5 && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => document.getElementById(`image-upload-${item.id}`)?.click()}
+                        className="text-purple-600 hover:text-purple-700 text-xs"
+                        disabled={uploadingImage}
+                      >
+                        <ImagePlus className="h-3 w-3 mr-1" />
+                        Add More
+                      </Button>
+                    )}
+                  </div>
                   <div className="flex flex-wrap gap-2">
                     {/* Calculator Images */}
                     {item.calculatorImages?.map((img: string, index: number) => (
@@ -303,34 +399,43 @@ export function CartItem({
                     {/* User Uploaded Reference Images */}
                     {referenceImages.map((img, index) => (
                       <div key={`ref-${index}`} className="relative group">
-                        <img
-                          src={img}
-                          alt={`Reference ${index + 1}`}
-                          className="w-20 h-20 object-cover rounded border"
-                          data-testid={`img-reference-${item.id}-${index}`}
-                        />
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          className="absolute -top-2 -right-2 h-5 w-5 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                          onClick={() => removeReferenceImage(index)}
-                        >
-                          <X className="h-3 w-3" />
-                        </Button>
+                        <div className="relative">
+                          <img
+                            src={img}
+                            alt={`Reference ${index + 1}`}
+                            className="w-20 h-20 object-cover rounded border cursor-pointer hover:opacity-90 transition-opacity"
+                            data-testid={`img-reference-${item.id}-${index}`}
+                            onClick={() => window.open(img, '_blank')}
+                            title="Click to view full size"
+                          />
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            className="absolute -top-2 -right-2 h-5 w-5 p-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={() => removeReferenceImage(index)}
+                            title="Remove image"
+                          >
+                            <X className="h-3 w-3" />
+                          </Button>
+                        </div>
+                        <div className="text-xs text-center mt-1 text-gray-500">
+                          {index + 1}/5
+                        </div>
                       </div>
                     ))}
                     
-                    {/* Add Image Button when no images */}
-                    {referenceImages.length === 0 && !item.calculatorImages?.length && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => document.getElementById(`image-upload-${item.id}`)?.click()}
-                        className="text-purple-600 hover:text-purple-700"
-                      >
-                        <ImagePlus className="h-4 w-4 mr-2" />
-                        Add Reference Image
-                      </Button>
+                    {/* Add Image Placeholder Slots */}
+                    {referenceImages.length < 5 && (
+                      [...Array(Math.min(2, 5 - referenceImages.length))].map((_, index) => (
+                        <div 
+                          key={`placeholder-${index}`} 
+                          className="w-20 h-20 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded flex items-center justify-center cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                          onClick={() => document.getElementById(`image-upload-${item.id}`)?.click()}
+                          title="Click to add image"
+                        >
+                          <ImagePlus className="h-6 w-6 text-gray-400" />
+                        </div>
+                      ))
                     )}
                   </div>
                 </div>
