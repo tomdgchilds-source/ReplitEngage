@@ -37,7 +37,8 @@ import {
   Briefcase,
   BookOpen,
   Video,
-  Users
+  Users,
+  MessageCircle
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { CurrencySelector } from "@/components/CurrencySelector";
@@ -109,6 +110,7 @@ export function Layout({ children }: LayoutProps) {
         { name: "Site Survey", href: "/site-survey", icon: ClipboardCheck, external: false },
         { name: "Impact Calculator", href: "/calculator", icon: Calculator, external: false },
         { name: "PAS 13 Compliance", href: "/pas13-compliance", icon: Shield, external: false },
+        { name: "Communication Plan", href: "/communication-plan", icon: MessageCircle, external: false },
       ]
     },
     {

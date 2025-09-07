@@ -39,6 +39,7 @@ const StartNewProject = lazy(() => import("@/pages/StartNewProject"));
 const SiteSurvey = lazy(() => import("@/pages/SiteSurvey"));
 const HapticTestPage = lazy(() => import("@/pages/HapticTestPage"));
 const PAS13ComplianceChecker = lazy(() => import("@/pages/PAS13ComplianceChecker").then(m => ({ default: m.PAS13ComplianceChecker })));
+const CommunicationPlan = lazy(() => import("@/pages/CommunicationPlan"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
 // Loading fallback component - use mobile optimized version
@@ -86,6 +87,7 @@ function Router() {
             <Route path="/admin" component={Admin} />
             <Route path="/admin/login" component={AdminLogin} />
             <Route path="/admin/dashboard" component={AdminDashboard} />
+            <Route path="/communication-plan" component={CommunicationPlan} />
             <Route path="/haptic-test" component={HapticTestPage} />
             <Route path="/privacy-policy" component={PrivacyPolicy} />
             <Route path="/terms-of-service" component={TermsOfService} />
