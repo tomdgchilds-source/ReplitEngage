@@ -118,8 +118,23 @@ body:has([role="dialog"][data-state="open"]) {
 
 /* Fix dropdown menu positioning */
 [data-radix-menu-content] {
-  max-height: min(400px, calc(100vh - 4rem)) !important;
+  max-height: min(300px, calc(60vh)) !important;
   overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+/* Mobile-specific dropdown constraints */
+@media (max-width: 640px) {
+  [data-radix-menu-content] {
+    max-height: calc(50vh) !important;
+  }
+}
+
+/* Tablet-specific dropdown constraints */
+@media (min-width: 641px) and (max-width: 1024px) {
+  [data-radix-menu-content] {
+    max-height: calc(60vh) !important;
+  }
 }
 
 /* Prevent horizontal scroll caused by modals */

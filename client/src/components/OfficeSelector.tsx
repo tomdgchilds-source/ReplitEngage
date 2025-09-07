@@ -179,7 +179,9 @@ export function OfficeSelector({
         </DropdownMenuTrigger>
 
         <DropdownMenuContent 
-          className="w-80 max-h-96 overflow-y-auto" 
+          className="w-80 max-h-[60vh] md:max-h-[70vh] overflow-y-auto" 
+          align="start"
+          sideOffset={5}
           data-testid="office-selector-dropdown"
         >
           {sortedRegions.map((region) => (
