@@ -291,6 +291,16 @@ export const resources = pgTable("resources", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Product-Resource junction table
+export const productResources = pgTable("product_resources", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  productId: varchar("product_id").notNull().references(() => products.id),
+  resourceId: varchar("resource_id").notNull().references(() => resources.id),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  uniqueProductResource: unique().on(table.productId, table.resourceId),
+}));
+
 // FAQ table
 export const faqs = pgTable("faqs", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
