@@ -6,6 +6,7 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { CurrencyService } from "./currencyService";
 import { companyLogoService } from "./services/companyLogoService";
+import { emailService } from "./emailService";
 import { 
   insertOrderSchema,
   insertProductSchema,
@@ -1619,6 +1620,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const order = await storage.createOrder(orderData);
       console.log('Created order:', order);
+      
+      // Send order confirmation email
+      if (customerEmail || (isForUser && user?.email)) {
+        const user = isForUser ? await storage.getUser(userId) : null;
+        const emailAddress = customerEmail || user?.email || '';
+        
+        await emailService.sendOrderConfirmation({
+          ...order,
+          items: enrichedCartItems,
+          currency: currency || 'AED',
+          subtotal: productTotal,
+          discountAmount: discountAmount,
+          deliveryCharge: deliveryTotal,
+          installationCharge: installationTotal,
+          servicePackageCost: servicePackageCost,
+          grandTotal: totalAmount,
+          customerEmail: emailAddress
+        });
+      }
+      
       res.json(order);
     } catch (error) {
       console.error("Error creating order:", error);
@@ -2622,6 +2643,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         productNames = ['General Inquiry'];
       }
 
+      // Generate request number
+      const requestNumber = `QR-${Date.now()}-${Math.random().toString(36).substr(2, 5).toUpperCase()}`;
+      
       // Create simplified quote request record
       const quoteRequest = await storage.createQuoteRequest({
         userId,
@@ -2657,6 +2681,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         }
       }
+      
+      // Send email notifications
+      const emailData = {
+        contactPerson: contactPerson || `${user?.firstName} ${user?.lastName}`,
+        contactEmail: contactEmail || user?.email || '',
+        company: company || user?.company,
+        projectLocation: otherData.projectLocation,
+        products: includeCart && cartItems ? cartItems : productInfo ? [productInfo] : [],
+        requestNumber,
+        userId,
+        phone,
+        timeline: otherData.timeline,
+        specificApplication: otherData.specificApplication,
+        additionalRequirements: otherData.additionalRequirements,
+        totalValue: includeCart && cartItems ? cartItems.reduce((sum: number, item: any) => sum + item.totalPrice, 0) : null
+      };
+      
+      // Send confirmation to customer
+      await emailService.sendQuoteRequestConfirmation(emailData);
+      
+      // Send notification to admin/sales team
+      await emailService.sendQuoteRequestToAdmin(emailData);
 
       res.json(quoteRequest);
     } catch (error) {
