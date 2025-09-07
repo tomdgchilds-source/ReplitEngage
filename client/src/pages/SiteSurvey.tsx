@@ -25,6 +25,7 @@ import { generateSiteSurveyPdf } from '@/utils/siteSurveyPdfGenerator';
 import { useToast } from '@/hooks/use-toast';
 import { ObjectUploader } from '@/components/ObjectUploader';
 import { AddToCartModal } from '@/components/AddToCartModal';
+import { CompanyLogoFinder } from '@/components/CompanyLogoFinder';
 import type { UploadResult } from '@uppy/core';
 
 // Application areas from the impact calculator with risk & benefit data
@@ -198,7 +199,8 @@ export default function SiteSurvey() {
     requestedByName: '',
     requestedByPosition: '',
     requestedByEmail: '',
-    requestedByMobile: ''
+    requestedByMobile: '',
+    companyLogoUrl: ''
   });
   const [newArea, setNewArea] = useState({
     zoneName: '',
@@ -355,7 +357,7 @@ export default function SiteSurvey() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/site-surveys'] });
       setShowCreateDialog(false);
-      setNewSurvey({ title: '', facilityName: '', facilityLocation: '', description: '', requestedByName: '', requestedByPosition: '', requestedByEmail: '', requestedByMobile: '' });
+      setNewSurvey({ title: '', facilityName: '', facilityLocation: '', description: '', requestedByName: '', requestedByPosition: '', requestedByEmail: '', requestedByMobile: '', companyLogoUrl: '' });
       toast({
         title: 'Survey Created',
         description: 'Your site survey has been created successfully.'
@@ -641,6 +643,17 @@ export default function SiteSurvey() {
                   data-testid="input-facility-name"
                 />
               </div>
+              
+              {/* Company Logo Finder */}
+              {newSurvey.facilityName && (
+                <CompanyLogoFinder
+                  companyName={newSurvey.facilityName}
+                  currentLogoUrl={newSurvey.companyLogoUrl}
+                  onLogoConfirmed={(logoUrl) => setNewSurvey({ ...newSurvey, companyLogoUrl: logoUrl })}
+                  className="mt-2"
+                />
+              )}
+              
               <div>
                 <Label htmlFor="facilityLocation">Location</Label>
                 <Input

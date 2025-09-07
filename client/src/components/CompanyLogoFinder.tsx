@@ -57,13 +57,11 @@ export function CompanyLogoFinder({
     setHasSearched(true);
     
     try {
-      const response = await apiRequest("/api/company-logo/search", {
-        method: "POST",
-        body: JSON.stringify({
-          companyName,
-          forceRefresh
-        })
+      const res = await apiRequest("/api/company-logo/search", "POST", {
+        companyName,
+        forceRefresh
       });
+      const response = await res.json();
 
       if (response.success && response.logo) {
         setSearchResult(response.logo);
@@ -90,13 +88,11 @@ export function CompanyLogoFinder({
 
   const handleConfirmLogo = async (logoUrl: string) => {
     try {
-      const response = await apiRequest("/api/company-logo/confirm", {
-        method: "POST",
-        body: JSON.stringify({
-          companyName,
-          logoUrl
-        })
+      const res = await apiRequest("/api/company-logo/confirm", "POST", {
+        companyName,
+        logoUrl
       });
+      const response = await res.json();
 
       if (response.success) {
         onLogoConfirmed(logoUrl);
