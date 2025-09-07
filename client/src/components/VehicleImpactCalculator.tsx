@@ -80,8 +80,9 @@ function AuthenticatedImage({ src, alt, className }: { src: string; alt: string;
         
         try {
           const response = await fetch(src, {
-            credentials: 'include',
-            signal: abortController.signal
+            signal: abortController.signal,
+            mode: 'cors',
+            cache: 'force-cache'
           });
           
           clearTimeout(timeoutId);
@@ -675,7 +676,7 @@ export function VehicleImpactCalculator() {
     };
   };
 
-  const handleInputChange = (field: keyof CalculationInputs, value: string | number) => {
+  const handleInputChange = (field: keyof CalculationInputs, value: string | number | boolean) => {
     setInputs(prev => ({
       ...prev,
       [field]: value,

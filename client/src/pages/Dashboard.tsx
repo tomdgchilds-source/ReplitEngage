@@ -2,20 +2,34 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { InfoPopover } from "@/components/ui/info-popover";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
+import { motion, AnimatePresence } from "framer-motion";
 import { 
   ShoppingCart, 
-  CheckCircle, 
-  Download, 
   Calculator,
-  TrendingUp,
-  Clock,
   Package,
   FileText,
-  Bot
+  Briefcase,
+  Activity,
+  Lightbulb,
+  ClipboardList,
+  ChartBar,
+  BookOpen,
+  ArrowLeft,
+  Clock,
+  TrendingUp,
+  FileCheck,
+  Users,
+  Target,
+  Shield,
+  Building,
+  Factory,
+  Compass,
+  Video,
+  Download,
+  CheckCircle
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { isUnauthorizedError } from "../lib/authUtils";
@@ -25,19 +39,32 @@ import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModa
 import { QuoteListModal } from "@/components/QuoteListModal";
 import { OrderListModal } from "@/components/OrderListModal";
 import { AIChat } from "@/components/AIChat";
+import { cn } from "@/lib/utils";
 import type { Order, QuoteRequest } from "@shared/schema";
+
+interface DashboardCard {
+  id: string;
+  title: string;
+  icon: React.ElementType;
+  count?: number;
+  badge?: string;
+  color: string;
+  description?: string;
+}
 
 export default function Dashboard() {
   const { user, isLoading, isAuthenticated } = useAuth();
   const { toast } = useToast();
-  // Simple currency formatter
-  const formatCurrencyValue = (amount: number, currency: string = 'AED') => {
-    return `${amount.toLocaleString()} ${currency}`;
-  };
+  const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [quoteListModalOpen, setQuoteListModalOpen] = useState(false);
   const [orderListModalOpen, setOrderListModalOpen] = useState(false);
   const [, setLocation] = useLocation();
+
+  // Simple currency formatter
+  const formatCurrencyValue = (amount: number, currency: string = 'AED') => {
+    return `${amount.toLocaleString()} ${currency}`;
+  };
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -78,9 +105,13 @@ export default function Dashboard() {
     enabled: isAuthenticated,
   });
 
-  const { data: quoteStats } = useQuery({
-    queryKey: ["/api/quote-requests/stats"],
-    retry: false,
+  const { data: cartData } = useQuery({
+    queryKey: ["/api/cart"],
+    enabled: isAuthenticated,
+  });
+
+  const { data: layoutDrawings } = useQuery({
+    queryKey: ["/api/layout-drawings"],
     enabled: isAuthenticated,
   });
 
@@ -129,204 +160,482 @@ export default function Dashboard() {
     }
   };
 
+  // Calculate counts for dashboard cards
+  const draftProjectsCount = Array.isArray(layoutDrawings) ? layoutDrawings.length : 0;
+  const cartItemCount = Array.isArray(cartData) ? cartData.length : 0;
+  const ordersCount = Array.isArray(orders) ? orders.length : 0;
+  const calculationsCount = Array.isArray(calculations) ? calculations.length : 0;
+  const quotesCount = Array.isArray(quoteRequests) ? quoteRequests.length : 0;
+  const resourcesCount = Array.isArray(resources) ? resources.length : 0;
+
   const activeOrders = Array.isArray(orders) ? orders.filter((order: Order) => 
     ['pending', 'processing', 'shipped'].includes(order.status)
   ) : [];
 
-  const completedOrders = Array.isArray(orders) ? orders.filter((order: Order) => 
-    order.status === 'delivered'
-  ) : [];
+  // Define dashboard cards
+  const primaryCards: DashboardCard[] = [
+    {
+      id: 'draft-projects',
+      title: 'Draft Projects',
+      icon: Briefcase,
+      count: draftProjectsCount,
+      color: 'from-blue-500 to-blue-600',
+      description: 'Saved project layouts and configurations'
+    },
+    {
+      id: 'project-cart',
+      title: 'Project Cart',
+      icon: ShoppingCart,
+      count: cartItemCount,
+      color: 'from-green-500 to-green-600',
+      description: 'Items ready for quote or order'
+    },
+    {
+      id: 'recent-activities',
+      title: 'Recent Activities',
+      icon: Activity,
+      count: calculationsCount + ordersCount,
+      color: 'from-purple-500 to-purple-600',
+      description: 'Your latest calculations and orders'
+    },
+    {
+      id: 'quick-actions',
+      title: 'Quick Actions',
+      icon: Target,
+      color: 'from-yellow-500 to-yellow-600',
+      description: 'Frequently used tools and features'
+    }
+  ];
 
-  const recentOrders = Array.isArray(orders) ? orders.slice(0, 5) : [];
+  const secondaryCards: DashboardCard[] = [
+    {
+      id: 'site-surveys',
+      title: 'Site Surveys',
+      icon: ClipboardList,
+      color: 'from-indigo-500 to-indigo-600',
+      badge: 'Tool',
+      description: 'Conduct site assessments'
+    },
+    {
+      id: 'solution-finder',
+      title: 'Solution Finder',
+      icon: Lightbulb,
+      color: 'from-orange-500 to-orange-600',
+      badge: 'Tool',
+      description: 'Find the right safety solutions'
+    },
+    {
+      id: 'analytics',
+      title: 'Analytics & Reports',
+      icon: ChartBar,
+      count: quotesCount,
+      color: 'from-pink-500 to-pink-600',
+      description: 'View quotes and performance'
+    },
+    {
+      id: 'resources',
+      title: 'Resources Library',
+      icon: BookOpen,
+      count: resourcesCount,
+      color: 'from-teal-500 to-teal-600',
+      badge: 'New!',
+      description: 'Documentation and guides'
+    }
+  ];
 
-  return (
-    <div className="min-h-screen bg-gray-50 py-3 sm:py-6">
-      <div className="w-full px-2 sm:px-4">
-        {/* Welcome Section */}
-        <div className="mb-4 sm:mb-6">
-          <div className="flex items-center gap-2 mb-2">
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white" data-testid="welcome-title">
-              Welcome back, {(user as any)?.firstName || 'User'}!
-            </h1>
-            <InfoPopover
-              content="Here's an overview of your A-SAFE account and recent activity."
-              iconClassName="h-5 w-5 text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 cursor-pointer"
-            />
-          </div>
-        </div>
+  const handleCardClick = (cardId: string) => {
+    if (expandedCard === cardId) {
+      setExpandedCard(null);
+    } else {
+      setExpandedCard(cardId);
+    }
+  };
 
-        {/* 1. Draft Projects - Separate from cart */}
-        <DraftProjects />
-
-        {/* 2. Project Cart */}
-        <div className="mb-6">
-          <Cart />
-        </div>
-
-        {/* 3. Quick Actions - Useful links boxes */}
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <TrendingUp className="h-5 w-5" />
-              Quick Actions
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <Button asChild className="h-16 sm:h-18 flex-col bg-yellow-400 text-black hover:bg-yellow-500 w-full p-2 sm:p-3">
-                <Link href="/calculator">
-                  <Calculator className="h-4 w-4 sm:h-5 sm:w-5 mb-1 sm:mb-2" />
-                  <span className="text-xs sm:text-sm text-center font-medium leading-tight">Impact Calculator</span>
-                </Link>
-              </Button>
-              <Button asChild variant="outline" className="h-16 sm:h-18 flex-col hover:bg-gray-50 dark:hover:bg-gray-800 w-full p-2 sm:p-3">
-                <Link href="/products">
-                  <Package className="h-4 w-4 sm:h-5 sm:w-5 mb-1 sm:mb-2" />
-                  <span className="text-xs sm:text-sm text-center font-medium leading-tight">Browse Products</span>
-                </Link>
-              </Button>
-              <Button asChild variant="outline" className="h-16 sm:h-18 flex-col hover:bg-gray-50 dark:hover:bg-gray-800 w-full p-2 sm:p-3">
-                <Link href="/resources">
-                  <Download className="h-4 w-4 sm:h-5 sm:w-5 mb-1 sm:mb-2" />
-                  <span className="text-xs sm:text-sm text-center font-medium leading-tight">Download Resources</span>
-                </Link>
-              </Button>
-              <Button 
-                asChild
-                variant="outline" 
-                className="h-16 sm:h-18 flex-col hover:bg-gray-50 dark:hover:bg-gray-800 w-full p-2 sm:p-3"
-                data-testid="button-virtual-tour"
-              >
-                <a href="https://virtualtour.asafe.com/" target="_blank" rel="noopener noreferrer">
-                  <svg className="h-5 w-5 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                    <path d="M2 17l10 5 10-5"/>
-                    <path d="M2 12l10 5 10-5"/>
-                  </svg>
-                  <span className="text-xs sm:text-sm text-center font-medium leading-tight">Virtual Tour</span>
-                </a>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* 4. Submitted Order Form Requests */}
-        {Array.isArray(orders) && orders.length > 0 && (
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <FileText className="h-5 w-5" />
-                  Submitted Order Form Requests
+  const renderExpandedContent = (cardId: string) => {
+    switch (cardId) {
+      case 'draft-projects':
+        return <DraftProjects />;
+      
+      case 'project-cart':
+        return <Cart />;
+      
+      case 'recent-activities':
+        return (
+          <div className="space-y-6">
+            {/* Recent Orders */}
+            {Array.isArray(orders) && orders.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-lg font-semibold flex items-center gap-2">
+                    <FileText className="h-5 w-5" />
+                    Recent Orders
+                  </h3>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setOrderListModalOpen(true)}
+                  >
+                    View All ({ordersCount})
+                  </Button>
                 </div>
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => setOrderListModalOpen(true)}
-                  data-testid="button-view-all-orders"
-                >
-                  View All ({Array.isArray(orders) ? orders.length : 0})
-                </Button>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="max-h-64 overflow-y-auto space-y-3">
-                {(Array.isArray(orders) ? orders : []).slice(0, 3).map((order: any) => (
-                  <div key={order.id} className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-0 p-3 border rounded-lg">
-                    <div className="flex-1">
-                      <p className="font-semibold text-gray-900 dark:text-white">
-                        Order #{order.orderNumber}
-                      </p>
-                      <p className="text-sm text-gray-600 dark:text-gray-300">
-                        Total Value: {formatCurrencyValue(parseFloat(order.totalAmount), order.currency)}
-                      </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">
-                        Submitted: {order.orderDate ? new Date(order.orderDate).toLocaleString() : 'N/A'}
-                      </p>
+                <div className="space-y-3">
+                  {orders.slice(0, 3).map((order: any) => (
+                    <div key={order.id} className="p-3 border rounded-lg">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="font-semibold">Order #{order.orderNumber}</p>
+                          <p className="text-sm text-gray-600">
+                            {formatCurrencyValue(parseFloat(order.totalAmount), order.currency)}
+                          </p>
+                        </div>
+                        <Badge className={getStatusColor(order.status)}>
+                          {order.status.replace(/_/g, ' ')}
+                        </Badge>
+                      </div>
                     </div>
-                    <div className="flex flex-row sm:flex-col items-center sm:items-end gap-2 sm:gap-1">
-                      <Badge className={getStatusColor(order.status)}>
-                        {order.status.replace(/_/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase())}
-                      </Badge>
-                      <Button variant="outline" size="sm" asChild className="w-full sm:w-auto">
-                        <Link href={`/orders/${order.id}`}>View</Link>
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </CardContent>
-          </Card>
-        )}
+            )}
 
-        {/* 4. Recent Impact Calculations */}
-        {Array.isArray(calculations) && calculations.length > 0 && (
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Calculator className="h-5 w-5" />
-                  Recent Impact Calculations
+            {/* Recent Calculations */}
+            {Array.isArray(calculations) && calculations.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-lg font-semibold flex items-center gap-2">
+                    <Calculator className="h-5 w-5" />
+                    Recent Calculations
+                  </h3>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setLocation('/calculations-history')}
+                  >
+                    View All ({calculationsCount})
+                  </Button>
                 </div>
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => setLocation('/calculations-history')}
-                  data-testid="button-view-all-calculations"
-                >
-                  View All ({Array.isArray(calculations) ? calculations.length : 0})
-                </Button>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="max-h-64 overflow-y-auto space-y-3">
-                {calculations.slice(0, 3).map((calc: any) => (
-                  <div key={calc.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-0 p-3 border rounded-lg">
-                    <div>
-                      <p className="font-semibold text-gray-900 dark:text-white">
+                <div className="space-y-3">
+                  {calculations.slice(0, 3).map((calc: any) => (
+                    <div key={calc.id} className="p-3 border rounded-lg">
+                      <p className="font-semibold">
                         {Math.round(calc.kineticEnergy).toLocaleString()} J
                       </p>
-                      {calc.operatingZone && (
-                        <p className="text-sm text-blue-700 font-medium mb-1">
-                          📍 {calc.operatingZone}
-                        </p>
-                      )}
                       <p className="text-sm text-gray-600">
-                        {Math.round(parseFloat(calc.vehicleMass) + parseFloat(calc.loadMass)).toLocaleString()}kg total mass @ {calc.speed} {calc.speedUnit} ({calc.impactAngle}°)
+                        {Math.round(parseFloat(calc.vehicleMass) + parseFloat(calc.loadMass)).toLocaleString()}kg @ {calc.speed} {calc.speedUnit}
                       </p>
                       <p className="text-xs text-gray-500">
                         {new Date(calc.createdAt).toLocaleDateString()}
                       </p>
                     </div>
-                    <Button variant="outline" size="sm" asChild className="w-full sm:w-auto">
-                      <Link href="/calculator">Recalculate</Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      
+      case 'quick-actions':
+        return (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <Button asChild className="h-20 flex-col bg-yellow-400 text-black hover:bg-yellow-500">
+              <Link href="/calculator">
+                <Calculator className="h-6 w-6 mb-2" />
+                <span className="text-sm">Impact Calculator</span>
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="h-20 flex-col">
+              <Link href="/products">
+                <Package className="h-6 w-6 mb-2" />
+                <span className="text-sm">Browse Products</span>
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="h-20 flex-col">
+              <Link href="/solution-finder">
+                <Lightbulb className="h-6 w-6 mb-2" />
+                <span className="text-sm">Solution Finder</span>
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="h-20 flex-col">
+              <Link href="/pas13-compliance">
+                <Shield className="h-6 w-6 mb-2" />
+                <span className="text-sm">PAS 13 Check</span>
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="h-20 flex-col">
+              <Link href="/site-survey">
+                <ClipboardList className="h-6 w-6 mb-2" />
+                <span className="text-sm">Site Survey</span>
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="h-20 flex-col">
+              <Link href="/resources">
+                <Download className="h-6 w-6 mb-2" />
+                <span className="text-sm">Resources</span>
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="h-20 flex-col">
+              <a href="https://virtualtour.asafe.com/" target="_blank" rel="noopener noreferrer">
+                <Building className="h-6 w-6 mb-2" />
+                <span className="text-sm">Virtual Tour</span>
+              </a>
+            </Button>
+            <Button asChild variant="outline" className="h-20 flex-col">
+              <Link href="/case-studies">
+                <FileCheck className="h-6 w-6 mb-2" />
+                <span className="text-sm">Case Studies</span>
+              </Link>
+            </Button>
+          </div>
+        );
+
+      case 'site-surveys':
+        setLocation('/site-survey');
+        return null;
+
+      case 'solution-finder':
+        setLocation('/solution-finder');
+        return null;
+
+      case 'analytics':
+        return (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-lg font-semibold">Quotes & Analytics</h3>
+              <Button 
+                variant="outline" 
+                size="sm"
+                onClick={() => setQuoteListModalOpen(true)}
+              >
+                View All Quotes
+              </Button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Card>
+                <CardContent className="p-4">
+                  <p className="text-2xl font-bold">{quotesCount}</p>
+                  <p className="text-sm text-gray-600">Total Quotes</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4">
+                  <p className="text-2xl font-bold">{activeOrders.length}</p>
+                  <p className="text-sm text-gray-600">Active Orders</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4">
+                  <p className="text-2xl font-bold">{calculationsCount}</p>
+                  <p className="text-sm text-gray-600">Calculations</p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        );
+
+      case 'resources':
+        setLocation('/resources');
+        return null;
+
+      default:
+        return null;
+    }
+  };
+
+  // Greeting based on time of day
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-4 sm:py-6">
+      <div className="w-full px-3 sm:px-6 max-w-7xl mx-auto">
+        {/* Welcome Section with Quick Stats */}
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2" data-testid="welcome-title">
+            {getGreeting()}, {(user as any)?.firstName || 'User'}!
+          </h1>
+          <div className="flex flex-wrap gap-4 text-sm text-gray-600 dark:text-gray-400">
+            <div className="flex items-center gap-1">
+              <Clock className="h-4 w-4" />
+              {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+            </div>
+            {activeOrders.length > 0 && (
+              <div className="flex items-center gap-1 text-orange-600 font-medium">
+                <TrendingUp className="h-4 w-4" />
+                {activeOrders.length} active order{activeOrders.length > 1 ? 's' : ''}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <AnimatePresence mode="wait">
+          {expandedCard ? (
+            // Expanded View
+            <motion.div
+              key="expanded"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3 }}
+            >
+              <Card className="mb-6">
+                <CardHeader className="border-b">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="flex items-center gap-2">
+                      {(() => {
+                        const card = [...primaryCards, ...secondaryCards].find(c => c.id === expandedCard);
+                        const Icon = card?.icon || Package;
+                        return (
+                          <>
+                            <Icon className="h-5 w-5" />
+                            {card?.title}
+                          </>
+                        );
+                      })()}
+                    </CardTitle>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setExpandedCard(null)}
+                      className="flex items-center gap-2"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                      Back to Dashboard
                     </Button>
                   </div>
-                ))}
+                </CardHeader>
+                <CardContent className="pt-6">
+                  {renderExpandedContent(expandedCard)}
+                </CardContent>
+              </Card>
+            </motion.div>
+          ) : (
+            // Grid View
+            <motion.div
+              key="grid"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              {/* Primary Actions */}
+              <div className="mb-6">
+                <h2 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                  Primary Actions
+                </h2>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  {primaryCards.map((card) => (
+                    <motion.div
+                      key={card.id}
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <Card
+                        className={cn(
+                          "cursor-pointer hover:shadow-lg transition-all duration-200",
+                          "bg-gradient-to-br text-white overflow-hidden relative",
+                          card.color
+                        )}
+                        onClick={() => handleCardClick(card.id)}
+                        data-testid={`card-${card.id}`}
+                      >
+                        <CardContent className="p-4 sm:p-6">
+                          <div className="flex flex-col items-center text-center space-y-2">
+                            <card.icon className="h-8 w-8 sm:h-10 sm:w-10 opacity-90" />
+                            <h3 className="font-semibold text-sm sm:text-base">
+                              {card.title}
+                            </h3>
+                            {card.count !== undefined && (
+                              <div className="text-2xl sm:text-3xl font-bold">
+                                {card.count}
+                              </div>
+                            )}
+                            {card.badge && (
+                              <Badge className="bg-white/20 text-white border-white/30">
+                                {card.badge}
+                              </Badge>
+                            )}
+                            <p className="text-xs opacity-80 hidden sm:block">
+                              {card.description}
+                            </p>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  ))}
+                </div>
               </div>
-            </CardContent>
-          </Card>
-        )}
 
-        {/* AI Chat Assistant - Minimized due to current service issues */}
+              {/* Secondary Tools */}
+              <div className="mb-6">
+                <h2 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                  Tools & Resources
+                </h2>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  {secondaryCards.map((card) => (
+                    <motion.div
+                      key={card.id}
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <Card
+                        className={cn(
+                          "cursor-pointer hover:shadow-lg transition-all duration-200",
+                          "bg-gradient-to-br text-white overflow-hidden relative",
+                          card.color
+                        )}
+                        onClick={() => handleCardClick(card.id)}
+                        data-testid={`card-${card.id}`}
+                      >
+                        <CardContent className="p-4 sm:p-6">
+                          <div className="flex flex-col items-center text-center space-y-2">
+                            <card.icon className="h-8 w-8 sm:h-10 sm:w-10 opacity-90" />
+                            <h3 className="font-semibold text-sm sm:text-base">
+                              {card.title}
+                            </h3>
+                            {card.count !== undefined && (
+                              <div className="text-2xl sm:text-3xl font-bold">
+                                {card.count}
+                              </div>
+                            )}
+                            {card.badge && (
+                              <Badge className="bg-white/20 text-white border-white/30">
+                                {card.badge}
+                              </Badge>
+                            )}
+                            <p className="text-xs opacity-80 hidden sm:block">
+                              {card.description}
+                            </p>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* AI Chat Assistant - Always visible but minimized */}
         <AIChat />
-        
       </div>
       
-      {/* Quote Request Modal */}
+      {/* Modals */}
       <EnhancedQuoteRequestModal
         isOpen={quoteModalOpen}
         onClose={() => setQuoteModalOpen(false)}
         user={user as any}
       />
       
-      {/* Quote List Modal */}
       <QuoteListModal
         isOpen={quoteListModalOpen}
         onClose={() => setQuoteListModalOpen(false)}
       />
 
-      {/* Order List Modal */}
       <OrderListModal
         isOpen={orderListModalOpen}
         onClose={() => setOrderListModalOpen(false)}
