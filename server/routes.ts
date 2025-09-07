@@ -5,6 +5,7 @@ import path from "path";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { CurrencyService } from "./currencyService";
+import { companyLogoService } from "./services/companyLogoService";
 import { 
   insertOrderSchema,
   insertProductSchema,
@@ -4884,6 +4885,87 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error deleting site survey area:', error);
       res.status(500).json({ message: 'Failed to delete site survey area' });
+    }
+  });
+
+  // =============================================
+  // COMPANY LOGO ROUTES
+  // =============================================
+
+  // Search for company logo
+  app.post('/api/company-logo/search', isAuthenticated, async (req: any, res) => {
+    try {
+      const { companyName, forceRefresh } = req.body;
+      
+      if (!companyName) {
+        return res.status(400).json({ message: 'Company name is required' });
+      }
+      
+      // Search for logo
+      const result = await companyLogoService.findBestLogo(companyName);
+      
+      if (result) {
+        res.json({
+          success: true,
+          logo: {
+            url: result.url,
+            thumbnailUrl: result.thumbnailUrl,
+            source: result.source,
+            confidence: result.confidence,
+            metadata: result.metadata
+          }
+        });
+      } else {
+        res.json({
+          success: false,
+          message: 'No logo found for this company'
+        });
+      }
+    } catch (error) {
+      console.error('Error searching for company logo:', error);
+      res.status(500).json({ message: 'Failed to search for company logo' });
+    }
+  });
+
+  // Get cached logo
+  app.get('/api/company-logo/cached/:companyName', isAuthenticated, async (req: any, res) => {
+    try {
+      const { companyName } = req.params;
+      
+      const result = await companyLogoService.searchCompanyLogo(companyName, { forceRefresh: false });
+      
+      if (result) {
+        res.json({
+          success: true,
+          logo: result
+        });
+      } else {
+        res.json({
+          success: false,
+          message: 'No cached logo found'
+        });
+      }
+    } catch (error) {
+      console.error('Error getting cached logo:', error);
+      res.status(500).json({ message: 'Failed to get cached logo' });
+    }
+  });
+
+  // Confirm and save logo
+  app.post('/api/company-logo/confirm', isAuthenticated, async (req: any, res) => {
+    try {
+      const { companyName, logoUrl } = req.body;
+      
+      if (!companyName || !logoUrl) {
+        return res.status(400).json({ message: 'Company name and logo URL are required' });
+      }
+      
+      const success = await companyLogoService.confirmLogo(companyName, logoUrl);
+      
+      res.json({ success });
+    } catch (error) {
+      console.error('Error confirming logo:', error);
+      res.status(500).json({ message: 'Failed to confirm logo' });
     }
   });
 

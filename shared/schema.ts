@@ -62,6 +62,7 @@ export const orders = pgTable("orders", {
   deliveryDate: timestamp("delivery_date"),
   items: jsonb("items").notNull(), // Array of order items
   notes: text("notes"),
+  companyLogoUrl: varchar("company_logo_url"), // Company logo for co-branded forms
   // Customer information (can be different from user if order is for someone else)
   isForUser: boolean("is_for_user").notNull().default(true),
   customerName: varchar("customer_name"),
@@ -434,6 +435,21 @@ export const productPricing = pgTable("product_pricing", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Company Logos cache table
+export const companyLogos = pgTable("company_logos", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  companyName: varchar("company_name").notNull().unique(),
+  logoUrl: varchar("logo_url").notNull(),
+  thumbnailUrl: varchar("thumbnail_url"),
+  source: varchar("source"), // Where the logo was found
+  confidenceScore: real("confidence_score"), // 0-1 confidence in match
+  isVerified: boolean("is_verified").default(false), // User confirmed
+  metadata: jsonb("metadata"), // Additional info about the logo
+  lastUsed: timestamp("last_used").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Site Surveys table
 export const siteSurveys = pgTable("site_surveys", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -441,6 +457,8 @@ export const siteSurveys = pgTable("site_surveys", {
   title: varchar("title").notNull(),
   facilityName: varchar("facility_name").notNull(),
   facilityLocation: text("facility_location"),
+  companyLogoUrl: varchar("company_logo_url"), // Company logo
+  logoConfidenceScore: real("logo_confidence_score"), // Confidence in logo match
   surveyDate: timestamp("survey_date").defaultNow(),
   status: varchar("status").notNull().default("draft"), // draft, completed, shared
   description: text("description"),
