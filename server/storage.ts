@@ -47,6 +47,11 @@ import {
   adminUsers,
   userActivityLogs,
   globalOffices,
+  communicationTemplates,
+  communicationPlans,
+  communicationSequences,
+  communicationLogs,
+  salesEngagements,
   type User,
   type UpsertUser,
   type AdminUser,
@@ -135,6 +140,16 @@ import {
   type InsertContract,
   type GlobalOffice,
   type InsertGlobalOffice,
+  type CommunicationTemplate,
+  type InsertCommunicationTemplate,
+  type CommunicationPlan,
+  type InsertCommunicationPlan,
+  type CommunicationSequence,
+  type InsertCommunicationSequence,
+  type CommunicationLog,
+  type InsertCommunicationLog,
+  type SalesEngagement,
+  type InsertSalesEngagement,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, ilike, or, sql, isNull, isNotNull, lte, gte, asc, like, inArray } from "drizzle-orm";
@@ -2834,6 +2849,55 @@ export class DatabaseStorage implements IStorage {
 
   async deleteSiteSurveyArea(id: string): Promise<void> {
     await db.delete(siteSurveyAreas).where(eq(siteSurveyAreas.id, id));
+  }
+  
+  // Communication Template operations
+  async getCommunicationTemplates(category?: string): Promise<CommunicationTemplate[]> {
+    const query = db.select().from(communicationTemplates);
+    if (category) {
+      return await query.where(eq(communicationTemplates.category, category));
+    }
+    return await query;
+  }
+
+  async getCommunicationTemplate(id: string): Promise<CommunicationTemplate | undefined> {
+    const [template] = await db.select().from(communicationTemplates).where(eq(communicationTemplates.id, id));
+    return template;
+  }
+
+  async createCommunicationTemplate(template: InsertCommunicationTemplate): Promise<CommunicationTemplate> {
+    const [newTemplate] = await db.insert(communicationTemplates).values(template).returning();
+    return newTemplate;
+  }
+
+  // Communication Log operations
+  async createCommunicationLog(log: InsertCommunicationLog): Promise<CommunicationLog> {
+    const [newLog] = await db.insert(communicationLogs).values(log).returning();
+    return newLog;
+  }
+
+  // Sales Engagement operations
+  async getSalesEngagements(salesRepId?: string): Promise<SalesEngagement[]> {
+    if (salesRepId) {
+      return await db.select().from(salesEngagements)
+        .where(eq(salesEngagements.salesRepId, salesRepId))
+        .orderBy(desc(salesEngagements.createdAt));
+    }
+    return await db.select().from(salesEngagements).orderBy(desc(salesEngagements.createdAt));
+  }
+
+  async createSalesEngagement(engagement: InsertSalesEngagement): Promise<SalesEngagement> {
+    const [newEngagement] = await db.insert(salesEngagements).values(engagement).returning();
+    return newEngagement;
+  }
+
+  async updateSalesEngagement(id: string, updates: Partial<InsertSalesEngagement>): Promise<SalesEngagement> {
+    const [updatedEngagement] = await db
+      .update(salesEngagements)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(salesEngagements.id, id))
+      .returning();
+    return updatedEngagement;
   }
 }
 

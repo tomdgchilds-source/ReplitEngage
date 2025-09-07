@@ -1314,3 +1314,122 @@ export type InsertUserActivityLog = z.infer<typeof insertUserActivityLogSchema>;
 export type GlobalOffice = typeof globalOffices.$inferSelect;
 export type InsertGlobalOffice = z.infer<typeof insertGlobalOfficeSchema>;
 
+// Communication Plan Tables
+export const communicationTemplates = pgTable("communication_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  type: varchar("type").notNull(), // 'email', 'whatsapp', 'sms'
+  category: varchar("category").notNull(), // 'quote_request', 'follow_up', 'proposal', 'negotiation', 'closure'
+  subject: varchar("subject"),
+  content: text("content").notNull(),
+  variables: jsonb("variables"), // Available template variables
+  isActive: boolean("is_active").default(true),
+  createdBy: varchar("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const communicationPlans = pgTable("communication_plans", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  targetAudience: varchar("target_audience"), // 'new_lead', 'warm_lead', 'existing_customer'
+  stages: jsonb("stages"), // Array of stage configurations
+  isDefault: boolean("is_default").default(false),
+  createdBy: varchar("created_by").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const communicationSequences = pgTable("communication_sequences", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  planId: varchar("plan_id").references(() => communicationPlans.id),
+  name: varchar("name").notNull(),
+  triggerEvent: varchar("trigger_event").notNull(), // 'quote_created', 'no_response', 'proposal_sent'
+  sequence: jsonb("sequence"), // Array of steps with timing and templates
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const communicationLogs = pgTable("communication_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  customerId: varchar("customer_id"),
+  templateId: varchar("template_id").references(() => communicationTemplates.id),
+  sequenceId: varchar("sequence_id").references(() => communicationSequences.id),
+  quoteRequestId: varchar("quote_request_id").references(() => quoteRequests.id),
+  orderId: varchar("order_id").references(() => orders.id),
+  channel: varchar("channel").notNull(), // 'email', 'whatsapp', 'sms'
+  recipient: varchar("recipient").notNull(),
+  subject: varchar("subject"),
+  content: text("content"),
+  status: varchar("status").notNull(), // 'sent', 'delivered', 'read', 'failed'
+  metadata: jsonb("metadata"),
+  sentAt: timestamp("sent_at"),
+  deliveredAt: timestamp("delivered_at"),
+  readAt: timestamp("read_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const salesEngagements = pgTable("sales_engagements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  salesRepId: varchar("sales_rep_id").references(() => users.id),
+  customerId: varchar("customer_id"),
+  customerName: varchar("customer_name").notNull(),
+  customerCompany: varchar("customer_company"),
+  customerEmail: varchar("customer_email"),
+  customerPhone: varchar("customer_phone"),
+  planId: varchar("plan_id").references(() => communicationPlans.id),
+  currentStage: varchar("current_stage"), // 'initial_contact', 'discovery', 'proposal', 'negotiation', 'closed'
+  status: varchar("status").notNull(), // 'active', 'paused', 'completed', 'lost'
+  notes: text("notes"),
+  nextActionDate: timestamp("next_action_date"),
+  nextActionType: varchar("next_action_type"),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Insert schemas for communication features
+export const insertCommunicationTemplateSchema = createInsertSchema(communicationTemplates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCommunicationPlanSchema = createInsertSchema(communicationPlans).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCommunicationSequenceSchema = createInsertSchema(communicationSequences).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCommunicationLogSchema = createInsertSchema(communicationLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertSalesEngagementSchema = createInsertSchema(salesEngagements).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Type exports for communication features
+export type CommunicationTemplate = typeof communicationTemplates.$inferSelect;
+export type InsertCommunicationTemplate = z.infer<typeof insertCommunicationTemplateSchema>;
+export type CommunicationPlan = typeof communicationPlans.$inferSelect;
+export type InsertCommunicationPlan = z.infer<typeof insertCommunicationPlanSchema>;
+export type CommunicationSequence = typeof communicationSequences.$inferSelect;
+export type InsertCommunicationSequence = z.infer<typeof insertCommunicationSequenceSchema>;
+export type CommunicationLog = typeof communicationLogs.$inferSelect;
+export type InsertCommunicationLog = z.infer<typeof insertCommunicationLogSchema>;
+export type SalesEngagement = typeof salesEngagements.$inferSelect;
+export type InsertSalesEngagement = z.infer<typeof insertSalesEngagementSchema>;
+

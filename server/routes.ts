@@ -7,6 +7,7 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { CurrencyService } from "./currencyService";
 import { companyLogoService } from "./services/companyLogoService";
 import { emailService } from "./emailService";
+import { whatsappService } from "./whatsappService";
 import { 
   insertOrderSchema,
   insertProductSchema,
@@ -1621,12 +1622,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const order = await storage.createOrder(orderData);
       console.log('Created order:', order);
       
-      // Send order confirmation email
+      // Send order confirmation via email and WhatsApp
       if (customerEmail || (isForUser && user?.email)) {
         const user = isForUser ? await storage.getUser(userId) : null;
         const emailAddress = customerEmail || user?.email || '';
+        const phoneNumber = customerMobile || user?.phone || '';
         
-        await emailService.sendOrderConfirmation({
+        const confirmationData = {
           ...order,
           items: enrichedCartItems,
           currency: currency || 'AED',
@@ -1636,8 +1638,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           installationCharge: installationTotal,
           servicePackageCost: servicePackageCost,
           grandTotal: totalAmount,
-          customerEmail: emailAddress
-        });
+          customerEmail: emailAddress,
+          customerPhone: phoneNumber
+        };
+        
+        await emailService.sendOrderConfirmation(confirmationData);
+        await whatsappService.sendOrderConfirmation(confirmationData);
       }
       
       res.json(order);
@@ -2698,8 +2704,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         totalValue: includeCart && cartItems ? cartItems.reduce((sum: number, item: any) => sum + item.totalPrice, 0) : null
       };
       
-      // Send confirmation to customer
+      // Send confirmation to customer via email and WhatsApp
       await emailService.sendQuoteRequestConfirmation(emailData);
+      await whatsappService.sendQuoteRequestConfirmation(emailData);
       
       // Send notification to admin/sales team
       await emailService.sendQuoteRequestToAdmin(emailData);
