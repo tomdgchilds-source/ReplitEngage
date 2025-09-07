@@ -6,17 +6,29 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Search, Filter, Package, Zap, ArrowLeft, ExternalLink, ChevronLeft, Download, ShoppingCart, FileText, Truck, Shield, Info, Camera, Play, Car } from "lucide-react";
+import { Search, Filter, Package, Zap, ArrowLeft, ExternalLink, ChevronLeft, Download, ShoppingCart, FileText, Truck, Shield, Info, Camera, Play, Car, SlidersHorizontal, GitCompare, X } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
 import { GroupedProductCard } from "@/components/GroupedProductCard";
 import { EnhancedQuoteRequestModal } from "@/components/EnhancedQuoteRequestModal";
 import { AddToCartModal } from "@/components/AddToCartModal";
+import { ProductComparison } from "@/components/ProductComparison";
 import { useAuth } from "../hooks/useAuth";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { ProductCardSkeleton } from "@/components/ui/skeleton";
 import { CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
+import { Slider } from "@/components/ui/slider";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import type { Product, VehicleType } from "@shared/schema";
 import { getPriceDisplay, extractPricingData } from "@shared/pricingUtils";
 
@@ -30,6 +42,18 @@ export default function Products() {
   const [selectedVehicleType, setSelectedVehicleType] = useState("all");
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  
+  // Advanced filtering states
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 50000]);
+  const [impactRatingRange, setImpactRatingRange] = useState<[number, number]>([0, 100]);
+  const [selectedIndustries, setSelectedIndustries] = useState<string[]>([]);
+  const [sortBy, setSortBy] = useState<string>("impact-desc");
+  
+  // Product comparison states
+  const [compareMode, setCompareMode] = useState(false);
+  const [compareProducts, setCompareProducts] = useState<Product[]>([]);
+  const [showComparison, setShowComparison] = useState(false);
   
   // Check if we're coming from the calculator
   const isFromCalculator = location.includes('?from=calculator');
@@ -94,6 +118,26 @@ export default function Products() {
     { value: "cold-storage", label: "Cold Storage Protection" },
     { value: "bollards", label: "Bollards" },
     { value: "gates", label: "Gates & Access Control" },
+  ];
+  
+  const industries = [
+    "Automotive",
+    "Warehousing",
+    "Manufacturing",
+    "Retail",
+    "Healthcare",
+    "Food & Beverage",
+    "Aerospace",
+    "Logistics"
+  ];
+  
+  const sortOptions = [
+    { value: "impact-desc", label: "Impact Rating (High to Low)" },
+    { value: "impact-asc", label: "Impact Rating (Low to High)" },
+    { value: "price-asc", label: "Price (Low to High)" },
+    { value: "price-desc", label: "Price (High to Low)" },
+    { value: "name-asc", label: "Name (A-Z)" },
+    { value: "name-desc", label: "Name (Z-A)" }
   ];
 
   const handleProductDetails = (product: Product) => {
