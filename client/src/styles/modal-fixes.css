@@ -63,6 +63,31 @@
   overflow-y: auto !important;
 }
 
+/* Fix dropdown menu positioning to prevent overflow */
+[role="menu"] {
+  max-height: min(350px, calc(100vh - 4rem)) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+/* Mobile-specific dropdown constraints */
+@media (max-width: 640px) {
+  [role="menu"] {
+    max-height: min(250px, calc(100vh - 3rem)) !important;
+  }
+  
+  [role="listbox"] {
+    max-height: min(200px, calc(100vh - 3rem)) !important;
+  }
+}
+
+/* Tablet-specific dropdown constraints */
+@media (min-width: 641px) and (max-width: 1024px) {
+  [role="menu"] {
+    max-height: min(400px, calc(100vh - 4rem)) !important;
+  }
+}
+
 /* Prevent body scroll when modal is open */
 body:has([role="dialog"][data-state="open"]) {
   overflow: hidden !important;
