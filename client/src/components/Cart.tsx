@@ -283,10 +283,10 @@ export function Cart() {
 
   // Cart mutations with optimistic updates for instant feedback
   const updateItemMutation = useMutation({
-    mutationFn: async ({ id, quantity }: { id: string; quantity: number }) => {
-      return apiRequest('/api/cart/items', 'PATCH', { id, quantity });
+    mutationFn: async (updates: { id: string; quantity?: number; referenceImages?: string[]; [key: string]: any }) => {
+      return apiRequest('/api/cart/items', 'PATCH', updates);
     },
-    onMutate: async ({ id, quantity }) => {
+    onMutate: async (updates) => {
       // Cancel any outgoing refetches to prevent overwriting optimistic update
       await queryClient.cancelQueries({ queryKey: ['/api/cart'] });
       
@@ -297,10 +297,14 @@ export function Cart() {
       queryClient.setQueryData(['/api/cart'], (old: any) => {
         if (!Array.isArray(old)) return old;
         return old.map((item: any) => {
-          if (item.id === id) {
-            // Calculate new total price instantly
-            const newTotalPrice = item.unitPrice * quantity;
-            return { ...item, quantity, totalPrice: newTotalPrice };
+          if (item.id === updates.id) {
+            // Handle quantity updates with price recalculation
+            if (updates.quantity !== undefined) {
+              const newTotalPrice = item.unitPrice * updates.quantity;
+              return { ...item, ...updates, totalPrice: newTotalPrice };
+            }
+            // Handle other updates (like referenceImages) without price changes
+            return { ...item, ...updates };
           }
           return item;
         });
