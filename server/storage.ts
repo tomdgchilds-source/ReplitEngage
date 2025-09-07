@@ -1313,17 +1313,27 @@ export class DatabaseStorage implements IStorage {
   async calculatePrice(productName: string, quantity: number): Promise<{ unitPrice: number; totalPrice: number; tier: string }> {
     console.log(`Calculating price for product: "${productName}" with quantity: ${quantity}`);
     
-    // First try exact match
+    // Clean up product name - handle duplicate dimensions issue
+    // e.g., "eFlex Single Rack End Barrier – 2500 mm – 2500 mm" -> "eFlex Single Rack End Barrier – 2500 mm"
+    let cleanProductName = productName;
+    const parts = productName.split(' – ');
+    if (parts.length === 3 && parts[1] === parts[2]) {
+      // If we have duplicate dimensions, remove the second one
+      cleanProductName = `${parts[0]} – ${parts[1]}`;
+      console.log(`Cleaned product name from "${productName}" to "${cleanProductName}"`);
+    }
+    
+    // First try exact match with cleaned name
     const exactMatch = await db
       .select()
       .from(productPricing)
-      .where(and(eq(productPricing.productName, productName), eq(productPricing.isActive, true)));
+      .where(and(eq(productPricing.productName, cleanProductName), eq(productPricing.isActive, true)));
     
     let pricing: any = exactMatch[0];
       
     // If no exact match, try fuzzy matching (remove special characters and normalize)
     if (!pricing) {
-      const normalizedProductName = productName.replace(/[™®+]/g, '').trim();
+      const normalizedProductName = cleanProductName.replace(/[™®+]/g, '').trim();
       const allPricing = await db
         .select()
         .from(productPricing)
@@ -1336,17 +1346,25 @@ export class DatabaseStorage implements IStorage {
     }
       
     if (!pricing) {
-      console.log(`No pricing found for product: "${productName}", checking base product price...`);
+      console.log(`No pricing found for product: "${cleanProductName}", checking base product price...`);
       
-      // Fallback to base product price from products table
-      const [product] = await db
+      // Fallback to base product price from products table - try cleaned name first
+      let [product] = await db
         .select()
         .from(products)
-        .where(and(eq(products.name, productName), eq(products.isActive, true)));
+        .where(and(eq(products.name, cleanProductName), eq(products.isActive, true)));
+      
+      // If not found with cleaned name, try original name
+      if (!product && cleanProductName !== productName) {
+        [product] = await db
+          .select()
+          .from(products)
+          .where(and(eq(products.name, productName), eq(products.isActive, true)));
+      }
       
       if (product && product.price) {
         const basePrice = parseFloat(product.price);
-        console.log(`Using base product price: ${basePrice} AED for "${productName}"`);
+        console.log(`Using base product price: ${basePrice} AED for "${cleanProductName}"`);
         return {
           unitPrice: basePrice,
           totalPrice: basePrice * quantity,
