@@ -183,9 +183,9 @@ export default function Dashboard() {
       id: 'start-new-project',
       title: 'Start New Project',
       icon: Target,
-      count: 8,
+      count: 4,
       color: 'bg-white dark:bg-gray-800',
-      description: 'Choose from 8 ways to begin'
+      description: 'Choose how to begin your project'
     },
     {
       id: 'draft-projects',
@@ -319,15 +319,15 @@ export default function Dashboard() {
         return (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <Button asChild className="h-20 flex-col bg-[#FFC72C] text-black hover:bg-[#FFB700] font-semibold">
-              <Link href="/calculator">
-                <Calculator className="h-6 w-6 mb-2" />
-                <span className="text-sm">Impact Calculator</span>
+              <Link href="/site-survey">
+                <ClipboardList className="h-6 w-6 mb-2" />
+                <span className="text-sm">Site Survey</span>
               </Link>
             </Button>
             <Button asChild variant="outline" className="h-20 flex-col hover:border-[#FFC72C] hover:bg-[#FFC72C]/10">
-              <Link href="/products">
-                <Package className="h-6 w-6 mb-2" />
-                <span className="text-sm">Browse Products</span>
+              <Link href="/calculator">
+                <Calculator className="h-6 w-6 mb-2" />
+                <span className="text-sm">Impact Calculator</span>
               </Link>
             </Button>
             <Button asChild variant="outline" className="h-20 flex-col hover:border-[#FFC72C] hover:bg-[#FFC72C]/10">
@@ -337,33 +337,9 @@ export default function Dashboard() {
               </Link>
             </Button>
             <Button asChild variant="outline" className="h-20 flex-col hover:border-[#FFC72C] hover:bg-[#FFC72C]/10">
-              <Link href="/pas13-compliance">
-                <Shield className="h-6 w-6 mb-2" />
-                <span className="text-sm">PAS 13 Check</span>
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="h-20 flex-col hover:border-[#FFC72C] hover:bg-[#FFC72C]/10">
-              <Link href="/site-survey">
-                <ClipboardList className="h-6 w-6 mb-2" />
-                <span className="text-sm">Site Survey</span>
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="h-20 flex-col hover:border-[#FFC72C] hover:bg-[#FFC72C]/10">
-              <Link href="/resources">
-                <Download className="h-6 w-6 mb-2" />
-                <span className="text-sm">Resources</span>
-              </Link>
-            </Button>
-            <Button asChild variant="outline" className="h-20 flex-col hover:border-[#FFC72C] hover:bg-[#FFC72C]/10">
-              <a href="https://virtualtour.asafe.com/" target="_blank" rel="noopener noreferrer">
-                <Building className="h-6 w-6 mb-2" />
-                <span className="text-sm">Virtual Tour</span>
-              </a>
-            </Button>
-            <Button asChild variant="outline" className="h-20 flex-col hover:border-[#FFC72C] hover:bg-[#FFC72C]/10">
-              <Link href="/case-studies">
-                <FileCheck className="h-6 w-6 mb-2" />
-                <span className="text-sm">Case Studies</span>
+              <Link href="/products">
+                <Package className="h-6 w-6 mb-2" />
+                <span className="text-sm">Browse Products</span>
               </Link>
             </Button>
           </div>
