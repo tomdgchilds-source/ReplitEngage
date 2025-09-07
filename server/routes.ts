@@ -3384,6 +3384,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Company Logo Search endpoints
+  app.post('/api/company-logo/search', async (req, res) => {
+    try {
+      const { companyName, forceRefresh } = req.body;
+      
+      if (!companyName || companyName.trim().length < 2) {
+        return res.json({ 
+          success: false, 
+          message: "Company name must be at least 2 characters" 
+        });
+      }
+
+      const result = await companyLogoService.searchCompanyLogo(companyName, { forceRefresh });
+      
+      if (result) {
+        res.json({ 
+          success: true, 
+          logo: result 
+        });
+      } else {
+        res.json({ 
+          success: false, 
+          message: "No logo found for this company" 
+        });
+      }
+    } catch (error) {
+      console.error("Error searching for company logo:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to search for company logo" 
+      });
+    }
+  });
+
+  app.post('/api/company-logo/confirm', isAuthenticated, async (req: any, res) => {
+    try {
+      const { companyName, logoUrl } = req.body;
+      
+      if (!companyName || !logoUrl) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Company name and logo URL are required" 
+        });
+      }
+
+      const confirmed = await companyLogoService.confirmLogo(companyName, logoUrl);
+      
+      res.json({ 
+        success: confirmed,
+        message: confirmed ? "Logo confirmed successfully" : "Failed to confirm logo"
+      });
+    } catch (error) {
+      console.error("Error confirming company logo:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to confirm company logo" 
+      });
+    }
+  });
+
   // Cart Project Information endpoints
   app.get('/api/cart-project-info', isAuthenticated, async (req: any, res) => {
     const userId = req.user.claims.sub;
