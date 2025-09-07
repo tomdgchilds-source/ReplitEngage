@@ -2092,9 +2092,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
       }));
 
-      // Sort by impact rating (ascending order)
+      // Sort by impact rating (descending order - highest first)
       const sortedProducts = productsWithVariants
-        .sort((a, b) => (a.impactRating || 0) - (b.impactRating || 0));
+        .sort((a, b) => {
+          // Products with no rating go to the end
+          if (!a.impactRating && !b.impactRating) return 0;
+          if (!a.impactRating) return 1;
+          if (!b.impactRating) return -1;
+          // Sort by descending impact rating
+          return (b.impactRating || 0) - (a.impactRating || 0);
+        });
 
       // If grouped=false, return individual products (existing functionality)
       if (grouped === 'false') {

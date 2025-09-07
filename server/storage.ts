@@ -665,6 +665,20 @@ export class DatabaseStorage implements IStorage {
       // Special handling for cold-storage category - check applications JSONB field
       if (filters.category === 'cold-storage') {
         whereConditions.push(sql`${products.applications} ? 'cold-storage'`);
+      } else if (filters.category === 'pedestrian-barriers') {
+        // Include both pedestrian barriers AND traffic plus products
+        whereConditions.push(
+          or(
+            eq(products.category, 'pedestrian-barriers'),
+            and(
+              eq(products.category, 'traffic-barriers'),
+              or(
+                ilike(products.name, '%plus%'),
+                ilike(products.name, '%+%')
+              )
+            )
+          )
+        );
       } else {
         whereConditions.push(eq(products.category, filters.category));
       }
