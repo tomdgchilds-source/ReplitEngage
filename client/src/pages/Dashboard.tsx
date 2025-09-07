@@ -358,13 +358,25 @@ export default function Dashboard() {
           <div className="space-y-4">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-lg font-semibold">Quotes & Analytics</h3>
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={() => setQuoteListModalOpen(true)}
-              >
-                View All Quotes
-              </Button>
+              <div className="flex gap-2">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setQuoteListModalOpen(true)}
+                >
+                  View All Quotes
+                </Button>
+                <Button 
+                  size="sm"
+                  className="bg-[#FFC72C] hover:bg-[#FFB300] text-black"
+                  asChild
+                >
+                  <Link href="/analytics">
+                    <BarChart3 className="h-4 w-4 mr-1" />
+                    Full Analytics
+                  </Link>
+                </Button>
+              </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Card>

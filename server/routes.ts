@@ -5270,6 +5270,165 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Analytics Routes
+  app.get('/api/analytics/quotes', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const quotes = await storage.getQuoteRequests(userId);
+      const orders = await storage.getUserOrders(userId);
+      
+      // Calculate metrics
+      const totalQuotes = quotes.length;
+      const totalValue = quotes.reduce((sum, quote) => sum + parseFloat(quote.totalAmount || '0'), 0);
+      const averageValue = totalQuotes > 0 ? totalValue / totalQuotes : 0;
+      
+      // Get timeline data
+      const timelineData = quotes.map(quote => ({
+        id: quote.id,
+        date: quote.createdAt,
+        status: quote.status,
+        amount: parseFloat(quote.totalAmount || '0'),
+        customerCompany: quote.customerCompany,
+        lastUpdated: quote.updatedAt
+      })).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      
+      // Calculate conversion rate
+      const convertedQuotes = orders.filter(order => 
+        quotes.some(quote => quote.id === order.quoteRequestId)
+      ).length;
+      const conversionRate = totalQuotes > 0 ? (convertedQuotes / totalQuotes) * 100 : 0;
+      
+      // Monthly trends
+      const monthlyData = calculateMonthlyTrends(quotes);
+      
+      res.json({
+        totalQuotes,
+        totalValue,
+        averageValue,
+        conversionRate,
+        timelineData,
+        monthlyData,
+        recentQuotes: timelineData.slice(0, 5)
+      });
+    } catch (error) {
+      console.error('Error fetching analytics:', error);
+      res.status(500).json({ error: 'Failed to fetch analytics' });
+    }
+  });
+
+  // Get reminder settings
+  app.get('/api/reminders/settings', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      // For now, return default settings
+      res.json({ enabled: true, frequency: 'daily' });
+    } catch (error) {
+      console.error('Error fetching reminder settings:', error);
+      res.status(500).json({ error: 'Failed to fetch settings' });
+    }
+  });
+
+  // Update reminder settings
+  app.post('/api/reminders/settings', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      // Store in user preferences (future implementation)
+      res.json(req.body);
+    } catch (error) {
+      console.error('Error updating reminder settings:', error);
+      res.status(500).json({ error: 'Failed to update settings' });
+    }
+  });
+
+  // Get quote reminders
+  app.get('/api/reminders/quotes', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const quotes = await storage.getQuoteRequests(userId);
+      const now = new Date();
+      
+      const reminders = quotes
+        .filter(quote => quote.status !== 'closed' && quote.status !== 'converted')
+        .map(quote => {
+          const createdDate = new Date(quote.createdAt);
+          const daysSinceCreation = Math.floor((now.getTime() - createdDate.getTime()) / (1000 * 60 * 60 * 24));
+          
+          let stage = 'initial';
+          let nextAction = 'Send initial follow-up';
+          let urgency = 'low';
+          
+          if (daysSinceCreation <= 2) {
+            stage = 'initial';
+            nextAction = 'Send discovery call invitation';
+            urgency = 'high';
+          } else if (daysSinceCreation <= 5) {
+            stage = 'discovery';
+            nextAction = 'Share value proposition';
+            urgency = 'medium';
+          } else if (daysSinceCreation <= 10) {
+            stage = 'proposal';
+            nextAction = 'Send detailed proposal';
+            urgency = 'high';
+          } else if (daysSinceCreation <= 15) {
+            stage = 'negotiation';
+            nextAction = 'Offer special pricing';
+            urgency = 'high';
+          } else {
+            stage = 'follow-up';
+            nextAction = 'Check in on project status';
+            urgency = 'low';
+          }
+          
+          return {
+            quoteId: quote.id,
+            customerCompany: quote.customerCompany,
+            daysSinceCreation,
+            stage,
+            nextAction,
+            urgency,
+            amount: quote.totalAmount,
+            lastContact: quote.updatedAt
+          };
+        });
+      
+      res.json(reminders);
+    } catch (error) {
+      console.error('Error fetching reminders:', error);
+      res.status(500).json({ error: 'Failed to fetch reminders' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
+}
+
+// Helper function for monthly trends
+function calculateMonthlyTrends(quotes: any[]) {
+  const monthlyData: Record<string, { count: number; value: number }> = {};
+  
+  quotes.forEach(quote => {
+    const date = new Date(quote.createdAt);
+    const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    
+    if (!monthlyData[monthKey]) {
+      monthlyData[monthKey] = { count: 0, value: 0 };
+    }
+    
+    monthlyData[monthKey].count++;
+    monthlyData[monthKey].value += parseFloat(quote.totalAmount || '0');
+  });
+  
+  // Get last 6 months
+  const months: string[] = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    months.push(monthKey);
+  }
+  
+  return months.map(month => ({
+    month,
+    ...( monthlyData[month] || { count: 0, value: 0 })
+  }));
 }
