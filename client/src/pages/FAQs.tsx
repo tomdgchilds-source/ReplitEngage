@@ -528,7 +528,7 @@ export default function FAQs() {
                           <p className="text-sm text-gray-600">
                             {config.description}
                           </p>
-                          <Badge variant="outline" className="mt-2">
+                          <Badge className="mt-2 bg-[#FFC72C] dark:bg-[#FFC72C] text-black dark:text-black border-0 font-semibold">
                             {categoryFAQs.length} {categoryFAQs.length === 1 ? 'question' : 'questions'}
                           </Badge>
                         </div>
@@ -545,7 +545,7 @@ export default function FAQs() {
                       return (
                         <Card key={faqIndex} className="hover:shadow-md transition-shadow">
                           <CardHeader 
-                            className="cursor-pointer hover:bg-gray-50 transition-colors pb-3"
+                            className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors pb-3"
                             onClick={() => toggleExpanded(faqIndex)}
                             data-testid={`faq-question-${faqIndex}`}
                           >

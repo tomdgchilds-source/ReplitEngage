@@ -506,12 +506,12 @@ export default function Dashboard() {
                               {card.title}
                             </h3>
                             {card.count !== undefined && (
-                              <div className="text-2xl sm:text-3xl font-bold bg-[#FFC72C] text-black rounded-full w-16 h-16 flex items-center justify-center mx-auto">
+                              <div className="text-2xl sm:text-3xl font-bold bg-[#FFC72C] dark:bg-[#FFC72C] text-black dark:text-black rounded-full w-16 h-16 flex items-center justify-center mx-auto">
                                 {card.count}
                               </div>
                             )}
                             {card.badge && (
-                              <Badge className="bg-[#FFC72C] text-black border-0 font-semibold">
+                              <Badge className="bg-[#FFC72C] dark:bg-[#FFC72C] text-black dark:text-black border-0 font-semibold">
                                 {card.badge}
                               </Badge>
                             )}
@@ -554,12 +554,12 @@ export default function Dashboard() {
                               {card.title}
                             </h3>
                             {card.count !== undefined && (
-                              <div className="text-2xl sm:text-3xl font-bold bg-[#FFC72C] text-black rounded-full w-16 h-16 flex items-center justify-center mx-auto">
+                              <div className="text-2xl sm:text-3xl font-bold bg-[#FFC72C] dark:bg-[#FFC72C] text-black dark:text-black rounded-full w-16 h-16 flex items-center justify-center mx-auto">
                                 {card.count}
                               </div>
                             )}
                             {card.badge && (
-                              <Badge className="bg-[#FFC72C] text-black border-0 font-semibold">
+                              <Badge className="bg-[#FFC72C] dark:bg-[#FFC72C] text-black dark:text-black border-0 font-semibold">
                                 {card.badge}
                               </Badge>
                             )}
