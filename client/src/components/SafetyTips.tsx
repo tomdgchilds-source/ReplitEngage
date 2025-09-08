@@ -43,7 +43,7 @@ export function SafetyTips({ zone, productId, triggerType, category }: SafetyTip
   const { toast } = useToast();
 
   // Fetch safety tips
-  const { data: tips = [], isLoading } = useQuery<SafetyTip[]>({
+  const { data: tipsData, isLoading } = useQuery<SafetyTip[]>({
     queryKey: ['/api/safety-tips', { zone, productId, triggerType, category }],
     queryFn: async () => {
       const params = new URLSearchParams();
@@ -52,9 +52,14 @@ export function SafetyTips({ zone, productId, triggerType, category }: SafetyTip
       if (triggerType) params.append('triggerType', triggerType);
       if (category) params.append('category', category);
       
-      return apiRequest(`/api/safety-tips?${params.toString()}`, 'GET');
+      const response = await apiRequest(`/api/safety-tips?${params.toString()}`, 'GET');
+      // Ensure we always return an array
+      return Array.isArray(response) ? response : [];
     },
   });
+  
+  // Ensure tips is always an array
+  const tips = Array.isArray(tipsData) ? tipsData : [];
 
   // Feedback mutation
   const feedbackMutation = useMutation({

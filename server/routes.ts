@@ -5736,7 +5736,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const products = await db
           .select()
           .from(schema.products)
-          .where(sql`${schema.products.applicationAreas}::jsonb ? ${zone.key}`)
           .limit(3);
 
         recommendations.push({
