@@ -2349,6 +2349,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Comprehensive Search endpoint
+  app.get('/api/search', async (req: any, res) => {
+    try {
+      const { q, type = 'all' } = req.query;
+      
+      if (!q || q.length < 2) {
+        return res.json({
+          products: [],
+          resources: [],
+          caseStudies: [],
+          orders: [],
+          faqs: []
+        });
+      }
+
+      // Get userId for user-specific searches (orders)
+      const userId = req.isAuthenticated() ? req.user?.claims?.sub : undefined;
+      
+      // Perform comprehensive search
+      const searchResults = await storage.searchAll(q as string, type as string, userId);
+      
+      console.log(`Search query: "${q}", type: "${type}", results:`, {
+        products: searchResults.products.length,
+        resources: searchResults.resources.length,
+        caseStudies: searchResults.caseStudies.length,
+        orders: searchResults.orders.length,
+        faqs: searchResults.faqs.length
+      });
+      
+      res.json(searchResults);
+    } catch (error) {
+      console.error("Search error:", error);
+      res.status(500).json({ 
+        message: "Search failed",
+        products: [],
+        resources: [],
+        caseStudies: [],
+        orders: [],
+        faqs: []
+      });
+    }
+  });
+
   // Case Study routes
   app.get('/api/case-studies', async (req, res) => {
     try {

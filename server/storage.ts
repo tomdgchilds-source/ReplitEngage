@@ -2899,6 +2899,173 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return updatedEngagement;
   }
+
+  // Comprehensive Search Methods
+  async searchProducts(query: string): Promise<Product[]> {
+    if (!query || query.length < 2) return [];
+    
+    const searchTerm = `%${query.toLowerCase()}%`;
+    
+    // Handle common variations
+    const normalizedQuery = query
+      .toLowerCase()
+      .replace(/[\s-_]/g, '') // Remove spaces, hyphens, underscores
+      .replace(/iflex/i, 'iflex')
+      .replace(/asafe/i, 'asafe');
+    
+    const normalizedSearchTerm = `%${normalizedQuery}%`;
+    
+    const results = await db
+      .select()
+      .from(products)
+      .where(
+        or(
+          ilike(products.name, searchTerm),
+          ilike(products.description, searchTerm),
+          ilike(products.category, searchTerm),
+          ilike(products.specifications, searchTerm),
+          // Also search with normalized query for variations
+          sql`LOWER(REPLACE(REPLACE(REPLACE(${products.name}, ' ', ''), '-', ''), '_', '')) LIKE ${normalizedSearchTerm}`,
+          sql`LOWER(REPLACE(REPLACE(REPLACE(${products.description}, ' ', ''), '-', ''), '_', '')) LIKE ${normalizedSearchTerm}`
+        )
+      )
+      .limit(20);
+    
+    return results;
+  }
+
+  async searchResources(query: string): Promise<Resource[]> {
+    if (!query || query.length < 2) return [];
+    
+    const searchTerm = `%${query.toLowerCase()}%`;
+    
+    const results = await db
+      .select()
+      .from(resources)
+      .where(
+        or(
+          ilike(resources.title, searchTerm),
+          ilike(resources.description, searchTerm),
+          ilike(resources.category, searchTerm),
+          ilike(resources.resourceType, searchTerm),
+          ilike(resources.tags, searchTerm)
+        )
+      )
+      .limit(15);
+    
+    return results;
+  }
+
+  async searchCaseStudies(query: string): Promise<CaseStudy[]> {
+    if (!query || query.length < 2) return [];
+    
+    const searchTerm = `%${query.toLowerCase()}%`;
+    
+    const results = await db
+      .select()
+      .from(caseStudies)
+      .where(
+        or(
+          ilike(caseStudies.title, searchTerm),
+          ilike(caseStudies.description, searchTerm),
+          ilike(caseStudies.industry, searchTerm),
+          ilike(caseStudies.location, searchTerm),
+          ilike(caseStudies.challenges, searchTerm),
+          ilike(caseStudies.solutions, searchTerm)
+        )
+      )
+      .limit(10);
+    
+    return results;
+  }
+
+  async searchOrders(query: string, userId?: string): Promise<Order[]> {
+    if (!query || query.length < 2) return [];
+    
+    const searchTerm = `%${query.toLowerCase()}%`;
+    
+    let queryBuilder = db
+      .select()
+      .from(orders);
+    
+    const whereConditions = [
+      or(
+        ilike(orders.orderNumber, searchTerm),
+        ilike(orders.projectName, searchTerm),
+        ilike(orders.projectLocation, searchTerm),
+        ilike(orders.status, searchTerm),
+        ilike(orders.customerCompany, searchTerm)
+      )
+    ];
+    
+    // If userId is provided, filter by user
+    if (userId) {
+      whereConditions.push(eq(orders.userId, userId));
+    }
+    
+    const results = await queryBuilder
+      .where(and(...whereConditions))
+      .limit(10);
+    
+    return results;
+  }
+
+  async searchFAQs(query: string): Promise<Faq[]> {
+    if (!query || query.length < 2) return [];
+    
+    const searchTerm = `%${query.toLowerCase()}%`;
+    
+    const results = await db
+      .select()
+      .from(faqs)
+      .where(
+        or(
+          ilike(faqs.question, searchTerm),
+          ilike(faqs.answer, searchTerm),
+          ilike(faqs.category, searchTerm),
+          ilike(faqs.tags, searchTerm)
+        )
+      )
+      .limit(10);
+    
+    return results;
+  }
+
+  // Unified search across all content types
+  async searchAll(query: string, type: string = 'all', userId?: string) {
+    const results: any = {
+      products: [],
+      resources: [],
+      caseStudies: [],
+      orders: [],
+      faqs: []
+    };
+
+    if (!query || query.length < 2) return results;
+
+    // Search based on type filter
+    if (type === 'all' || type === 'products') {
+      results.products = await this.searchProducts(query);
+    }
+    
+    if (type === 'all' || type === 'resources') {
+      results.resources = await this.searchResources(query);
+    }
+    
+    if (type === 'all' || type === 'case_studies') {
+      results.caseStudies = await this.searchCaseStudies(query);
+    }
+    
+    if (type === 'all' || type === 'orders') {
+      results.orders = await this.searchOrders(query, userId);
+    }
+    
+    if (type === 'all' || type === 'faqs') {
+      results.faqs = await this.searchFAQs(query);
+    }
+
+    return results;
+  }
 }
 
 export const storage = new DatabaseStorage();
