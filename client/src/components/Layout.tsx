@@ -39,7 +39,8 @@ import {
   Video,
   Users,
   MessageCircle,
-  StickyNote
+  StickyNote,
+  TrendingUp
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
 import { CurrencySelector } from "@/components/CurrencySelector";
@@ -113,6 +114,7 @@ export function Layout({ children }: LayoutProps) {
         { name: "PAS 13 Compliance", href: "/pas13-compliance", icon: Shield, external: false },
         { name: "Communication Plan", href: "/communication-plan", icon: MessageCircle, external: false },
         { name: "Meeting Notes", href: "/meeting-notes", icon: StickyNote, external: false },
+        { name: "Installation Timeline", href: "/installation-timeline", icon: TrendingUp, external: false },
       ]
     },
     {

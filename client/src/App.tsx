@@ -42,6 +42,7 @@ const PAS13ComplianceChecker = lazy(() => import("@/pages/PAS13ComplianceChecker
 const CommunicationPlan = lazy(() => import("@/pages/CommunicationPlan"));
 const AnalyticsDashboard = lazy(() => import("@/pages/AnalyticsDashboard"));
 const MeetingNotes = lazy(() => import("@/pages/MeetingNotes"));
+const InstallationTimeline = lazy(() => import("@/pages/InstallationTimeline"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
 // Loading fallback component - use mobile optimized version
@@ -92,6 +93,7 @@ function Router() {
             <Route path="/communication-plan" component={CommunicationPlan} />
             <Route path="/analytics" component={AnalyticsDashboard} />
             <Route path="/meeting-notes" component={MeetingNotes} />
+            <Route path="/installation-timeline" component={InstallationTimeline} />
             <Route path="/haptic-test" component={HapticTestPage} />
             <Route path="/privacy-policy" component={PrivacyPolicy} />
             <Route path="/terms-of-service" component={TermsOfService} />
