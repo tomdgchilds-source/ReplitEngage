@@ -2923,7 +2923,6 @@ export class DatabaseStorage implements IStorage {
           ilike(products.name, searchTerm),
           ilike(products.description, searchTerm),
           ilike(products.category, searchTerm),
-          ilike(products.specifications, searchTerm),
           // Also search with normalized query for variations
           sql`LOWER(REPLACE(REPLACE(REPLACE(${products.name}, ' ', ''), '-', ''), '_', '')) LIKE ${normalizedSearchTerm}`,
           sql`LOWER(REPLACE(REPLACE(REPLACE(${products.description}, ' ', ''), '-', ''), '_', '')) LIKE ${normalizedSearchTerm}`
@@ -2947,8 +2946,7 @@ export class DatabaseStorage implements IStorage {
           ilike(resources.title, searchTerm),
           ilike(resources.description, searchTerm),
           ilike(resources.category, searchTerm),
-          ilike(resources.resourceType, searchTerm),
-          ilike(resources.tags, searchTerm)
+          ilike(resources.resourceType, searchTerm)
         )
       )
       .limit(15);
@@ -2969,9 +2967,9 @@ export class DatabaseStorage implements IStorage {
           ilike(caseStudies.title, searchTerm),
           ilike(caseStudies.description, searchTerm),
           ilike(caseStudies.industry, searchTerm),
-          ilike(caseStudies.location, searchTerm),
-          ilike(caseStudies.challenges, searchTerm),
-          ilike(caseStudies.solutions, searchTerm)
+          ilike(caseStudies.company, searchTerm),
+          ilike(caseStudies.challenge, searchTerm),
+          ilike(caseStudies.solution, searchTerm)
         )
       )
       .limit(10);
@@ -3022,8 +3020,7 @@ export class DatabaseStorage implements IStorage {
         or(
           ilike(faqs.question, searchTerm),
           ilike(faqs.answer, searchTerm),
-          ilike(faqs.category, searchTerm),
-          ilike(faqs.tags, searchTerm)
+          ilike(faqs.category, searchTerm)
         )
       )
       .limit(10);
