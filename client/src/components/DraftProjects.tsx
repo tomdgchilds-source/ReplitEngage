@@ -12,6 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { ConflictResolutionModal } from "@/components/ConflictResolutionModal";
+import { useLocation } from "wouter";
 
 interface CartItemType {
   id: string;
@@ -25,6 +26,7 @@ export function DraftProjects() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { formatPrice } = useCurrency();
+  const [, setLocation] = useLocation();
 
   const [draftsExpanded, setDraftsExpanded] = useState(false);
   const [draftNameInput, setDraftNameInput] = useState('');
@@ -149,13 +151,18 @@ export function DraftProjects() {
       
       toast({
         title: "Draft Loaded Successfully",
-        description: response.message || "Draft project has been loaded into your project cart",
+        description: "Navigating to Project Cart...",
       });
       
       // Reset modal state
       setConflictModalOpen(false);
       setSelectedDraft(null);
       setExistingCartData(null);
+      
+      // Navigate to cart after a brief delay for toast visibility
+      setTimeout(() => {
+        setLocation('/cart');
+      }, 500);
     },
     onError: () => {
       toast({
