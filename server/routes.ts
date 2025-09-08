@@ -5241,11 +5241,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const quotes = await storage.getUserQuoteRequests(userId);
       const orders = await storage.getUserOrders(userId);
+      const calculations = await storage.getUserCalculations(userId);
       
-      // Calculate metrics
+      // Calculate basic metrics
       const totalQuotes = quotes.length;
       const totalValue = quotes.reduce((sum, quote) => sum + parseFloat(quote.totalAmount || '0'), 0);
       const averageValue = totalQuotes > 0 ? totalValue / totalQuotes : 0;
+      
+      // Enhanced conversion metrics
+      const convertedQuotes = orders.filter(order => 
+        quotes.some(quote => quote.id === order.quoteRequestId)
+      ).length;
+      const conversionRate = totalQuotes > 0 ? (convertedQuotes / totalQuotes) * 100 : 0;
+      
+      // Conversion funnel
+      const conversionFunnel = {
+        calculations: calculations.length,
+        quotes: quotes.length,
+        sent: quotes.filter(q => q.status === 'sent').length,
+        viewed: quotes.filter(q => q.status === 'viewed' || q.status === 'revised').length,
+        converted: convertedQuotes
+      };
+      
+      // Response time metrics (time from creation to first response)
+      const responseTimeMetrics = calculateResponseTimeMetrics(quotes);
+      
+      // Product performance (most quoted products)
+      const productPerformance = await calculateProductPerformance(quotes);
+      
+      // Customer segment analytics
+      const customerSegments = calculateCustomerSegments(quotes);
+      
+      // Win/loss analysis
+      const winLossAnalysis = {
+        won: quotes.filter(q => q.status === 'accepted' || q.status === 'converted').length,
+        lost: quotes.filter(q => q.status === 'rejected' || q.status === 'expired').length,
+        pending: quotes.filter(q => q.status === 'pending' || q.status === 'sent').length,
+        revised: quotes.filter(q => q.status === 'revised').length
+      };
       
       // Get timeline data
       const timelineData = quotes.map(quote => ({
@@ -5254,25 +5287,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: quote.status,
         amount: parseFloat(quote.totalAmount || '0'),
         customerCompany: quote.customerCompany,
-        lastUpdated: quote.updatedAt
+        lastUpdated: quote.updatedAt,
+        responseTime: calculateResponseTime(quote)
       })).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
       
-      // Calculate conversion rate
-      const convertedQuotes = orders.filter(order => 
-        quotes.some(quote => quote.id === order.quoteRequestId)
-      ).length;
-      const conversionRate = totalQuotes > 0 ? (convertedQuotes / totalQuotes) * 100 : 0;
-      
-      // Monthly trends
+      // Monthly trends with more detail
       const monthlyData = calculateMonthlyTrends(quotes);
+      
+      // Weekly activity heatmap
+      const weeklyActivity = calculateWeeklyActivity(quotes);
       
       res.json({
         totalQuotes,
         totalValue,
         averageValue,
         conversionRate,
+        conversionFunnel,
+        responseTimeMetrics,
+        productPerformance,
+        customerSegments,
+        winLossAnalysis,
         timelineData,
         monthlyData,
+        weeklyActivity,
         recentQuotes: timelineData.slice(0, 5)
       });
     } catch (error) {
@@ -5369,18 +5406,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 // Helper function for monthly trends
 function calculateMonthlyTrends(quotes: any[]) {
-  const monthlyData: Record<string, { count: number; value: number }> = {};
+  const monthlyData: Record<string, { count: number; value: number; converted: number }> = {};
   
   quotes.forEach(quote => {
     const date = new Date(quote.createdAt);
     const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
     
     if (!monthlyData[monthKey]) {
-      monthlyData[monthKey] = { count: 0, value: 0 };
+      monthlyData[monthKey] = { count: 0, value: 0, converted: 0 };
     }
     
     monthlyData[monthKey].count++;
     monthlyData[monthKey].value += parseFloat(quote.totalAmount || '0');
+    if (quote.status === 'accepted' || quote.status === 'converted') {
+      monthlyData[monthKey].converted++;
+    }
   });
   
   // Get last 6 months
@@ -5394,6 +5434,101 @@ function calculateMonthlyTrends(quotes: any[]) {
   
   return months.map(month => ({
     month,
-    ...( monthlyData[month] || { count: 0, value: 0 })
+    ...( monthlyData[month] || { count: 0, value: 0, converted: 0 })
   }));
+}
+
+// Calculate response time for a quote
+function calculateResponseTime(quote: any): number {
+  if (!quote.updatedAt || quote.updatedAt === quote.createdAt) return 0;
+  const created = new Date(quote.createdAt).getTime();
+  const updated = new Date(quote.updatedAt).getTime();
+  return Math.floor((updated - created) / (1000 * 60 * 60)); // Hours
+}
+
+// Calculate response time metrics
+function calculateResponseTimeMetrics(quotes: any[]) {
+  const responseTimes = quotes
+    .filter(q => q.status !== 'pending')
+    .map(q => calculateResponseTime(q))
+    .filter(t => t > 0);
+  
+  if (responseTimes.length === 0) {
+    return { average: 0, median: 0, fastest: 0, slowest: 0 };
+  }
+  
+  responseTimes.sort((a, b) => a - b);
+  const average = responseTimes.reduce((sum, t) => sum + t, 0) / responseTimes.length;
+  const median = responseTimes[Math.floor(responseTimes.length / 2)];
+  
+  return {
+    average: Math.round(average),
+    median,
+    fastest: responseTimes[0],
+    slowest: responseTimes[responseTimes.length - 1]
+  };
+}
+
+// Calculate product performance
+async function calculateProductPerformance(quotes: any[]) {
+  const productStats: Record<string, { count: number; value: number; name: string }> = {};
+  
+  // Aggregate product data from quotes
+  quotes.forEach(quote => {
+    if (quote.products && Array.isArray(quote.products)) {
+      quote.products.forEach((product: any) => {
+        const productId = product.productId || 'unknown';
+        if (!productStats[productId]) {
+          productStats[productId] = {
+            count: 0,
+            value: 0,
+            name: product.productName || 'Unknown Product'
+          };
+        }
+        productStats[productId].count++;
+        productStats[productId].value += parseFloat(product.price || '0') * (product.quantity || 1);
+      });
+    }
+  });
+  
+  // Convert to array and sort by count
+  return Object.entries(productStats)
+    .map(([id, stats]) => ({ productId: id, ...stats }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 10); // Top 10 products
+}
+
+// Calculate customer segments
+function calculateCustomerSegments(quotes: any[]) {
+  const segments: Record<string, number> = {};
+  
+  quotes.forEach(quote => {
+    const value = parseFloat(quote.totalAmount || '0');
+    let segment = 'Small';
+    
+    if (value > 100000) segment = 'Enterprise';
+    else if (value > 50000) segment = 'Large';
+    else if (value > 10000) segment = 'Medium';
+    
+    segments[segment] = (segments[segment] || 0) + 1;
+  });
+  
+  return segments;
+}
+
+// Calculate weekly activity
+function calculateWeeklyActivity(quotes: any[]) {
+  const activity: Record<string, number> = {
+    'Mon': 0, 'Tue': 0, 'Wed': 0, 'Thu': 0, 'Fri': 0, 'Sat': 0, 'Sun': 0
+  };
+  
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  
+  quotes.forEach(quote => {
+    const date = new Date(quote.createdAt);
+    const dayName = days[date.getDay()];
+    activity[dayName]++;
+  });
+  
+  return activity;
 }
