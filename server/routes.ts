@@ -8,6 +8,9 @@ import { CurrencyService } from "./currencyService";
 import { companyLogoService } from "./services/companyLogoService";
 import { emailService } from "./emailService";
 import { whatsappService } from "./whatsappService";
+import { db } from "./db";
+import { eq, and, desc, sql } from "drizzle-orm";
+import * as schema from "@shared/schema";
 import { 
   insertOrderSchema,
   insertProductSchema,
