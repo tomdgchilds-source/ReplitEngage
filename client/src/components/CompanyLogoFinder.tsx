@@ -36,7 +36,6 @@ export function CompanyLogoFinder({
   const [hasSearched, setHasSearched] = useState(false);
   const [imageLoadError, setImageLoadError] = useState(false);
   const [imageLoading, setImageLoading] = useState(false);
-  const [loadingTimeoutId, setLoadingTimeoutId] = useState<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
 
   // Auto-search when company name changes (if valid)
@@ -46,14 +45,15 @@ export function CompanyLogoFinder({
     }
   }, [companyName]);
 
-  // Cleanup timeout on unmount
+  // Reset image loading state after a timeout
   useEffect(() => {
-    return () => {
-      if (loadingTimeoutId) {
-        clearTimeout(loadingTimeoutId);
-      }
-    };
-  }, [loadingTimeoutId]);
+    if (imageLoading) {
+      const timeout = setTimeout(() => {
+        setImageLoading(false);
+      }, 5000);
+      return () => clearTimeout(timeout);
+    }
+  }, [imageLoading]);
 
   const handleSearch = async (forceRefresh: boolean = false) => {
     if (!companyName || companyName.trim().length < 2) {
@@ -80,12 +80,6 @@ export function CompanyLogoFinder({
         setShowCustomInput(false);
         setImageLoadError(false);
         setImageLoading(true);
-        
-        // Set a timeout to force loading to false after 3 seconds
-        const timeoutId = setTimeout(() => {
-          setImageLoading(false);
-        }, 3000);
-        setLoadingTimeoutId(timeoutId);
       } else {
         setSearchResult(null);
         setImageLoadError(false);
@@ -246,24 +240,20 @@ export function CompanyLogoFinder({
                       src={searchResult.thumbnailUrl || searchResult.url}
                       alt="Found logo"
                       className={`h-16 w-auto object-contain ${imageLoading ? 'opacity-0' : 'opacity-100'} transition-opacity`}
+                      crossOrigin="anonymous"
                       onLoad={() => {
                         setImageLoading(false);
-                        if (loadingTimeoutId) {
-                          clearTimeout(loadingTimeoutId);
-                          setLoadingTimeoutId(null);
-                        }
+                        setImageLoadError(false);
                       }}
                       onError={(e) => {
                         const target = e.target as HTMLImageElement;
-                        if (searchResult.thumbnailUrl && target.src === searchResult.thumbnailUrl && searchResult.url !== searchResult.thumbnailUrl) {
-                          target.src = searchResult.url;
+                        // Try proxy if direct URL fails and we haven't tried proxy yet
+                        if (!target.src.includes('/api/company-logo/proxy')) {
+                          const originalUrl = searchResult.thumbnailUrl || searchResult.url;
+                          target.src = `/api/company-logo/proxy?url=${encodeURIComponent(originalUrl)}`;
                         } else {
                           setImageLoadError(true);
                           setImageLoading(false);
-                          if (loadingTimeoutId) {
-                            clearTimeout(loadingTimeoutId);
-                            setLoadingTimeoutId(null);
-                          }
                         }
                       }}
                     />

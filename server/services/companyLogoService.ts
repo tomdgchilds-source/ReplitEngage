@@ -19,14 +19,14 @@ export class CompanyLogoService {
   // Expanded company database - A-SAFE customer focused
   private knownLogos: Record<string, string> = {
     // LOGISTICS & SHIPPING COMPANIES
-    'dhl': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/DHL_Logo.svg/2560px-DHL_Logo.svg.png',
+    'dhl': 'https://logowik.com/content/uploads/images/dhl-express5635.jpg',
     'deutschepost': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/DHL_Logo.svg/2560px-DHL_Logo.svg.png',
-    'fedex': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/FedEx_Corporation_-_2016_Logo.svg/2560px-FedEx_Corporation_-_2016_Logo.svg.png',
+    'fedex': 'https://logowik.com/content/uploads/images/fedex8650.jpg',
     'federalexpress': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/FedEx_Corporation_-_2016_Logo.svg/2560px-FedEx_Corporation_-_2016_Logo.svg.png',
-    'ups': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/United_Parcel_Service_logo_2014.svg/2560px-United_Parcel_Service_logo_2014.svg.png',
+    'ups': 'https://logowik.com/content/uploads/images/ups-united-parcel-service6254.jpg',
     'unitedparcelservice': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/United_Parcel_Service_logo_2014.svg/2560px-United_Parcel_Service_logo_2014.svg.png',
-    'aramex': 'https://www.aramex.com/Sitefinity/WebsiteTemplates/Aramex/App_Themes/Aramex/Images/logo.svg',
-    'maersk': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Maersk_Group_Logo.svg/2560px-Maersk_Group_Logo.svg.png',
+    'aramex': 'https://logowik.com/content/uploads/images/aramex6848.jpg',
+    'maersk': 'https://logowik.com/content/uploads/images/maersk5529.jpg',
     'kuehnenagel': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Kuehne_%2B_Nagel_logo.svg/2560px-Kuehne_%2B_Nagel_logo.svg.png',
     'kuehne': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Kuehne_%2B_Nagel_logo.svg/2560px-Kuehne_%2B_Nagel_logo.svg.png',
     'nagel': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Kuehne_%2B_Nagel_logo.svg/2560px-Kuehne_%2B_Nagel_logo.svg.png',
@@ -42,14 +42,14 @@ export class CompanyLogoService {
     'tnt': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/TNT-Express-Logo.svg/2560px-TNT-Express-Logo.svg.png',
     
     // AIRLINES & AIRPORTS
-    'emirates': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Emirates_logo.svg/2560px-Emirates_logo.svg.png',
-    'emiratesairlines': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Emirates_logo.svg/2560px-Emirates_logo.svg.png',
-    'emiratesairline': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Emirates_logo.svg/2560px-Emirates_logo.svg.png',
-    'etihad': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Etihad-airways-logo.svg/2560px-Etihad-airways-logo.svg.png',
-    'etihadairways': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Etihad-airways-logo.svg/2560px-Etihad-airways-logo.svg.png',
-    'dnata': 'https://upload.wikimedia.org/wikipedia/en/thumb/d/d8/Dnata_logo.svg/2560px-Dnata_logo.svg.png',
-    'dnatatravel': 'https://upload.wikimedia.org/wikipedia/en/thumb/d/d8/Dnata_logo.svg/2560px-Dnata_logo.svg.png',
-    'dnatacatering': 'https://upload.wikimedia.org/wikipedia/en/thumb/d/d8/Dnata_logo.svg/2560px-Dnata_logo.svg.png',
+    'emirates': 'https://logowik.com/content/uploads/images/emirates9689.jpg',
+    'emiratesairlines': 'https://logowik.com/content/uploads/images/emirates9689.jpg',
+    'emiratesairline': 'https://logowik.com/content/uploads/images/emirates9689.jpg',
+    'etihad': 'https://logowik.com/content/uploads/images/etihad-airways9636.jpg',
+    'etihadairways': 'https://logowik.com/content/uploads/images/etihad-airways9636.jpg',
+    'dnata': 'https://logos-download.com/wp-content/uploads/2021/10/Dnata_Logo.png',
+    'dnatatravel': 'https://logos-download.com/wp-content/uploads/2021/10/Dnata_Logo.png',
+    'dnatacatering': 'https://logos-download.com/wp-content/uploads/2021/10/Dnata_Logo.png',
     'qatarairways': 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9b/Qatar_Airways_Logo.svg/2560px-Qatar_Airways_Logo.svg.png',
     'qatar': 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9b/Qatar_Airways_Logo.svg/2560px-Qatar_Airways_Logo.svg.png',
     'singaporeairlines': 'https://upload.wikimedia.org/wikipedia/en/thumb/6/6b/Singapore_Airlines_Logo_2.svg/2560px-Singapore_Airlines_Logo_2.svg.png',
@@ -124,13 +124,13 @@ export class CompanyLogoService {
     'adnocdistribution': 'https://upload.wikimedia.org/wikipedia/en/thumb/e/e3/ADNOC_Distribution_logo.svg/2560px-ADNOC_Distribution_logo.svg.png',
     'dubaicustoms': 'https://upload.wikimedia.org/wikipedia/en/thumb/7/7f/Dubai_Customs_logo.svg/2560px-Dubai_Customs_logo.svg.png',
     'customs': 'https://upload.wikimedia.org/wikipedia/en/thumb/7/7f/Dubai_Customs_logo.svg/2560px-Dubai_Customs_logo.svg.png',
-    'dpworld': 'https://www.dpworld.com/-/media/project/dpworld/shared/logos/corporate-logo.svg',
-    'dp world': 'https://www.dpworld.com/-/media/project/dpworld/shared/logos/corporate-logo.svg',
-    'kanoo': 'https://www.kanoo.com/media/1134/kanoo-group-logo.jpg',
-    'kanoogroup': 'https://www.kanoo.com/media/1134/kanoo-group-logo.jpg',
-    'kanoo group': 'https://www.kanoo.com/media/1134/kanoo-group-logo.jpg',
-    'kanoo logistics': 'https://www.kanoo.com/media/1134/kanoo-group-logo.jpg',
-    'kanoologistics': 'https://www.kanoo.com/media/1134/kanoo-group-logo.jpg',
+    'dpworld': 'https://logowik.com/content/uploads/images/dp-world6666.jpg',
+    'dp world': 'https://logowik.com/content/uploads/images/dp-world6666.jpg',
+    'kanoo': 'https://pbs.twimg.com/profile_images/1433360896426909696/iH6BsDQn_400x400.jpg',
+    'kanoogroup': 'https://pbs.twimg.com/profile_images/1433360896426909696/iH6BsDQn_400x400.jpg',
+    'kanoo group': 'https://pbs.twimg.com/profile_images/1433360896426909696/iH6BsDQn_400x400.jpg',
+    'kanoo logistics': 'https://pbs.twimg.com/profile_images/1433360896426909696/iH6BsDQn_400x400.jpg',
+    'kanoologistics': 'https://pbs.twimg.com/profile_images/1433360896426909696/iH6BsDQn_400x400.jpg',
     'gac': 'https://www.gac.com/globalassets/images/gac-logo.svg',
     'gacgroup': 'https://www.gac.com/globalassets/images/gac-logo.svg',
     'gac group': 'https://www.gac.com/globalassets/images/gac-logo.svg',
@@ -154,16 +154,20 @@ export class CompanyLogoService {
     'bayut': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Bayut_logo.svg/2560px-Bayut_logo.svg.png',
     'propertyfinder': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Property_Finder_logo.svg/2560px-Property_Finder_logo.svg.png',
     
+    // Additional Maersk variants
+    'maerskline': 'https://logowik.com/content/uploads/images/maersk5529.jpg',
+    'maersk line': 'https://logowik.com/content/uploads/images/maersk5529.jpg',
+    
     // ADDITIONAL MIDDLE EAST LOGISTICS & INDUSTRIAL
-    'agility': 'https://www.agility.com/wp-content/uploads/2020/08/agility-logo.svg',
-    'agilitylogistics': 'https://www.agility.com/wp-content/uploads/2020/08/agility-logo.svg',
+    'agility': 'https://media.licdn.com/dms/image/v2/C4E0BAQEOoyMDy-75nA/company-logo_200_200/company-logo_200_200/0/1630599723948/agilitylogistics_logo?e=1765497600&v=beta&t=2lWiVzGKhQaJZdJvQ_j5h3hCOzQkKFejGHoLZRVX6gU',
+    'agilitylogistics': 'https://media.licdn.com/dms/image/v2/C4E0BAQEOoyMDy-75nA/company-logo_200_200/company-logo_200_200/0/1630599723948/agilitylogistics_logo?e=1765497600&v=beta&t=2lWiVzGKhQaJZdJvQ_j5h3hCOzQkKFejGHoLZRVX6gU',
     'rsc': 'https://www.rsc.ae/wp-content/uploads/2021/03/RSC-Logo.png',
     'rsclogistics': 'https://www.rsc.ae/wp-content/uploads/2021/03/RSC-Logo.png',
     'barloworld': 'https://www.barloworld.com/wp-content/uploads/2021/03/Barloworld-Logo.svg',
     'barloworldlogistics': 'https://www.barloworld.com/wp-content/uploads/2021/03/Barloworld-Logo.svg',
-    'tristar': 'https://www.tristar-group.co/wp-content/uploads/2020/08/tristar-logo.svg',
-    'tristargroup': 'https://www.tristar-group.co/wp-content/uploads/2020/08/tristar-logo.svg',
-    'tristar group': 'https://www.tristar-group.co/wp-content/uploads/2020/08/tristar-logo.svg',
+    'tristar': 'https://media.licdn.com/dms/image/v2/C4D0BAQFiDlU_BWCY3Q/company-logo_200_200/company-logo_200_200/0/1631346839866?e=1765497600&v=beta&t=F8v_mRyMQnZzBB6eXCsJKQ8OMYQezJQcQwJFKj5H8p0',
+    'tristargroup': 'https://media.licdn.com/dms/image/v2/C4D0BAQFiDlU_BWCY3Q/company-logo_200_200/company-logo_200_200/0/1631346839866?e=1765497600&v=beta&t=F8v_mRyMQnZzBB6eXCsJKQ8OMYQezJQcQwJFKj5H8p0',
+    'tristar group': 'https://media.licdn.com/dms/image/v2/C4D0BAQFiDlU_BWCY3Q/company-logo_200_200/company-logo_200_200/0/1631346839866?e=1765497600&v=beta&t=F8v_mRyMQnZzBB6eXCsJKQ8OMYQezJQcQwJFKj5H8p0',
     'transguard': 'https://www.transguardgroup.com/wp-content/uploads/2021/01/transguard-logo.svg',
     'transguardgroup': 'https://www.transguardgroup.com/wp-content/uploads/2021/01/transguard-logo.svg',
     'transguard group': 'https://www.transguardgroup.com/wp-content/uploads/2021/01/transguard-logo.svg',
@@ -305,15 +309,12 @@ export class CompanyLogoService {
         const knownLogo = this.findInKnownDatabase(variation);
         if (knownLogo) {
           // Skip validation for known database entries - trust them
-          // This fixes issues with companies blocking HEAD requests
-          // Use proxy URL to bypass CORS issues
-          const proxiedUrl = `/api/company-logo/proxy?url=${encodeURIComponent(knownLogo.url)}`;
+          // Return the original URL directly - the client will handle display
           return {
-            url: proxiedUrl,
-            thumbnailUrl: proxiedUrl,
+            url: knownLogo.url,
+            thumbnailUrl: knownLogo.url,
             source: 'known_database',
-            confidence: knownLogo.confidence,
-            metadata: { originalUrl: knownLogo.url }
+            confidence: knownLogo.confidence
           };
         }
       }
@@ -335,14 +336,12 @@ export class CompanyLogoService {
         for (const url of clearbitUrls) {
           const isValid = await this.validateLogoUrl(url);
           if (isValid) {
-            // Use proxy URL to bypass CORS issues
-            const proxiedUrl = `/api/company-logo/proxy?url=${encodeURIComponent(url)}`;
+            // Return the original URL directly
             return {
-              url: proxiedUrl,
-              thumbnailUrl: proxiedUrl,
+              url: url,
+              thumbnailUrl: url,
               source: 'clearbit',
-              confidence: 0.7,
-              metadata: { originalUrl: url }
+              confidence: 0.7
             };
           }
         }
