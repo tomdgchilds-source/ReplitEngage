@@ -5462,6 +5462,291 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Comprehensive Search API
+  app.get("/api/search", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      const type = req.query.type as string; // 'all', 'products', 'resources', 'case_studies', 'orders', 'faqs'
+      
+      if (!query || query.length < 2) {
+        return res.json({ results: [] });
+      }
+
+      const searchQuery = `%${query.toLowerCase()}%`;
+      const results: any = {
+        products: [],
+        resources: [],
+        caseStudies: [],
+        orders: [],
+        faqs: []
+      };
+
+      // Search products
+      if (!type || type === 'all' || type === 'products') {
+        const products = await db
+          .select()
+          .from(schema.products)
+          .where(
+            sql`LOWER(${schema.products.name}) LIKE ${searchQuery} OR 
+                LOWER(${schema.products.description}) LIKE ${searchQuery} OR
+                LOWER(${schema.products.category}) LIKE ${searchQuery}`
+          )
+          .limit(10);
+        results.products = products;
+      }
+
+      // Search resources
+      if (!type || type === 'all' || type === 'resources') {
+        const resources = await db
+          .select()
+          .from(schema.resources)
+          .where(
+            sql`LOWER(${schema.resources.title}) LIKE ${searchQuery} OR 
+                LOWER(${schema.resources.description}) LIKE ${searchQuery} OR
+                LOWER(${schema.resources.category}) LIKE ${searchQuery}`
+          )
+          .limit(10);
+        results.resources = resources;
+      }
+
+      // Search case studies
+      if (!type || type === 'all' || type === 'case_studies') {
+        const caseStudies = await db
+          .select()
+          .from(schema.caseStudies)
+          .where(
+            sql`LOWER(${schema.caseStudies.title}) LIKE ${searchQuery} OR 
+                LOWER(${schema.caseStudies.summary}) LIKE ${searchQuery} OR
+                LOWER(${schema.caseStudies.industry}) LIKE ${searchQuery}`
+          )
+          .limit(10);
+        results.caseStudies = caseStudies;
+      }
+
+      // Search FAQs
+      if (!type || type === 'all' || type === 'faqs') {
+        const faqs = await db
+          .select()
+          .from(schema.faqs)
+          .where(
+            sql`LOWER(${schema.faqs.question}) LIKE ${searchQuery} OR 
+                LOWER(${schema.faqs.answer}) LIKE ${searchQuery}`
+          )
+          .limit(10);
+        results.faqs = faqs;
+      }
+
+      // Search orders (if authenticated)
+      if (req.user && (!type || type === 'all' || type === 'orders')) {
+        const userId = (req.user as any).claims?.sub;
+        if (userId) {
+          const orders = await db
+            .select()
+            .from(schema.orders)
+            .where(
+              sql`${schema.orders.userId} = ${userId} AND 
+                  (LOWER(${schema.orders.orderNumber}) LIKE ${searchQuery} OR
+                   LOWER(${schema.orders.projectName}) LIKE ${searchQuery})`
+            )
+            .limit(10);
+          results.orders = orders;
+        }
+      }
+
+      res.json(results);
+    } catch (error) {
+      console.error('Search error:', error);
+      res.status(500).json({ error: 'Search failed' });
+    }
+  });
+
+  // Safety Tips API
+  app.get("/api/safety-tips", async (req, res) => {
+    try {
+      const { category, triggerType, zone, productId } = req.query;
+      
+      const conditions = [];
+      conditions.push(eq(schema.safetyTips.isActive, true));
+      
+      if (category) {
+        conditions.push(eq(schema.safetyTips.category, category as string));
+      }
+      if (triggerType) {
+        conditions.push(eq(schema.safetyTips.triggerType, triggerType as string));
+      }
+      
+      const tips = await db
+        .select()
+        .from(schema.safetyTips)
+        .where(and(...conditions))
+        .orderBy(desc(schema.safetyTips.priority));
+
+      // Filter by zone if provided
+      let filteredTips = tips;
+      if (zone) {
+        filteredTips = tips.filter((tip: any) => {
+          const zones = tip.relatedZones || [];
+          return zones.includes('all') || zones.includes(zone);
+        });
+      }
+
+      // Track tip views if user is authenticated
+      if (req.user && filteredTips.length > 0) {
+        const userId = (req.user as any).claims?.sub;
+        for (const tip of filteredTips.slice(0, 3)) { // Track top 3 tips
+          await db.insert(schema.userSafetyTipInteractions).values({
+            userId,
+            tipId: tip.id,
+            action: 'viewed',
+            context: { zone, productId, triggerType }
+          });
+          
+          // Increment display count
+          await db
+            .update(schema.safetyTips)
+            .set({ displayCount: sql`${schema.safetyTips.displayCount} + 1` })
+            .where(eq(schema.safetyTips.id, tip.id));
+        }
+      }
+
+      res.json(filteredTips);
+    } catch (error) {
+      console.error('Error fetching safety tips:', error);
+      res.status(500).json({ error: 'Failed to fetch safety tips' });
+    }
+  });
+
+  // Mark safety tip as helpful/not helpful
+  app.post("/api/safety-tips/:tipId/feedback", isAuthenticated, async (req, res) => {
+    try {
+      const { tipId } = req.params;
+      const { helpful } = req.body;
+      const userId = req.user?.claims?.sub;
+
+      await db
+        .update(schema.userSafetyTipInteractions)
+        .set({ helpful })
+        .where(
+          and(
+            eq(schema.userSafetyTipInteractions.userId, userId),
+            eq(schema.userSafetyTipInteractions.tipId, tipId),
+            eq(schema.userSafetyTipInteractions.action, 'viewed')
+          )
+        );
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error updating tip feedback:', error);
+      res.status(500).json({ error: 'Failed to update feedback' });
+    }
+  });
+
+  // Safety Progress API
+  app.get("/api/safety-progress", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      
+      // Get or create user's safety progress
+      let progress = await db
+        .select()
+        .from(schema.safetyProgress)
+        .where(eq(schema.safetyProgress.userId, userId))
+        .limit(1);
+
+      if (progress.length === 0) {
+        // Create initial progress record
+        const [newProgress] = await db
+          .insert(schema.safetyProgress)
+          .values({
+            userId,
+            facilityName: 'Main Facility'
+          })
+          .returning();
+        progress = [newProgress];
+      }
+
+      // Calculate recommendations based on low coverage areas
+      const currentProgress = progress[0];
+      const recommendations = [];
+      
+      const zones = [
+        { name: 'Loading Bays', coverage: currentProgress.loadingBaysCoverage, key: 'loading_bays' },
+        { name: 'Pedestrian Zones', coverage: currentProgress.pedestrianZonesCoverage, key: 'pedestrian_zones' },
+        { name: 'Machinery Protection', coverage: currentProgress.machineryProtectionCoverage, key: 'machinery' },
+        { name: 'Racking Protection', coverage: currentProgress.rackingProtectionCoverage, key: 'racking' },
+        { name: 'Column Protection', coverage: currentProgress.columnProtectionCoverage, key: 'columns' },
+        { name: 'Vehicle Segregation', coverage: currentProgress.vehicleSegregationCoverage, key: 'segregation' },
+        { name: 'Doorway Protection', coverage: currentProgress.doorwayProtectionCoverage, key: 'doorways' },
+        { name: 'Mezzanine Protection', coverage: currentProgress.mezzanineProtectionCoverage, key: 'mezzanines' }
+      ];
+
+      // Find zones with low coverage
+      const lowCoverageZones = zones
+        .filter(z => z.coverage < 50)
+        .sort((a, b) => a.coverage - b.coverage);
+
+      for (const zone of lowCoverageZones.slice(0, 3)) {
+        // Get recommended products for this zone
+        const products = await db
+          .select()
+          .from(schema.products)
+          .where(sql`${schema.products.applicationAreas}::jsonb ? ${zone.key}`)
+          .limit(3);
+
+        recommendations.push({
+          zone: zone.name,
+          currentCoverage: zone.coverage,
+          targetCoverage: 80,
+          recommendedProducts: products.map(p => ({
+            id: p.id,
+            name: p.name,
+            imageUrl: p.images?.[0] || ''
+          })),
+          estimatedInvestment: (80 - zone.coverage) * 500 // Rough estimate
+        });
+      }
+
+      res.json({
+        progress: currentProgress,
+        recommendations,
+        overallScore: Math.round(
+          (currentProgress.loadingBaysCoverage +
+           currentProgress.pedestrianZonesCoverage +
+           currentProgress.machineryProtectionCoverage +
+           currentProgress.rackingProtectionCoverage +
+           currentProgress.columnProtectionCoverage +
+           currentProgress.vehicleSegregationCoverage +
+           currentProgress.doorwayProtectionCoverage +
+           currentProgress.mezzanineProtectionCoverage) / 8
+        )
+      });
+    } catch (error) {
+      console.error('Error fetching safety progress:', error);
+      res.status(500).json({ error: 'Failed to fetch safety progress' });
+    }
+  });
+
+  // Update safety progress
+  app.post("/api/safety-progress/update", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      const updates = req.body;
+
+      await db
+        .update(schema.safetyProgress)
+        .set({
+          ...updates,
+          lastUpdated: new Date()
+        })
+        .where(eq(schema.safetyProgress.userId, userId));
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error updating safety progress:', error);
+      res.status(500).json({ error: 'Failed to update safety progress' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

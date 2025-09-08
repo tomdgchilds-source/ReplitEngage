@@ -1397,6 +1397,68 @@ export const salesEngagements = pgTable("sales_engagements", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Safety Tips table for contextual notifications
+export const safetyTips = pgTable("safety_tips", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: varchar("title").notNull(),
+  content: text("content").notNull(),
+  category: varchar("category").notNull(), // 'compliance', 'installation', 'maintenance', 'best_practice', 'warning'
+  triggerType: varchar("trigger_type").notNull(), // 'product_view', 'calculation', 'zone_selection', 'time_based', 'action'
+  triggerConditions: jsonb("trigger_conditions"), // Conditions for when to show the tip
+  priority: varchar("priority").notNull().default("medium"), // 'low', 'medium', 'high', 'critical'
+  icon: varchar("icon"), // Icon identifier for display
+  relatedProducts: jsonb("related_products"), // Array of product IDs this tip relates to
+  relatedZones: jsonb("related_zones"), // Array of zones this tip applies to
+  compliance: jsonb("compliance"), // PAS 13:2017 or other standards references
+  isActive: boolean("is_active").default(true),
+  displayCount: integer("display_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Safety Progress Tracking table for radar chart
+export const safetyProgress = pgTable("safety_progress", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  facilityId: varchar("facility_id"), // Optional facility identifier
+  facilityName: varchar("facility_name"),
+  // Zone coverage metrics (0-100 percentage for each)
+  loadingBaysCoverage: integer("loading_bays_coverage").default(0),
+  pedestrianZonesCoverage: integer("pedestrian_zones_coverage").default(0),
+  machineryProtectionCoverage: integer("machinery_protection_coverage").default(0),
+  rackingProtectionCoverage: integer("racking_protection_coverage").default(0),
+  columnProtectionCoverage: integer("column_protection_coverage").default(0),
+  vehicleSegregationCoverage: integer("vehicle_segregation_coverage").default(0),
+  doorwayProtectionCoverage: integer("doorway_protection_coverage").default(0),
+  mezzanineProtectionCoverage: integer("mezzanine_protection_coverage").default(0),
+  // Compliance metrics
+  pas13Compliance: boolean("pas_13_compliance").default(false),
+  lastAuditDate: timestamp("last_audit_date"),
+  nextAuditDate: timestamp("next_audit_date"),
+  // Investment tracking
+  totalInvestment: decimal("total_investment", { precision: 12, scale: 2 }).default("0"),
+  implementedProducts: jsonb("implemented_products"), // Array of installed products
+  pendingImplementations: jsonb("pending_implementations"), // Array of planned products
+  // Recommendations
+  recommendedImprovements: jsonb("recommended_improvements"), // AI-generated recommendations
+  priorityZones: jsonb("priority_zones"), // Zones needing immediate attention
+  estimatedBudgetNeeded: decimal("estimated_budget_needed", { precision: 12, scale: 2 }),
+  // Metadata
+  lastUpdated: timestamp("last_updated").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// User Safety Tip Interactions table
+export const userSafetyTipInteractions = pgTable("user_safety_tip_interactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  tipId: varchar("tip_id").notNull().references(() => safetyTips.id),
+  action: varchar("action").notNull(), // 'viewed', 'dismissed', 'clicked', 'shared'
+  context: jsonb("context"), // Where/when the tip was shown
+  helpful: boolean("helpful"), // User feedback on tip helpfulness
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Insert schemas for communication features
 export const insertCommunicationTemplateSchema = createInsertSchema(communicationTemplates).omit({
   id: true,
@@ -1438,4 +1500,9 @@ export type CommunicationLog = typeof communicationLogs.$inferSelect;
 export type InsertCommunicationLog = z.infer<typeof insertCommunicationLogSchema>;
 export type SalesEngagement = typeof salesEngagements.$inferSelect;
 export type InsertSalesEngagement = z.infer<typeof insertSalesEngagementSchema>;
+
+// Safety Tips type exports
+export type SafetyTip = typeof safetyTips.$inferSelect;
+export type SafetyProgress = typeof safetyProgress.$inferSelect;
+export type UserSafetyTipInteraction = typeof userSafetyTipInteractions.$inferSelect;
 
