@@ -790,7 +790,20 @@ export function OrderForm() {
               Customer Information
             </CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <CardContent>
+            {/* Company Logo Display */}
+            {orderData.projectCart?.companyLogo && (
+              <div className="flex justify-center mb-6">
+                <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 max-w-[250px]">
+                  <img 
+                    src={orderData.projectCart.companyLogo} 
+                    alt="Company Logo" 
+                    className="max-h-20 object-contain"
+                  />
+                </div>
+              </div>
+            )}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div>
               <Label className="text-sm font-medium text-gray-500 dark:text-gray-400">Customer Name</Label>
               <p className="text-lg font-medium">
@@ -833,6 +846,7 @@ export function OrderForm() {
               <p className="text-lg">
                 {new Date(orderData.createdAt).toLocaleDateString()}
               </p>
+            </div>
             </div>
           </CardContent>
         </Card>
@@ -1407,10 +1421,37 @@ export function OrderForm() {
                   </div>
                 ))}
               </div>
+              
+              {/* Product Legend for Layout Drawings */}
+              {orderData.items && orderData.items.length > 0 && (
+                <div className="mt-6 border-t pt-6">
+                  <h4 className="font-medium text-sm mb-4 flex items-center gap-2">
+                    <List className="h-4 w-4" />
+                    Product Legend
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {orderData.items.map((item: any, index: number) => (
+                      <div key={index} className="flex items-center gap-2 p-2 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                        <div className="w-8 h-8 bg-yellow-400 rounded flex items-center justify-center text-xs font-bold">
+                          {index + 1}
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium">{item.productName}</p>
+                          <p className="text-xs text-gray-600 dark:text-gray-400">
+                            Qty: {item.quantity} | {item.height}mm
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
               <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
                 <p className="text-sm text-blue-800 dark:text-blue-300">
                   <Eye className="h-4 w-4 inline mr-1" />
-                  Click on any drawing thumbnail to view in full screen with zoom capabilities
+                  Click on any drawing thumbnail to view in full screen with zoom capabilities.
+                  {orderData.items && orderData.items.length > 0 && " Numbers on drawings correspond to the product legend above."}
                 </p>
               </div>
             </CardContent>
@@ -2233,7 +2274,7 @@ export function OrderForm() {
                     </Button>
                     <Button 
                       onClick={() => {
-                        setRejectionType('technical');
+                        setRejectionType('commercial');
                         setShowRejectionModal(true);
                       }}
                       variant="destructive"
