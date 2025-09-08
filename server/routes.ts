@@ -5009,45 +5009,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // =============================================
-  // COMPANY LOGO ROUTES
+  // COMPANY LOGO ROUTES (Additional endpoints)
   // =============================================
 
-  // Search for company logo
-  app.post('/api/company-logo/search', isAuthenticated, async (req: any, res) => {
-    try {
-      const { companyName, forceRefresh } = req.body;
-      
-      if (!companyName) {
-        return res.status(400).json({ message: 'Company name is required' });
-      }
-      
-      // Search for logo
-      const result = await companyLogoService.findBestLogo(companyName);
-      
-      if (result) {
-        res.json({
-          success: true,
-          logo: {
-            url: result.url,
-            thumbnailUrl: result.thumbnailUrl,
-            source: result.source,
-            confidence: result.confidence,
-            metadata: result.metadata
-          }
-        });
-      } else {
-        res.json({
-          success: false,
-          message: 'No logo found for this company'
-        });
-      }
-    } catch (error) {
-      console.error('Error searching for company logo:', error);
-      res.status(500).json({ message: 'Failed to search for company logo' });
-    }
-  });
-
-  // Get cached logo
+  // Get cached logo (requires authentication)
   app.get('/api/company-logo/cached/:companyName', isAuthenticated, async (req: any, res) => {
     try {
       const { companyName } = req.params;

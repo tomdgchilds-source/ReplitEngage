@@ -47,7 +47,9 @@ export class CompanyLogoService {
     'emiratesairline': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Emirates_logo.svg/2560px-Emirates_logo.svg.png',
     'etihad': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Etihad-airways-logo.svg/2560px-Etihad-airways-logo.svg.png',
     'etihadairways': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Etihad-airways-logo.svg/2560px-Etihad-airways-logo.svg.png',
-    'dnata': 'https://www.dnata.com/sites/all/themes/dnata_v2/images/dnata-logo.svg',
+    'dnata': 'https://upload.wikimedia.org/wikipedia/en/thumb/d/d8/Dnata_logo.svg/2560px-Dnata_logo.svg.png',
+    'dnatatravel': 'https://upload.wikimedia.org/wikipedia/en/thumb/d/d8/Dnata_logo.svg/2560px-Dnata_logo.svg.png',
+    'dnatacatering': 'https://upload.wikimedia.org/wikipedia/en/thumb/d/d8/Dnata_logo.svg/2560px-Dnata_logo.svg.png',
     'qatarairways': 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9b/Qatar_Airways_Logo.svg/2560px-Qatar_Airways_Logo.svg.png',
     'qatar': 'https://upload.wikimedia.org/wikipedia/en/thumb/9/9b/Qatar_Airways_Logo.svg/2560px-Qatar_Airways_Logo.svg.png',
     'singaporeairlines': 'https://upload.wikimedia.org/wikipedia/en/thumb/6/6b/Singapore_Airlines_Logo_2.svg/2560px-Singapore_Airlines_Logo_2.svg.png',
@@ -101,6 +103,41 @@ export class CompanyLogoService {
     'kfc': 'https://upload.wikimedia.org/wikipedia/en/thumb/b/bf/KFC_logo.svg/2560px-KFC_logo.svg.png',
     'pizzahut': 'https://upload.wikimedia.org/wikipedia/sco/thumb/d/d2/Pizza_Hut_logo.svg/2560px-Pizza_Hut_logo.svg.png',
     'dominos': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Dominos_pizza_logo.svg/2560px-Dominos_pizza_logo.svg.png',
+    
+    // MIDDLE EASTERN & UAE COMPANIES
+    'emaar': 'https://upload.wikimedia.org/wikipedia/en/thumb/f/f9/Emaar_Properties_logo.svg/2560px-Emaar_Properties_logo.svg.png',
+    'emaarproperties': 'https://upload.wikimedia.org/wikipedia/en/thumb/f/f9/Emaar_Properties_logo.svg/2560px-Emaar_Properties_logo.svg.png',
+    'majid': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Majid_Al_Futtaim_logo.svg/2560px-Majid_Al_Futtaim_logo.svg.png',
+    'majidalfuttaim': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Majid_Al_Futtaim_logo.svg/2560px-Majid_Al_Futtaim_logo.svg.png',
+    'maf': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Majid_Al_Futtaim_logo.svg/2560px-Majid_Al_Futtaim_logo.svg.png',
+    'carrefour': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Carrefour_logo.svg/2560px-Carrefour_logo.svg.png',
+    'carrefouruae': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Carrefour_logo.svg/2560px-Carrefour_logo.svg.png',
+    'lulu': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/LuLu_Hypermarket_Logo.svg/2560px-LuLu_Hypermarket_Logo.svg.png',
+    'luluhypermarket': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/LuLu_Hypermarket_Logo.svg/2560px-LuLu_Hypermarket_Logo.svg.png',
+    'lulugroup': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/LuLu_Hypermarket_Logo.svg/2560px-LuLu_Hypermarket_Logo.svg.png',
+    'almarai': 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Almarai_logo.svg/2560px-Almarai_logo.svg.png',
+    'sabic': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/SABIC_logo.svg/2560px-SABIC_logo.svg.png',
+    'aramco': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Saudi_Aramco_logo.svg/2560px-Saudi_Aramco_logo.svg.png',
+    'saudiaramco': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Saudi_Aramco_logo.svg/2560px-Saudi_Aramco_logo.svg.png',
+    'adnoc': 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/ADNOC_logo.svg/2560px-ADNOC_logo.svg.png',
+    'adnocdistribution': 'https://upload.wikimedia.org/wikipedia/en/thumb/e/e3/ADNOC_Distribution_logo.svg/2560px-ADNOC_Distribution_logo.svg.png',
+    'dubaicustoms': 'https://upload.wikimedia.org/wikipedia/en/thumb/7/7f/Dubai_Customs_logo.svg/2560px-Dubai_Customs_logo.svg.png',
+    'customs': 'https://upload.wikimedia.org/wikipedia/en/thumb/7/7f/Dubai_Customs_logo.svg/2560px-Dubai_Customs_logo.svg.png',
+    'dpworld': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/DP_World_logo.svg/2560px-DP_World_logo.svg.png',
+    'jafza': 'https://upload.wikimedia.org/wikipedia/en/5/5a/Jebel_Ali_Free_Zone_logo.png',
+    'jebelali': 'https://upload.wikimedia.org/wikipedia/en/5/5a/Jebel_Ali_Free_Zone_logo.png',
+    'dewa': 'https://upload.wikimedia.org/wikipedia/en/thumb/d/d7/Dubai_Electricity_and_Water_Authority_logo.svg/2560px-Dubai_Electricity_and_Water_Authority_logo.svg.png',
+    'rta': 'https://upload.wikimedia.org/wikipedia/en/thumb/f/f6/Roads_and_Transport_Authority_logo.svg/2560px-Roads_and_Transport_Authority_logo.svg.png',
+    'rtadubai': 'https://upload.wikimedia.org/wikipedia/en/thumb/f/f6/Roads_and_Transport_Authority_logo.svg/2560px-Roads_and_Transport_Authority_logo.svg.png',
+    'flydubai': 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Flydubai_logo.svg/2560px-Flydubai_logo.svg.png',
+    'airarabia': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Air_Arabia_logo.svg/2560px-Air_Arabia_logo.svg.png',
+    'talabat': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Talabat_logo.svg/2560px-Talabat_logo.svg.png',
+    'deliveroo': 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Deliveroo_logo.svg/2560px-Deliveroo_logo.svg.png',
+    'zomato': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Zomato_logo.svg/2560px-Zomato_logo.svg.png',
+    'namshi': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Namshi_Logo.svg/2560px-Namshi_Logo.svg.png',
+    'dubizzle': 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Dubizzle_logo.svg/2560px-Dubizzle_logo.svg.png',
+    'bayut': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Bayut_logo.svg/2560px-Bayut_logo.svg.png',
+    'propertyfinder': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Property_Finder_logo.svg/2560px-Property_Finder_logo.svg.png',
     
     // E-COMMERCE & RETAIL
     'amazon': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Amazon_logo.svg/2560px-Amazon_logo.svg.png',
@@ -165,6 +202,21 @@ export class CompanyLogoService {
     'astrazeneca': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/AstraZeneca_logo.svg/2560px-AstraZeneca_logo.svg.png',
     'sanofi': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Sanofi_logo.svg/2560px-Sanofi_logo.svg.png',
     'abbvie': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/AbbVie_logo.svg/2560px-AbbVie_logo.svg.png',
+    
+    // CONSTRUCTION & INDUSTRIAL
+    'alec': 'https://www.alec.ae/themes/custom/alec/logo.svg',
+    'asgc': 'https://upload.wikimedia.org/wikipedia/commons/7/7f/ASGC_Logo.png',
+    'arabtec': 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Arabtec_logo.svg/2560px-Arabtec_logo.svg.png',
+    'besix': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/BESIX_logo.svg/2560px-BESIX_logo.svg.png',
+    'sixconstruct': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/BESIX_logo.svg/2560px-BESIX_logo.svg.png',
+    'acc': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/ACC_Limited_Logo.svg/2560px-ACC_Limited_Logo.svg.png',
+    'larsentoubro': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Larsen_%26_Toubro_logo.svg/2560px-Larsen_%26_Toubro_logo.svg.png',
+    'l&t': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Larsen_%26_Toubro_logo.svg/2560px-Larsen_%26_Toubro_logo.svg.png',
+    'habtoor': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Al_Habtoor_Group_logo.svg/2560px-Al_Habtoor_Group_logo.svg.png',
+    'alhabtoor': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Al_Habtoor_Group_logo.svg/2560px-Al_Habtoor_Group_logo.svg.png',
+    'nakheel': 'https://upload.wikimedia.org/wikipedia/en/thumb/f/fd/Nakheel_logo.svg/2560px-Nakheel_logo.svg.png',
+    'damac': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/DAMAC_Properties_logo.svg/2560px-DAMAC_Properties_logo.svg.png',
+    'damacproperties': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/DAMAC_Properties_logo.svg/2560px-DAMAC_Properties_logo.svg.png',
   };
 
   // Search for company logo using web search
@@ -220,15 +272,13 @@ export class CompanyLogoService {
       for (const variation of variations) {
         const knownLogo = this.findInKnownDatabase(variation);
         if (knownLogo) {
-          // Validate the URL is still accessible
-          const isValid = await this.validateLogoUrl(knownLogo.url);
-          if (isValid) {
-            return {
-              url: knownLogo.url,
-              source: 'known_database',
-              confidence: knownLogo.confidence
-            };
-          }
+          // Skip validation for known database entries - trust them
+          // This fixes issues with companies blocking HEAD requests
+          return {
+            url: knownLogo.url,
+            source: 'known_database',
+            confidence: knownLogo.confidence
+          };
         }
       }
       
@@ -301,6 +351,13 @@ export class CompanyLogoService {
       'cocacola': ['coke', 'coca cola', 'coca', 'cola'],
       'coca cola': ['cocacola', 'coke', 'coca', 'cola'],
       'coke': ['cocacola', 'coca cola', 'coca', 'cola'],
+      'dnata': ['dnatatravel', 'dnatacatering', 'dnata travel', 'dnata catering'],
+      'dnata travel': ['dnata', 'dnatatravel'],
+      'dnata catering': ['dnata', 'dnatacatering'],
+      'majid al futtaim': ['maf', 'majidalfuttaim', 'majid'],
+      'maf': ['majid al futtaim', 'majidalfuttaim'],
+      'lulu hypermarket': ['lulu', 'lulugroup', 'luluhypermarket'],
+      'lulu': ['lulu hypermarket', 'lulugroup', 'luluhypermarket'],
       'pepsico': ['pepsi'],
       'pepsi': ['pepsico'],
       'federal express': ['fedex'],
