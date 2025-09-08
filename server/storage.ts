@@ -1000,7 +1000,7 @@ export class DatabaseStorage implements IStorage {
       let query = `
         SELECT id, title, category, resource_type as "resourceType", description, file_url as "fileUrl", file_size as "fileSize", 
                file_type as "fileType", download_count as "downloadCount", is_active as "isActive",
-               created_at as "createdAt", updated_at as "updatedAt"
+               thumbnail_url as "thumbnailUrl", created_at as "createdAt", updated_at as "updatedAt"
         FROM resources 
         WHERE is_active = true
       `;
