@@ -1870,46 +1870,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Restore service package selection if exists
       const orderServicePackage = order.servicePackage as any;
       if (orderServicePackage) {
-        // Extract serviceOptionId - handle various possible field names from old orders
-        const serviceOptionId = orderServicePackage.id || 
-                                orderServicePackage.serviceOptionId || 
-                                orderServicePackage.title || 
-                                'SERVICE_STANDARD'; // Default to standard if not found
-        
-        // Only save if we have a valid serviceOptionId
-        if (serviceOptionId) {
-          await storage.saveUserServiceSelection({
-            userId,
-            serviceOptionId: serviceOptionId,
-            additionalInfo: orderServicePackage.additionalInfo || ''
-          });
+        try {
+          // Extract serviceOptionId - handle various possible field names from old orders
+          const serviceOptionId = orderServicePackage.id || 
+                                  orderServicePackage.serviceOptionId || 
+                                  orderServicePackage.title;
+          
+          // Only save if we have a valid serviceOptionId that's not null or undefined
+          if (serviceOptionId && serviceOptionId !== null && serviceOptionId !== undefined && serviceOptionId !== '') {
+            await storage.saveUserServiceSelection({
+              userId,
+              serviceOptionId: serviceOptionId,
+              additionalInfo: orderServicePackage.additionalInfo || ''
+            });
+            console.log('Service package restored successfully:', serviceOptionId);
+          } else {
+            console.warn('Service package could not be restored - invalid serviceOptionId, user will need to reconfigure');
+          }
+        } catch (serviceError) {
+          console.warn('Could not restore service package, user will need to reconfigure:', serviceError);
+          // Continue with restoration - don't fail the entire operation
         }
       }
 
       // Restore discount selections if exist
       const orderDiscountOptions = order.discountOptions as any[];
       if (orderDiscountOptions && orderDiscountOptions.length > 0) {
-        // Clear existing discount selections
-        const existingDiscounts = await storage.getUserDiscountSelections(userId);
-        for (const discount of existingDiscounts) {
-          await storage.deleteUserDiscountSelection(discount.id);
-        }
-        
-        // Add new discount selections  
-        for (const discount of orderDiscountOptions) {
-          // Extract discountOptionId - handle various possible field names
-          const discountOptionId = discount.id || 
-                                   discount.discountOptionId || 
-                                   discount.title;
-          
-          // Only save if we have a valid discountOptionId
-          if (discountOptionId) {
-            await storage.saveUserDiscountSelection({
-              userId,
-              discountOptionId: discountOptionId,
-              additionalInfo: discount.additionalInfo || ''
-            });
+        try {
+          // Clear existing discount selections
+          const existingDiscounts = await storage.getUserDiscountSelections(userId);
+          for (const discount of existingDiscounts) {
+            await storage.deleteUserDiscountSelection(discount.id);
           }
+          
+          // Add new discount selections  
+          for (const discount of orderDiscountOptions) {
+            // Extract discountOptionId - handle various possible field names
+            const discountOptionId = discount.id || 
+                                     discount.discountOptionId || 
+                                     discount.title;
+            
+            // Only save if we have a valid discountOptionId that's not null
+            if (discountOptionId && discountOptionId !== null && discountOptionId !== undefined && discountOptionId !== '') {
+              await storage.saveUserDiscountSelection({
+                userId,
+                discountOptionId: discountOptionId,
+                additionalInfo: discount.additionalInfo || ''
+              });
+              console.log('Discount option restored successfully:', discountOptionId);
+            } else {
+              console.warn('Discount option could not be restored - invalid discountOptionId');
+            }
+          }
+        } catch (discountError) {
+          console.warn('Could not restore discount options, user will need to reconfigure:', discountError);
+          // Continue with restoration - don't fail the entire operation
         }
       }
 
