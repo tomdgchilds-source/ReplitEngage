@@ -77,7 +77,8 @@ export class CompanyLogoService {
     'nestle': 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Nestl%C3%A9_logo.svg/2560px-Nestl%C3%A9_logo.svg.png',
     'unilever': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Unilever.svg/2560px-Unilever.svg.png',
     'pepsico': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Pepsi_logo_2014.svg/2560px-Pepsi_logo_2014.svg.png',
-    'pepsi': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Pepsi_logo_2014.svg/2560px-Pepsi_logo_2014.svg.png',
+    'pepsi': 'https://www.pepsi.com/en-us/uploads/images/social-share.jpg?mtime=20180110134930',
+    'pepsico': 'https://www.pepsico.com/images/default-source/default-album/pepsico-logo.png',
     'cocacola': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/2560px-Coca-Cola_logo.svg.png',
     'coke': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/2560px-Coca-Cola_logo.svg.png',
     'coca': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Coca-Cola_logo.svg/2560px-Coca-Cola_logo.svg.png',
@@ -123,7 +124,21 @@ export class CompanyLogoService {
     'adnocdistribution': 'https://upload.wikimedia.org/wikipedia/en/thumb/e/e3/ADNOC_Distribution_logo.svg/2560px-ADNOC_Distribution_logo.svg.png',
     'dubaicustoms': 'https://upload.wikimedia.org/wikipedia/en/thumb/7/7f/Dubai_Customs_logo.svg/2560px-Dubai_Customs_logo.svg.png',
     'customs': 'https://upload.wikimedia.org/wikipedia/en/thumb/7/7f/Dubai_Customs_logo.svg/2560px-Dubai_Customs_logo.svg.png',
-    'dpworld': 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/DP_World_logo.svg/2560px-DP_World_logo.svg.png',
+    'dpworld': 'https://www.dpworld.com/-/media/project/dpworld/shared/logos/corporate-logo.svg',
+    'dp world': 'https://www.dpworld.com/-/media/project/dpworld/shared/logos/corporate-logo.svg',
+    'kanoo': 'https://www.kanoo.com/media/1134/kanoo-group-logo.jpg',
+    'kanoogroup': 'https://www.kanoo.com/media/1134/kanoo-group-logo.jpg',
+    'kanoo group': 'https://www.kanoo.com/media/1134/kanoo-group-logo.jpg',
+    'kanoo logistics': 'https://www.kanoo.com/media/1134/kanoo-group-logo.jpg',
+    'kanoologistics': 'https://www.kanoo.com/media/1134/kanoo-group-logo.jpg',
+    'gac': 'https://www.gac.com/globalassets/images/gac-logo.svg',
+    'gacgroup': 'https://www.gac.com/globalassets/images/gac-logo.svg',
+    'gac group': 'https://www.gac.com/globalassets/images/gac-logo.svg',
+    'gulftainer': 'https://www.gulftainer.com/wp-content/uploads/2020/06/gulftainer-logo.svg',
+    'gulf tainer': 'https://www.gulftainer.com/wp-content/uploads/2020/06/gulftainer-logo.svg',
+    'almajdouie': 'https://www.almajdouie.com/images/logo.png',
+    'al majdouie': 'https://www.almajdouie.com/images/logo.png',
+    'almajdouie logistics': 'https://www.almajdouie.com/images/logo.png',
     'jafza': 'https://upload.wikimedia.org/wikipedia/en/5/5a/Jebel_Ali_Free_Zone_logo.png',
     'jebelali': 'https://upload.wikimedia.org/wikipedia/en/5/5a/Jebel_Ali_Free_Zone_logo.png',
     'dewa': 'https://upload.wikimedia.org/wikipedia/en/thumb/d/d7/Dubai_Electricity_and_Water_Authority_logo.svg/2560px-Dubai_Electricity_and_Water_Authority_logo.svg.png',
@@ -139,8 +154,25 @@ export class CompanyLogoService {
     'bayut': 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Bayut_logo.svg/2560px-Bayut_logo.svg.png',
     'propertyfinder': 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Property_Finder_logo.svg/2560px-Property_Finder_logo.svg.png',
     
+    // ADDITIONAL MIDDLE EAST LOGISTICS & INDUSTRIAL
+    'agility': 'https://www.agility.com/wp-content/uploads/2020/08/agility-logo.svg',
+    'agilitylogistics': 'https://www.agility.com/wp-content/uploads/2020/08/agility-logo.svg',
+    'rsc': 'https://www.rsc.ae/wp-content/uploads/2021/03/RSC-Logo.png',
+    'rsclogistics': 'https://www.rsc.ae/wp-content/uploads/2021/03/RSC-Logo.png',
+    'barloworld': 'https://www.barloworld.com/wp-content/uploads/2021/03/Barloworld-Logo.svg',
+    'barloworldlogistics': 'https://www.barloworld.com/wp-content/uploads/2021/03/Barloworld-Logo.svg',
+    'tristar': 'https://www.tristar-group.co/wp-content/uploads/2020/08/tristar-logo.svg',
+    'tristargroup': 'https://www.tristar-group.co/wp-content/uploads/2020/08/tristar-logo.svg',
+    'tristar group': 'https://www.tristar-group.co/wp-content/uploads/2020/08/tristar-logo.svg',
+    'transguard': 'https://www.transguardgroup.com/wp-content/uploads/2021/01/transguard-logo.svg',
+    'transguardgroup': 'https://www.transguardgroup.com/wp-content/uploads/2021/01/transguard-logo.svg',
+    'transguard group': 'https://www.transguardgroup.com/wp-content/uploads/2021/01/transguard-logo.svg',
+    'dutco': 'https://www.dutco.com/wp-content/uploads/2020/04/dutco-logo.png',
+    'dutcogroup': 'https://www.dutco.com/wp-content/uploads/2020/04/dutco-logo.png',
+    'dutco group': 'https://www.dutco.com/wp-content/uploads/2020/04/dutco-logo.png',
+    
     // E-COMMERCE & RETAIL
-    'amazon': 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Amazon_logo.svg/2560px-Amazon_logo.svg.png',
+    'amazon': 'https://m.media-amazon.com/images/G/01/gc/designs/livepreview/amazon_dkblue_noto_email_v2016_us-main._CB468775337_.png',
     'alibaba': 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Alibaba-Group-Logo.svg/2560px-Alibaba-Group-Logo.svg.png',
     'walmart': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Walmart_logo.svg/2560px-Walmart_logo.svg.png',
     'target': 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Target_Corporation_logo.svg/2560px-Target_Corporation_logo.svg.png',
@@ -274,10 +306,14 @@ export class CompanyLogoService {
         if (knownLogo) {
           // Skip validation for known database entries - trust them
           // This fixes issues with companies blocking HEAD requests
+          // Use proxy URL to bypass CORS issues
+          const proxiedUrl = `/api/company-logo/proxy?url=${encodeURIComponent(knownLogo.url)}`;
           return {
-            url: knownLogo.url,
+            url: proxiedUrl,
+            thumbnailUrl: proxiedUrl,
             source: 'known_database',
-            confidence: knownLogo.confidence
+            confidence: knownLogo.confidence,
+            metadata: { originalUrl: knownLogo.url }
           };
         }
       }
@@ -299,11 +335,14 @@ export class CompanyLogoService {
         for (const url of clearbitUrls) {
           const isValid = await this.validateLogoUrl(url);
           if (isValid) {
+            // Use proxy URL to bypass CORS issues
+            const proxiedUrl = `/api/company-logo/proxy?url=${encodeURIComponent(url)}`;
             return {
-              url,
-              thumbnailUrl: url,
+              url: proxiedUrl,
+              thumbnailUrl: proxiedUrl,
               source: 'clearbit',
-              confidence: 0.7
+              confidence: 0.7,
+              metadata: { originalUrl: url }
             };
           }
         }

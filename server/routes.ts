@@ -5054,6 +5054,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Proxy endpoint for logo images to bypass CORS
+  app.get('/api/company-logo/proxy', async (req, res) => {
+    try {
+      const { url } = req.query;
+      
+      if (!url || typeof url !== 'string') {
+        return res.status(400).json({ message: 'Logo URL is required' });
+      }
+
+      // Validate URL format
+      try {
+        new URL(url);
+      } catch {
+        return res.status(400).json({ message: 'Invalid URL format' });
+      }
+
+      // Fetch the image
+      const response = await fetch(url, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; A-SAFE Portal/1.0)'
+        }
+      });
+
+      if (!response.ok) {
+        return res.status(404).json({ message: 'Logo not found' });
+      }
+
+      // Get content type
+      const contentType = response.headers.get('content-type');
+      if (contentType && !contentType.startsWith('image/') && !contentType.includes('svg')) {
+        return res.status(400).json({ message: 'URL does not point to an image' });
+      }
+
+      // Set appropriate headers
+      res.setHeader('Content-Type', contentType || 'image/png');
+      res.setHeader('Cache-Control', 'public, max-age=86400'); // Cache for 24 hours
+      res.setHeader('Access-Control-Allow-Origin', '*'); // Allow all origins
+      
+      // Convert response to buffer and send
+      const buffer = await response.arrayBuffer();
+      res.send(Buffer.from(buffer));
+    } catch (error) {
+      console.error('Error proxying logo:', error);
+      res.status(500).json({ message: 'Failed to proxy logo' });
+    }
+  });
+
   // =============================================
   // GLOBAL OFFICES API ENDPOINTS
   // =============================================
