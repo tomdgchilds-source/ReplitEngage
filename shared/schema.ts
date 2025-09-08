@@ -291,6 +291,7 @@ export const resources = pgTable("resources", {
   resourceType: varchar("resource_type"), // Resource types: Technical Specifications, Video Guides, Certificates, Installation Guides
   description: text("description"),
   fileUrl: varchar("file_url").notNull(),
+  thumbnailUrl: varchar("thumbnail_url"), // Thumbnail image URL for visual preview
   fileSize: integer("file_size"), // in bytes
   fileType: varchar("file_type"), // pdf, doc, etc.
   downloadCount: integer("download_count").default(0),
