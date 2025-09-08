@@ -42,11 +42,11 @@ export default function CommunicationPlan() {
   });
 
   // Get quote requests and orders for recent activity
-  const { data: quoteRequests = [] } = useQuery({
+  const { data: quoteRequests = [] } = useQuery<any[]>({
     queryKey: ['/api/quote-requests'],
   });
 
-  const { data: orders = [] } = useQuery({
+  const { data: orders = [] } = useQuery<any[]>({
     queryKey: ['/api/orders'],
   });
 
@@ -120,7 +120,7 @@ export default function CommunicationPlan() {
       
       // Extract variables from template
       const variables = content.match(/{{(\w+)}}/g) || [];
-      const uniqueVars = [...new Set(variables.map((v: string) => v.replace(/[{}]/g, '')))];
+      const uniqueVars = Array.from(new Set(variables.map((v: string) => v.replace(/[{}]/g, ''))));
       const defaultVars: Record<string, string> = {};
       uniqueVars.forEach(v => {
         defaultVars[v] = '';
