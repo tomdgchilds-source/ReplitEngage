@@ -88,9 +88,15 @@ export const orders = pgTable("orders", {
   projectCaseStudies: jsonb("project_case_studies"), // Array of relevant case study IDs
   reciprocalCommitments: jsonb("reciprocal_commitments"), // Full commitment details
   serviceCareDetails: jsonb("service_care_details"), // Breakdown of service package services
-  // Signature tracking
+  // Signature tracking with comments
   technicalSignature: jsonb("technical_signature"), // {signed: boolean, signedAt: timestamp, signedBy: string}
   commercialSignature: jsonb("commercial_signature"), // {signed: boolean, signedAt: timestamp, signedBy: string}
+  technicalComments: text("technical_comments"), // Optional comments from technical approver
+  marketingComments: text("marketing_comments"), // Optional comments from marketing approver
+  // Rejection tracking
+  rejectionReason: text("rejection_reason"), // Reason for rejection if order is rejected
+  rejectedBy: varchar("rejected_by"), // Who rejected the order (technical or marketing)
+  rejectionDate: timestamp("rejection_date"), // When the order was rejected
   // Revision tracking
   revisionCount: integer("revision_count").notNull().default(0),
   originalOrderId: varchar("original_order_id"), // Points to the original order if this is a revision
