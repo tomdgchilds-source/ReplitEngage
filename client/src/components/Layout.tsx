@@ -46,6 +46,7 @@ import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/s
 import { CurrencySelector } from "@/components/CurrencySelector";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { NotificationCenter } from "@/components/NotificationCenter";
+import { GlobalSearch } from "@/components/GlobalSearch";
 
 interface LayoutProps {
   children: ReactNode;
@@ -321,8 +322,9 @@ export function Layout({ children }: LayoutProps) {
               </Link>
             </div>
 
-            {/* Center Section - Currency Selector & Theme Toggle for desktop */}
+            {/* Center Section - Search, Currency Selector & Theme Toggle for desktop */}
             <div className="hidden md:flex items-center justify-center space-x-4">
+              <GlobalSearch />
               <CurrencySelector />
               <ThemeToggle />
             </div>

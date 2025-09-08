@@ -41,6 +41,8 @@ import { QuoteListModal } from "@/components/QuoteListModal";
 import { OrderListModal } from "@/components/OrderListModal";
 import { AIChat } from "@/components/AIChat";
 import { cn } from "@/lib/utils";
+import { SafetyTips } from "@/components/SafetyTips";
+import { SafetyProgressRadar } from "@/components/SafetyProgressRadar";
 import type { Order, QuoteRequest } from "@shared/schema";
 
 interface DashboardCard {
@@ -446,6 +448,11 @@ export default function Dashboard() {
           </div>
         </div>
 
+        {/* Safety Tips Notification Area */}
+        <div className="mb-6">
+          <SafetyTips triggerType="dashboard" category="general" />
+        </div>
+
         <AnimatePresence mode="wait">
           {expandedCard ? (
             // Expanded View
@@ -542,6 +549,14 @@ export default function Dashboard() {
                     </motion.div>
                   ))}
                 </div>
+              </div>
+
+              {/* Safety Progress Overview */}
+              <div className="mb-6">
+                <h2 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-3">
+                  Facility Safety Progress
+                </h2>
+                <SafetyProgressRadar />
               </div>
 
               {/* Secondary Tools */}
