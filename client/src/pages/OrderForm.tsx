@@ -68,7 +68,8 @@ interface OrderFormData {
   customerEmail?: string;
   items: any[];
   servicePackage?: any;
-  discountOptions?: any[];
+  valueCommitments?: any[];
+  discountOptions?: any[]; // Keep for backward compatibility
   impactCalculationId?: string;
   totalAmount: number;
   currency: string;
@@ -102,6 +103,9 @@ export function OrderForm() {
   const [shareableUrl, setShareableUrl] = useState("");
   const [fullScreenImage, setFullScreenImage] = useState<string | null>(null);
   const [zoomLevel, setZoomLevel] = useState(1);
+  const [showRejectionModal, setShowRejectionModal] = useState(false);
+  const [rejectionType, setRejectionType] = useState<'technical' | 'marketing'>('technical');
+  const [rejectionReason, setRejectionReason] = useState("");
   const technicalCanvasRef = useRef<HTMLCanvasElement>(null);
   const commercialCanvasRef = useRef<HTMLCanvasElement>(null);
   const marketingCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -161,10 +165,11 @@ export function OrderForm() {
     queryKey: ["/api/service-care-options"],
   });
 
-  // Fetch discount options for detailed display
-  const { data: discountOptions } = useQuery({
+  // Fetch value commitment options for detailed display
+  const { data: valueCommitmentOptions } = useQuery({
     queryKey: ["/api/discount-options"],
   });
+  const discountOptions = valueCommitmentOptions; // Alias for backward compatibility
 
   // Fetch layout drawings for this order
   const { data: layoutDrawings } = useQuery({
@@ -196,11 +201,12 @@ export function OrderForm() {
     enabled: !!orderData?.user?.id,
   });
 
-  // Fetch user discount selections
-  const { data: userDiscountSelections } = useQuery({
+  // Fetch user value commitment selections
+  const { data: userValueCommitmentSelections } = useQuery({
     queryKey: ["/api/user-discount-selections"],
     enabled: !!orderData?.user?.id,
   });
+  const userDiscountSelections = userValueCommitmentSelections; // Alias for backward compatibility
   
   console.log('Query enabled:', !!id, 'isLoading:', isLoading, 'error:', error, 'data:', orderData);
 
@@ -244,6 +250,51 @@ export function OrderForm() {
       });
     },
   });
+
+  // Handle rejection submission
+  const handleRejection = async () => {
+    if (!rejectionReason.trim()) {
+      toast({
+        title: "Rejection Reason Required",
+        description: "Please provide a reason for rejecting the order",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      // Submit rejection to API
+      await apiRequest(`/api/orders/${id}/reject`, "POST", {
+        rejectedBy: rejectionType,
+        rejectionReason: rejectionReason.trim(),
+        rejectionDate: new Date().toISOString(),
+      });
+
+      // Send notification to relevant parties
+      await apiRequest(`/api/orders/${id}/rejection-notification`, "POST", {
+        rejectedBy: rejectionType,
+        rejectionReason: rejectionReason.trim(),
+        technicalComments: orderData?.technicalComments || '',
+        marketingComments: orderData?.marketingComments || '',
+      });
+
+      toast({
+        title: "Order Rejected",
+        description: "The order has been rejected and notifications have been sent",
+      });
+
+      // Refresh order data
+      queryClient.invalidateQueries({ queryKey: ["/api/orders", id] });
+      setShowRejectionModal(false);
+      setRejectionReason("");
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to reject order",
+        variant: "destructive",
+      });
+    }
+  };
 
   const handleSignature = (type: 'technical' | 'commercial' | 'marketing') => {
     let signature = '';
@@ -1915,13 +1966,36 @@ export function OrderForm() {
                       />
                     </div>
                   </div>
-                  <Button 
-                    onClick={() => handleSignature('technical')}
-                    disabled={!technicalSignature.trim() || !technicalSignerJobTitle.trim() || !technicalSignerMobile.trim() || signOrderMutation.isPending}
-                    className="w-full"
-                  >
-                    Sign Technical Approval
-                  </Button>
+                  <div>
+                    <Label htmlFor="technical-comments">Comments (Optional)</Label>
+                    <Textarea
+                      id="technical-comments"
+                      value={technicalComments}
+                      onChange={(e) => setTechnicalComments(e.target.value)}
+                      placeholder="Add any technical notes or comments"
+                      className="resize-none"
+                      rows={3}
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button 
+                      onClick={() => handleSignature('technical')}
+                      disabled={!technicalSignature.trim() || !technicalSignerJobTitle.trim() || !technicalSignerMobile.trim() || signOrderMutation.isPending}
+                      className="flex-1"
+                    >
+                      Sign Technical Approval
+                    </Button>
+                    <Button 
+                      onClick={() => {
+                        setRejectionType('technical');
+                        setShowRejectionModal(true);
+                      }}
+                      variant="destructive"
+                      className="flex-1"
+                    >
+                      Reject Order
+                    </Button>
+                  </div>
                 </div>
               )}
             </div>
@@ -1936,7 +2010,7 @@ export function OrderForm() {
                       Marketing Approval
                     </h3>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Marketing approval required for discount commitments
+                      Marketing approval required for value commitments
                     </p>
                   </div>
                   {orderData.marketingSignature?.signed && (
@@ -2021,18 +2095,30 @@ export function OrderForm() {
                         id="marketing-comments"
                         value={marketingComments}
                         onChange={(e) => setMarketingComments(e.target.value)}
-                        placeholder="Add any marketing notes or comments about the discount commitments"
+                        placeholder="Add any marketing notes or comments about the value commitments"
                         className="resize-none"
                         rows={3}
                       />
                     </div>
-                    <Button 
-                      onClick={() => handleSignature('marketing')}
-                      disabled={!marketingSignature.trim() || !marketingSignerJobTitle.trim() || !marketingSignerMobile.trim() || signOrderMutation.isPending}
-                      className="w-full"
-                    >
-                      Sign Marketing Approval
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button 
+                        onClick={() => handleSignature('marketing')}
+                        disabled={!marketingSignature.trim() || !marketingSignerJobTitle.trim() || !marketingSignerMobile.trim() || signOrderMutation.isPending}
+                        className="flex-1"
+                      >
+                        Sign Marketing Approval
+                      </Button>
+                      <Button 
+                        onClick={() => {
+                          setRejectionType('marketing');
+                          setShowRejectionModal(true);
+                        }}
+                        variant="destructive"
+                        className="flex-1"
+                      >
+                        Reject Order
+                      </Button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -2126,13 +2212,36 @@ export function OrderForm() {
                       />
                     </div>
                   </div>
-                  <Button 
-                    onClick={() => handleSignature('commercial')}
-                    disabled={!commercialSignature.trim() || !commercialSignerJobTitle.trim() || !commercialSignerMobile.trim() || signOrderMutation.isPending}
-                    className="w-full"
-                  >
-                    Sign Commercial Approval
-                  </Button>
+                  <div>
+                    <Label htmlFor="commercial-comments">Comments (Optional)</Label>
+                    <Textarea
+                      id="commercial-comments"
+                      value={commercialComments}
+                      onChange={(e) => setCommercialComments(e.target.value)}
+                      placeholder="Add any commercial notes or comments"
+                      className="resize-none"
+                      rows={3}
+                    />
+                  </div>
+                  <div className="flex gap-2">
+                    <Button 
+                      onClick={() => handleSignature('commercial')}
+                      disabled={!commercialSignature.trim() || !commercialSignerJobTitle.trim() || !commercialSignerMobile.trim() || signOrderMutation.isPending}
+                      className="flex-1"
+                    >
+                      Sign Commercial Approval
+                    </Button>
+                    <Button 
+                      onClick={() => {
+                        setRejectionType('technical');
+                        setShowRejectionModal(true);
+                      }}
+                      variant="destructive"
+                      className="flex-1"
+                    >
+                      Reject Order
+                    </Button>
+                  </div>
                 </div>
               )}
             </div>
@@ -2276,6 +2385,67 @@ export function OrderForm() {
               <ZoomIn className="h-4 w-4" />
               Use zoom controls above to get a closer look at marking details
             </p>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Rejection Modal */}
+      <Dialog open={showRejectionModal} onOpenChange={setShowRejectionModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <X className="h-5 w-5 text-red-600" />
+              Reject Order
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label className="text-sm font-medium mb-2">
+                Rejecting as: <span className="font-bold capitalize">{rejectionType} Approver</span>
+              </Label>
+            </div>
+            <div>
+              <Label htmlFor="rejection-reason">Rejection Reason (Required)</Label>
+              <Textarea
+                id="rejection-reason"
+                value={rejectionReason}
+                onChange={(e) => setRejectionReason(e.target.value)}
+                placeholder="Please provide a detailed reason for rejecting this order..."
+                className="resize-none"
+                rows={5}
+              />
+            </div>
+            <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg p-3">
+              <p className="text-sm text-yellow-800 dark:text-yellow-200 font-medium">
+                This action will:
+              </p>
+              <ul className="text-sm text-yellow-700 dark:text-yellow-300 mt-2 space-y-1">
+                <li>• Notify all previous approvers via email</li>
+                <li>• Send WhatsApp message to the A-SAFE consultant</li>
+                <li>• Include the rejection reason in all notifications</li>
+                <li>• Mark the order as rejected in the system</li>
+              </ul>
+            </div>
+            <div className="flex gap-2">
+              <Button 
+                onClick={() => {
+                  setShowRejectionModal(false);
+                  setRejectionReason("");
+                }}
+                variant="outline"
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button 
+                onClick={handleRejection}
+                variant="destructive"
+                disabled={!rejectionReason.trim()}
+                className="flex-1"
+              >
+                Confirm Rejection
+              </Button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
