@@ -1,45 +1,14 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download, File, FileText, Image, Archive, ExternalLink } from "lucide-react";
+import { Download, File, FileText, Image, Archive, ExternalLink, Video, PlayCircle } from "lucide-react";
 import type { Resource } from "@shared/schema";
-import { useQuery } from "@tanstack/react-query";
-
-interface Product {
-  name: string;
-  imageUrl?: string;
-}
 
 interface ResourceCardProps {
   resource: Resource;
   onDownload?: (resource: Resource) => void;
 }
 
-// Function to map resource names to product names for image lookup
-const getProductNameFromResource = (resourceTitle: string): string => {
-  // Clean the resource title to match product naming
-  let productName = resourceTitle
-    .replace(/Benefits Sheet|Installation Instructions|Installation Video|Specification Sheet/g, '')
-    .replace(/GuardRail|Guardrail/g, 'Barrier')
-    .replace(/Guard/g, 'Barrier')
-    .replace(/Cold Storage/g, '')
-    .replace(/Parking Lot/g, '')
-    .replace(/Ground Level|Ground/g, '')
-    .replace(/Heavy Duty/g, '')
-    .replace(/Plus/g, '+')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-  // Handle specific mappings
-  if (productName.includes('iFlex Pedestrian')) return 'iFlex Pedestrian 3 Rail';
-  if (productName.includes('eFlex Pedestrian')) return 'eFlex Pedestrian 3 Rail';
-  if (productName.includes('RackGuard')) return 'RackGuard Rack Leg Protector';
-  if (productName.includes('RackEnd')) return 'iFlex Single Rackend Barrier';
-  if (productName.includes('FlexiShield Column')) return 'FlexiShield Column Guard';
-  if (productName.includes('FlexiShield Corner')) return 'flexishield corner guard - FlexiShield Corner Guard -Yellow';
-  
-  return productName;
-};
 
 export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
   const handleViewDocument = async () => {
@@ -55,6 +24,7 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
 
   const getFileIcon = (fileType: string) => {
     const type = fileType?.toLowerCase() || '';
+    if (type === 'video') return Video;
     if (type.includes('pdf')) return FileText;
     if (type.includes('doc') || type.includes('docx')) return FileText;
     if (type.includes('xls') || type.includes('xlsx')) return File;
@@ -82,24 +52,8 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
-  // Fetch products to get image URLs
-  const { data: products = [] } = useQuery<Product[]>({
-    queryKey: ['/api/products'],
-    queryFn: async () => {
-      const res = await fetch('/api/products', { credentials: 'include' });
-      if (!res.ok) return [];
-      return res.json();
-    },
-  });
-
-  // Find matching product image
-  const productName = getProductNameFromResource(resource.title);
-  const matchingProduct = products.find(p => 
-    p.name.toLowerCase().includes(productName.toLowerCase()) ||
-    productName.toLowerCase().includes(p.name.toLowerCase())
-  );
-  
   const FileIcon = getFileIcon(resource.fileType || '');
+  const isVideo = resource.fileType === 'video' || resource.fileUrl?.includes('youtube.com') || resource.fileUrl?.includes('youtu.be');
 
   return (
     <Card className="group hover:shadow-lg transition-all duration-300" data-testid={`resource-card-${resource.id}`}>
@@ -116,20 +70,32 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
         
         <div className="flex items-start gap-3">
           <div className="flex flex-col items-center gap-2 shrink-0">
-            {matchingProduct?.imageUrl ? (
-              <div className="relative">
+            {resource.thumbnailUrl ? (
+              <div className="relative group">
                 <img 
-                  src={matchingProduct.imageUrl} 
-                  alt={productName}
-                  className="w-16 h-12 object-contain rounded-lg border border-gray-200 bg-white"
+                  src={resource.thumbnailUrl} 
+                  alt={resource.title}
+                  className="w-20 h-14 object-cover rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                    e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                  }}
                 />
-                <div className="absolute -bottom-1 -right-1 p-1 bg-gray-100 rounded-full">
+                <div className="hidden p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
+                  <FileIcon className="h-8 w-8 text-gray-600 dark:text-gray-400" />
+                </div>
+                {isVideo && (
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <PlayCircle className="h-8 w-8 text-white drop-shadow-lg" />
+                  </div>
+                )}
+                <div className="absolute -bottom-1 -right-1 p-1 bg-white dark:bg-gray-800 rounded-full shadow-sm">
                   <FileIcon className="h-3 w-3 text-gray-600 dark:text-gray-400" />
                 </div>
               </div>
             ) : (
-              <div className="p-3 bg-gray-100 rounded-lg">
-                <FileIcon className="h-6 w-6 text-gray-600 dark:text-gray-400" />
+              <div className="p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
+                <FileIcon className="h-8 w-8 text-gray-600 dark:text-gray-400" />
               </div>
             )}
           </div>
