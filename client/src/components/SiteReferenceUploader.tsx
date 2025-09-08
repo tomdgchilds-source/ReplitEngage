@@ -45,6 +45,7 @@ export function SiteReferenceUploader({
   const [imageCaption, setImageCaption] = useState("");
   const [imageType, setImageType] = useState<'site' | 'location' | 'measurement'>('site');
   const [location, setLocation] = useState(installationLocation);
+  const [isUploading, setIsUploading] = useState(false);
   const { toast } = useToast();
 
   // Create separate Uppy instance to avoid conflicts
@@ -169,6 +170,88 @@ export function SiteReferenceUploader({
       })
   );
 
+  // Fallback upload handler for when modal doesn't work
+  const handleFallbackUpload = async (files: FileList, type: 'site' | 'measurement') => {
+    const newImages: SiteReferenceImage[] = [];
+    
+    for (const file of Array.from(files)) {
+      try {
+        // Get upload URL
+        const response = await fetch('/api/objects/upload', {
+          method: 'POST',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ fileType: file.type })
+        });
+        
+        if (!response.ok) {
+          throw new Error('Failed to get upload URL');
+        }
+        
+        const { uploadURL } = await response.json();
+        
+        // Upload file directly
+        const uploadResult = await fetch(uploadURL, {
+          method: 'PUT',
+          body: file,
+          headers: {
+            'Content-Type': file.type
+          }
+        });
+
+        if (!uploadResult.ok) {
+          throw new Error(`Failed to upload ${file.name}`);
+        }
+
+        // Save reference
+        const saveResponse = await fetch('/api/site-references', {
+          method: 'PUT',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ 
+            imageUrl: uploadURL,
+            productName,
+            caption: `${productName} - ${type === 'measurement' ? 'Measurement' : 'Site Photo'}`,
+            type: type === 'measurement' ? 'measurement' : 'site'
+          })
+        });
+        
+        if (saveResponse.ok) {
+          const { objectPath } = await saveResponse.json();
+          const newImage: SiteReferenceImage = {
+            url: objectPath,
+            caption: `${productName} - ${type === 'measurement' ? 'Measurement' : 'Site Photo'}`,
+            uploadedAt: new Date(),
+            type: type === 'measurement' ? 'measurement' : 'site'
+          };
+          newImages.push(newImage);
+        }
+      } catch (error) {
+        console.error(`Error uploading file:`, error);
+        toast({
+          title: "Upload failed",
+          description: `Failed to upload ${file.name}`,
+          variant: "destructive",
+        });
+      }
+    }
+    
+    if (newImages.length > 0) {
+      const allImages = [...uploadedImages, ...newImages];
+      setUploadedImages(allImages);
+      onImagesUploaded(allImages);
+      
+      toast({
+        title: "Images uploaded",
+        description: `${newImages.length} ${type === 'measurement' ? 'measurement' : 'site'} photo${newImages.length > 1 ? 's' : ''} uploaded successfully`,
+      });
+    }
+  };
+
   const removeImage = (index: number) => {
     const newImages = uploadedImages.filter((_, i) => i !== index);
     setUploadedImages(newImages);
@@ -241,7 +324,7 @@ export function SiteReferenceUploader({
         </p>
       </div>
 
-      {/* Upload Buttons */}
+      {/* Upload Buttons with fallback file input */}
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
@@ -250,12 +333,27 @@ export function SiteReferenceUploader({
           onClick={() => {
             setImageType('site');
             setImageCaption(`${productName} installation site`);
-            setShowUploadModal(true);
+            try {
+              setShowUploadModal(true);
+              // Small delay to ensure modal is ready
+              setTimeout(() => {
+                const modal = document.querySelector('.uppy-Dashboard');
+                if (!modal) {
+                  console.warn('Uppy modal not found, using fallback');
+                  document.getElementById('fallback-site-input')?.click();
+                  setShowUploadModal(false);
+                }
+              }, 100);
+            } catch (error) {
+              console.error('Error opening modal:', error);
+              document.getElementById('fallback-site-input')?.click();
+            }
           }}
+          disabled={isUploading}
           className="flex-1 min-w-[140px]"
         >
           <Camera className="h-4 w-4 mr-2" />
-          {isMobile ? 'Take Photo' : 'Add Site Photo'}
+          {isUploading ? 'Uploading...' : (isMobile ? 'Take Photo' : 'Add Site Photo')}
         </Button>
         
         <Button
@@ -263,31 +361,64 @@ export function SiteReferenceUploader({
           variant="outline"
           size="sm"
           onClick={() => {
-            setImageType('location');
-            setImageCaption(`Location context for ${productName}`);
-            setShowUploadModal(true);
-          }}
-          className="flex-1 min-w-[140px]"
-        >
-          <MapPin className="h-4 w-4 mr-2" />
-          Add Context
-        </Button>
-
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => {
             setImageType('measurement');
             setImageCaption(`Measurements for ${productName}`);
-            setShowUploadModal(true);
+            try {
+              setShowUploadModal(true);
+              setTimeout(() => {
+                const modal = document.querySelector('.uppy-Dashboard');
+                if (!modal) {
+                  console.warn('Uppy modal not found, using fallback');
+                  document.getElementById('fallback-measurement-input')?.click();
+                  setShowUploadModal(false);
+                }
+              }, 100);
+            } catch (error) {
+              console.error('Error opening modal:', error);
+              document.getElementById('fallback-measurement-input')?.click();
+            }
           }}
+          disabled={isUploading}
           className="flex-1 min-w-[140px]"
         >
           <FileImage className="h-4 w-4 mr-2" />
-          Add Measurements
+          {isUploading ? 'Uploading...' : 'Add Measurements'}
         </Button>
       </div>
+
+      {/* Hidden fallback file inputs */}
+      <input
+        id="fallback-site-input"
+        type="file"
+        accept="image/*"
+        multiple
+        capture={isMobile ? "environment" : undefined}
+        onChange={async (e) => {
+          const files = e.target.files;
+          if (files && files.length > 0) {
+            setIsUploading(true);
+            await handleFallbackUpload(files, 'site');
+            setIsUploading(false);
+          }
+        }}
+        className="hidden"
+      />
+      <input
+        id="fallback-measurement-input"
+        type="file"
+        accept="image/*"
+        multiple
+        capture={isMobile ? "environment" : undefined}
+        onChange={async (e) => {
+          const files = e.target.files;
+          if (files && files.length > 0) {
+            setIsUploading(true);
+            await handleFallbackUpload(files, 'measurement');
+            setIsUploading(false);
+          }
+        }}
+        className="hidden"
+      />
 
       {/* Mobile-specific hint */}
       {isMobile && uploadedImages.length === 0 && (
@@ -341,15 +472,22 @@ export function SiteReferenceUploader({
         </div>
       )}
 
-      {/* Upload Modal */}
-      <DashboardModal
-        uppy={uppy}
-        open={showUploadModal}
-        onRequestClose={() => setShowUploadModal(false)}
-        proudlyDisplayPoweredByUppy={false}
-        note={`Uploading ${getTypeLabel(imageType).toLowerCase()} for ${productName}`}
-        doneButtonHandler={() => setShowUploadModal(false)}
-      />
+      {/* Upload Modal - Fixed with proper z-index and visibility */}
+      {showUploadModal && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center">
+          <div className="fixed inset-0 bg-black/50" onClick={() => setShowUploadModal(false)} />
+          <div className="relative z-[10000] w-full max-w-4xl max-h-[90vh]">
+            <DashboardModal
+              uppy={uppy}
+              open={showUploadModal}
+              onRequestClose={() => setShowUploadModal(false)}
+              proudlyDisplayPoweredByUppy={false}
+              note={`Uploading ${getTypeLabel(imageType).toLowerCase()} for ${productName}`}
+              doneButtonHandler={() => setShowUploadModal(false)}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
