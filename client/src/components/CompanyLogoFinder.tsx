@@ -225,10 +225,13 @@ export function CompanyLogoFinder({
         )}
 
         {/* Search result */}
-        {searchResult && !currentLogoUrl && (
+        {searchResult && (
           <div className="border rounded-lg p-4 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
               <div className="space-y-2">
+                {currentLogoUrl && (
+                  <p className="text-sm font-medium mb-2">New Logo Found:</p>
+                )}
                 {!imageLoadError ? (
                   <div className="relative h-16 min-w-[128px]">
                     {imageLoading && (
@@ -285,11 +288,14 @@ export function CompanyLogoFinder({
                 <Button
                   size="sm"
                   variant="default"
-                  onClick={() => handleConfirmLogo(searchResult.url)}
+                  onClick={() => {
+                    handleConfirmLogo(searchResult.url);
+                    setSearchResult(null); // Clear search result after confirming
+                  }}
                   className="bg-[#FFC72C] hover:bg-[#FFD54C] text-black flex-1 sm:flex-initial"
                 >
                   <Check className="mr-1 h-4 w-4" />
-                  Use This Logo
+                  {currentLogoUrl ? 'Replace Logo' : 'Use This Logo'}
                 </Button>
               </div>
             </div>

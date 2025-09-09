@@ -17,6 +17,7 @@ import { queryClient, apiRequest } from '@/lib/queryClient';
 import { useAuth } from '@/hooks/useAuth';
 import { User, Building, Phone, Mail, MapPin, Briefcase, Camera, Upload, History, FileText, Calendar, ExternalLink, Eye, Edit3, Video, Clock } from 'lucide-react';
 import { ProfileImageUpload } from '@/components/ProfileImageUpload';
+import { RecentActivity } from '@/components/RecentActivity';
 
 const profileSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
@@ -451,59 +452,8 @@ export default function Profile() {
 
           {/* Activity Statistics */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 mt-4 sm:mt-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <History className="h-5 w-5" />
-                Recently Viewed Resources
-              </CardTitle>
-              <CardDescription>
-                Quick access to resources you've viewed recently
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {Array.isArray(resources) && resources.filter((r: any) => r.downloadCount > 0).length > 0 ? (
-                <div className="space-y-3 max-h-80 overflow-y-auto">
-                  {resources
-                    .filter((r: any) => r.downloadCount > 0)
-                    .sort((a: any, b: any) => b.downloadCount - a.downloadCount)
-                    .slice(0, 5)
-                    .map((resource: any) => (
-                      <div key={resource.id} className="border rounded-lg p-3 hover:bg-gray-50 transition-colors cursor-pointer"
-                           onClick={() => window.open(resource.fileUrl, '_blank')}>
-                        <div className="flex items-start gap-3">
-                          <div className="flex-shrink-0">
-                            {resource.resourceType === 'Video Guides' ? (
-                              <div className="p-2 bg-purple-100 rounded">
-                                <Video className="h-4 w-4 text-purple-600" />
-                              </div>
-                            ) : (
-                              <div className="p-2 bg-blue-100 rounded">
-                                <FileText className="h-4 w-4 text-blue-600" />
-                              </div>
-                            )}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h4 className="font-medium text-sm text-gray-900 truncate">{resource.title}</h4>
-                            <p className="text-xs text-gray-600 mt-1 truncate">{resource.category}</p>
-                            <div className="flex items-center gap-1 mt-1">
-                              <Clock className="h-3 w-3 text-gray-400" />
-                              <span className="text-xs text-gray-500">Viewed {resource.downloadCount} times</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              ) : (
-                <div className="text-center py-8 text-gray-500">
-                  <History className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-                  <p className="text-lg font-medium">No Resources Viewed Yet</p>
-                  <p className="text-sm">Resources you view will appear here for quick access</p>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          {/* Recent Activity */}
+          <RecentActivity />
 
           {/* Order Form Submissions */}
           <Card>

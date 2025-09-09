@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useParams, Link, useLocation } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { activityService } from "@/services/activityService";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
@@ -104,6 +105,25 @@ export default function Products() {
     },
     enabled: !!productId,
   });
+
+  // Track product view when individual product is loaded
+  useEffect(() => {
+    if (individualProduct && productId) {
+      activityService.recordActivity({
+        itemType: 'product',
+        itemId: productId,
+        itemTitle: individualProduct.name,
+        itemCategory: individualProduct.category,
+        itemSubcategory: individualProduct.subcategory,
+        itemImage: individualProduct.imageUrl,
+        metadata: {
+          impactRating: individualProduct.impactRating,
+          jouleRating: individualProduct.jouleRating,
+          price: individualProduct.price
+        }
+      });
+    }
+  }, [individualProduct, productId]);
 
   const categories = [
     { value: "traffic-barriers", label: "Traffic Barriers" },

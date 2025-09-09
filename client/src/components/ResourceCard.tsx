@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { activityService } from "@/services/activityService";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,6 +25,20 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
     if (onDownload) {
       onDownload(resource);
     }
+    
+    // Track resource view
+    activityService.recordActivity({
+      itemType: 'resource',
+      itemId: resource.id,
+      itemTitle: resource.title,
+      itemCategory: resource.category,
+      itemSubcategory: resource.resourceType,
+      itemImage: resource.thumbnailUrl,
+      metadata: {
+        fileType: resource.fileType,
+        downloadCount: resource.downloadCount
+      }
+    });
     
     // Open the document in a new tab/window for viewing
     if (resource.fileUrl) {
