@@ -79,7 +79,16 @@ function AuthenticatedImage({ src, alt, className, category }: { src: string; al
         const timeoutId = setTimeout(() => abortController?.abort(), 10000); // 10 second timeout
         
         try {
-          // Use proxy for external URLs to avoid CORS issues
+          // For A-SAFE CDN URLs, use directly without proxy
+          if (src.includes('asafe.com') || src.includes('webcdn.asafe.com')) {
+            setImageSrc(src);
+            setHasError(false);
+            setIsLoading(false);
+            clearTimeout(timeoutId);
+            return;
+          }
+          
+          // Use proxy for other external URLs to avoid CORS issues
           const fetchUrl = src.startsWith('http') ? `/api/proxy-image?url=${encodeURIComponent(src)}` : src;
           const response = await fetch(fetchUrl, {
             signal: abortController.signal,

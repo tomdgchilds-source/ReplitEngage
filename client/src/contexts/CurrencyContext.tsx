@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { CURRENCY_OPTIONS, DEFAULT_CURRENCY, type CurrencyOption } from '@shared/currency';
+import { useAuth } from '@/hooks/useAuth';
 
 interface CurrencyContextType {
   selectedCurrency: string;
@@ -22,12 +23,15 @@ export function CurrencyProvider({ children }: CurrencyProviderProps) {
   const [selectedCurrency, setSelectedCurrency] = useState<string>(() => {
     return localStorage.getItem('selectedCurrency') || DEFAULT_CURRENCY;
   });
+  const { isAuthenticated } = useAuth();
 
   // Fetch exchange rates
   const { data: exchangeRates = { AED: 1 }, isLoading } = useQuery<Record<string, number>>({
     queryKey: ['/api/currency/rates'],
     staleTime: 60 * 60 * 1000, // Cache for 1 hour
     refetchInterval: 60 * 60 * 1000, // Refetch every hour
+    enabled: isAuthenticated,
+    retry: false,
   });
 
   const setCurrency = (currency: string) => {

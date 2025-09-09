@@ -92,11 +92,11 @@ export function GlobalSearch() {
 
   const getResultCount = () => {
     if (!searchResults) return 0;
-    return searchResults.products.length +
-           searchResults.resources.length +
-           searchResults.caseStudies.length +
-           searchResults.orders.length +
-           searchResults.faqs.length;
+    return (searchResults.products?.length || 0) +
+           (searchResults.resources?.length || 0) +
+           (searchResults.caseStudies?.length || 0) +
+           (searchResults.orders?.length || 0) +
+           (searchResults.faqs?.length || 0);
   };
 
   const searchTypes = [
@@ -186,7 +186,7 @@ export function GlobalSearch() {
             {!isLoading && searchResults && getResultCount() > 0 && (
               <div className="space-y-4 mt-4">
                 {/* Products */}
-                {searchResults.products.length > 0 && (
+                {searchResults.products && searchResults.products.length > 0 && (
                   <div>
                     <h3 className="text-sm font-semibold text-gray-500 mb-2 flex items-center gap-2">
                       <Package className="h-4 w-4" />
@@ -213,7 +213,7 @@ export function GlobalSearch() {
                 )}
 
                 {/* Resources */}
-                {searchResults.resources.length > 0 && (
+                {searchResults.resources && searchResults.resources.length > 0 && (
                   <div>
                     <h3 className="text-sm font-semibold text-gray-500 mb-2 flex items-center gap-2">
                       <FileText className="h-4 w-4" />
@@ -240,7 +240,7 @@ export function GlobalSearch() {
                 )}
 
                 {/* Case Studies */}
-                {searchResults.caseStudies.length > 0 && (
+                {searchResults.caseStudies && searchResults.caseStudies.length > 0 && (
                   <div>
                     <h3 className="text-sm font-semibold text-gray-500 mb-2 flex items-center gap-2">
                       <Building className="h-4 w-4" />
@@ -267,7 +267,7 @@ export function GlobalSearch() {
                 )}
 
                 {/* Orders */}
-                {searchResults.orders.length > 0 && (
+                {searchResults.orders && searchResults.orders.length > 0 && (
                   <div>
                     <h3 className="text-sm font-semibold text-gray-500 mb-2 flex items-center gap-2">
                       <ShoppingCart className="h-4 w-4" />
@@ -294,7 +294,7 @@ export function GlobalSearch() {
                 )}
 
                 {/* FAQs */}
-                {searchResults.faqs.length > 0 && (
+                {searchResults.faqs && searchResults.faqs.length > 0 && (
                   <div>
                     <h3 className="text-sm font-semibold text-gray-500 mb-2 flex items-center gap-2">
                       <HelpCircle className="h-4 w-4" />
