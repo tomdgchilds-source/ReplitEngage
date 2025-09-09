@@ -32,7 +32,8 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
   };
 
   const handleShare = (method: 'email' | 'whatsapp') => {
-    const resourceUrl = window.location.origin + `/resources#${resource.id}`;
+    // Use the actual resource URL (YouTube, PDF, etc.) instead of internal app link
+    const resourceUrl = resource.fileUrl || '';
     const shareText = `Check out this A-SAFE resource: ${resource.title}`;
     
     if (method === 'email') {

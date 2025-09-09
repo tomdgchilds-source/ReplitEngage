@@ -1,7 +1,14 @@
+import { useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download, Building, Play, FileText } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Download, Building, Play, FileText, Share2, Mail, MessageCircle } from "lucide-react";
 import type { CaseStudy } from "@shared/schema";
 
 interface CaseStudyCardProps {
@@ -10,10 +17,29 @@ interface CaseStudyCardProps {
 }
 
 export function CaseStudyCard({ caseStudy, onDownload }: CaseStudyCardProps) {
+  const [showShareMenu, setShowShareMenu] = useState(false);
+  
   const handleDownload = () => {
     if (onDownload) {
       onDownload(caseStudy);
     }
+  };
+
+  const handleShare = (method: 'email' | 'whatsapp') => {
+    // Use the actual download URL or video URL for sharing
+    const shareUrl = (caseStudy as any).videoUrl || caseStudy.pdfUrl || '';
+    const shareText = `Check out this A-SAFE case study: ${caseStudy.title}`;
+    
+    if (method === 'email') {
+      const subject = encodeURIComponent(`A-SAFE Case Study: ${caseStudy.title}`);
+      const body = encodeURIComponent(`Hi,\n\nI thought you might find this A-SAFE case study interesting:\n\n${caseStudy.title}\nCompany: ${caseStudy.company || 'N/A'}\n${caseStudy.description || ''}\n\nView it here: ${shareUrl}\n\nBest regards`);
+      window.open(`mailto:?subject=${subject}&body=${body}`, '_blank');
+    } else if (method === 'whatsapp') {
+      const text = encodeURIComponent(`${shareText}\nCompany: ${caseStudy.company || 'N/A'}\n${caseStudy.description || ''}\n\n${shareUrl}`);
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+    
+    setShowShareMenu(false);
   };
 
   const getIndustryColor = (industry: string) => {
@@ -40,7 +66,7 @@ export function CaseStudyCard({ caseStudy, onDownload }: CaseStudyCardProps) {
   return (
     <Card className="group hover:shadow-lg transition-all duration-300" data-testid={`case-study-card-${caseStudy.id}`}>
       <CardHeader className="pb-3">
-        {/* Content Type Header with Icon */}
+        {/* Content Type Header with Icon and Share Button */}
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             {(caseStudy as any).contentType === 'video' ? (
@@ -55,6 +81,28 @@ export function CaseStudyCard({ caseStudy, onDownload }: CaseStudyCardProps) {
               </div>
             )}
           </div>
+          <DropdownMenu open={showShareMenu} onOpenChange={setShowShareMenu}>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 w-8 p-0"
+                data-testid={`share-case-study-${caseStudy.id}`}
+              >
+                <Share2 className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => handleShare('email')}>
+                <Mail className="h-4 w-4 mr-2" />
+                Share via Email
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleShare('whatsapp')}>
+                <MessageCircle className="h-4 w-4 mr-2" />
+                Share via WhatsApp
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         {/* Image or Video Thumbnail */}
