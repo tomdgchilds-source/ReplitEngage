@@ -2145,12 +2145,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Product routes
   app.get('/api/products', async (req, res) => {
     try {
-      const { category, industry, search, vehicleTypeId, grouped = 'true' } = req.query;
+      const { category, industry, search, vehicleTypeId, applicationTypeId, grouped = 'true' } = req.query;
+      
+      // Handle multiple vehicle and application type IDs
+      const vehicleTypeIds = vehicleTypeId ? 
+        (Array.isArray(vehicleTypeId) ? vehicleTypeId as string[] : [vehicleTypeId as string]) : 
+        undefined;
+      const applicationTypeIds = applicationTypeId ? 
+        (Array.isArray(applicationTypeId) ? applicationTypeId as string[] : [applicationTypeId as string]) : 
+        undefined;
+      
       const allProducts = await storage.getProducts({
         category: category === 'all' ? undefined : category as string,
         industry: industry === 'all' ? undefined : industry as string,
         search: search as string,
-        vehicleTypeId: vehicleTypeId === 'all' ? undefined : vehicleTypeId as string,
+        vehicleTypeIds,
+        applicationTypeIds,
       });
 
       // Products are already consolidated by family during import

@@ -765,7 +765,7 @@ export class DatabaseStorage implements IStorage {
     return newCompatibility;
   }
 
-  async getProducts(filters?: { category?: string; industry?: string; search?: string; vehicleTypeId?: string }): Promise<Product[]> {
+  async getProducts(filters?: { category?: string; industry?: string; search?: string; vehicleTypeIds?: string[]; applicationTypeIds?: string[] }): Promise<Product[]> {
     const whereConditions = [eq(products.isActive, true)];
     
     if (filters?.category) {
@@ -806,14 +806,34 @@ export class DatabaseStorage implements IStorage {
       }
     }
     
-    // Vehicle type filtering through compatibility table
-    if (filters?.vehicleTypeId) {
+    // Vehicle type filtering through compatibility table (multiple types)
+    if (filters?.vehicleTypeIds && filters.vehicleTypeIds.length > 0) {
       const compatibleProductIds = await db
         .select({ productId: vehicleProductCompatibility.productId })
         .from(vehicleProductCompatibility)
         .where(and(
-          eq(vehicleProductCompatibility.vehicleTypeId, filters.vehicleTypeId),
+          inArray(vehicleProductCompatibility.vehicleTypeId, filters.vehicleTypeIds),
           eq(vehicleProductCompatibility.isActive, true)
+        ));
+      
+      if (compatibleProductIds.length > 0) {
+        whereConditions.push(
+          inArray(products.id, compatibleProductIds.map(p => p.productId))
+        );
+      } else {
+        // No compatible products found, return empty result
+        return [];
+      }
+    }
+    
+    // Application type filtering through compatibility table (multiple types)
+    if (filters?.applicationTypeIds && filters.applicationTypeIds.length > 0) {
+      const compatibleProductIds = await db
+        .select({ productId: productApplicationCompatibility.productId })
+        .from(productApplicationCompatibility)
+        .where(and(
+          inArray(productApplicationCompatibility.applicationTypeId, filters.applicationTypeIds),
+          eq(productApplicationCompatibility.isActive, true)
         ));
       
       if (compatibleProductIds.length > 0) {
