@@ -996,25 +996,35 @@ export class DatabaseStorage implements IStorage {
     try {
       console.log('Getting resources with resourceType:', resourceType);
       
-      // Use raw SQL query to avoid any Drizzle mapping issues
-      let query = `
-        SELECT id, title, category, resource_type as "resourceType", description, file_url as "fileUrl", file_size as "fileSize", 
-               file_type as "fileType", download_count as "downloadCount", is_active as "isActive",
-               thumbnail_url as "thumbnailUrl", created_at as "createdAt", updated_at as "updatedAt"
-        FROM resources 
-        WHERE is_active = true
-      `;
+      // Use Drizzle query builder for type safety and SQL injection prevention
+      const whereConditions = [eq(resources.isActive, true)];
       
       if (resourceType) {
-        query += ` AND resource_type = '${resourceType}'`;
+        whereConditions.push(eq(resources.resourceType, resourceType));
       }
       
-      query += ` ORDER BY download_count DESC, created_at DESC`;
+      const result = await db
+        .select({
+          id: resources.id,
+          title: resources.title,
+          category: resources.category,
+          resourceType: resources.resourceType,
+          description: resources.description,
+          fileUrl: resources.fileUrl,
+          fileSize: resources.fileSize,
+          fileType: resources.fileType,
+          downloadCount: resources.downloadCount,
+          isActive: resources.isActive,
+          thumbnailUrl: resources.thumbnailUrl,
+          createdAt: resources.createdAt,
+          updatedAt: resources.updatedAt
+        })
+        .from(resources)
+        .where(and(...whereConditions))
+        .orderBy(desc(resources.downloadCount), desc(resources.createdAt));
+      console.log('Resources query result:', result.length, 'rows');
       
-      const result = await db.execute(sql.raw(query));
-      console.log('Resources query result:', result.rows.length, 'rows');
-      
-      return result.rows as Resource[];
+      return result;
     } catch (error) {
       console.error('Error in getResources:', error);
       throw error;
