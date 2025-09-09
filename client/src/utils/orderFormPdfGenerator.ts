@@ -18,6 +18,24 @@ interface OrderItem {
   imageUrl?: string;
   category?: string;
   applicationArea?: string;
+  // Additional product details for comprehensive PDF
+  productId?: string;
+  pas13Video?: string;
+  installationVideo?: string;
+  impactTestVideo?: string;
+  technicalGuideUrl?: string;
+  installationGuideUrl?: string;
+  certificateUrl?: string;
+  caseStudies?: Array<{
+    id: string;
+    title: string;
+    pdfUrl?: string;
+  }>;
+  referenceImages?: Array<{
+    url: string;
+    caption?: string;
+  }>;
+  notes?: string;
 }
 
 interface DiscountDetail {
@@ -55,6 +73,9 @@ interface OrderFormPdfData {
   grandTotal: number;
   user?: any; // Add user field for accessing profile data
   isForUser?: boolean; // Add isForUser field
+  recommendedCaseStudies?: any[]; // Related case studies
+  recommendedResources?: any[]; // Related resources
+  projectCaseStudies?: any[]; // Project-specific case studies
 }
 
 // Helper to load image as base64
@@ -217,12 +238,47 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     return false;
   };
 
-  // Helper function to add footer - simplified as requested
+  // Helper function to add footer with clickable links
   const addFooter = () => {
     const footerY = pageHeight - 15;
     pdf.setFontSize(10);
+    
+    // Website link
+    pdf.setTextColor(0, 100, 200);
+    const websiteText = 'www.asafe.ae';
+    const websiteX = pageWidth / 2 - 40;
+    pdf.textWithLink(websiteText, websiteX, footerY, {
+      url: 'https://www.asafe.ae'
+    });
+    
+    // Separator
     pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
-    pdf.text('www.asafe.ae | sales@asafe.ae | +971 4 884 2422', pageWidth / 2, footerY, { align: 'center' });
+    pdf.text(' | ', websiteX + pdf.getTextWidth(websiteText), footerY);
+    
+    // Email link
+    pdf.setTextColor(0, 100, 200);
+    const emailText = 'sales@asafe.ae';
+    const emailX = websiteX + pdf.getTextWidth(websiteText + ' | ');
+    pdf.textWithLink(emailText, emailX, footerY, {
+      url: 'mailto:sales@asafe.ae'
+    });
+    
+    // Separator
+    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+    pdf.text(' | ', emailX + pdf.getTextWidth(emailText), footerY);
+    
+    // Phone link
+    pdf.setTextColor(0, 100, 200);
+    const phoneText = '+971 4 884 2422';
+    const phoneX = emailX + pdf.getTextWidth(emailText + ' | ');
+    pdf.textWithLink(phoneText, phoneX, footerY, {
+      url: 'tel:+97148842422'
+    });
+    
+    // WhatsApp floating button hint
+    pdf.setFontSize(8);
+    pdf.setTextColor(37, 211, 102); // WhatsApp green
+    pdf.text('💬 WhatsApp Support Available', pageWidth - margin - 40, footerY);
   };
 
   // Helper function to add A-SAFE header to each page - with clean white background
@@ -392,10 +448,17 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
   pdf.text('Email:', leftCol, detailY);
   pdf.setFont('helvetica', 'normal');
-  pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   pdf.setFontSize(8);
-  const email = (orderData.customerEmail || 'N/A').substring(0, 28);
-  pdf.text(email, leftCol + labelWidth, detailY);
+  const email = orderData.customerEmail || 'N/A';
+  if (email !== 'N/A') {
+    pdf.setTextColor(0, 100, 200);
+    pdf.textWithLink(email.substring(0, 28), leftCol + labelWidth, detailY, {
+      url: `mailto:${email}`
+    });
+  } else {
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text(email, leftCol + labelWidth, detailY);
+  }
   
   pdf.setFontSize(9);
   detailY += 6;
@@ -403,10 +466,25 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
   pdf.text('Mobile:', leftCol, detailY);
   pdf.setFont('helvetica', 'normal');
-  pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   // Use customer's mobile number for the client section
   const clientMobile = orderData.customerMobile || 'N/A';
-  pdf.text(clientMobile, leftCol + labelWidth, detailY);
+  if (clientMobile !== 'N/A') {
+    // Phone link
+    pdf.setTextColor(0, 100, 200);
+    pdf.textWithLink(clientMobile, leftCol + labelWidth, detailY, {
+      url: `tel:${clientMobile.replace(/\s+/g, '')}`
+    });
+    // WhatsApp link
+    pdf.setTextColor(37, 211, 102);
+    pdf.setFontSize(7);
+    pdf.textWithLink(' 💬', leftCol + labelWidth + pdf.getTextWidth(clientMobile), detailY, {
+      url: `https://wa.me/${clientMobile.replace(/[^0-9]/g, '')}`
+    });
+    pdf.setFontSize(9);
+  } else {
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text(clientMobile, leftCol + labelWidth, detailY);
+  }
   
   detailY += 6;
   pdf.setFont('helvetica', 'bold');
@@ -512,13 +590,15 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
   pdf.text('Email:', rightCol, detailY);
   pdf.setFont('helvetica', 'normal');
-  pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   pdf.setFontSize(8);
   // Use the app user's email from profile data
   const userEmail = orderData.user?.email || returnEmail;
   const maxEmailWidth = contentWidth / 2 - labelWidth - (profileImageOffset > 0 ? 30 : 0);
   const emailLines = pdf.splitTextToSize(userEmail, maxEmailWidth);
-  pdf.text(emailLines[0], rightCol + labelWidth, detailY);
+  pdf.setTextColor(0, 100, 200);
+  pdf.textWithLink(emailLines[0], rightCol + labelWidth, detailY, {
+    url: `mailto:${userEmail}`
+  });
   
   pdf.setFontSize(9);
   detailY += 6;
@@ -526,10 +606,19 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
   pdf.text('Mobile:', rightCol, detailY);
   pdf.setFont('helvetica', 'normal');
-  pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
   // Use the app user's mobile number from profile data
   const userMobileForRep = orderData.user?.phone || (divisionName === 'ASAFE FOR SAFETY COMPANY' ? '+966 50 123 4567' : '+971 50 123 4567');
-  pdf.text(userMobileForRep, rightCol + labelWidth, detailY);
+  pdf.setTextColor(0, 100, 200);
+  pdf.textWithLink(userMobileForRep, rightCol + labelWidth, detailY, {
+    url: `tel:${userMobileForRep.replace(/\s+/g, '')}`
+  });
+  // WhatsApp link for rep
+  pdf.setTextColor(37, 211, 102);
+  pdf.setFontSize(7);
+  pdf.textWithLink(' 💬', rightCol + labelWidth + pdf.getTextWidth(userMobileForRep), detailY, {
+    url: `https://wa.me/${userMobileForRep.replace(/[^0-9]/g, '')}`
+  });
+  pdf.setFontSize(9);
   
   detailY += 6;
   pdf.setFont('helvetica', 'bold');
@@ -665,10 +754,54 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
         : productName;
       pdf.text(displayName, textX + 20, yPos + 8);
       
+      // Product Details and Resources section with hyperlinks
+      const linkY = yPos + 8;
+      let linkX = pageWidth - margin - 3;
+      
       // Product Details link
       pdf.setTextColor(0, 100, 200);
-      pdf.setFontSize(9);
-      pdf.text('Product Details', pageWidth - margin - 3, yPos + 8, { align: 'right' });
+      pdf.setFontSize(8);
+      const productDetailsText = 'Product Details';
+      pdf.textWithLink(productDetailsText, linkX - pdf.getTextWidth(productDetailsText), linkY, {
+        url: `https://asafe.ae/products/${item.productId || item.productName.toLowerCase().replace(/\s+/g, '-')}`
+      });
+      
+      // Add additional resource links if available
+      if (item.technicalGuideUrl || item.installationGuideUrl || item.pas13Video) {
+        let resourceY = yPos + 15;
+        
+        // Technical Guide link
+        if (item.technicalGuideUrl) {
+          pdf.setFontSize(7);
+          pdf.setTextColor(0, 100, 200);
+          const techGuideText = '📄 Technical Guide';
+          pdf.textWithLink(techGuideText, pageWidth - margin - 50, resourceY, {
+            url: item.technicalGuideUrl
+          });
+          resourceY += 5;
+        }
+        
+        // Installation Guide link
+        if (item.installationGuideUrl) {
+          pdf.setFontSize(7);
+          pdf.setTextColor(0, 100, 200);
+          const installGuideText = '📋 Installation Guide';
+          pdf.textWithLink(installGuideText, pageWidth - margin - 50, resourceY, {
+            url: item.installationGuideUrl
+          });
+          resourceY += 5;
+        }
+        
+        // PAS13 Video link
+        if (item.pas13Video) {
+          pdf.setFontSize(7);
+          pdf.setTextColor(0, 100, 200);
+          const videoText = '🎥 Impact Test Video';
+          pdf.textWithLink(videoText, pageWidth - margin - 50, resourceY, {
+            url: item.pas13Video
+          });
+        }
+      }
       
       // Impact rating if available
       if (item.impactRating) {
@@ -1362,9 +1495,22 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.line(margin + 115, yPos + 1, pageWidth - margin - 5, yPos + 1);
   yPos += 10;
   
-  // Signature field
+  // Signature field with approval action button for Technical
   pdf.text('Signature:', margin + 5, yPos);
-  pdf.line(margin + 30, yPos + 1, pageWidth - margin - 5, yPos + 1);
+  pdf.line(margin + 30, yPos + 1, pageWidth - margin - 50, yPos + 1);
+  
+  // Approved button that triggers email for Technical
+  pdf.setFillColor(34, 197, 94); // Green color
+  pdf.roundedRect(pageWidth - margin - 45, yPos - 3, 40, 8, 1, 1, 'F');
+  pdf.setFontSize(8);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setTextColor(255, 255, 255);
+  const techApproveSubject = encodeURIComponent(`Technical Approval - Order ${orderData.orderNumber}`);
+  const techApproveBody = encodeURIComponent(`I hereby approve the technical specifications for Order ${orderData.orderNumber}.\n\nName: [Your Name]\nDate: ${new Date().toLocaleDateString()}`);
+  pdf.textWithLink('APPROVE', pageWidth - margin - 25, yPos + 2, {
+    url: `mailto:${returnEmail}?subject=${techApproveSubject}&body=${techApproveBody}`,
+    align: 'center'
+  });
   
   yPos += 20;
   
@@ -1405,9 +1551,22 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
   pdf.line(margin + 115, yPos + 1, pageWidth - margin - 5, yPos + 1);
   yPos += 10;
   
-  // Signature field
+  // Signature field with approval action button for Commercial
   pdf.text('Signature:', margin + 5, yPos);
-  pdf.line(margin + 30, yPos + 1, pageWidth - margin - 5, yPos + 1);
+  pdf.line(margin + 30, yPos + 1, pageWidth - margin - 50, yPos + 1);
+  
+  // Approved button that triggers email for Commercial
+  pdf.setFillColor(34, 197, 94); // Green color
+  pdf.roundedRect(pageWidth - margin - 45, yPos - 3, 40, 8, 1, 1, 'F');
+  pdf.setFontSize(8);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setTextColor(255, 255, 255);
+  const commercialApproveSubject = encodeURIComponent(`Commercial Approval - Order ${orderData.orderNumber}`);
+  const commercialApproveBody = encodeURIComponent(`I hereby approve the commercial terms for Order ${orderData.orderNumber}.\n\nName: [Your Name]\nDate: ${new Date().toLocaleDateString()}`);
+  pdf.textWithLink('APPROVE', pageWidth - margin - 25, yPos + 2, {
+    url: `mailto:${returnEmail}?subject=${commercialApproveSubject}&body=${commercialApproveBody}`,
+    align: 'center'
+  });
   
   yPos += 20;
   
@@ -1643,9 +1802,120 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     }
   }
   
-  // Add footer and page number on last page
-  addPageNumber();
-  addFooter();
+  // Add Related Case Studies and Resources Section (if available)
+  if ((orderData.recommendedCaseStudies && orderData.recommendedCaseStudies.length > 0) || 
+      (orderData.recommendedResources && orderData.recommendedResources.length > 0)) {
+    pdf.addPage();
+    currentPage++;
+    addHeader();
+    addSectionHeader('ADDITIONAL RESOURCES');
+    
+    // Case Studies Section
+    if (orderData.recommendedCaseStudies && orderData.recommendedCaseStudies.length > 0) {
+      pdf.setFontSize(11);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+      pdf.text('Relevant Case Studies', margin, yPos);
+      yPos += 8;
+      
+      orderData.recommendedCaseStudies.slice(0, 5).forEach((study: any) => {
+        checkPageOverflow(15);
+        
+        // Case study title with link
+        pdf.setFontSize(9);
+        pdf.setFont('helvetica', 'normal');
+        pdf.setTextColor(0, 100, 200);
+        const studyTitle = study.title || 'Case Study';
+        const studyUrl = study.pdfUrl || `https://asafe.ae/case-studies/${study.id}`;
+        pdf.textWithLink(`• ${studyTitle}`, margin + 5, yPos, {
+          url: studyUrl
+        });
+        
+        // Industry and company info
+        if (study.industry || study.company) {
+          pdf.setFontSize(8);
+          pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+          const metadata = [];
+          if (study.industry) metadata.push(study.industry);
+          if (study.company) metadata.push(study.company);
+          pdf.text(metadata.join(' | '), margin + 10, yPos + 4);
+          yPos += 4;
+        }
+        
+        yPos += 8;
+      });
+      
+      yPos += 10;
+    }
+    
+    // Resources Section
+    if (orderData.recommendedResources && orderData.recommendedResources.length > 0) {
+      pdf.setFontSize(11);
+      pdf.setFont('helvetica', 'bold');
+      pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+      pdf.text('Technical Resources & Guides', margin, yPos);
+      yPos += 8;
+      
+      // Group resources by type
+      const resourcesByType: { [key: string]: any[] } = {};
+      orderData.recommendedResources.forEach((resource: any) => {
+        const type = resource.resourceType || resource.category || 'Other';
+        if (!resourcesByType[type]) {
+          resourcesByType[type] = [];
+        }
+        resourcesByType[type].push(resource);
+      });
+      
+      // Display resources by type
+      Object.entries(resourcesByType).forEach(([type, resources]) => {
+        checkPageOverflow(20);
+        
+        // Resource type header
+        pdf.setFontSize(9);
+        pdf.setFont('helvetica', 'bold');
+        pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
+        pdf.text(type, margin + 5, yPos);
+        yPos += 5;
+        
+        resources.slice(0, 3).forEach((resource: any) => {
+          // Resource title with link
+          pdf.setFontSize(8);
+          pdf.setFont('helvetica', 'normal');
+          pdf.setTextColor(0, 100, 200);
+          const resourceTitle = resource.title || 'Resource';
+          const resourceUrl = resource.fileUrl || `https://asafe.ae/resources/${resource.id}`;
+          pdf.textWithLink(`  • ${resourceTitle}`, margin + 10, yPos, {
+            url: resourceUrl
+          });
+          yPos += 5;
+        });
+        
+        yPos += 3;
+      });
+    }
+    
+    // Virtual Tour Link
+    yPos += 10;
+    checkPageOverflow(15);
+    pdf.setFillColor(asafeYellow.r, asafeYellow.g, asafeYellow.b);
+    pdf.roundedRect(margin, yPos, contentWidth, 12, 2, 2, 'F');
+    pdf.setFontSize(10);
+    pdf.setFont('helvetica', 'bold');
+    pdf.setTextColor(asafeBlack.r, asafeBlack.g, asafeBlack.b);
+    pdf.text('Experience Our Virtual Product Tour', margin + 5, yPos + 8);
+    pdf.setTextColor(0, 100, 200);
+    pdf.textWithLink('Click here to explore', pageWidth - margin - 40, yPos + 8, {
+      url: 'https://asafe.ae/virtual-tour',
+      align: 'right'
+    });
+    
+    addPageNumber();
+    addFooter();
+  } else {
+    // Add footer and page number on last page if no resources section
+    addPageNumber();
+    addFooter();
+  }
 
   // Save the PDF with company-specific naming - use actual currency from order
   const companyPrefix = orderData.currency === 'SAR' ? 'A-SAFE-KSA' : orderData.currency === 'AED' ? 'A-SAFE-UAE' : 'A-SAFE';
