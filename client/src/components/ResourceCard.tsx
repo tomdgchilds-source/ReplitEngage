@@ -197,7 +197,7 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
 
         <div className="flex justify-between items-center pt-4 border-t">
           <div className="text-xs text-gray-500 dark:text-gray-400">
-            {resource.fileSize > 0 && (
+            {resource.fileSize && resource.fileSize > 0 && (
               <span>{formatFileSize(resource.fileSize)} • </span>
             )}
             Added {new Date(resource.createdAt || new Date()).toLocaleDateString()}
