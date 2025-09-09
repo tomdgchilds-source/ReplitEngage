@@ -592,16 +592,16 @@ export default function Dashboard() {
                     </CardHeader>
                     <CardContent className="space-y-2">
                       {Array.isArray(quoteRequests) && quoteRequests.length > 0 ? (
-                        quoteRequests.slice(0, 3).map((quote: QuoteRequest) => (
+                        quoteRequests.slice(0, 3).map((quote: any) => (
                           <div key={quote.id} className="flex items-center justify-between py-2 border-b last:border-0">
                             <div className="flex-1">
-                              <p className="font-medium text-sm">{quote.projectName || 'Unnamed Project'}</p>
+                              <p className="font-medium text-sm">{quote.company || 'Customer'}</p>
                               <p className="text-xs text-gray-500">
-                                {new Date(quote.createdAt).toLocaleDateString()} • {quote.status}
+                                {quote.createdAt ? new Date(quote.createdAt).toLocaleDateString() : 'N/A'} • {quote.status}
                               </p>
                             </div>
                             <Badge className="bg-[#FFC72C]/20 text-[#FFC72C] dark:bg-[#FFC72C]/20 dark:text-[#FFC72C]">
-                              {quote.totalItems || 0} items
+                              {quote.productNames?.length || 0} products
                             </Badge>
                           </div>
                         ))
