@@ -153,6 +153,7 @@ export const vehicleTypes = pgTable("vehicle_types", {
   applicationAreas: jsonb("application_areas"), // Array of where this vehicle is typically used
   industries: jsonb("industries"), // Array of industries that commonly use this vehicle
   isActive: boolean("is_active").default(true),
+  isPopular: boolean("is_popular").default(false), // Track popular/commonly used vehicles
   sortOrder: integer("sort_order").default(0), // For UI ordering
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

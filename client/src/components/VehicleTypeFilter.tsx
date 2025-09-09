@@ -7,6 +7,12 @@ import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 interface VehicleType {
   id: string;
@@ -22,6 +28,7 @@ interface VehicleType {
   iconUrl?: string;
   hexColor?: string;
   sortOrder: number;
+  isPopular?: boolean;
 }
 
 interface VehicleTypeFilterProps {
@@ -65,10 +72,13 @@ export function VehicleTypeFilter({
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
-        {[...Array(8)].map((_, i) => (
-          <Skeleton key={i} className="h-24" />
-        ))}
+      <div className="space-y-3">
+        <Skeleton className="h-8 w-48" />
+        <div className="grid grid-cols-5 gap-3">
+          {[...Array(5)].map((_, i) => (
+            <Skeleton key={i} className="h-20" />
+          ))}
+        </div>
       </div>
     );
   }
@@ -82,7 +92,12 @@ export function VehicleTypeFilter({
     );
   }
 
-  const sortedVehicleTypes = vehicleTypes?.sort((a, b) => a.sortOrder - b.sortOrder) || [];
+  // Sort vehicles by weight (lowest to highest)
+  const sortedVehicleTypes = vehicleTypes?.sort((a, b) => {
+    const weightA = parseFloat(a.weightTypical);
+    const weightB = parseFloat(b.weightTypical);
+    return weightA - weightB;
+  }) || [];
   
   // Filter vehicles based on search term
   const filteredVehicles = sortedVehicleTypes.filter(vehicle => 
@@ -90,14 +105,19 @@ export function VehicleTypeFilter({
     vehicle.category.toLowerCase().includes(searchTerm.toLowerCase())
   );
   
-  // Show only first 16 vehicles if not showing all
-  const visibleVehicles = showAll ? filteredVehicles : filteredVehicles.slice(0, 16);
-  const hasMoreVehicles = filteredVehicles.length > 16;
+  // Separate popular and other vehicles
+  const popularVehicles = filteredVehicles.filter(v => v.isPopular);
+  const otherVehicles = filteredVehicles.filter(v => !v.isPopular);
+  
+  // Determine which vehicles to show
+  const visiblePopularVehicles = popularVehicles;
+  const visibleOtherVehicles = showAll ? otherVehicles : [];
+  const hasMoreVehicles = otherVehicles.length > 0;
 
   if (compact) {
     return (
       <div className="flex flex-wrap gap-2">
-        {visibleVehicles.map((vehicle) => (
+        {filteredVehicles.slice(0, 5).map((vehicle) => (
           <label
             key={vehicle.id}
             className="flex items-center gap-2 cursor-pointer"
@@ -114,8 +134,79 @@ export function VehicleTypeFilter({
     );
   }
 
+  const VehicleCard = ({ vehicle, isLarge = false }: { vehicle: VehicleType; isLarge?: boolean }) => {
+    const isSelected = selectedVehicleTypes.includes(vehicle.id);
+    
+    return (
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Card
+              className={`
+                relative cursor-pointer transition-all duration-200 overflow-hidden group
+                ${isLarge ? 'p-3' : 'p-2'}
+                ${isSelected 
+                  ? 'ring-2 ring-[#FFC72C] bg-[#FFC72C]/10 dark:bg-[#FFC72C]/5' 
+                  : 'hover:shadow-lg hover:scale-105'
+                }
+              `}
+              onClick={() => handleVehicleToggle(vehicle.id)}
+              data-testid={`vehicle-filter-${vehicle.id}`}
+            >
+              <div className="absolute top-1 right-1 z-10">
+                <Checkbox
+                  checked={isSelected}
+                  className="data-[state=checked]:bg-[#FFC72C] data-[state=checked]:border-[#FFC72C] h-4 w-4"
+                  onClick={(e) => e.stopPropagation()}
+                />
+              </div>
+              
+              <div className="flex flex-col items-center justify-center">
+                {/* Vehicle image */}
+                {vehicle.iconUrl ? (
+                  <div className={`w-full ${isLarge ? 'h-16' : 'h-14'} relative bg-white dark:bg-gray-900 rounded`}>
+                    <img
+                      src={vehicle.iconUrl}
+                      alt={vehicle.name}
+                      className="w-full h-full object-contain p-1"
+                      loading="lazy"
+                      onError={(e) => {
+                        // Use A-SAFE's default forklift image as fallback
+                        e.currentTarget.src = 'https://webcdn.asafe.com/media/9170/forklift.jpg?width=200&height=100';
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <div className={`w-full ${isLarge ? 'h-16' : 'h-14'} bg-gray-100 dark:bg-gray-800 rounded flex items-center justify-center`}>
+                    <span className="text-xs text-gray-400">No image</span>
+                  </div>
+                )}
+                
+                {/* Weight badge only - no text unless hovering */}
+                <Badge variant="secondary" className="text-[10px] px-1.5 py-0.5 mt-2">
+                  {formatWeight(vehicle.weightTypical)}
+                </Badge>
+              </div>
+            </Card>
+          </TooltipTrigger>
+          <TooltipContent>
+            <div className="text-center">
+              <p className="font-medium">{vehicle.name}</p>
+              <p className="text-xs text-muted-foreground">
+                {formatWeight(vehicle.weightMin)} - {formatWeight(vehicle.weightMax)}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Max {vehicle.maxSpeed} km/h
+              </p>
+            </div>
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  };
+
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold">Filter by Vehicle Type</h3>
         {filteredVehicles.length > 0 && (
@@ -125,8 +216,8 @@ export function VehicleTypeFilter({
         )}
       </div>
       
-      {/* Search bar for many vehicles */}
-      {sortedVehicleTypes.length > 16 && (
+      {/* Search bar - only show if there are many vehicles */}
+      {sortedVehicleTypes.length > 10 && (
         <div className="relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
           <Input
@@ -138,75 +229,34 @@ export function VehicleTypeFilter({
         </div>
       )}
       
-      {/* Compact grid for vehicle images */}
-      <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2">
-        {visibleVehicles.map((vehicle) => {
-          const isSelected = selectedVehicleTypes.includes(vehicle.id);
-          
-          return (
-            <Card
-              key={vehicle.id}
-              className={`
-                relative p-1.5 cursor-pointer transition-all duration-200 overflow-hidden
-                ${isSelected 
-                  ? 'ring-2 ring-[#FFC72C] bg-[#FFC72C]/10 dark:bg-[#FFC72C]/5' 
-                  : 'hover:shadow-md hover:scale-105'
-                }
-              `}
-              onClick={() => handleVehicleToggle(vehicle.id)}
-              data-testid={`vehicle-filter-${vehicle.id}`}
-            >
-              <div className="absolute top-1 right-1 z-10">
-                <Checkbox
-                  checked={isSelected}
-                  className="data-[state=checked]:bg-[#FFC72C] data-[state=checked]:border-[#FFC72C] h-3 w-3"
-                  onClick={(e) => e.stopPropagation()}
-                />
-              </div>
-              
-              <div className="flex flex-col items-center text-center space-y-1">
-                {/* Actual vehicle image from A-SAFE */}
-                {vehicle.iconUrl ? (
-                  <div className="w-full h-10 relative bg-white dark:bg-gray-900 rounded">
-                    <img
-                      src={vehicle.iconUrl}
-                      alt={vehicle.name}
-                      className="w-full h-full object-contain p-0.5"
-                      loading="lazy"
-                      onError={(e) => {
-                        // Fallback to placeholder if image fails
-                        const target = e.currentTarget;
-                        target.style.display = 'none';
-                        const parent = target.parentElement;
-                        if (parent) {
-                          parent.innerHTML = '<div class="w-full h-full flex items-center justify-center"><span class="text-xs text-gray-400">No image</span></div>';
-                        }
-                      }}
-                    />
-                  </div>
-                ) : (
-                  <div className="w-full h-10 bg-gray-100 dark:bg-gray-800 rounded flex items-center justify-center">
-                    <span className="text-[10px] text-gray-400">No image</span>
-                  </div>
-                )}
-                
-                <h4 className="text-[10px] font-medium line-clamp-2 leading-tight px-1">
-                  {vehicle.name}
-                </h4>
-                
-                <Badge variant="secondary" className="text-[9px] px-1 py-0">
-                  {formatWeight(vehicle.weightTypical)}
-                </Badge>
-              </div>
-            </Card>
-          );
-        })}
-      </div>
+      {/* Popular vehicles section */}
+      {visiblePopularVehicles.length > 0 && (
+        <div className="space-y-2">
+          <h4 className="text-sm font-medium text-muted-foreground">Most Popular</h4>
+          <div className="grid grid-cols-5 gap-3">
+            {visiblePopularVehicles.map((vehicle) => (
+              <VehicleCard key={vehicle.id} vehicle={vehicle} isLarge={true} />
+            ))}
+          </div>
+        </div>
+      )}
+      
+      {/* Expandable section for other vehicles */}
+      {showAll && visibleOtherVehicles.length > 0 && (
+        <div className="space-y-2">
+          <h4 className="text-sm font-medium text-muted-foreground">All Other Vehicles</h4>
+          <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 gap-2">
+            {visibleOtherVehicles.map((vehicle) => (
+              <VehicleCard key={vehicle.id} vehicle={vehicle} isLarge={false} />
+            ))}
+          </div>
+        </div>
+      )}
       
       {/* Show more/less button */}
       {hasMoreVehicles && !searchTerm && (
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
           className="w-full"
           onClick={() => setShowAll(!showAll)}
@@ -219,7 +269,7 @@ export function VehicleTypeFilter({
           ) : (
             <>
               <ChevronDown className="h-4 w-4 mr-2" />
-              Show {filteredVehicles.length - 16} more vehicles
+              Show all {otherVehicles.length} other vehicles
             </>
           )}
         </Button>
