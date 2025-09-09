@@ -17,6 +17,8 @@ import { useAuth } from "../hooks/useAuth";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { ProductCardSkeleton } from "@/components/ui/skeleton";
 import { CardDescription } from "@/components/ui/card";
+import { VehicleTypeFilter } from "@/components/VehicleTypeFilter";
+import { ApplicationTypeFilter } from "@/components/ApplicationTypeFilter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Slider } from "@/components/ui/slider";
@@ -40,7 +42,8 @@ export default function Products() {
   const [searchTerm, setSearchTerm] = useState("");
   const [tempSearchTerm, setTempSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedVehicleType, setSelectedVehicleType] = useState("all");
+  const [selectedVehicleTypes, setSelectedVehicleTypes] = useState<string[]>([]);
+  const [selectedApplicationTypes, setSelectedApplicationTypes] = useState<string[]>([]);
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   
@@ -75,7 +78,7 @@ export default function Products() {
 
   // If we have a product ID, fetch individual product, otherwise fetch all products
   const { data: products, isLoading, error } = useQuery({
-    queryKey: productId ? ["/api/products", productId] : ["/api/products", selectedCategory, searchTerm, selectedVehicleType],
+    queryKey: productId ? ["/api/products", productId] : ["/api/products", selectedCategory, searchTerm, selectedVehicleTypes, selectedApplicationTypes],
     queryFn: async () => {
       if (productId) {
         const response = await fetch(`/api/products/${productId}`);
@@ -85,7 +88,10 @@ export default function Products() {
         const params = new URLSearchParams();
         if (selectedCategory !== 'all') params.append('category', selectedCategory);
         if (searchTerm) params.append('search', searchTerm);
-        if (selectedVehicleType !== 'all') params.append('vehicleTypeId', selectedVehicleType);
+        // Add multiple vehicle type filters
+        selectedVehicleTypes.forEach(vt => params.append('vehicleTypeId', vt));
+        // Add multiple application type filters
+        selectedApplicationTypes.forEach(at => params.append('applicationTypeId', at));
         // Don't append 'grouped=false' to let server group variants automatically
         
         const response = await fetch(`/api/products?${params.toString()}`);
@@ -114,11 +120,10 @@ export default function Products() {
         itemId: productId,
         itemTitle: individualProduct.name,
         itemCategory: individualProduct.category,
-        itemSubcategory: individualProduct.subcategory,
-        itemImage: individualProduct.imageUrl,
+        itemSubcategory: individualProduct.subcategory || undefined,
+        itemImage: individualProduct.imageUrl || undefined,
         metadata: {
           impactRating: individualProduct.impactRating,
-          jouleRating: individualProduct.jouleRating,
           price: individualProduct.price
         }
       });
@@ -601,90 +606,71 @@ export default function Products() {
         {/* Search and Filters */}
         <Card className="mb-4 sm:mb-6">
           <CardContent className="p-3 sm:p-4 lg:p-6">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4">
-              {/* Search */}
-              <div className="md:col-span-5 xl:col-span-5">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                  <Input
-                    placeholder="Search products..."
-                    value={tempSearchTerm}
-                    onChange={(e) => setTempSearchTerm(e.target.value)}
-                    onKeyPress={handleKeyPress}
-                    className="pl-10 h-10 sm:h-11"
-                    data-testid="search-input"
-                  />
+            <div className="space-y-4">
+              {/* Search Bar and Category Filter */}
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4">
+                {/* Search */}
+                <div className="md:col-span-6 xl:col-span-6">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                    <Input
+                      placeholder="Search products..."
+                      value={tempSearchTerm}
+                      onChange={(e) => setTempSearchTerm(e.target.value)}
+                      onKeyPress={handleKeyPress}
+                      className="pl-10 h-10 sm:h-11"
+                      data-testid="search-input"
+                    />
+                  </div>
+                </div>
+                
+                {/* Category Filter */}
+                <div className="md:col-span-4 xl:col-span-4">
+                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                    <SelectTrigger className="h-10 sm:h-11" data-testid="category-filter">
+                      <Filter className="h-4 w-4 mr-2" />
+                      <SelectValue placeholder="All Categories" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Categories</SelectItem>
+                      {categories.map((category) => (
+                        <SelectItem key={category.value} value={category.value}>
+                          {category.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                {/* Search Button */}
+                <div className="md:col-span-2">
+                  <Button 
+                    onClick={handleSearch} 
+                    className="w-full bg-yellow-400 hover:bg-yellow-500 text-black h-10 sm:h-11"
+                    data-testid="search-button"
+                  >
+                    <Search className="h-4 w-4 mr-2" />
+                    Search
+                  </Button>
                 </div>
               </div>
               
-              {/* Category Filter */}
-              <div className="md:col-span-3 xl:col-span-3">
-                <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                  <SelectTrigger className="h-10 sm:h-11" data-testid="category-filter">
-                    <Filter className="h-4 w-4 mr-2" />
-                    <SelectValue placeholder="All Categories" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Categories</SelectItem>
-                    {categories.map((category) => (
-                      <SelectItem key={category.value} value={category.value}>
-                        {category.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              {/* Visual Vehicle Type Filter */}
+              <VehicleTypeFilter
+                selectedVehicleTypes={selectedVehicleTypes}
+                onVehicleTypesChange={setSelectedVehicleTypes}
+              />
               
-              {/* Vehicle Type Filter */}
-              <div className="md:col-span-3 xl:col-span-3">
-                <Select value={selectedVehicleType} onValueChange={setSelectedVehicleType}>
-                  <SelectTrigger className="h-10 sm:h-11" data-testid="vehicle-filter">
-                    <Car className="h-4 w-4 mr-2" />
-                    <SelectValue placeholder="All Vehicles" />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-[300px]">
-                    <SelectItem value="all">All Vehicles</SelectItem>
-                    {vehicleTypes?.map((vehicleType, index) => {
-                      const prevCategory = index > 0 ? vehicleTypes[index - 1].category : null;
-                      const showCategoryHeader = vehicleType.category !== prevCategory;
-                      
-                      return (
-                        <div key={vehicleType.id}>
-                          {showCategoryHeader && (
-                            <div className="px-2 py-1.5 text-xs font-semibold text-gray-500 uppercase bg-gray-50 dark:bg-gray-800 sticky top-0">
-                              {vehicleType.category.replace(/-/g, ' ')}
-                            </div>
-                          )}
-                          <SelectItem value={vehicleType.id}>
-                            <div className="flex items-center justify-between w-full">
-                              <span>{vehicleType.name}</span>
-                              <span className="text-xs text-gray-500 ml-2">
-                                {vehicleType.weightTypical} kg
-                              </span>
-                            </div>
-                          </SelectItem>
-                        </div>
-                      );
-                    })}
-                  </SelectContent>
-                </Select>
-              </div>
-              
-              {/* Search Button */}
-              <div className="md:col-span-1">
-                <Button 
-                  onClick={handleSearch} 
-                  className="w-full bg-yellow-400 hover:bg-yellow-500 text-black h-10 sm:h-11 px-2"
-                  data-testid="search-button"
-                >
-                  <Search className="h-4 w-4" />
-                </Button>
-              </div>
+              {/* Visual Application Type Filter */}
+              <ApplicationTypeFilter
+                selectedApplicationTypes={selectedApplicationTypes}
+                onApplicationTypesChange={setSelectedApplicationTypes}
+              />
             </div>
             
             {/* Active filters display */}
-            {(searchTerm || selectedCategory !== 'all' || selectedVehicleType !== 'all') && (
-              <div className="flex flex-wrap items-center gap-2 mt-3 sm:mt-4">
+            {(searchTerm || selectedCategory !== 'all' || selectedVehicleTypes.length > 0 || selectedApplicationTypes.length > 0) && (
+              <div className="flex flex-wrap items-center gap-2 mt-4">
                 <span className="text-sm text-gray-600">Active filters:</span>
                 {searchTerm && (
                   <Badge variant="secondary" className="text-xs">
@@ -708,11 +694,22 @@ export default function Products() {
                     </button>
                   </Badge>
                 )}
-                {selectedVehicleType !== 'all' && (
+                {selectedVehicleTypes.length > 0 && (
                   <Badge variant="secondary" className="text-xs">
-                    Vehicle: {vehicleTypes?.find(v => v.id === selectedVehicleType)?.name}
+                    {selectedVehicleTypes.length} Vehicle Type{selectedVehicleTypes.length !== 1 ? 's' : ''}
                     <button 
-                      onClick={() => setSelectedVehicleType("all")}
+                      onClick={() => setSelectedVehicleTypes([])}
+                      className="ml-2 hover:text-red-500"
+                    >
+                      ×
+                    </button>
+                  </Badge>
+                )}
+                {selectedApplicationTypes.length > 0 && (
+                  <Badge variant="secondary" className="text-xs">
+                    {selectedApplicationTypes.length} Application{selectedApplicationTypes.length !== 1 ? 's' : ''}
+                    <button 
+                      onClick={() => setSelectedApplicationTypes([])}
                       className="ml-2 hover:text-red-500"
                     >
                       ×
