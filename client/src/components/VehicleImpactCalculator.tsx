@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/dialog";
 
 // Component to handle authenticated image loading
-function AuthenticatedImage({ src, alt, className }: { src: string; alt: string; className: string }) {
+function AuthenticatedImage({ src, alt, className, category }: { src: string; alt: string; className: string; category?: string }) {
   const [imageSrc, setImageSrc] = useState<string>('');
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
@@ -79,9 +79,10 @@ function AuthenticatedImage({ src, alt, className }: { src: string; alt: string;
         const timeoutId = setTimeout(() => abortController?.abort(), 10000); // 10 second timeout
         
         try {
-          const response = await fetch(src, {
+          // Use proxy for external URLs to avoid CORS issues
+          const fetchUrl = src.startsWith('http') ? `/api/proxy-image?url=${encodeURIComponent(src)}` : src;
+          const response = await fetch(fetchUrl, {
             signal: abortController.signal,
-            mode: 'cors',
             cache: 'force-cache'
           });
           
@@ -152,9 +153,19 @@ function AuthenticatedImage({ src, alt, className }: { src: string; alt: string;
   }
 
   if (hasError) {
+    // Show category-specific fallback icon
+    const getIcon = () => {
+      switch(category?.toLowerCase()) {
+        case 'forklift': return <Truck className="h-6 w-6 text-gray-400" />;
+        case 'pedestrian': return <Users className="h-6 w-6 text-gray-400" />;
+        case 'truck': return <Truck className="h-6 w-6 text-gray-400" />;
+        default: return <Package className="h-6 w-6 text-gray-400" />;
+      }
+    };
+    
     return (
       <div className={`${className} bg-gray-100 border-2 border-dashed border-gray-300 flex items-center justify-center`}>
-        <Truck className="h-6 w-6 text-gray-400" />
+        {getIcon()}
       </div>
     );
   }
@@ -190,7 +201,7 @@ interface CalculationInputs {
   applicationArea: string;
   customApplicationArea: string;
   operatingZone: string;
-  selectedVehicleTypes: string[]; // Changed to array for multi-select
+  selectedVehicleTypes: string[]; // Array for multi-select vehicles
   vehicleMass: number | string;
   loadMass: number | string;
   speed: number | string;
@@ -1382,6 +1393,7 @@ export function VehicleImpactCalculator() {
                                       src={vehicle.iconUrl}
                                       alt={vehicle.name}
                                       className="w-full h-full object-contain p-2"
+                                      category={vehicle.category}
                                     />
                                   ) : (
                                     <Truck className="w-12 h-12 text-gray-400" />

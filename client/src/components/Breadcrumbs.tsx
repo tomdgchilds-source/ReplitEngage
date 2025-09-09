@@ -98,14 +98,12 @@ export function Breadcrumbs() {
                 {crumb.name}
               </span>
             ) : (
-              <Link href={crumb.href}>
-                <a className={cn(
-                  "hover:text-foreground transition-colors flex items-center gap-1",
-                  "hover:underline underline-offset-4"
-                )}>
-                  {Icon && <Icon className="h-4 w-4" />}
-                  {crumb.name}
-                </a>
+              <Link href={crumb.href} className={cn(
+                "hover:text-foreground transition-colors flex items-center gap-1",
+                "hover:underline underline-offset-4"
+              )}>
+                {Icon && <Icon className="h-4 w-4" />}
+                {crumb.name}
               </Link>
             )}
           </div>

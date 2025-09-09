@@ -1972,6 +1972,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // =============================================
+  // IMAGE PROXY ROUTE - Bypass CORS issues
+  // =============================================
+  
+  app.get('/api/proxy-image', async (req, res) => {
+    try {
+      const imageUrl = req.query.url as string;
+      
+      if (!imageUrl) {
+        return res.status(400).json({ message: 'URL parameter is required' });
+      }
+      
+      // Validate URL
+      try {
+        new URL(imageUrl);
+      } catch {
+        return res.status(400).json({ message: 'Invalid URL' });
+      }
+      
+      // Fetch the image
+      const response = await fetch(imageUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; A-SAFE Portal/1.0)'
+        }
+      });
+      
+      if (!response.ok) {
+        return res.status(404).json({ message: 'Image not found' });
+      }
+      
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.startsWith('image/')) {
+        return res.status(400).json({ message: 'URL does not point to an image' });
+      }
+      
+      // Stream the image back to client
+      const buffer = await response.arrayBuffer();
+      res.set('Content-Type', contentType);
+      res.set('Cache-Control', 'public, max-age=86400'); // Cache for 24 hours
+      res.send(Buffer.from(buffer));
+      
+    } catch (error) {
+      console.error('Image proxy error:', error);
+      res.status(500).json({ message: 'Failed to proxy image' });
+    }
+  });
+
+  // =============================================
   // VEHICLE TYPES ROUTES (Enhanced Product Catalog)
   // =============================================
   
