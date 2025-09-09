@@ -2,9 +2,30 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
-import { Building2, Snowflake, Users, Shield, DoorOpen, Route, AlertCircle } from 'lucide-react';
+import { 
+  Building2, 
+  Snowflake, 
+  Users, 
+  Shield, 
+  DoorOpen, 
+  Route, 
+  AlertCircle,
+  ChevronDown,
+  ChevronUp,
+  Search,
+  Warehouse,
+  Factory
+} from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 interface ApplicationType {
   id: string;
@@ -15,6 +36,7 @@ interface ApplicationType {
   thumbnailUrl?: string;
   hexColor?: string;
   sortOrder: number;
+  isPopular?: boolean;
 }
 
 interface ApplicationTypeFilterProps {
@@ -23,14 +45,18 @@ interface ApplicationTypeFilterProps {
   compact?: boolean;
 }
 
-const defaultIcons: Record<string, React.ReactNode> = {
+const applicationIcons: Record<string, React.ReactNode> = {
   'Cold Storage': <Snowflake className="w-5 h-5" />,
   'Pedestrian Areas': <Users className="w-5 h-5" />,
   'Column Protection': <Shield className="w-5 h-5" />,
+  'Building and Equipment Protection': <Building2 className="w-5 h-5" />,
   'Building & Equipment Protection': <Building2 className="w-5 h-5" />,
   'Industrial Door Protection': <DoorOpen className="w-5 h-5" />,
   'Traffic Segregation': <Route className="w-5 h-5" />,
-  default: <Building2 className="w-5 h-5" />
+  'Corner Protection': <Shield className="w-5 h-5" />,
+  'Wall Protection': <Warehouse className="w-5 h-5" />,
+  'Rack Protection': <Factory className="w-5 h-5" />,
+  'default': <Building2 className="w-5 h-5" />
 };
 
 export function ApplicationTypeFilter({ 
@@ -38,6 +64,9 @@ export function ApplicationTypeFilter({
   onApplicationTypesChange,
   compact = false 
 }: ApplicationTypeFilterProps) {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showAll, setShowAll] = useState(false);
+  
   const { data: applicationTypes, isLoading, error } = useQuery<ApplicationType[]>({
     queryKey: ['/api/application-types'],
     queryFn: async () => {
@@ -57,10 +86,13 @@ export function ApplicationTypeFilter({
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
-        {[...Array(6)].map((_, i) => (
-          <Skeleton key={i} className="h-20" />
-        ))}
+      <div className="space-y-3">
+        <Skeleton className="h-8 w-48" />
+        <div className="grid grid-cols-4 gap-3">
+          {[...Array(4)].map((_, i) => (
+            <Skeleton key={i} className="h-20" />
+          ))}
+        </div>
       </div>
     );
   }
@@ -75,11 +107,26 @@ export function ApplicationTypeFilter({
   }
 
   const sortedApplicationTypes = applicationTypes?.sort((a, b) => a.sortOrder - b.sortOrder) || [];
+  
+  // Filter based on search
+  const filteredApplications = sortedApplicationTypes.filter(app => 
+    app.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    app.category.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+  
+  // Separate popular and other applications
+  const popularApplications = filteredApplications.filter(a => a.isPopular);
+  const otherApplications = filteredApplications.filter(a => !a.isPopular);
+  
+  // Determine what to show
+  const visiblePopularApplications = popularApplications.length > 0 ? popularApplications : filteredApplications.slice(0, 4);
+  const visibleOtherApplications = showAll ? (popularApplications.length > 0 ? otherApplications : filteredApplications.slice(4)) : [];
+  const hasMoreApplications = popularApplications.length > 0 ? otherApplications.length > 0 : filteredApplications.length > 4;
 
   if (compact) {
     return (
       <div className="flex flex-wrap gap-2">
-        {sortedApplicationTypes.map((application) => (
+        {filteredApplications.slice(0, 5).map((application) => (
           <label
             key={application.id}
             className="flex items-center gap-2 cursor-pointer"
@@ -96,17 +143,15 @@ export function ApplicationTypeFilter({
     );
   }
 
-  return (
-    <div className="space-y-3">
-      <h3 className="text-lg font-semibold">Filter by Application Area</h3>
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-        {sortedApplicationTypes.map((application) => {
-          const isSelected = selectedApplicationTypes.includes(application.id);
-          const Icon = defaultIcons[application.name] || defaultIcons.default;
-          
-          return (
+  const ApplicationCard = ({ application }: { application: ApplicationType }) => {
+    const isSelected = selectedApplicationTypes.includes(application.id);
+    const Icon = applicationIcons[application.name] || applicationIcons.default;
+    
+    return (
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
             <Card
-              key={application.id}
               className={`
                 relative p-3 cursor-pointer transition-all duration-200
                 ${isSelected 
@@ -136,14 +181,94 @@ export function ApplicationTypeFilter({
                 <h4 className="text-xs font-medium line-clamp-2">{application.name}</h4>
               </div>
             </Card>
-          );
-        })}
+          </TooltipTrigger>
+          <TooltipContent>
+            <p className="font-medium">{application.name}</p>
+            {application.description && (
+              <p className="text-xs text-muted-foreground mt-1">{application.description}</p>
+            )}
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+    );
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="text-lg font-semibold">Filter by Application Area</h3>
+        {filteredApplications.length > 0 && (
+          <span className="text-sm text-muted-foreground">
+            {filteredApplications.length} areas available
+          </span>
+        )}
       </div>
+      
+      {/* Search bar for many application types */}
+      {sortedApplicationTypes.length > 8 && (
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <Input
+            placeholder="Search application areas..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10 h-9"
+          />
+        </div>
+      )}
+      
+      {/* Popular/Main applications section */}
+      {visiblePopularApplications.length > 0 && (
+        <div className="space-y-2">
+          {popularApplications.length > 0 && (
+            <h4 className="text-sm font-medium text-muted-foreground">Most Popular</h4>
+          )}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            {visiblePopularApplications.map((application) => (
+              <ApplicationCard key={application.id} application={application} />
+            ))}
+          </div>
+        </div>
+      )}
+      
+      {/* Expandable section for other applications */}
+      {showAll && visibleOtherApplications.length > 0 && (
+        <div className="space-y-2">
+          <h4 className="text-sm font-medium text-muted-foreground">All Other Areas</h4>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            {visibleOtherApplications.map((application) => (
+              <ApplicationCard key={application.id} application={application} />
+            ))}
+          </div>
+        </div>
+      )}
+      
+      {/* Show more/less button */}
+      {hasMoreApplications && !searchTerm && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-full"
+          onClick={() => setShowAll(!showAll)}
+        >
+          {showAll ? (
+            <>
+              <ChevronUp className="h-4 w-4 mr-2" />
+              Show less
+            </>
+          ) : (
+            <>
+              <ChevronDown className="h-4 w-4 mr-2" />
+              Show all {popularApplications.length > 0 ? otherApplications.length : filteredApplications.length - 4} other areas
+            </>
+          )}
+        </Button>
+      )}
       
       {selectedApplicationTypes.length > 0 && (
         <div className="flex items-center justify-between pt-2 border-t">
           <span className="text-sm text-muted-foreground">
-            {selectedApplicationTypes.length} application{selectedApplicationTypes.length !== 1 ? 's' : ''} selected
+            {selectedApplicationTypes.length} area{selectedApplicationTypes.length !== 1 ? 's' : ''} selected
           </span>
           <button
             onClick={() => onApplicationTypesChange([])}

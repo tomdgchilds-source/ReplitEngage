@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
-import { AlertCircle, ChevronDown, ChevronUp, Search, Truck } from 'lucide-react';
+import { AlertCircle, ChevronDown, ChevronUp, Search, Truck, Users, Package, Warehouse } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
@@ -37,6 +37,15 @@ interface VehicleTypeFilterProps {
   compact?: boolean;
 }
 
+// Icon mapping for vehicle categories
+const categoryIcons: Record<string, React.ReactNode> = {
+  'pedestrian': <Users className="w-6 h-6 text-gray-600" />,
+  'forklift': <Truck className="w-6 h-6 text-gray-600" />,
+  'pallet': <Package className="w-6 h-6 text-gray-600" />,
+  'warehouse': <Warehouse className="w-6 h-6 text-gray-600" />,
+  'default': <Truck className="w-6 h-6 text-gray-600" />
+};
+
 export function VehicleTypeFilter({ 
   selectedVehicleTypes, 
   onVehicleTypesChange,
@@ -44,7 +53,6 @@ export function VehicleTypeFilter({
 }: VehicleTypeFilterProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [showAll, setShowAll] = useState(false);
-  const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
   
   const { data: vehicleTypes, isLoading, error } = useQuery<VehicleType[]>({
     queryKey: ['/api/vehicle-types'],
@@ -71,8 +79,12 @@ export function VehicleTypeFilter({
     return `${weightNum}kg`;
   };
 
-  const handleImageError = (vehicleId: string) => {
-    setImageErrors(prev => new Set(prev).add(vehicleId));
+  const getCategoryIcon = (vehicleName: string, category?: string) => {
+    const nameLower = vehicleName.toLowerCase();
+    if (nameLower.includes('pedestrian')) return categoryIcons.pedestrian;
+    if (nameLower.includes('pallet')) return categoryIcons.pallet;
+    if (nameLower.includes('forklift') || nameLower.includes('counterbalance')) return categoryIcons.forklift;
+    return categoryIcons.default;
   };
 
   if (isLoading) {
@@ -141,17 +153,7 @@ export function VehicleTypeFilter({
 
   const VehicleCard = ({ vehicle, isLarge = false }: { vehicle: VehicleType; isLarge?: boolean }) => {
     const isSelected = selectedVehicleTypes.includes(vehicle.id);
-    const hasImageError = imageErrors.has(vehicle.id);
-    
-    // Use A-SAFE CDN URL pattern that works
-    const getImageUrl = (url: string | undefined) => {
-      if (!url) return null;
-      // If URL doesn't have query params, add them for sizing
-      if (!url.includes('?')) {
-        return `${url}?width=200&height=100&v=1d6ca3a3e897250`;
-      }
-      return url;
-    };
+    const [imageError, setImageError] = useState(false);
     
     return (
       <TooltipProvider>
@@ -178,22 +180,21 @@ export function VehicleTypeFilter({
               </div>
               
               <div className="flex flex-col items-center justify-center">
-                {/* Vehicle image */}
-                {vehicle.iconUrl && !hasImageError ? (
-                  <div className={`w-full ${isLarge ? 'h-16' : 'h-14'} relative bg-white dark:bg-gray-900 rounded flex items-center justify-center`}>
+                {/* Vehicle image or icon */}
+                <div className={`w-full ${isLarge ? 'h-16' : 'h-14'} relative bg-white dark:bg-gray-900 rounded flex items-center justify-center p-2`}>
+                  {vehicle.iconUrl && !imageError ? (
                     <img
-                      src={getImageUrl(vehicle.iconUrl) || ''}
+                      src={vehicle.iconUrl}
                       alt={vehicle.name}
-                      className="max-w-full max-h-full object-contain p-1"
+                      className="max-w-full max-h-full object-contain"
                       loading="lazy"
-                      onError={() => handleImageError(vehicle.id)}
+                      onError={() => setImageError(true)}
+                      style={{ imageRendering: 'crisp-edges' }}
                     />
-                  </div>
-                ) : (
-                  <div className={`w-full ${isLarge ? 'h-16' : 'h-14'} bg-gray-100 dark:bg-gray-800 rounded flex items-center justify-center`}>
-                    <Truck className="w-8 h-8 text-gray-400" />
-                  </div>
-                )}
+                  ) : (
+                    getCategoryIcon(vehicle.name, vehicle.category)
+                  )}
+                </div>
                 
                 {/* Weight badge only - no text unless hovering */}
                 <Badge variant="secondary" className="text-[10px] px-1.5 py-0.5 mt-2">

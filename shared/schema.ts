@@ -189,6 +189,7 @@ export const applicationTypes = pgTable("application_types", {
   hexColor: varchar("hex_color"), // Brand color for UI consistency
   sortOrder: integer("sort_order").default(0),
   isActive: boolean("is_active").default(true),
+  isPopular: boolean("is_popular").default(false), // Track popular/commonly used areas
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
