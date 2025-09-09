@@ -1,7 +1,14 @@
+import { useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Download, File, FileText, Image, Archive, ExternalLink, Video, PlayCircle } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Download, File, FileText, Image, Archive, ExternalLink, Video, PlayCircle, Share2, Mail, MessageCircle } from "lucide-react";
 import type { Resource } from "@shared/schema";
 
 interface ResourceCardProps {
@@ -11,6 +18,8 @@ interface ResourceCardProps {
 
 
 export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
+  const [showShareMenu, setShowShareMenu] = useState(false);
+  
   const handleViewDocument = async () => {
     if (onDownload) {
       onDownload(resource);
@@ -20,6 +29,22 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
     if (resource.fileUrl) {
       window.open(resource.fileUrl, '_blank', 'noopener,noreferrer');
     }
+  };
+
+  const handleShare = (method: 'email' | 'whatsapp') => {
+    const resourceUrl = window.location.origin + `/resources#${resource.id}`;
+    const shareText = `Check out this A-SAFE resource: ${resource.title}`;
+    
+    if (method === 'email') {
+      const subject = encodeURIComponent(`A-SAFE Resource: ${resource.title}`);
+      const body = encodeURIComponent(`Hi,\n\nI thought you might find this A-SAFE resource helpful:\n\n${resource.title}\n${resource.description || ''}\n\nView it here: ${resourceUrl}\n\nBest regards`);
+      window.open(`mailto:?subject=${subject}&body=${body}`, '_blank');
+    } else if (method === 'whatsapp') {
+      const text = encodeURIComponent(`${shareText}\n${resource.description || ''}\n\n${resourceUrl}`);
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+    
+    setShowShareMenu(false);
   };
 
   const getFileIcon = (fileType: string) => {
@@ -36,12 +61,16 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
 
   const getCategoryColor = (category: string) => {
     const colors: Record<string, string> = {
-      'installation-guides': 'bg-blue-100 text-blue-800',
-      'certificates': 'bg-green-100 text-green-800',
-      'safety-templates': 'bg-purple-100 text-purple-800',
-      'technical-specs': 'bg-orange-100 text-orange-800',
+      'Impact Testing': 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-200',
+      'Traffic Barriers': 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-200',
+      'PAS 13 Standards': 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-200',
+      'Bollards': 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-200',
+      'Rack Protection': 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-200',
+      'Gates': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200',
+      'Column Protection': 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-200',
+      'Pedestrian Barriers': 'bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-200',
     };
-    return colors[category] || 'bg-gray-100 text-gray-800';
+    return colors[category] || 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200';
   };
 
   const formatFileSize = (bytes: number) => {
@@ -59,12 +88,43 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
     <Card className="group hover:shadow-lg transition-all duration-300" data-testid={`resource-card-${resource.id}`}>
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between mb-2">
-          <Badge className={getCategoryColor(resource.category)}>
-            {resource.category.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}
-          </Badge>
-          <div className="flex items-center text-xs text-gray-500 dark:text-gray-400">
-            <Download className="h-3 w-3 mr-1" />
-            {resource.downloadCount || 0}
+          <div className="flex-1">
+            <Badge className={getCategoryColor(resource.category)}>
+              {resource.category}
+            </Badge>
+            {resource.resourceType && (
+              <Badge variant="outline" className="ml-2 text-xs">
+                {resource.resourceType === 'Video Guides' ? 'Video' : 'PDF'}
+              </Badge>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center text-xs text-gray-500 dark:text-gray-400">
+              <Download className="h-3 w-3 mr-1" />
+              {resource.downloadCount || 0}
+            </div>
+            <DropdownMenu open={showShareMenu} onOpenChange={setShowShareMenu}>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 w-8 p-0"
+                  data-testid={`share-button-${resource.id}`}
+                >
+                  <Share2 className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => handleShare('email')}>
+                  <Mail className="h-4 w-4 mr-2" />
+                  Share via Email
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => handleShare('whatsapp')}>
+                  <MessageCircle className="h-4 w-4 mr-2" />
+                  Share via WhatsApp
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
         
@@ -75,18 +135,30 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
                 <img 
                   src={resource.thumbnailUrl} 
                   alt={resource.title}
-                  className="w-20 h-14 object-cover rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800"
+                  className="w-24 h-16 object-cover rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800"
+                  loading="lazy"
                   onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                    e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                    const target = e.currentTarget;
+                    // Try fallback thumbnail for YouTube videos
+                    if (resource.thumbnailUrl?.includes('youtube.com')) {
+                      const videoId = resource.fileUrl?.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n]+)/)?.[1];
+                      if (videoId && !target.dataset.fallback) {
+                        target.dataset.fallback = 'true';
+                        target.src = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+                        return;
+                      }
+                    }
+                    // If all fails, show the icon fallback
+                    target.style.display = 'none';
+                    target.nextElementSibling?.classList.remove('hidden');
                   }}
                 />
-                <div className="hidden p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
+                <div className="hidden p-4 bg-gray-100 dark:bg-gray-800 rounded-lg">
                   <FileIcon className="h-8 w-8 text-gray-600 dark:text-gray-400" />
                 </div>
                 {isVideo && (
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <PlayCircle className="h-8 w-8 text-white drop-shadow-lg" />
+                    <PlayCircle className="h-10 w-10 text-white drop-shadow-lg opacity-90" />
                   </div>
                 )}
                 <div className="absolute -bottom-1 -right-1 p-1 bg-white dark:bg-gray-800 rounded-full shadow-sm">
@@ -94,7 +166,7 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
                 </div>
               </div>
             ) : (
-              <div className="p-3 bg-gray-100 dark:bg-gray-800 rounded-lg">
+              <div className="p-4 bg-gray-100 dark:bg-gray-800 rounded-lg">
                 <FileIcon className="h-8 w-8 text-gray-600 dark:text-gray-400" />
               </div>
             )}
@@ -125,6 +197,9 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
 
         <div className="flex justify-between items-center pt-4 border-t">
           <div className="text-xs text-gray-500 dark:text-gray-400">
+            {resource.fileSize > 0 && (
+              <span>{formatFileSize(resource.fileSize)} • </span>
+            )}
             Added {new Date(resource.createdAt || new Date()).toLocaleDateString()}
           </div>
           
@@ -135,7 +210,7 @@ export function ResourceCard({ resource, onDownload }: ResourceCardProps) {
             data-testid={`button-view-resource-${resource.id}`}
           >
             <ExternalLink className="h-3 w-3 mr-1" />
-            View Document
+            {isVideo ? 'Watch Video' : 'View Document'}
           </Button>
         </div>
       </CardContent>

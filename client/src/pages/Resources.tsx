@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Search, Download, FileText, Shield, Wrench, ClipboardList } from "lucide-react";
+import { Search, Download, FileText, Shield, Wrench, ClipboardList, Video, Package, Building2, ChevronLeft } from "lucide-react";
 import { InfoPopover } from "@/components/ui/info-popover";
 import { ResourceCard } from "@/components/ResourceCard";
 import { apiRequest } from "@/lib/queryClient";
@@ -12,6 +12,7 @@ import type { Resource } from "@shared/schema";
 
 export default function Resources() {
   const [selectedResourceType, setSelectedResourceType] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const queryClient = useQueryClient();
 
@@ -43,32 +44,32 @@ export default function Resources() {
   const resourceTypes = [
     { 
       value: "Technical Specifications", 
-      label: "Product Catalogs & Specs", 
+      label: "Product Datasheets", 
       icon: FileText,
-      description: "Complete product guides, technical specifications, and detailed drawings",
-      color: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+      description: "Technical specifications and detailed product drawings",
+      color: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200",
+      count: resources?.filter((r: Resource) => r.resourceType === "Technical Specifications").length || 0
     },
     { 
       value: "Video Guides", 
-      label: "Video Guides", 
-      icon: ClipboardList,
-      description: "Installation tutorials, product demonstrations, and educational videos",
-      color: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+      label: "Videos & Tutorials", 
+      icon: Video,
+      description: "Impact tests, installation guides, and educational content",
+      color: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
+      count: resources?.filter((r: Resource) => r.resourceType === "Video Guides").length || 0
     },
-    { 
-      value: "Certificates", 
-      label: "PAS 13 Certificates", 
-      icon: Shield,
-      description: "Official testing certifications and compliance documents",
-      color: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-    },
-    { 
-      value: "Installation Guides", 
-      label: "Installation Guides", 
-      icon: Wrench,
-      description: "Step-by-step installation procedures and best practices",
-      color: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200"
-    },
+  ];
+
+  // Product categories based on actual database content
+  const productCategories = [
+    { value: "Impact Testing", label: "Impact Testing", icon: Shield, count: 49 },
+    { value: "Traffic Barriers", label: "Traffic Barriers", icon: Package, count: 10 },
+    { value: "PAS 13 Standards", label: "PAS 13 Standards", icon: Shield, count: 7 },
+    { value: "Bollards", label: "Bollards", icon: Building2, count: 6 },
+    { value: "Rack Protection", label: "Rack Protection", icon: Package, count: 6 },
+    { value: "Gates", label: "Gates & Access", icon: Package, count: 5 },
+    { value: "Column Protection", label: "Column Protection", icon: Building2, count: 4 },
+    { value: "Pedestrian Barriers", label: "Pedestrian Safety", icon: Shield, count: 3 },
   ];
 
   const handleDownload = async (resource: Resource) => {
@@ -82,7 +83,9 @@ export default function Resources() {
       resource.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       resource.category?.toLowerCase().includes(searchTerm.toLowerCase());
     
-    return matchesSearch;
+    const matchesCategory = !selectedCategory || resource.category === selectedCategory;
+    
+    return matchesSearch && matchesCategory;
   });
 
   if (error) {
@@ -119,7 +122,7 @@ export default function Resources() {
           </div>
         </div>
 
-        {/* Search */}
+        {/* Search and Active Filters */}
         <Card className="mb-4 sm:mb-6">
           <CardHeader className="pb-3 sm:pb-6">
             <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
@@ -132,7 +135,7 @@ export default function Resources() {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 h-4 w-4" />
                 <Input
-                  placeholder="Search resources..."
+                  placeholder="Search by title, description, or category..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10 focus:ring-yellow-400 focus:border-yellow-400"
@@ -144,52 +147,125 @@ export default function Resources() {
                 onClick={() => {
                   setSearchTerm("");
                   setSelectedResourceType("");
+                  setSelectedCategory("");
                 }}
                 className="bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700"
                 data-testid="clear-filters"
               >
-                Clear Filters
+                Clear All Filters
               </Button>
             </div>
+            
+            {/* Active filters display */}
+            {(selectedResourceType || selectedCategory) && (
+              <div className="flex flex-wrap gap-2 mt-4">
+                {selectedResourceType && (
+                  <Badge 
+                    variant="secondary" 
+                    className="bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200 cursor-pointer"
+                    onClick={() => setSelectedResourceType("")}
+                  >
+                    Type: {resourceTypes.find(t => t.value === selectedResourceType)?.label}
+                    <span className="ml-1">×</span>
+                  </Badge>
+                )}
+                {selectedCategory && (
+                  <Badge 
+                    variant="secondary" 
+                    className="bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 cursor-pointer"
+                    onClick={() => setSelectedCategory("")}
+                  >
+                    Category: {selectedCategory}
+                    <span className="ml-1">×</span>
+                  </Badge>
+                )}
+              </div>
+            )}
           </CardContent>
         </Card>
 
-        {/* Resource Types - Only show when no type is selected */}
-        {!selectedResourceType && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 lg:gap-5 mb-4 sm:mb-6">
-            {resourceTypes.map((resourceType) => {
-              const Icon = resourceType.icon;
-              const typeResources = resources?.filter((r: Resource) => r.resourceType === resourceType.value) || [];
-            
-              return (
-                <Card 
-                  key={resourceType.value} 
-                  className="hover:shadow-lg transition-all duration-200 cursor-pointer group bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
-                  onClick={() => setSelectedResourceType(resourceType.value)}
-                  data-testid={`resource-type-${resourceType.value}`}
-                >
-                  <CardHeader className="pb-2">
-                    <div className="flex items-center justify-between">
-                      <Icon className="h-8 w-8 text-gray-700 dark:text-gray-300 group-hover:text-yellow-500 dark:group-hover:text-yellow-400 transition-colors" />
-                      <Badge variant="secondary" className={resourceType.color}>
-                        {typeResources.length}
+        {/* Resource Types and Categories - Show when no filters are active */}
+        {!selectedResourceType && !selectedCategory && (
+          <>
+            {/* Resource Types */}
+            <div className="mb-6">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Browse by Type</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                {resourceTypes.map((resourceType) => {
+                  const Icon = resourceType.icon;
+                  
+                  return (
+                    <Card 
+                      key={resourceType.value} 
+                      className="hover:shadow-lg transition-all duration-200 cursor-pointer group bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                      onClick={() => setSelectedResourceType(resourceType.value)}
+                      data-testid={`resource-type-${resourceType.value}`}
+                    >
+                      <CardHeader className="pb-2">
+                        <div className="flex items-center justify-between">
+                          <Icon className="h-8 w-8 text-gray-700 dark:text-gray-300 group-hover:text-yellow-500 dark:group-hover:text-yellow-400 transition-colors" />
+                          <Badge variant="secondary" className={resourceType.color}>
+                            {resourceType.count}
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="flex flex-col gap-1">
+                          <h3 className="font-semibold text-gray-900 dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">
+                            {resourceType.label}
+                          </h3>
+                          <p className="text-xs text-gray-600 dark:text-gray-400">
+                            {resourceType.description}
+                          </p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Product Categories */}
+            <div className="mb-6">
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Browse by Product Category</h2>
+              <div className="flex flex-wrap gap-2">
+                {productCategories.map((category) => {
+                  const categoryResources = resources?.filter((r: Resource) => r.category === category.value) || [];
+                  
+                  return (
+                    <Button
+                      key={category.value}
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setSelectedCategory(category.value)}
+                      className="hover:bg-yellow-50 dark:hover:bg-yellow-900/20 hover:border-yellow-400 dark:hover:border-yellow-600"
+                      data-testid={`category-${category.value}`}
+                    >
+                      {category.label}
+                      <Badge variant="secondary" className="ml-2 bg-gray-100 dark:bg-gray-700">
+                        {categoryResources.length}
                       </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex flex-col gap-1">
-                      <h3 className="font-semibold text-gray-900 dark:text-white group-hover:text-yellow-600 dark:group-hover:text-yellow-400 transition-colors">
-                        {resourceType.label}
-                      </h3>
-                      <p className="text-xs text-gray-600 dark:text-gray-400">
-                        {resourceType.description}
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* Back button when filtered */}
+        {(selectedResourceType || selectedCategory) && (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              setSelectedResourceType("");
+              setSelectedCategory("");
+            }}
+            className="mb-4"
+          >
+            <ChevronLeft className="h-4 w-4 mr-1" />
+            Back to All Resources
+          </Button>
         )}
 
         {/* Resources Grid */}
