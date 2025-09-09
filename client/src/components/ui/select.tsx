@@ -46,11 +46,12 @@ const SelectScrollUpButton = React.forwardRef<
     ref={ref}
     className={cn(
       "flex cursor-default items-center justify-center py-1",
+      "hover:bg-accent/50 transition-colors",
       className
     )}
     {...props}
   >
-    <ChevronUp className="h-4 w-4" />
+    <ChevronUp className="h-4 w-4 animate-bounce" />
   </SelectPrimitive.ScrollUpButton>
 ))
 SelectScrollUpButton.displayName = SelectPrimitive.ScrollUpButton.displayName
@@ -63,11 +64,12 @@ const SelectScrollDownButton = React.forwardRef<
     ref={ref}
     className={cn(
       "flex cursor-default items-center justify-center py-1",
+      "hover:bg-accent/50 transition-colors",
       className
     )}
     {...props}
   >
-    <ChevronDown className="h-4 w-4" />
+    <ChevronDown className="h-4 w-4 animate-bounce" />
   </SelectPrimitive.ScrollDownButton>
 ))
 SelectScrollDownButton.displayName =
@@ -81,11 +83,18 @@ const SelectContent = React.forwardRef<
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        "relative z-[100015] min-w-[8rem] overflow-y-auto overflow-x-hidden rounded-md border bg-popover text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-[--radix-select-content-transform-origin] -webkit-overflow-scrolling-touch overscroll-behavior-contain",
-        // Dynamic height constraints based on viewport
+        "relative z-[100015] min-w-[8rem] rounded-md border bg-popover text-popover-foreground shadow-md",
+        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+        "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+        "origin-[--radix-select-content-transform-origin]",
+        // Scrolling improvements
+        "overflow-hidden",
+        // Dynamic width constraints
         "max-w-[calc(100vw-2rem)]",
-        // Use viewport-relative height for better mobile experience
-        "max-h-[calc(100vh-10rem)] sm:max-h-[calc(100vh-8rem)]",
+        // Smart height that prevents cutoff - leaves space for safe area and padding
+        "max-h-[var(--radix-popper-available-height,300px)]",
+        // Add scroll gradient indicators
+        "relative",
         position === "popper" &&
           "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
         className
@@ -94,23 +103,38 @@ const SelectContent = React.forwardRef<
       side="bottom"
       align="start"
       sideOffset={4}
-      alignOffset={-8}
-      collisionPadding={30}
+      alignOffset={0}
+      collisionPadding={8}
       avoidCollisions={true}
-      sticky="partial"
+      sticky="always"
       {...props}
     >
-      <SelectScrollUpButton />
+      {/* Top scroll indicator with gradient */}
+      <div className="pointer-events-none sticky top-0 z-10 h-6 bg-gradient-to-b from-popover via-popover/80 to-transparent opacity-0 transition-opacity data-[visible=true]:opacity-100" />
+      
+      <SelectScrollUpButton className="sticky top-0 z-20 bg-popover/95 backdrop-blur-sm border-b border-border/50" />
+      
       <SelectPrimitive.Viewport
         className={cn(
           "p-1 touch-manipulation",
+          // Enable smooth scrolling with proper constraints
+          "overflow-y-auto overflow-x-hidden",
+          "max-h-[min(300px,var(--radix-popper-available-height,300px))]",
+          "-webkit-overflow-scrolling-touch overscroll-behavior-contain",
+          // Custom scrollbar styling
+          "scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent",
+          "hover:scrollbar-thumb-muted-foreground/50",
           position === "popper" &&
-            "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]"
+            "w-full min-w-[var(--radix-select-trigger-width)]"
         )}
       >
         {children}
       </SelectPrimitive.Viewport>
-      <SelectScrollDownButton />
+      
+      <SelectScrollDownButton className="sticky bottom-0 z-20 bg-popover/95 backdrop-blur-sm border-t border-border/50" />
+      
+      {/* Bottom scroll indicator with gradient */}
+      <div className="pointer-events-none sticky bottom-0 z-10 h-6 bg-gradient-to-t from-popover via-popover/80 to-transparent opacity-0 transition-opacity data-[visible=true]:opacity-100" />
     </SelectPrimitive.Content>
   </SelectPrimitive.Portal>
 ))
