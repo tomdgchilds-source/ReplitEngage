@@ -1,5 +1,6 @@
 import {
   users,
+  userActivity,
   orders,
   products,
   caseStudies,
@@ -54,6 +55,8 @@ import {
   salesEngagements,
   type User,
   type UpsertUser,
+  type UserActivity,
+  type InsertUserActivity,
   type AdminUser,
   type InsertAdminUser,
   type UserActivityLog,
@@ -169,6 +172,11 @@ export interface IStorage {
   logUserActivity(log: InsertUserActivityLog): Promise<UserActivityLog>;
   getUserActivities(userId: string): Promise<UserActivityLog[]>;
   getAllUserActivities(): Promise<UserActivityLog[]>;
+  
+  // User activity tracking (for recent activity feature)
+  recordUserActivity(activity: InsertUserActivity): Promise<UserActivity>;
+  getUserRecentActivity(userId: string, limit?: number): Promise<UserActivity[]>;
+  cleanupOldActivity(): Promise<void>;
   
   // Global Offices operations
   getGlobalOffices(filters?: { region?: string; country?: string; officeType?: string }): Promise<GlobalOffice[]>;
@@ -469,6 +477,58 @@ export class DatabaseStorage implements IStorage {
   
   async getAllUserActivities(): Promise<UserActivityLog[]> {
     return await db.select().from(userActivityLogs).orderBy(desc(userActivityLogs.createdAt)).limit(1000);
+  }
+
+  // User activity tracking (for recent activity feature)
+  async recordUserActivity(activity: InsertUserActivity): Promise<UserActivity> {
+    // Check if the user has already viewed this item
+    const [existing] = await db.select()
+      .from(userActivity)
+      .where(
+        and(
+          eq(userActivity.userId, activity.userId),
+          eq(userActivity.itemType, activity.itemType),
+          eq(userActivity.itemId, activity.itemId)
+        )
+      );
+
+    if (existing) {
+      // Update the existing record
+      const [updated] = await db.update(userActivity)
+        .set({
+          viewCount: existing.viewCount + 1,
+          lastViewedAt: new Date(),
+          itemTitle: activity.itemTitle || existing.itemTitle,
+          itemCategory: activity.itemCategory || existing.itemCategory,
+          itemSubcategory: activity.itemSubcategory || existing.itemSubcategory,
+          itemImage: activity.itemImage || existing.itemImage,
+          metadata: activity.metadata || existing.metadata,
+        })
+        .where(eq(userActivity.id, existing.id))
+        .returning();
+      return updated;
+    } else {
+      // Create a new record
+      const [created] = await db.insert(userActivity)
+        .values(activity)
+        .returning();
+      return created;
+    }
+  }
+
+  async getUserRecentActivity(userId: string, limit: number = 50): Promise<UserActivity[]> {
+    return await db.select()
+      .from(userActivity)
+      .where(eq(userActivity.userId, userId))
+      .orderBy(desc(userActivity.lastViewedAt))
+      .limit(limit);
+  }
+
+  async cleanupOldActivity(): Promise<void> {
+    // Delete activities older than 1 week
+    const oneWeekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    await db.delete(userActivity)
+      .where(lte(userActivity.lastViewedAt, oneWeekAgo));
   }
 
   // Global Offices operations

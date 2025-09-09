@@ -2502,6 +2502,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Activity tracking routes
+  app.post('/api/activity/record', isAuthenticated, async (req, res) => {
+    try {
+      const { itemType, itemId, itemTitle, itemCategory, itemSubcategory, itemImage, metadata } = req.body;
+      
+      if (!itemType || !itemId || !itemTitle) {
+        return res.status(400).json({ message: "Missing required fields: itemType, itemId, and itemTitle are required" });
+      }
+
+      const activity = await storage.recordUserActivity({
+        userId: req.user!.id,
+        itemType,
+        itemId,
+        itemTitle,
+        itemCategory,
+        itemSubcategory,
+        itemImage,
+        metadata,
+        viewCount: 1,
+      });
+
+      res.json(activity);
+    } catch (error) {
+      console.error("Error recording user activity:", error);
+      res.status(500).json({ message: "Failed to record activity" });
+    }
+  });
+
+  app.get('/api/activity/recent', isAuthenticated, async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 50;
+      const activities = await storage.getUserRecentActivity(req.user!.id, limit);
+      res.json(activities);
+    } catch (error) {
+      console.error("Error fetching recent activity:", error);
+      res.status(500).json({ message: "Failed to fetch recent activity" });
+    }
+  });
+
+  app.delete('/api/activity/cleanup', async (req, res) => {
+    try {
+      await storage.cleanupOldActivity();
+      res.json({ success: true, message: "Old activities cleaned up successfully" });
+    } catch (error) {
+      console.error("Error cleaning up old activities:", error);
+      res.status(500).json({ message: "Failed to cleanup old activities" });
+    }
+  });
+
   // FAQ routes
   app.get('/api/faqs', async (req, res) => {
     try {

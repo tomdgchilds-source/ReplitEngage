@@ -50,6 +50,27 @@ export const users = pgTable("users", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// User Activity Tracking table - stores all viewed items for 1 week
+export const userActivity = pgTable("user_activity", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  itemType: varchar("item_type").notNull(), // product, resource, case_study, calculator, faq, etc.
+  itemId: varchar("item_id").notNull(),
+  itemTitle: varchar("item_title").notNull(),
+  itemCategory: varchar("item_category"),
+  itemSubcategory: varchar("item_subcategory"),
+  itemImage: varchar("item_image"),
+  metadata: jsonb("metadata"), // Additional data like product price, resource type, etc.
+  viewedAt: timestamp("viewed_at").defaultNow().notNull(),
+  viewCount: integer("view_count").default(1).notNull(),
+  lastViewedAt: timestamp("last_viewed_at").defaultNow().notNull(),
+}, (table) => [
+  index("idx_user_recent_activity_user_id").on(table.userId),
+  index("idx_user_recent_activity_viewed_at").on(table.viewedAt),
+  index("idx_user_recent_activity_item_type").on(table.itemType),
+  index("idx_user_recent_activity_composite").on(table.userId, table.itemType, table.itemId),
+]);
+
 // Orders table
 export const orders = pgTable("orders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -532,6 +553,12 @@ export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+});
+
+export const insertUserActivitySchema = createInsertSchema(userActivity).omit({
+  id: true,
+  viewedAt: true,
+  lastViewedAt: true,
 });
 
 export const insertOrderSchema = createInsertSchema(orders).omit({
@@ -1213,6 +1240,8 @@ export const insertGlobalOfficeSchema = createInsertSchema(globalOffices).omit({
 export type UpsertUser = z.infer<typeof insertUserSchema>;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+export type InsertUserActivity = z.infer<typeof insertUserActivitySchema>;
+export type UserActivity = typeof userActivity.$inferSelect;
 export type InsertVehicleType = z.infer<typeof insertVehicleTypeSchema>;
 export type VehicleType = typeof vehicleTypes.$inferSelect;
 export type InsertProductMedia = z.infer<typeof insertProductMediaSchema>;
