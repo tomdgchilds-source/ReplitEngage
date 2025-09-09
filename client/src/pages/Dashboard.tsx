@@ -532,13 +532,14 @@ export default function Dashboard() {
                         className={cn(
                           "cursor-pointer transition-all duration-200 border-2 border-gray-200 dark:border-gray-700",
                           "hover:border-[#FFC72C] hover:shadow-lg hover:shadow-[#FFC72C]/20",
+                          "min-h-[250px] flex flex-col",
                           card.color
                         )}
                         onClick={() => handleCardClick(card.id)}
                         data-testid={`card-${card.id}`}
                       >
-                        <CardContent className="p-4 sm:p-6">
-                          <div className="flex flex-col items-center text-center space-y-2">
+                        <CardContent className="p-4 sm:p-6 flex-1 flex items-center justify-center">
+                          <div className="flex flex-col items-center text-center space-y-3 w-full">
                             <card.icon className="h-8 w-8 sm:h-10 sm:w-10 text-black dark:text-white" />
                             <h3 className="font-semibold text-sm sm:text-base text-gray-900 dark:text-white">
                               {card.title}
@@ -553,7 +554,7 @@ export default function Dashboard() {
                                 {card.badge}
                               </Badge>
                             )}
-                            <p className="text-xs text-gray-600 dark:text-gray-400 hidden sm:block">
+                            <p className="text-xs text-gray-600 dark:text-gray-400 hidden sm:block mt-auto">
                               {card.description}
                             </p>
                           </div>
@@ -761,13 +762,14 @@ export default function Dashboard() {
                         className={cn(
                           "cursor-pointer transition-all duration-200 border-2 border-gray-200 dark:border-gray-700",
                           "hover:border-[#FFC72C] hover:shadow-lg hover:shadow-[#FFC72C]/20",
+                          "min-h-[250px] flex flex-col",
                           card.color
                         )}
                         onClick={() => handleCardClick(card.id)}
                         data-testid={`card-${card.id}`}
                       >
-                        <CardContent className="p-4 sm:p-6">
-                          <div className="flex flex-col items-center text-center space-y-2">
+                        <CardContent className="p-4 sm:p-6 flex-1 flex items-center justify-center">
+                          <div className="flex flex-col items-center text-center space-y-3 w-full">
                             <card.icon className="h-8 w-8 sm:h-10 sm:w-10 text-black dark:text-white" />
                             <h3 className="font-semibold text-sm sm:text-base text-gray-900 dark:text-white">
                               {card.title}
@@ -782,7 +784,7 @@ export default function Dashboard() {
                                 {card.badge}
                               </Badge>
                             )}
-                            <p className="text-xs text-gray-600 dark:text-gray-400 hidden sm:block">
+                            <p className="text-xs text-gray-600 dark:text-gray-400 hidden sm:block mt-auto">
                               {card.description}
                             </p>
                           </div>
