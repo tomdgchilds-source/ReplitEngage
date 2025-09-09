@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
-import { AlertCircle, ChevronDown, ChevronUp, Search } from 'lucide-react';
+import { AlertCircle, ChevronDown, ChevronUp, Search, Truck } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
@@ -44,6 +44,7 @@ export function VehicleTypeFilter({
 }: VehicleTypeFilterProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [showAll, setShowAll] = useState(false);
+  const [imageErrors, setImageErrors] = useState<Set<string>>(new Set());
   
   const { data: vehicleTypes, isLoading, error } = useQuery<VehicleType[]>({
     queryKey: ['/api/vehicle-types'],
@@ -68,6 +69,10 @@ export function VehicleTypeFilter({
       return `${(weightNum / 1000).toFixed(1)}t`;
     }
     return `${weightNum}kg`;
+  };
+
+  const handleImageError = (vehicleId: string) => {
+    setImageErrors(prev => new Set(prev).add(vehicleId));
   };
 
   if (isLoading) {
@@ -136,6 +141,17 @@ export function VehicleTypeFilter({
 
   const VehicleCard = ({ vehicle, isLarge = false }: { vehicle: VehicleType; isLarge?: boolean }) => {
     const isSelected = selectedVehicleTypes.includes(vehicle.id);
+    const hasImageError = imageErrors.has(vehicle.id);
+    
+    // Use A-SAFE CDN URL pattern that works
+    const getImageUrl = (url: string | undefined) => {
+      if (!url) return null;
+      // If URL doesn't have query params, add them for sizing
+      if (!url.includes('?')) {
+        return `${url}?width=200&height=100&v=1d6ca3a3e897250`;
+      }
+      return url;
+    };
     
     return (
       <TooltipProvider>
@@ -163,22 +179,19 @@ export function VehicleTypeFilter({
               
               <div className="flex flex-col items-center justify-center">
                 {/* Vehicle image */}
-                {vehicle.iconUrl ? (
-                  <div className={`w-full ${isLarge ? 'h-16' : 'h-14'} relative bg-white dark:bg-gray-900 rounded`}>
+                {vehicle.iconUrl && !hasImageError ? (
+                  <div className={`w-full ${isLarge ? 'h-16' : 'h-14'} relative bg-white dark:bg-gray-900 rounded flex items-center justify-center`}>
                     <img
-                      src={vehicle.iconUrl}
+                      src={getImageUrl(vehicle.iconUrl) || ''}
                       alt={vehicle.name}
-                      className="w-full h-full object-contain p-1"
+                      className="max-w-full max-h-full object-contain p-1"
                       loading="lazy"
-                      onError={(e) => {
-                        // Use A-SAFE's default forklift image as fallback
-                        e.currentTarget.src = 'https://webcdn.asafe.com/media/9170/forklift.jpg?width=200&height=100';
-                      }}
+                      onError={() => handleImageError(vehicle.id)}
                     />
                   </div>
                 ) : (
                   <div className={`w-full ${isLarge ? 'h-16' : 'h-14'} bg-gray-100 dark:bg-gray-800 rounded flex items-center justify-center`}>
-                    <span className="text-xs text-gray-400">No image</span>
+                    <Truck className="w-8 h-8 text-gray-400" />
                   </div>
                 )}
                 
