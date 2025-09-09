@@ -113,7 +113,7 @@ export default function Resources() {
         <div className="text-center mb-4 sm:mb-6">
           <div className="flex items-center justify-center gap-2 mb-2 sm:mb-3">
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white" data-testid="resources-title">
-              Resource Download Center
+              Resource Center
             </h1>
             <InfoPopover 
               content="Download installation guides, PAS 13 certifications, safety templates, and technical specifications. All resources are free for A-SAFE customers."
