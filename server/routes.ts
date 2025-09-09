@@ -2070,6 +2070,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'Failed to fetch product media' });
     }
   });
+  
+  // Application Type routes
+  app.get('/api/application-types', async (req, res) => {
+    try {
+      const applicationTypes = await storage.getApplicationTypes();
+      res.json(applicationTypes);
+    } catch (error) {
+      console.error('Error fetching application types:', error);
+      res.status(500).json({ message: 'Failed to fetch application types' });
+    }
+  });
+  
+  app.get('/api/application-types/:id', async (req, res) => {
+    try {
+      const applicationType = await storage.getApplicationType(req.params.id);
+      if (!applicationType) {
+        return res.status(404).json({ message: 'Application type not found' });
+      }
+      res.json(applicationType);
+    } catch (error) {
+      console.error('Error fetching application type:', error);
+      res.status(500).json({ message: 'Failed to fetch application type' });
+    }
+  });
+  
+  // Get products suitable for a specific application
+  app.get('/api/products-by-application/:applicationTypeId', async (req, res) => {
+    try {
+      const compatibilities = await storage.getProductApplicationCompatibilities(undefined, req.params.applicationTypeId);
+      const productIds = compatibilities.map(c => c.productId);
+      const products = await Promise.all(productIds.map(id => storage.getProduct(id)));
+      res.json(products.filter(p => p !== undefined));
+    } catch (error) {
+      console.error('Error fetching products by application type:', error);
+      res.status(500).json({ message: 'Failed to fetch products for application type' });
+    }
+  });
+  
+  // Get vehicle-product compatibilities
+  app.get('/api/vehicle-product-compatibility', async (req, res) => {
+    try {
+      const { productId, vehicleTypeId } = req.query;
+      const compatibilities = await storage.getVehicleProductCompatibilities(
+        productId as string,
+        vehicleTypeId as string
+      );
+      res.json(compatibilities);
+    } catch (error) {
+      console.error('Error fetching vehicle-product compatibilities:', error);
+      res.status(500).json({ message: 'Failed to fetch compatibilities' });
+    }
+  });
+  
+  // Get product-application compatibilities
+  app.get('/api/product-application-compatibility', async (req, res) => {
+    try {
+      const { productId, applicationTypeId } = req.query;
+      const compatibilities = await storage.getProductApplicationCompatibilities(
+        productId as string,
+        applicationTypeId as string
+      );
+      res.json(compatibilities);
+    } catch (error) {
+      console.error('Error fetching product-application compatibilities:', error);
+      res.status(500).json({ message: 'Failed to fetch compatibilities' });
+    }
+  });
 
   // =============================================
   // PRODUCT ROUTES (Enhanced with Vehicle Filtering)

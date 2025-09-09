@@ -25,8 +25,10 @@ import {
   solutionRequests,
   // Enhanced product catalog tables
   vehicleTypes,
+  applicationTypes,
   productMedia,
   vehicleProductCompatibility,
+  productApplicationCompatibility,
   // New advanced feature tables
   notifications,
   conversations,
@@ -88,10 +90,14 @@ import {
   // Enhanced product catalog types
   type VehicleType,
   type InsertVehicleType,
+  type ApplicationType,
+  type InsertApplicationType,
   type ProductMedia,
   type InsertProductMedia,
   type VehicleProductCompatibility,
   type InsertVehicleProductCompatibility,
+  type ProductApplicationCompatibility,
+  type InsertProductApplicationCompatibility,
   type InsertProductPricing,
   type DiscountOption,
   type InsertDiscountOption,
@@ -418,6 +424,32 @@ export interface IStorage {
   createSiteSurveyArea(area: InsertSiteSurveyArea): Promise<SiteSurveyArea>;
   updateSiteSurveyArea(id: string, updates: Partial<InsertSiteSurveyArea>): Promise<SiteSurveyArea>;
   deleteSiteSurveyArea(id: string): Promise<void>;
+  
+  // Vehicle Type operations
+  getVehicleTypes(): Promise<VehicleType[]>;
+  getVehicleType(id: string): Promise<VehicleType | undefined>;
+  createVehicleType(vehicle: InsertVehicleType): Promise<VehicleType>;
+  updateVehicleType(id: string, updates: Partial<InsertVehicleType>): Promise<VehicleType>;
+  deleteVehicleType(id: string): Promise<void>;
+  
+  // Application Type operations
+  getApplicationTypes(): Promise<ApplicationType[]>;
+  getApplicationType(id: string): Promise<ApplicationType | undefined>;
+  createApplicationType(app: InsertApplicationType): Promise<ApplicationType>;
+  updateApplicationType(id: string, updates: Partial<InsertApplicationType>): Promise<ApplicationType>;
+  deleteApplicationType(id: string): Promise<void>;
+  
+  // Vehicle-Product Compatibility operations
+  getVehicleProductCompatibilities(productId?: string, vehicleTypeId?: string): Promise<VehicleProductCompatibility[]>;
+  createVehicleProductCompatibility(compat: InsertVehicleProductCompatibility): Promise<VehicleProductCompatibility>;
+  updateVehicleProductCompatibility(id: string, updates: Partial<InsertVehicleProductCompatibility>): Promise<VehicleProductCompatibility>;
+  deleteVehicleProductCompatibility(id: string): Promise<void>;
+  
+  // Product-Application Compatibility operations
+  getProductApplicationCompatibilities(productId?: string, applicationTypeId?: string): Promise<ProductApplicationCompatibility[]>;
+  createProductApplicationCompatibility(compat: InsertProductApplicationCompatibility): Promise<ProductApplicationCompatibility>;
+  updateProductApplicationCompatibility(id: string, updates: Partial<InsertProductApplicationCompatibility>): Promise<ProductApplicationCompatibility>;
+  deleteProductApplicationCompatibility(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -3132,6 +3164,130 @@ export class DatabaseStorage implements IStorage {
     }
 
     return results;
+  }
+  
+  // Vehicle Type operations implementation
+  async getVehicleTypes(): Promise<VehicleType[]> {
+    return await db.select().from(vehicleTypes)
+      .where(eq(vehicleTypes.isActive, true))
+      .orderBy(vehicleTypes.sortOrder, vehicleTypes.name);
+  }
+  
+  async getVehicleType(id: string): Promise<VehicleType | undefined> {
+    const [vehicle] = await db.select().from(vehicleTypes).where(eq(vehicleTypes.id, id));
+    return vehicle;
+  }
+  
+  async createVehicleType(vehicle: InsertVehicleType): Promise<VehicleType> {
+    const [newVehicle] = await db.insert(vehicleTypes).values(vehicle).returning();
+    return newVehicle;
+  }
+  
+  async updateVehicleType(id: string, updates: Partial<InsertVehicleType>): Promise<VehicleType> {
+    const [updated] = await db.update(vehicleTypes)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(vehicleTypes.id, id))
+      .returning();
+    return updated;
+  }
+  
+  async deleteVehicleType(id: string): Promise<void> {
+    await db.delete(vehicleTypes).where(eq(vehicleTypes.id, id));
+  }
+  
+  // Application Type operations implementation
+  async getApplicationTypes(): Promise<ApplicationType[]> {
+    return await db.select().from(applicationTypes)
+      .where(eq(applicationTypes.isActive, true))
+      .orderBy(applicationTypes.sortOrder, applicationTypes.name);
+  }
+  
+  async getApplicationType(id: string): Promise<ApplicationType | undefined> {
+    const [appType] = await db.select().from(applicationTypes).where(eq(applicationTypes.id, id));
+    return appType;
+  }
+  
+  async createApplicationType(app: InsertApplicationType): Promise<ApplicationType> {
+    const [newApp] = await db.insert(applicationTypes).values(app).returning();
+    return newApp;
+  }
+  
+  async updateApplicationType(id: string, updates: Partial<InsertApplicationType>): Promise<ApplicationType> {
+    const [updated] = await db.update(applicationTypes)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(applicationTypes.id, id))
+      .returning();
+    return updated;
+  }
+  
+  async deleteApplicationType(id: string): Promise<void> {
+    await db.delete(applicationTypes).where(eq(applicationTypes.id, id));
+  }
+  
+  // Vehicle-Product Compatibility operations implementation
+  async getVehicleProductCompatibilities(productId?: string, vehicleTypeId?: string): Promise<VehicleProductCompatibility[]> {
+    let query = db.select().from(vehicleProductCompatibility);
+    
+    const conditions = [];
+    if (productId) conditions.push(eq(vehicleProductCompatibility.productId, productId));
+    if (vehicleTypeId) conditions.push(eq(vehicleProductCompatibility.vehicleTypeId, vehicleTypeId));
+    conditions.push(eq(vehicleProductCompatibility.isActive, true));
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return await query;
+  }
+  
+  async createVehicleProductCompatibility(compat: InsertVehicleProductCompatibility): Promise<VehicleProductCompatibility> {
+    const [newCompat] = await db.insert(vehicleProductCompatibility).values(compat).returning();
+    return newCompat;
+  }
+  
+  async updateVehicleProductCompatibility(id: string, updates: Partial<InsertVehicleProductCompatibility>): Promise<VehicleProductCompatibility> {
+    const [updated] = await db.update(vehicleProductCompatibility)
+      .set(updates)
+      .where(eq(vehicleProductCompatibility.id, id))
+      .returning();
+    return updated;
+  }
+  
+  async deleteVehicleProductCompatibility(id: string): Promise<void> {
+    await db.delete(vehicleProductCompatibility).where(eq(vehicleProductCompatibility.id, id));
+  }
+  
+  // Product-Application Compatibility operations implementation
+  async getProductApplicationCompatibilities(productId?: string, applicationTypeId?: string): Promise<ProductApplicationCompatibility[]> {
+    let query = db.select().from(productApplicationCompatibility);
+    
+    const conditions = [];
+    if (productId) conditions.push(eq(productApplicationCompatibility.productId, productId));
+    if (applicationTypeId) conditions.push(eq(productApplicationCompatibility.applicationTypeId, applicationTypeId));
+    conditions.push(eq(productApplicationCompatibility.isActive, true));
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return await query;
+  }
+  
+  async createProductApplicationCompatibility(compat: InsertProductApplicationCompatibility): Promise<ProductApplicationCompatibility> {
+    const [newCompat] = await db.insert(productApplicationCompatibility).values(compat).returning();
+    return newCompat;
+  }
+  
+  async updateProductApplicationCompatibility(id: string, updates: Partial<InsertProductApplicationCompatibility>): Promise<ProductApplicationCompatibility> {
+    const [updated] = await db.update(productApplicationCompatibility)
+      .set(updates)
+      .where(eq(productApplicationCompatibility.id, id))
+      .returning();
+    return updated;
+  }
+  
+  async deleteProductApplicationCompatibility(id: string): Promise<void> {
+    await db.delete(productApplicationCompatibility).where(eq(productApplicationCompatibility.id, id));
   }
 }
 
