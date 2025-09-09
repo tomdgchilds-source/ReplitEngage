@@ -51,10 +51,18 @@ export default function Resources() {
       count: resources?.filter((r: Resource) => r.resourceType === "Technical Specifications").length || 0
     },
     { 
+      value: "Installation Guides", 
+      label: "Installation Guides", 
+      icon: FileText,
+      description: "Step-by-step installation instructions and videos",
+      color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
+      count: resources?.filter((r: Resource) => r.resourceType === "Installation Guides").length || 0
+    },
+    { 
       value: "Video Guides", 
       label: "Videos & Tutorials", 
       icon: Video,
-      description: "Impact tests, installation guides, and educational content",
+      description: "Impact tests and educational content",
       color: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
       count: resources?.filter((r: Resource) => r.resourceType === "Video Guides").length || 0
     },
