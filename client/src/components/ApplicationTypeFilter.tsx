@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
@@ -23,13 +24,13 @@ interface ApplicationTypeFilterProps {
 }
 
 const defaultIcons: Record<string, React.ReactNode> = {
-  'Cold Storage': <Snowflake className="w-6 h-6" />,
-  'Pedestrian Areas': <Users className="w-6 h-6" />,
-  'Column Protection': <Shield className="w-6 h-6" />,
-  'Building & Equipment Protection': <Building2 className="w-6 h-6" />,
-  'Industrial Door Protection': <DoorOpen className="w-6 h-6" />,
-  'Traffic Segregation': <Route className="w-6 h-6" />,
-  default: <Building2 className="w-6 h-6" />
+  'Cold Storage': <Snowflake className="w-5 h-5" />,
+  'Pedestrian Areas': <Users className="w-5 h-5" />,
+  'Column Protection': <Shield className="w-5 h-5" />,
+  'Building & Equipment Protection': <Building2 className="w-5 h-5" />,
+  'Industrial Door Protection': <DoorOpen className="w-5 h-5" />,
+  'Traffic Segregation': <Route className="w-5 h-5" />,
+  default: <Building2 className="w-5 h-5" />
 };
 
 export function ApplicationTypeFilter({ 
@@ -56,9 +57,9 @@ export function ApplicationTypeFilter({
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
         {[...Array(6)].map((_, i) => (
-          <Skeleton key={i} className="h-28" />
+          <Skeleton key={i} className="h-20" />
         ))}
       </div>
     );
@@ -96,7 +97,7 @@ export function ApplicationTypeFilter({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <h3 className="text-lg font-semibold">Filter by Application Area</h3>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
         {sortedApplicationTypes.map((application) => {
@@ -133,12 +134,6 @@ export function ApplicationTypeFilter({
                 </div>
                 
                 <h4 className="text-xs font-medium line-clamp-2">{application.name}</h4>
-                
-                {application.category && (
-                  <Badge variant="outline" className="text-xs py-0">
-                    {application.category}
-                  </Badge>
-                )}
               </div>
             </Card>
           );
@@ -146,7 +141,7 @@ export function ApplicationTypeFilter({
       </div>
       
       {selectedApplicationTypes.length > 0 && (
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between pt-2 border-t">
           <span className="text-sm text-muted-foreground">
             {selectedApplicationTypes.length} application{selectedApplicationTypes.length !== 1 ? 's' : ''} selected
           </span>

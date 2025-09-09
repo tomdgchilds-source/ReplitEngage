@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
-import { Truck, Package, ShoppingCart, AlertCircle } from 'lucide-react';
+import { AlertCircle, ChevronDown, ChevronUp, Search } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 interface VehicleType {
   id: string;
@@ -28,18 +30,14 @@ interface VehicleTypeFilterProps {
   compact?: boolean;
 }
 
-const defaultIcons: Record<string, React.ReactNode> = {
-  forklift: <Truck className="w-8 h-8" />,
-  pedestrian: <ShoppingCart className="w-8 h-8" />,
-  order_picker: <Package className="w-8 h-8" />,
-  default: <Truck className="w-8 h-8" />
-};
-
 export function VehicleTypeFilter({ 
   selectedVehicleTypes, 
   onVehicleTypesChange,
   compact = false 
 }: VehicleTypeFilterProps) {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showAll, setShowAll] = useState(false);
+  
   const { data: vehicleTypes, isLoading, error } = useQuery<VehicleType[]>({
     queryKey: ['/api/vehicle-types'],
     queryFn: async () => {
@@ -67,9 +65,9 @@ export function VehicleTypeFilter({
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        {[...Array(5)].map((_, i) => (
-          <Skeleton key={i} className="h-32" />
+      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
+        {[...Array(8)].map((_, i) => (
+          <Skeleton key={i} className="h-24" />
         ))}
       </div>
     );
@@ -85,11 +83,21 @@ export function VehicleTypeFilter({
   }
 
   const sortedVehicleTypes = vehicleTypes?.sort((a, b) => a.sortOrder - b.sortOrder) || [];
+  
+  // Filter vehicles based on search term
+  const filteredVehicles = sortedVehicleTypes.filter(vehicle => 
+    vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    vehicle.category.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+  
+  // Show only first 16 vehicles if not showing all
+  const visibleVehicles = showAll ? filteredVehicles : filteredVehicles.slice(0, 16);
+  const hasMoreVehicles = filteredVehicles.length > 16;
 
   if (compact) {
     return (
       <div className="flex flex-wrap gap-2">
-        {sortedVehicleTypes.map((vehicle) => (
+        {visibleVehicles.map((vehicle) => (
           <label
             key={vehicle.id}
             className="flex items-center gap-2 cursor-pointer"
@@ -107,62 +115,120 @@ export function VehicleTypeFilter({
   }
 
   return (
-    <div className="space-y-4">
-      <h3 className="text-lg font-semibold">Filter by Vehicle Type</h3>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        {sortedVehicleTypes.map((vehicle) => {
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h3 className="text-lg font-semibold">Filter by Vehicle Type</h3>
+        {filteredVehicles.length > 0 && (
+          <span className="text-sm text-muted-foreground">
+            {filteredVehicles.length} vehicles available
+          </span>
+        )}
+      </div>
+      
+      {/* Search bar for many vehicles */}
+      {sortedVehicleTypes.length > 16 && (
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <Input
+            placeholder="Search vehicle types..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10 h-9"
+          />
+        </div>
+      )}
+      
+      {/* Compact grid for vehicle images */}
+      <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2">
+        {visibleVehicles.map((vehicle) => {
           const isSelected = selectedVehicleTypes.includes(vehicle.id);
-          const Icon = defaultIcons[vehicle.category] || defaultIcons.default;
           
           return (
             <Card
               key={vehicle.id}
               className={`
-                relative p-4 cursor-pointer transition-all duration-200
+                relative p-1.5 cursor-pointer transition-all duration-200 overflow-hidden
                 ${isSelected 
                   ? 'ring-2 ring-[#FFC72C] bg-[#FFC72C]/10 dark:bg-[#FFC72C]/5' 
-                  : 'hover:shadow-lg hover:scale-105'
+                  : 'hover:shadow-md hover:scale-105'
                 }
               `}
               onClick={() => handleVehicleToggle(vehicle.id)}
               data-testid={`vehicle-filter-${vehicle.id}`}
             >
-              <div className="absolute top-2 right-2">
+              <div className="absolute top-1 right-1 z-10">
                 <Checkbox
                   checked={isSelected}
-                  className="data-[state=checked]:bg-[#FFC72C] data-[state=checked]:border-[#FFC72C]"
+                  className="data-[state=checked]:bg-[#FFC72C] data-[state=checked]:border-[#FFC72C] h-3 w-3"
                   onClick={(e) => e.stopPropagation()}
                 />
               </div>
               
-              <div className="flex flex-col items-center text-center space-y-2">
-                <div 
-                  className="p-3 rounded-lg"
-                  style={{ backgroundColor: vehicle.hexColor ? `${vehicle.hexColor}20` : '#FFC72C20' }}
-                >
-                  {Icon}
-                </div>
+              <div className="flex flex-col items-center text-center space-y-1">
+                {/* Actual vehicle image from A-SAFE */}
+                {vehicle.iconUrl ? (
+                  <div className="w-full h-10 relative bg-white dark:bg-gray-900 rounded">
+                    <img
+                      src={vehicle.iconUrl}
+                      alt={vehicle.name}
+                      className="w-full h-full object-contain p-0.5"
+                      loading="lazy"
+                      onError={(e) => {
+                        // Fallback to placeholder if image fails
+                        const target = e.currentTarget;
+                        target.style.display = 'none';
+                        const parent = target.parentElement;
+                        if (parent) {
+                          parent.innerHTML = '<div class="w-full h-full flex items-center justify-center"><span class="text-xs text-gray-400">No image</span></div>';
+                        }
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <div className="w-full h-10 bg-gray-100 dark:bg-gray-800 rounded flex items-center justify-center">
+                    <span className="text-[10px] text-gray-400">No image</span>
+                  </div>
+                )}
                 
-                <h4 className="text-sm font-medium line-clamp-2">{vehicle.name}</h4>
+                <h4 className="text-[10px] font-medium line-clamp-2 leading-tight px-1">
+                  {vehicle.name}
+                </h4>
                 
-                <div className="flex flex-col items-center gap-1">
-                  <Badge variant="secondary" className="text-xs">
-                    {formatWeight(vehicle.weightMin)} - {formatWeight(vehicle.weightMax)}
-                  </Badge>
-                  <span className="text-xs text-muted-foreground">
-                    Max {vehicle.maxSpeed} km/h
-                  </span>
-                </div>
+                <Badge variant="secondary" className="text-[9px] px-1 py-0">
+                  {formatWeight(vehicle.weightTypical)}
+                </Badge>
               </div>
             </Card>
           );
         })}
       </div>
       
+      {/* Show more/less button */}
+      {hasMoreVehicles && !searchTerm && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-full"
+          onClick={() => setShowAll(!showAll)}
+        >
+          {showAll ? (
+            <>
+              <ChevronUp className="h-4 w-4 mr-2" />
+              Show less
+            </>
+          ) : (
+            <>
+              <ChevronDown className="h-4 w-4 mr-2" />
+              Show {filteredVehicles.length - 16} more vehicles
+            </>
+          )}
+        </Button>
+      )}
+      
       {selectedVehicleTypes.length > 0 && (
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between pt-2 border-t">
           <span className="text-sm text-muted-foreground">
-            {selectedVehicleTypes.length} vehicle type{selectedVehicleTypes.length !== 1 ? 's' : ''} selected
+            {selectedVehicleTypes.length} vehicle{selectedVehicleTypes.length !== 1 ? 's' : ''} selected
           </span>
           <button
             onClick={() => onVehicleTypesChange([])}
