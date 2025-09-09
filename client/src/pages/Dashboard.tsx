@@ -41,8 +41,6 @@ import { QuoteListModal } from "@/components/QuoteListModal";
 import { OrderListModal } from "@/components/OrderListModal";
 import { AIChat } from "@/components/AIChat";
 import { cn } from "@/lib/utils";
-import { SafetyTips } from "@/components/SafetyTips";
-import { SafetyProgressRadar } from "@/components/SafetyProgressRadar";
 import type { Order, QuoteRequest } from "@shared/schema";
 
 interface DashboardCard {
@@ -120,6 +118,25 @@ export default function Dashboard() {
 
   const { data: draftProjects } = useQuery({
     queryKey: ["/api/draft-projects"],
+    enabled: isAuthenticated,
+  });
+
+  // Fetch products for popular products section
+  const { data: products } = useQuery({
+    queryKey: ["/api/products"],
+    retry: false,
+    enabled: isAuthenticated,
+  });
+
+  // Fetch user activity for recent activity tracking
+  const { data: userActivity } = useQuery({
+    queryKey: ["/api/activity/recent"],
+    queryFn: async () => {
+      const response = await fetch("/api/activity/recent?limit=5", { credentials: "include" });
+      if (!response.ok) throw new Error("Failed to fetch activity");
+      return response.json();
+    },
+    retry: false,
     enabled: isAuthenticated,
   });
 
@@ -448,10 +465,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Safety Tips Notification Area */}
-        <div className="mb-6">
-          <SafetyTips triggerType="dashboard" category="general" />
-        </div>
 
         <AnimatePresence mode="wait">
           {expandedCard ? (
@@ -551,12 +564,185 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              {/* Safety Progress Overview */}
+
+              {/* Sales Activity Overview */}
               <div className="mb-6">
                 <h2 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-3">
-                  Facility Safety Progress
+                  Sales Activity
                 </h2>
-                <SafetyProgressRadar />
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+                  {/* Recent Quote Requests */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="flex items-center justify-between text-base">
+                        <span className="flex items-center gap-2">
+                          <FileText className="h-5 w-5 text-[#FFC72C]" />
+                          Recent Quote Requests
+                        </span>
+                        {Array.isArray(quoteRequests) && quoteRequests.length > 0 && (
+                          <Button 
+                            size="sm" 
+                            variant="ghost"
+                            onClick={() => setQuoteListModalOpen(true)}
+                          >
+                            View All
+                          </Button>
+                        )}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                      {Array.isArray(quoteRequests) && quoteRequests.length > 0 ? (
+                        quoteRequests.slice(0, 3).map((quote: QuoteRequest) => (
+                          <div key={quote.id} className="flex items-center justify-between py-2 border-b last:border-0">
+                            <div className="flex-1">
+                              <p className="font-medium text-sm">{quote.projectName || 'Unnamed Project'}</p>
+                              <p className="text-xs text-gray-500">
+                                {new Date(quote.createdAt).toLocaleDateString()} • {quote.status}
+                              </p>
+                            </div>
+                            <Badge className="bg-[#FFC72C]/20 text-[#FFC72C] dark:bg-[#FFC72C]/20 dark:text-[#FFC72C]">
+                              {quote.totalItems || 0} items
+                            </Badge>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-sm text-gray-500 text-center py-4">No recent quote requests</p>
+                      )}
+                    </CardContent>
+                  </Card>
+
+                  {/* Recent Impact Calculations */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="flex items-center justify-between text-base">
+                        <span className="flex items-center gap-2">
+                          <Calculator className="h-5 w-5 text-[#FFC72C]" />
+                          Recent Calculations
+                        </span>
+                        {Array.isArray(calculations) && calculations.length > 0 && (
+                          <Button 
+                            size="sm" 
+                            variant="ghost"
+                            asChild
+                          >
+                            <Link href="/calculator">View All</Link>
+                          </Button>
+                        )}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                      {Array.isArray(calculations) && calculations.length > 0 ? (
+                        calculations.slice(0, 3).map((calc: any) => (
+                          <div key={calc.id} className="flex items-center justify-between py-2 border-b last:border-0">
+                            <div className="flex-1">
+                              <p className="font-medium text-sm">{calc.vehicleName || 'Vehicle Impact'}</p>
+                              <p className="text-xs text-gray-500">
+                                {calc.impactEnergy} Joules • {calc.speed} km/h
+                              </p>
+                            </div>
+                            <Badge variant="outline" className="text-xs">
+                              {new Date(calc.createdAt).toLocaleDateString()}
+                            </Badge>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-sm text-gray-500 text-center py-4">No recent calculations</p>
+                      )}
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Popular Products & Quick Actions */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {/* Popular Products */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="flex items-center justify-between text-base">
+                        <span className="flex items-center gap-2">
+                          <TrendingUp className="h-5 w-5 text-[#FFC72C]" />
+                          Popular Products
+                        </span>
+                        <Button 
+                          size="sm" 
+                          variant="ghost"
+                          asChild
+                        >
+                          <Link href="/products">Browse All</Link>
+                        </Button>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                      {Array.isArray(products) && products.length > 0 ? (
+                        products.slice(0, 3).map((product: any) => (
+                          <div key={product.id} className="flex items-center justify-between py-2 border-b last:border-0">
+                            <div className="flex-1">
+                              <p className="font-medium text-sm">{product.name}</p>
+                              <p className="text-xs text-gray-500">
+                                {product.impactRating} Joules • {product.category}
+                              </p>
+                            </div>
+                            <Link href={`/products`}>
+                              <Button size="sm" variant="ghost">
+                                View
+                              </Button>
+                            </Link>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="text-sm text-gray-500 text-center py-4">Loading products...</p>
+                      )}
+                    </CardContent>
+                  </Card>
+
+                  {/* Quick Actions */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="flex items-center gap-2 text-base">
+                        <Target className="h-5 w-5 text-[#FFC72C]" />
+                        Quick Actions
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                      <Button 
+                        className="w-full justify-start bg-[#FFC72C] hover:bg-[#FFB700] text-black"
+                        asChild
+                      >
+                        <Link href="/calculator">
+                          <Calculator className="h-4 w-4 mr-2" />
+                          New Impact Calculation
+                        </Link>
+                      </Button>
+                      <Button 
+                        className="w-full justify-start"
+                        variant="outline"
+                        onClick={() => setQuoteModalOpen(true)}
+                      >
+                        <FileText className="h-4 w-4 mr-2" />
+                        Create Quote Request
+                      </Button>
+                      <Button 
+                        className="w-full justify-start"
+                        variant="outline"
+                        asChild
+                      >
+                        <Link href="/site-survey">
+                          <ClipboardList className="h-4 w-4 mr-2" />
+                          Start Site Survey
+                        </Link>
+                      </Button>
+                      <Button 
+                        className="w-full justify-start"
+                        variant="outline"
+                        asChild
+                      >
+                        <Link href="/resources">
+                          <Download className="h-4 w-4 mr-2" />
+                          Download Resources
+                        </Link>
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </div>
               </div>
 
               {/* Secondary Tools */}
