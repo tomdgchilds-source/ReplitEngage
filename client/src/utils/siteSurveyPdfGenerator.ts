@@ -2,6 +2,8 @@ import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import asafeHeaderImg from '../assets/asafe-header.png';
 import asafeWarehouseImg from '../assets/asafe-warehouse.png';
+// Import A-SAFE logo
+import asafeLogoImg from '../../attached_assets/A-SAFE_Logo_Assets/LOGO/PNG/A-SAFE_Logo_Primary_Version.png';
 
 interface SurveyArea {
   id: string;
@@ -54,6 +56,7 @@ interface SiteSurvey {
   requestedByPosition?: string;
   requestedByEmail?: string;
   requestedByMobile?: string;
+  companyLogoUrl?: string;
 }
 
 // Risk & Benefit data
@@ -176,36 +179,89 @@ export async function generateSiteSurveyPdf(
     pdf.roundedRect(0, 0, pageWidth, 3, 0, 0, 'F');
   };
 
-  // Add professional header image with proper aspect ratio
+  // Professional Header with A-SAFE Logo
+  yPosition = margin;
+  
+  // Add A-SAFE logo at top left
   try {
-    const headerData = await loadImageWithAspectRatio(asafeHeaderImg);
-    
-    // Original image is 1656 x 869 pixels (aspect ratio ~1.9:1)
-    // Calculate proper dimensions to maintain aspect ratio
-    const imageAspectRatio = 1656 / 869; // ~1.9:1
-    const headerHeight = pageWidth / imageAspectRatio;
-    
-    // Add header image with correct aspect ratio (not stretched)
-    pdf.addImage(headerData.dataUrl, 'PNG', 0, 0, pageWidth, headerHeight);
-    yPosition = headerHeight + 5;
+    const logoData = await loadImageWithAspectRatio(asafeLogoImg);
+    const logoWidth = 40;
+    const logoHeight = 15;
+    pdf.addImage(logoData.dataUrl, 'PNG', margin, yPosition, logoWidth, logoHeight);
   } catch (error) {
-    console.error('Failed to load header:', error);
-    yPosition = margin;
+    console.error('Failed to load logo:', error);
   }
+  
+  // Add company name and date at top right
+  pdf.setFontSize(10);
+  pdf.setFont('helvetica', 'normal');
+  pdf.setTextColor(...grayColor);
+  const reportDate = survey.createdAt ? new Date(survey.createdAt).toLocaleDateString('en-US', { 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  }) : new Date().toLocaleDateString('en-US', { 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  });
+  pdf.text(reportDate, pageWidth - margin, yPosition + 8, { align: 'right' });
+  
+  // Add survey reference number
+  const surveyRef = `REF: SS-${survey.id.substring(0, 8).toUpperCase()}`;
+  pdf.text(surveyRef, pageWidth - margin, yPosition + 13, { align: 'right' });
+  
+  yPosition += 25;
 
+  // Add Company Logo if available
+  if (survey.companyLogoUrl) {
+    try {
+      const companyLogoData = await loadImageWithAspectRatio(survey.companyLogoUrl);
+      const logoMaxWidth = 60;
+      const logoMaxHeight = 30;
+      let logoDisplayWidth = logoMaxWidth;
+      let logoDisplayHeight = logoMaxHeight;
+      
+      // Calculate aspect ratio to fit within max dimensions
+      const aspectRatio = companyLogoData.width / companyLogoData.height;
+      if (aspectRatio > logoMaxWidth / logoMaxHeight) {
+        logoDisplayHeight = logoMaxWidth / aspectRatio;
+      } else {
+        logoDisplayWidth = logoMaxHeight * aspectRatio;
+      }
+      
+      pdf.addImage(companyLogoData.dataUrl, 'PNG', 
+        pageWidth / 2 - logoDisplayWidth / 2, 
+        yPosition, 
+        logoDisplayWidth, 
+        logoDisplayHeight
+      );
+      yPosition += logoDisplayHeight + 10;
+    } catch (error) {
+      console.error('Failed to load company logo:', error);
+    }
+  }
+  
   // Title Section with Yellow Accent
   pdf.setFillColor(...yellowColor);
-  pdf.roundedRect(margin, yPosition, contentWidth, 12, 3, 3, 'F');
+  pdf.roundedRect(margin, yPosition, contentWidth, 20, 3, 3, 'F');
   
-  pdf.setFontSize(20);
+  pdf.setFontSize(24);
   pdf.setFont('helvetica', 'bold');
   pdf.setTextColor(...blackColor);
   pdf.text('SITE SAFETY ASSESSMENT REPORT', pageWidth / 2, yPosition + 8, { align: 'center' });
   
-  yPosition += 18;
-  pdf.setFontSize(14);
+  pdf.setFontSize(16);
   pdf.setFont('helvetica', 'normal');
+  pdf.setTextColor(255, 255, 255);
+  pdf.text(survey.facilityName.toUpperCase(), pageWidth / 2, yPosition + 16, { align: 'center' });
+  
+  yPosition += 26;
+  pdf.setFontSize(14);
+  pdf.setTextColor(...blackColor);
   pdf.text(survey.title, pageWidth / 2, yPosition, { align: 'center' });
+  pdf.setFontSize(12);
+  pdf.text(survey.facilityLocation, pageWidth / 2, yPosition + 6, { align: 'center' });
 
   // Facility Information & Assessment Conducted By Box
   yPosition += 12;
@@ -935,6 +991,133 @@ export async function generateSiteSurveyPdf(
     }
   }
 
+  // Product Summary Table Page
+  pdf.addPage();
+  yPosition = margin;
+  addPageHeader();
+  
+  pdf.setFillColor(...yellowColor);
+  pdf.roundedRect(margin, yPosition, 5, 10, 1, 1, 'F');
+  pdf.setFontSize(16);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('PRODUCT RECOMMENDATIONS SUMMARY', margin + 8, yPosition + 7);
+  yPosition += 15;
+  
+  // Group products by area
+  const productsByArea: {[areaName: string]: {products: any[], area: SurveyArea}} = {};
+  areas.forEach(area => {
+    if (area.recommendedProducts && area.recommendedProducts.length > 0) {
+      productsByArea[area.areaName] = {
+        products: area.recommendedProducts,
+        area: area
+      };
+    }
+  });
+  
+  // Table Header
+  pdf.setFillColor(...lightGrayColor);
+  pdf.roundedRect(margin, yPosition, contentWidth, 10, 2, 2, 'F');
+  pdf.setFontSize(10);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('AREA / PRODUCT', margin + 5, yPosition + 7);
+  pdf.text('IMPACT RATING', margin + 100, yPosition + 7);
+  pdf.text('SAFETY MARGIN', margin + 135, yPosition + 7);
+  pdf.text('QTY', margin + 170, yPosition + 7, { align: 'center' });
+  yPosition += 12;
+  
+  let totalProductCount = 0;
+  
+  // Product Rows
+  Object.entries(productsByArea).forEach(([areaName, data]) => {
+    checkNewPage(40);
+    
+    // Area Header Row
+    pdf.setFillColor(255, 250, 240);
+    pdf.roundedRect(margin, yPosition, contentWidth, 8, 1, 1, 'F');
+    pdf.setFontSize(9);
+    pdf.setFont('helvetica', 'bold');
+    pdf.text(areaName.toUpperCase(), margin + 5, yPosition + 5);
+    
+    // Risk level badge
+    const riskColor = riskColors[data.area.riskLevel as keyof typeof riskColors] || grayColor;
+    pdf.setFillColor(...riskColor);
+    pdf.roundedRect(margin + 120, yPosition + 1.5, 30, 5, 1, 1, 'F');
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFontSize(7);
+    pdf.text(data.area.riskLevel.toUpperCase(), margin + 135, yPosition + 4.5, { align: 'center' });
+    pdf.setTextColor(...blackColor);
+    
+    yPosition += 10;
+    
+    // Products for this area
+    data.products.forEach(product => {
+      checkNewPage(12);
+      
+      // Product row
+      pdf.setDrawColor(...lightGrayColor);
+      pdf.setLineWidth(0.1);
+      pdf.line(margin, yPosition, pageWidth - margin, yPosition);
+      
+      pdf.setFontSize(9);
+      pdf.setFont('helvetica', 'normal');
+      
+      // Product name (indented)
+      const productName = product.productName || product.name || 'Product';
+      const nameLines = pdf.splitTextToSize(productName, 90);
+      pdf.text(nameLines, margin + 10, yPosition + 4);
+      
+      // Impact rating
+      if (product.impactRating) {
+        pdf.text(`${product.impactRating.toLocaleString()}J`, margin + 100, yPosition + 4);
+        
+        // Safety margin
+        if (data.area.calculatedJoules) {
+          const safetyMargin = ((product.impactRating - data.area.calculatedJoules) / data.area.calculatedJoules * 100).toFixed(0);
+          const marginValue = Number(safetyMargin);
+          const marginColor = marginValue > 20 ? [34, 197, 94] : [255, 152, 0];
+          pdf.setTextColor(...marginColor as [number, number, number]);
+          pdf.text(`${safetyMargin}%`, margin + 145, yPosition + 4);
+          pdf.setTextColor(...blackColor);
+        }
+      }
+      
+      // Quantity (default 1)
+      pdf.text('1', margin + 170, yPosition + 4, { align: 'center' });
+      
+      yPosition += 8;
+      totalProductCount++;
+    });
+    
+    yPosition += 5;
+  });
+  
+  // Total Summary
+  yPosition += 10;
+  pdf.setFillColor(...yellowColor);
+  pdf.roundedRect(margin, yPosition, contentWidth, 12, 2, 2, 'F');
+  pdf.setFontSize(11);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text(`TOTAL PRODUCTS RECOMMENDED: ${totalProductCount}`, margin + 5, yPosition + 8);
+  pdf.text(`AREAS PROTECTED: ${Object.keys(productsByArea).length}`, pageWidth - margin - 60, yPosition + 8);
+  
+  yPosition += 20;
+  
+  // Investment Note
+  pdf.setFillColor(240, 253, 244);
+  pdf.roundedRect(margin, yPosition, contentWidth, 25, 3, 3, 'F');
+  pdf.setDrawColor(34, 197, 94);
+  pdf.setLineWidth(0.5);
+  pdf.roundedRect(margin, yPosition, contentWidth, 25, 3, 3, 'S');
+  
+  pdf.setFontSize(10);
+  pdf.setFont('helvetica', 'bold');
+  pdf.text('INVESTMENT IN SAFETY', margin + 5, yPosition + 8);
+  pdf.setFontSize(9);
+  pdf.setFont('helvetica', 'normal');
+  const investmentText = 'The recommended safety barriers represent a strategic investment in workplace protection. Each product has been selected based on calculated impact requirements and provides certified protection against identified risks.';
+  const investmentLines = pdf.splitTextToSize(investmentText, contentWidth - 10);
+  pdf.text(investmentLines, margin + 5, yPosition + 14);
+  
   // Recommendations Summary Page
   pdf.addPage();
   yPosition = margin;

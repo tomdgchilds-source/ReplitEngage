@@ -345,7 +345,7 @@ export default function SiteSurvey() {
   });
 
   // Fetch areas for selected survey
-  const { data: surveyAreas = [] } = useQuery({
+  const { data: surveyAreas = [] } = useQuery<any[]>({
     queryKey: ['/api/site-surveys', selectedSurvey?.id, 'areas'],
     enabled: !!selectedSurvey
   });
@@ -904,7 +904,7 @@ export default function SiteSurvey() {
                       </>
                     )}
                   </Button>
-                  {surveyAreas && surveyAreas.some((area: any) => area.recommendedProducts?.length > 0) && (
+                  {surveyAreas && Array.isArray(surveyAreas) && surveyAreas.some((area: any) => area.recommendedProducts?.length > 0) && (
                     <Button 
                       size="sm" 
                       className="bg-[#FFC72C] hover:bg-[#F0B800] text-black"
@@ -1652,7 +1652,7 @@ export default function SiteSurvey() {
           </DialogHeader>
 
           <div className="space-y-6">
-            {surveyAreas && surveyAreas.filter((area: any) => area.recommendedProducts?.length > 0).map((area: any) => (
+            {surveyAreas && Array.isArray(surveyAreas) && surveyAreas.filter((area: any) => area.recommendedProducts?.length > 0).map((area: any) => (
               <div key={area.id} className="space-y-4">
                 <div className="flex items-center justify-between border-b pb-2">
                   <div>
@@ -1713,10 +1713,10 @@ export default function SiteSurvey() {
 
           <div className="flex justify-between items-center pt-4 border-t">
             <div className="text-sm text-muted-foreground">
-              {surveyAreas?.reduce((total: number, area: any) => 
+              {Array.isArray(surveyAreas) ? surveyAreas.reduce((total: number, area: any) => 
                 total + (area.recommendedProducts?.length || 0), 0
-              )} products selected from {
-                surveyAreas?.filter((area: any) => area.recommendedProducts?.length > 0).length
+              ) : 0} products selected from {
+                Array.isArray(surveyAreas) ? surveyAreas.filter((area: any) => area.recommendedProducts?.length > 0).length : 0
               } areas
             </div>
             <div className="flex gap-2">
@@ -1728,9 +1728,10 @@ export default function SiteSurvey() {
                 onClick={async () => {
                   try {
                     // Collect products and quantities from modal
-                    const itemsToAdd = [];
+                    const itemsToAdd: any[] = [];
                     
-                    surveyAreas?.filter((area: any) => area.recommendedProducts?.length > 0).forEach((area: any) => {
+                    if (Array.isArray(surveyAreas)) {
+                      surveyAreas.filter((area: any) => area.recommendedProducts?.length > 0).forEach((area: any) => {
                       area.recommendedProducts?.forEach((product: any) => {
                         const qtyInput = document.getElementById(`qty-${area.id}-${product.id}`) as HTMLInputElement;
                         const quantity = parseInt(qtyInput?.value || '1', 10);
@@ -1756,6 +1757,7 @@ export default function SiteSurvey() {
                         }
                       });
                     });
+                    }
                     
                     if (itemsToAdd.length === 0) {
                       toast({
