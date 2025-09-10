@@ -2,17 +2,27 @@ import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
-import { AlertCircle, ChevronDown, ChevronUp, Search, Truck, Users, Package, Warehouse } from 'lucide-react';
+import { AlertCircle, ChevronDown, Search } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuCheckboxItem,
+  DropdownMenuSeparator,
+  DropdownMenuLabel,
+} from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
 
 interface VehicleType {
   id: string;
@@ -37,22 +47,22 @@ interface VehicleTypeFilterProps {
   compact?: boolean;
 }
 
-// Icon mapping for vehicle categories
-const categoryIcons: Record<string, React.ReactNode> = {
-  'pedestrian': <Users className="w-6 h-6 text-gray-600" />,
-  'forklift': <Truck className="w-6 h-6 text-gray-600" />,
-  'pallet': <Package className="w-6 h-6 text-gray-600" />,
-  'warehouse': <Warehouse className="w-6 h-6 text-gray-600" />,
-  'default': <Truck className="w-6 h-6 text-gray-600" />
-};
+// Define the 5 most common vehicle types to always show
+const MAIN_VEHICLE_TYPES = [
+  'Pedestrians',
+  'Manual Pallet Truck',
+  'Electric Pallet Truck',
+  'Counterbalance Forklift',
+  'Heavy Duty Reach Truck'
+];
 
 export function VehicleTypeFilter({ 
   selectedVehicleTypes, 
   onVehicleTypesChange,
   compact = false 
 }: VehicleTypeFilterProps) {
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [showAll, setShowAll] = useState(false);
   
   const { data: vehicleTypes, isLoading, error } = useQuery<VehicleType[]>({
     queryKey: ['/api/vehicle-types'],
@@ -79,21 +89,13 @@ export function VehicleTypeFilter({
     return `${weightNum}kg`;
   };
 
-  const getCategoryIcon = (vehicleName: string, category?: string) => {
-    const nameLower = vehicleName.toLowerCase();
-    if (nameLower.includes('pedestrian')) return categoryIcons.pedestrian;
-    if (nameLower.includes('pallet')) return categoryIcons.pallet;
-    if (nameLower.includes('forklift') || nameLower.includes('counterbalance')) return categoryIcons.forklift;
-    return categoryIcons.default;
-  };
-
   if (isLoading) {
     return (
       <div className="space-y-3">
         <Skeleton className="h-8 w-48" />
-        <div className="grid grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
           {[...Array(5)].map((_, i) => (
-            <Skeleton key={i} className="h-20" />
+            <Skeleton key={i} className="h-12" />
           ))}
         </div>
       </div>
@@ -116,25 +118,27 @@ export function VehicleTypeFilter({
     return weightA - weightB;
   }) || [];
   
-  // Filter vehicles based on search term
-  const filteredVehicles = sortedVehicleTypes.filter(vehicle => 
-    vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    vehicle.category.toLowerCase().includes(searchTerm.toLowerCase())
+  // Separate main vehicles and others
+  const mainVehicles = sortedVehicleTypes.filter(v => 
+    MAIN_VEHICLE_TYPES.some(mainName => 
+      v.name.toLowerCase().includes(mainName.toLowerCase()) ||
+      mainName.toLowerCase().includes(v.name.toLowerCase())
+    )
+  ).slice(0, 5);
+  
+  const otherVehicles = sortedVehicleTypes.filter(v => 
+    !mainVehicles.some(mv => mv.id === v.id)
   );
   
-  // Separate popular and other vehicles
-  const popularVehicles = filteredVehicles.filter(v => v.isPopular);
-  const otherVehicles = filteredVehicles.filter(v => !v.isPopular);
-  
-  // Determine which vehicles to show
-  const visiblePopularVehicles = popularVehicles;
-  const visibleOtherVehicles = showAll ? otherVehicles : [];
-  const hasMoreVehicles = otherVehicles.length > 0;
+  // Filter other vehicles based on search
+  const filteredOtherVehicles = otherVehicles.filter(v =>
+    v.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   if (compact) {
     return (
       <div className="flex flex-wrap gap-2">
-        {filteredVehicles.slice(0, 5).map((vehicle) => (
+        {mainVehicles.map((vehicle) => (
           <label
             key={vehicle.id}
             className="flex items-center gap-2 cursor-pointer"
@@ -151,142 +155,112 @@ export function VehicleTypeFilter({
     );
   }
 
-  const VehicleCard = ({ vehicle, isLarge = false }: { vehicle: VehicleType; isLarge?: boolean }) => {
-    const isSelected = selectedVehicleTypes.includes(vehicle.id);
-    const [imageError, setImageError] = useState(false);
-    
-    return (
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="text-lg font-semibold">Filter by Vehicle Type</h3>
+        {selectedVehicleTypes.length > 0 && (
+          <Badge variant="secondary" className="ml-2">
+            {selectedVehicleTypes.length} selected
+          </Badge>
+        )}
+      </div>
+      
+      {/* Main vehicle types - always visible */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+        {mainVehicles.map((vehicle) => {
+          const isSelected = selectedVehicleTypes.includes(vehicle.id);
+          
+          return (
             <Card
+              key={vehicle.id}
               className={`
-                relative cursor-pointer transition-all duration-200 overflow-hidden group
-                ${isLarge ? 'p-3' : 'p-2'}
+                p-3 cursor-pointer transition-all duration-200
                 ${isSelected 
                   ? 'ring-2 ring-[#FFC72C] bg-[#FFC72C]/10 dark:bg-[#FFC72C]/5' 
-                  : 'hover:shadow-lg hover:scale-105'
+                  : 'hover:shadow-md hover:scale-105'
                 }
               `}
               onClick={() => handleVehicleToggle(vehicle.id)}
               data-testid={`vehicle-filter-${vehicle.id}`}
             >
-              <div className="absolute top-1 right-1 z-10">
+              <div className="flex items-start gap-2">
                 <Checkbox
                   checked={isSelected}
-                  className="data-[state=checked]:bg-[#FFC72C] data-[state=checked]:border-[#FFC72C] h-4 w-4"
+                  className="data-[state=checked]:bg-[#FFC72C] data-[state=checked]:border-[#FFC72C] mt-0.5"
+                  onClick={(e) => e.stopPropagation()}
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium leading-tight truncate">
+                    {vehicle.name}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {formatWeight(vehicle.weightTypical)}
+                  </p>
+                </div>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+      
+      {/* Dropdown for other vehicles */}
+      {otherVehicles.length > 0 && (
+        <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" className="w-full">
+              <ChevronDown className="h-4 w-4 mr-2" />
+              More vehicles ({otherVehicles.length})
+              {selectedVehicleTypes.filter(id => 
+                otherVehicles.some(v => v.id === id)
+              ).length > 0 && (
+                <Badge variant="secondary" className="ml-2">
+                  {selectedVehicleTypes.filter(id => 
+                    otherVehicles.some(v => v.id === id)
+                  ).length} selected
+                </Badge>
+              )}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="w-80 max-h-96 overflow-y-auto">
+            <div className="p-2">
+              <div className="relative mb-2">
+                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search vehicles..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-8 h-9"
                   onClick={(e) => e.stopPropagation()}
                 />
               </div>
-              
-              <div className="flex flex-col items-center justify-center">
-                {/* Vehicle image or icon */}
-                <div className={`w-full ${isLarge ? 'h-16' : 'h-14'} relative bg-white dark:bg-gray-900 rounded flex items-center justify-center p-2`}>
-                  {vehicle.iconUrl && !imageError ? (
-                    <img
-                      src={vehicle.iconUrl}
-                      alt={vehicle.name}
-                      className="max-w-full max-h-full object-contain"
-                      loading="lazy"
-                      onError={() => setImageError(true)}
-                      style={{ imageRendering: 'crisp-edges' }}
-                    />
-                  ) : (
-                    getCategoryIcon(vehicle.name, vehicle.category)
-                  )}
-                </div>
-                
-                {/* Weight badge only - no text unless hovering */}
-                <Badge variant="secondary" className="text-[10px] px-1.5 py-0.5 mt-2">
-                  {formatWeight(vehicle.weightTypical)}
-                </Badge>
-              </div>
-            </Card>
-          </TooltipTrigger>
-          <TooltipContent>
-            <div className="text-center">
-              <p className="font-medium">{vehicle.name}</p>
-              <p className="text-xs text-muted-foreground">
-                {formatWeight(vehicle.weightMin)} - {formatWeight(vehicle.weightMax)}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Max {vehicle.maxSpeed} km/h
-              </p>
             </div>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-    );
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">Filter by Vehicle Type</h3>
-        {filteredVehicles.length > 0 && (
-          <span className="text-sm text-muted-foreground">
-            {filteredVehicles.length} vehicles available
-          </span>
-        )}
-      </div>
-      
-      {/* Search bar - only show if there are many vehicles */}
-      {sortedVehicleTypes.length > 10 && (
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-          <Input
-            placeholder="Search vehicle types..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 h-9"
-          />
-        </div>
-      )}
-      
-      {/* Popular vehicles section */}
-      {visiblePopularVehicles.length > 0 && (
-        <div className="space-y-2">
-          <h4 className="text-sm font-medium text-muted-foreground">Most Popular</h4>
-          <div className="grid grid-cols-5 gap-3">
-            {visiblePopularVehicles.map((vehicle) => (
-              <VehicleCard key={vehicle.id} vehicle={vehicle} isLarge={true} />
-            ))}
-          </div>
-        </div>
-      )}
-      
-      {/* Expandable section for other vehicles */}
-      {showAll && visibleOtherVehicles.length > 0 && (
-        <div className="space-y-2">
-          <h4 className="text-sm font-medium text-muted-foreground">All Other Vehicles</h4>
-          <div className="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-10 gap-2">
-            {visibleOtherVehicles.map((vehicle) => (
-              <VehicleCard key={vehicle.id} vehicle={vehicle} isLarge={false} />
-            ))}
-          </div>
-        </div>
-      )}
-      
-      {/* Show more/less button */}
-      {hasMoreVehicles && !searchTerm && (
-        <Button
-          variant="outline"
-          size="sm"
-          className="w-full"
-          onClick={() => setShowAll(!showAll)}
-        >
-          {showAll ? (
-            <>
-              <ChevronUp className="h-4 w-4 mr-2" />
-              Show less
-            </>
-          ) : (
-            <>
-              <ChevronDown className="h-4 w-4 mr-2" />
-              Show all {otherVehicles.length} other vehicles
-            </>
-          )}
-        </Button>
+            <DropdownMenuSeparator />
+            <div className="max-h-64 overflow-y-auto">
+              {filteredOtherVehicles.length === 0 ? (
+                <div className="p-4 text-center text-sm text-muted-foreground">
+                  No vehicles found
+                </div>
+              ) : (
+                filteredOtherVehicles.map((vehicle) => (
+                  <DropdownMenuCheckboxItem
+                    key={vehicle.id}
+                    checked={selectedVehicleTypes.includes(vehicle.id)}
+                    onCheckedChange={() => handleVehicleToggle(vehicle.id)}
+                    onSelect={(e) => e.preventDefault()}
+                  >
+                    <div className="flex justify-between items-center w-full">
+                      <span className="text-sm">{vehicle.name}</span>
+                      <span className="text-xs text-muted-foreground ml-2">
+                        {formatWeight(vehicle.weightTypical)}
+                      </span>
+                    </div>
+                  </DropdownMenuCheckboxItem>
+                ))
+              )}
+            </div>
+          </DropdownMenuContent>
+        </DropdownMenu>
       )}
       
       {selectedVehicleTypes.length > 0 && (
