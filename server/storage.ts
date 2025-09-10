@@ -265,6 +265,11 @@ export interface IStorage {
   removeFromCart(id: string): Promise<void>;
   clearUserCart(userId: string): Promise<void>;
   
+  // Cart Project Information operations
+  getCartProjectInfo(userId: string): Promise<CartProjectInfo | undefined>;
+  saveCartProjectInfo(userId: string, data: Partial<InsertCartProjectInfo>): Promise<CartProjectInfo>;
+  upsertCartProjectInfo(data: InsertCartProjectInfo): Promise<CartProjectInfo>;
+  
   // Product Pricing operations
   getProductPricing(): Promise<ProductPricing[]>;
   getProductPricingByName(productName: string): Promise<ProductPricing | undefined>;
@@ -1733,6 +1738,13 @@ export class DatabaseStorage implements IStorage {
         .returning();
       return newProjectInfo;
     }
+  }
+
+  // Alias for saveCartProjectInfo to match the expected interface
+  async upsertCartProjectInfo(data: InsertCartProjectInfo): Promise<CartProjectInfo> {
+    // Extract userId from the data and call saveCartProjectInfo
+    const { userId, ...rest } = data;
+    return this.saveCartProjectInfo(userId, rest);
   }
 
   // Project Case Study operations
