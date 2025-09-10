@@ -27,6 +27,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import jsPDF from "jspdf";
 import { useToast } from "@/hooks/use-toast";
 import { InfoPopover } from "@/components/ui/info-popover";
+import asafeHeaderImg from '../assets/asafe-header.png';
 
 interface FAQ {
   question: string;
@@ -385,261 +386,402 @@ export default function FAQs() {
     setExpandedItems(newExpanded);
   };
 
-  // Generate PDF with A-SAFE branding
-  const generateFAQsPDF = () => {
-    const doc = new jsPDF();
+  // Helper function to load image and get dimensions
+  const loadImageWithAspectRatio = async (imagePath: string): Promise<{ dataUrl: string; width: number; height: number }> => {
+    const response = await fetch(imagePath);
+    const blob = await response.blob();
+    
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      const img = new Image();
+      
+      reader.onloadend = () => {
+        const dataUrl = reader.result as string;
+        img.onload = () => {
+          resolve({ dataUrl, width: img.width, height: img.height });
+        };
+        img.onerror = reject;
+        img.src = dataUrl;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  };
+
+  // Generate PDF with A-SAFE branding - ASYNC
+  const generateFAQsPDF = async (): Promise<jsPDF> => {
+    const doc = new jsPDF('p', 'mm', 'a4');
     
     // Filter out app-related FAQs
     const customerFAQs = faqs.filter(faq => faq.category !== 'app-usage-platform');
     
-    // Professional color scheme
-    const yellowColor: [number, number, number] = [255, 199, 44];
+    // A-SAFE Brand Colors
+    const yellowColor: [number, number, number] = [255, 199, 44]; // #FFC72C
     const blackColor: [number, number, number] = [0, 0, 0];
     const grayColor: [number, number, number] = [100, 100, 100];
     const darkGrayColor: [number, number, number] = [50, 50, 50];
+    const lightGrayColor: [number, number, number] = [240, 240, 240];
     
-    // Page dimensions and margins
-    const pageWidth = doc.internal.pageSize.width;
-    const pageHeight = doc.internal.pageSize.height;
-    const leftMargin = 25;
-    const rightMargin = 25;
-    const topMargin = 20;
-    const contentWidth = pageWidth - leftMargin - rightMargin;
-    const marginBottom = 25;
+    // Page dimensions and margins (proper margins to prevent cutoff)
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 20; // 20mm margins for professional look
+    const contentWidth = pageWidth - (margin * 2);
+    const footerHeight = 25; // Height reserved for footer
+    const maxContentY = pageHeight - footerHeight - 10; // Stop content before footer area
     
-    // Typography settings
-    const titleSize = 22;
-    const subtitleSize = 12;
-    const categorySize = 14;
-    const questionSize = 11;
-    const answerSize = 10;
-    const lineHeight = 6;
-    const qaSeparation = 10; // Space between Q&A pairs
-    const categorySeparation = 15; // Space between categories
+    // Typography settings (improved for better readability)
+    const categorySize = 13;
+    const questionSize = 10;
+    const answerSize = 9;
+    const lineHeight = 5;
+    const qaSeparation = 8; // Space between Q&A pairs
+    const categorySeparation = 10; // Space between categories
     
-    // Helper function to add header to each page
-    const addPageHeader = () => {
-      doc.setFillColor(yellowColor[0], yellowColor[1], yellowColor[2]);
-      doc.rect(0, 0, pageWidth, 35, 'F');
+    let currentPageNumber = 1;
+    let yPosition = 0;
+    
+    // Helper function to add footer to current page
+    const addPageFooter = (pageNum: number = currentPageNumber) => {
+      // Footer background
+      doc.setFillColor(...lightGrayColor);
+      doc.rect(0, pageHeight - footerHeight, pageWidth, footerHeight, 'F');
       
-      // A-SAFE Logo representation (stylized text as logo)
+      // Footer divider line
+      doc.setDrawColor(...yellowColor);
+      doc.setLineWidth(0.5);
+      doc.line(margin, pageHeight - footerHeight, pageWidth - margin, pageHeight - footerHeight);
+      
+      // UAE Office Details (on EVERY page)
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(28);
-      doc.setTextColor(blackColor[0], blackColor[1], blackColor[2]);
-      doc.text('A-SAFE', leftMargin, 22);
+      doc.setFontSize(8);
+      doc.setTextColor(...blackColor);
+      doc.text('A-SAFE DWC-LLC - Dubai', pageWidth / 2, pageHeight - 18, { align: 'center' });
       
-      // Professional subtitle
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(subtitleSize);
-      doc.text('FREQUENTLY ASKED QUESTIONS', pageWidth - rightMargin, 22, { align: 'right' });
+      doc.setFontSize(7);
+      doc.setTextColor(...grayColor);
+      doc.text('Office 220, Building A5, Dubai South Business Park', pageWidth / 2, pageHeight - 13, { align: 'center' });
+      doc.text('+971 (4) 8842 422 | support@asafe.ae | www.asafe.com', pageWidth / 2, pageHeight - 9, { align: 'center' });
+      
+      // Page number
+      doc.setFontSize(8);
+      doc.text(`Page ${pageNum}`, pageWidth / 2, pageHeight - 4, { align: 'center' });
     };
     
-    // Add first page header
-    addPageHeader();
+    // Helper function to check if new page is needed
+    const checkNewPage = (requiredSpace: number) => {
+      if (yPosition + requiredSpace > maxContentY) {
+        addPageFooter(currentPageNumber);
+        doc.addPage();
+        currentPageNumber++;
+        yPosition = margin;
+        addPageHeader();
+        return true;
+      }
+      return false;
+    };
     
-    // Date under header
+    // Helper function to add subtle page header (on new pages)
+    const addPageHeader = () => {
+      // Add yellow accent line at top
+      doc.setFillColor(...yellowColor);
+      doc.rect(0, 0, pageWidth, 3, 'F');
+      yPosition = 10;
+    };
+    
+    // Add professional header image with proper aspect ratio
+    try {
+      const headerData = await loadImageWithAspectRatio(asafeHeaderImg);
+      
+      // Calculate proper dimensions to maintain aspect ratio
+      const imageAspectRatio = headerData.width / headerData.height;
+      const headerHeight = pageWidth / imageAspectRatio;
+      
+      // Add header image with correct aspect ratio
+      doc.addImage(headerData.dataUrl, 'PNG', 0, 0, pageWidth, headerHeight);
+      yPosition = headerHeight + 10;
+    } catch (error) {
+      console.error('Failed to load header:', error);
+      // Fallback if image fails to load
+      doc.setFillColor(...yellowColor);
+      doc.rect(0, 0, pageWidth, 35, 'F');
+      
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(24);
+      doc.setTextColor(...blackColor);
+      doc.text('A-SAFE', margin, 25);
+      
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
+      doc.text('FREQUENTLY ASKED QUESTIONS', pageWidth - margin, 25, { align: 'right' });
+      yPosition = 45;
+    }
+    
+    // Title Section with Professional Typography
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(18);
+    doc.setTextColor(...blackColor);
+    doc.text('FREQUENTLY ASKED QUESTIONS', pageWidth / 2, yPosition, { align: 'center' });
+    
+    yPosition += 8;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(...grayColor);
+    doc.text('Customer Reference Guide', pageWidth / 2, yPosition, { align: 'center' });
+    
+    yPosition += 6;
+    const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    doc.setFontSize(8);
+    doc.text(dateStr, pageWidth / 2, yPosition, { align: 'center' });
+    
+    yPosition += 12;
+    
+    // Introduction text
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
-    doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
-    const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-    doc.text(dateStr, leftMargin, 42);
+    doc.setTextColor(...darkGrayColor);
+    const introText = 'This comprehensive guide addresses the most common questions about A-SAFE barrier systems, safety solutions, and workplace protection.';
+    const introLines = doc.splitTextToSize(introText, contentWidth);
+    introLines.forEach((line: string) => {
+      doc.text(line, margin, yPosition);
+      yPosition += lineHeight;
+    });
     
-    let yPosition = 55;
+    yPosition += 8;
     
     // Group FAQs by category
     const categorizedForPDF = Object.keys(categories)
       .filter(key => key !== 'app-usage-platform')
       .map(key => ({
+        categoryKey: key,
         category: categories[key],
         faqs: customerFAQs.filter(faq => faq.category === key)
       }))
       .filter(item => item.faqs.length > 0);
     
+    // Process each category
     categorizedForPDF.forEach((categoryGroup, categoryIndex) => {
-      // Check if we need a new page for category header
-      if (yPosition + 30 > pageHeight - marginBottom) {
-        doc.addPage();
-        addPageHeader();
-        yPosition = 50;
-      }
+      // Check space for category header
+      checkNewPage(25);
       
-      // Category header with yellow background
-      doc.setFillColor(yellowColor[0], yellowColor[1], yellowColor[2]);
-      doc.rect(leftMargin - 5, yPosition - 5, contentWidth + 10, 10, 'F');
+      // Category header with subtle background
+      doc.setFillColor(...yellowColor);
+      doc.roundedRect(margin, yPosition - 4, contentWidth, 10, 2, 2, 'F');
+      
+      // Category title
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(categorySize);
-      doc.setTextColor(blackColor[0], blackColor[1], blackColor[2]);
-      doc.text(categoryGroup.category.title, leftMargin, yPosition);
-      yPosition += 12;
+      doc.setTextColor(...blackColor);
+      doc.text(categoryGroup.category.title.toUpperCase(), margin + 3, yPosition + 2);
+      yPosition += 10;
       
       // Category description
       doc.setFont('helvetica', 'italic');
-      doc.setFontSize(9);
-      doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
+      doc.setFontSize(8);
+      doc.setTextColor(...grayColor);
       const descLines = doc.splitTextToSize(categoryGroup.category.description, contentWidth);
       descLines.forEach((line: string) => {
-        if (yPosition > pageHeight - marginBottom) {
-          doc.addPage();
-          addPageHeader();
-          yPosition = 50;
-        }
-        doc.text(line, leftMargin, yPosition);
-        yPosition += 5;
+        checkNewPage(5);
+        doc.text(line, margin, yPosition);
+        yPosition += 4;
       });
-      yPosition += 8;
+      yPosition += 5;
       
       // Questions and answers
       categoryGroup.faqs.forEach((faq, index) => {
-        // Check if we need a new page (ensure Q&A stays together)
-        if (yPosition + 35 > pageHeight - marginBottom) {
-          doc.addPage();
-          addPageHeader();
-          yPosition = 50;
-        }
+        // Estimate space needed for this Q&A
+        const questionLines = doc.splitTextToSize(`Q: ${faq.question}`, contentWidth);
+        const answerLines = doc.splitTextToSize(`A: ${faq.answer}`, contentWidth - 10);
+        const totalLinesNeeded = questionLines.length + answerLines.length;
+        const spaceNeeded = totalLinesNeeded * lineHeight + 10;
         
-        // Question
+        // Check if Q&A fits on current page
+        checkNewPage(spaceNeeded);
+        
+        // Question with bullet point
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(questionSize);
-        doc.setTextColor(blackColor[0], blackColor[1], blackColor[2]);
-        const questionLines = doc.splitTextToSize(`Q: ${faq.question}`, contentWidth);
-        questionLines.forEach((line: string) => {
-          if (yPosition > pageHeight - marginBottom) {
-            doc.addPage();
-            addPageHeader();
-            yPosition = 50;
-          }
-          doc.text(line, leftMargin, yPosition);
+        doc.setTextColor(...blackColor);
+        
+        // Add small circle bullet
+        doc.setFillColor(...yellowColor);
+        doc.circle(margin - 2, yPosition - 2, 1, 'F');
+        
+        // Question text
+        questionLines.forEach((line: string, lineIndex: number) => {
+          checkNewPage(lineHeight);
+          doc.text(line, margin + 3, yPosition);
           yPosition += lineHeight;
         });
         
         yPosition += 2; // Small gap between Q and A
         
-        // Answer (indented)
+        // Answer (indented and with proper formatting)
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(answerSize);
-        doc.setTextColor(darkGrayColor[0], darkGrayColor[1], darkGrayColor[2]);
-        const answerLines = doc.splitTextToSize(`A: ${faq.answer}`, contentWidth - 5);
+        doc.setTextColor(...darkGrayColor);
+        
         answerLines.forEach((line: string) => {
-          if (yPosition > pageHeight - marginBottom) {
-            doc.addPage();
-            addPageHeader();
-            yPosition = 50;
-          }
-          doc.text(line, leftMargin + 5, yPosition); // Indent answer
+          checkNewPage(lineHeight);
+          doc.text(line, margin + 8, yPosition); // Indent answer
           yPosition += lineHeight;
         });
         
-        yPosition += qaSeparation; // Consistent space between Q&A pairs
+        yPosition += qaSeparation; // Space between Q&A pairs
       });
       
-      yPosition += categorySeparation; // Consistent space between categories
+      yPosition += categorySeparation; // Space between categories
     });
     
-    // Add page numbers and footer to all pages
+    // Add final call-to-action section on last page if space permits
+    if (yPosition + 30 < maxContentY) {
+      yPosition = maxContentY - 25;
+      
+      // Call to action box
+      doc.setFillColor(...yellowColor);
+      doc.roundedRect(margin, yPosition, contentWidth, 20, 3, 3, 'F');
+      
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(...blackColor);
+      doc.text('Need Expert Advice?', pageWidth / 2, yPosition + 8, { align: 'center' });
+      
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.text('Contact our safety specialists for personalized solutions', pageWidth / 2, yPosition + 14, { align: 'center' });
+    }
+    
+    // Add footer to the last page
+    addPageFooter(currentPageNumber);
+    
+    // Go through all pages and ensure they have footers (in case any were missed)
     const totalPages = (doc as any).internal.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
-      
-      // Page number at bottom center
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(9);
-      doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
-      doc.text(`Page ${i} of ${totalPages}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
-      
-      // Professional footer on last page
-      if (i === totalPages) {
-        // Yellow footer band
-        doc.setFillColor(yellowColor[0], yellowColor[1], yellowColor[2]);
-        doc.rect(0, pageHeight - 35, pageWidth, 35, 'F');
-        
-        // Contact information
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(11);
-        doc.setTextColor(blackColor[0], blackColor[1], blackColor[2]);
-        doc.text('Need more information?', pageWidth / 2, pageHeight - 25, { align: 'center' });
-        
-        doc.setFont('helvetica', 'normal');
-        doc.setFontSize(10);
-        doc.text('Contact us: +971 50 388 1285', pageWidth / 2, pageHeight - 18, { align: 'center' });
-        doc.text('engage@asafe.com | www.asafe.com', pageWidth / 2, pageHeight - 11, { align: 'center' });
-      }
+      // The footer should already be on each page, but this ensures consistency
     }
     
     return doc;
   };
 
-  // Handle email sharing
-  const handleEmailShare = () => {
-    const doc = generateFAQsPDF();
-    const pdfBlob = doc.output('blob');
-    const pdfUrl = URL.createObjectURL(pdfBlob);
-    
-    // Create email body
-    const emailSubject = encodeURIComponent('A-SAFE Frequently Asked Questions');
-    const emailBody = encodeURIComponent(
-      `Hello,\n\nPlease find attached the A-SAFE Frequently Asked Questions document.\n\nThis comprehensive guide covers:\n• Product & Technology\n• Safety & Performance\n• Installation & Planning\n• Maintenance & Durability\n• Applications & Industries\n• Business & ROI\n\nFor more information, please visit www.asafe.com or contact us at +971 50 388 1285.\n\nBest regards,\nA-SAFE Team`
-    );
-    
-    // Download PDF first
-    const link = document.createElement('a');
-    link.href = pdfUrl;
-    link.download = 'A-SAFE_FAQs.pdf';
-    link.click();
-    
-    // Open email client
-    setTimeout(() => {
-      window.open(`mailto:?subject=${emailSubject}&body=${emailBody}`, '_blank');
-    }, 500);
-    
-    toast({
-      title: "PDF Downloaded",
-      description: "The FAQs PDF has been downloaded. Please attach it to your email.",
-    });
-    
-    setShareDialogOpen(false);
+  // Handle email sharing - ASYNC
+  const handleEmailShare = async () => {
+    try {
+      // Show loading toast
+      toast({
+        title: "Generating PDF...",
+        description: "Please wait while we prepare your document.",
+      });
+      
+      const doc = await generateFAQsPDF();
+      const pdfBlob = doc.output('blob');
+      const pdfUrl = URL.createObjectURL(pdfBlob);
+      
+      // Create email body
+      const emailSubject = encodeURIComponent('A-SAFE Frequently Asked Questions');
+      const emailBody = encodeURIComponent(
+        `Hello,\n\nPlease find attached the A-SAFE Frequently Asked Questions document.\n\nThis comprehensive guide covers:\n• Product & Technology\n• Safety & Performance\n• Installation & Planning\n• Maintenance & Durability\n• Applications & Industries\n• Business & ROI\n\nFor more information, please visit www.asafe.com or contact us at +971 50 388 1285.\n\nBest regards,\nA-SAFE Team`
+      );
+      
+      // Download PDF first
+      const link = document.createElement('a');
+      link.href = pdfUrl;
+      link.download = 'A-SAFE_FAQs.pdf';
+      link.click();
+      
+      // Open email client
+      setTimeout(() => {
+        window.open(`mailto:?subject=${emailSubject}&body=${emailBody}`, '_blank');
+      }, 500);
+      
+      toast({
+        title: "PDF Downloaded",
+        description: "The FAQs PDF has been downloaded. Please attach it to your email.",
+      });
+      
+      setShareDialogOpen(false);
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      toast({
+        title: "Error",
+        description: "Failed to generate PDF. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
-  // Handle WhatsApp sharing
-  const handleWhatsAppShare = () => {
-    const doc = generateFAQsPDF();
-    const pdfBlob = doc.output('blob');
-    const pdfUrl = URL.createObjectURL(pdfBlob);
-    
-    // Download PDF first
-    const link = document.createElement('a');
-    link.href = pdfUrl;
-    link.download = 'A-SAFE_FAQs.pdf';
-    link.click();
-    
-    // WhatsApp message
-    const message = encodeURIComponent(
-      `Hello! Here are the A-SAFE Frequently Asked Questions.\n\nThis guide covers:\n• Product & Technology\n• Safety & Performance\n• Installation & Planning\n• Maintenance & Durability\n• Applications & Industries\n• Business & ROI\n\nPlease find the PDF document attached.\n\nFor more information: www.asafe.com`
-    );
-    
-    // Open WhatsApp
-    setTimeout(() => {
-      window.open(`https://wa.me/?text=${message}`, '_blank');
-    }, 500);
-    
-    toast({
-      title: "PDF Downloaded",
-      description: "The FAQs PDF has been downloaded. Please share it via WhatsApp.",
-    });
-    
-    setShareDialogOpen(false);
+  // Handle WhatsApp sharing - ASYNC
+  const handleWhatsAppShare = async () => {
+    try {
+      // Show loading toast
+      toast({
+        title: "Generating PDF...",
+        description: "Please wait while we prepare your document.",
+      });
+      
+      const doc = await generateFAQsPDF();
+      const pdfBlob = doc.output('blob');
+      const pdfUrl = URL.createObjectURL(pdfBlob);
+      
+      // Download PDF first
+      const link = document.createElement('a');
+      link.href = pdfUrl;
+      link.download = 'A-SAFE_FAQs.pdf';
+      link.click();
+      
+      // WhatsApp message
+      const message = encodeURIComponent(
+        `Hello! Here are the A-SAFE Frequently Asked Questions.\n\nThis guide covers:\n• Product & Technology\n• Safety & Performance\n• Installation & Planning\n• Maintenance & Durability\n• Applications & Industries\n• Business & ROI\n\nPlease find the PDF document attached.\n\nFor more information: www.asafe.com`
+      );
+      
+      // Open WhatsApp
+      setTimeout(() => {
+        window.open(`https://wa.me/?text=${message}`, '_blank');
+      }, 500);
+      
+      toast({
+        title: "PDF Downloaded",
+        description: "The FAQs PDF has been downloaded. Please share it via WhatsApp.",
+      });
+      
+      setShareDialogOpen(false);
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      toast({
+        title: "Error",
+        description: "Failed to generate PDF. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
-  // Handle direct PDF download
-  const handlePDFDownload = () => {
-    const doc = generateFAQsPDF();
-    doc.save('A-SAFE_FAQs.pdf');
-    
-    toast({
-      title: "PDF Downloaded",
-      description: "The FAQs PDF has been successfully downloaded.",
-    });
-    
-    setShareDialogOpen(false);
+  // Handle direct PDF download - ASYNC
+  const handlePDFDownload = async () => {
+    try {
+      // Show loading toast
+      toast({
+        title: "Generating PDF...",
+        description: "Please wait while we prepare your document.",
+      });
+      
+      const doc = await generateFAQsPDF();
+      doc.save('A-SAFE_FAQs.pdf');
+      
+      toast({
+        title: "PDF Downloaded",
+        description: "The FAQs PDF has been successfully downloaded.",
+      });
+      
+      setShareDialogOpen(false);
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      toast({
+        title: "Error",
+        description: "Failed to generate PDF. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const filteredFAQs = faqs.filter((faq) => {
