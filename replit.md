@@ -50,9 +50,11 @@ Preferred communication style: Simple, everyday language.
 - **Order Management**: User order tracking and history.
 - **Admin Panel**: Content management for products, resources, and case studies.
 - **Profile Picture System**: Advanced image cropping and scaling for user profile pictures.
+- **ForGuard Kerb Length Calculator**: Intelligent optimizer for calculating optimal combinations of 7 kerb lengths (1365mm-1965mm) to match total requirements, minimizing waste and joints.
 - **Multi-Currency System**: Full currency conversion system supporting AED (default), SAR, GBP, USD, and EUR with live exchange rates from exchangerate-api.com. Includes 1-hour caching, fallback rates, and automatic price conversion throughout the application.
 - **Cart Pricing System**: Sophisticated reciprocal discount commitment system with VAT calculation, delivery (9.6271916%), and installation costs (23.5679237%). Discount system available only in main cart/checkout, not individual product modals.
 - **Discount System**: Updated exclusive supplier agreement discount to 12% with 24-month validity period.
+- **Traffic Barrier Tiered Pricing**: Comprehensive quantity-based discounts for 21 traffic barrier products including pedestrian barriers, single/double traffic barriers, and ForGuard Kerb variants.
 
 ## External Dependencies
 
@@ -85,6 +87,9 @@ Preferred communication style: Simple, everyday language.
 - **Email Integration**: Contact form submissions and notifications
 
 ## Recent Changes
+- **September 2025**: Implemented comprehensive tiered pricing system for all 21 traffic barrier products with quantity-based discounts (1-2 units standard, 2-10 units 10% off, 10-20 units 20% off, 20+ units 30% off)
+- **September 2025**: Created ForGuard Kerb Length Calculator with dynamic programming algorithm to optimize kerb combinations, minimizing joints and waste for any total length requirement
+- **September 2025**: Fixed critical cart error preventing products with reference images from being added, resolved JSON parsing issues for referenceImages and calculationContext fields
 - **January 2025**: Transformed site survey into complete sales workflow system: fixed image display to show full thumbnails, added Build Project functionality to transfer survey data directly to cart with quantities, implemented auto-save drafts when starting new projects, enhanced PDF generation with executive summary and professional layout for customer presentations
 - **January 2025**: Integrated all 5 project start methods to flow seamlessly through unified project cart: Site Survey (Build Project), Impact Calculator (Build from Calculation), Solution Finder (Build from Solutions), Layout Drawing (Transfer to Cart), and Browse Products (direct add), with source badges showing origin of each item
 - **January 2025**: Added intuitive drawing renaming functionality across all touchpoints: editable filename preview during upload, inline click-to-edit in drawing lists with pencil icons and hover effects, enhanced title editing in markup editor with persistent visual cues and purple theming
