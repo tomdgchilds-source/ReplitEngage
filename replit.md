@@ -85,6 +85,7 @@ Preferred communication style: Simple, everyday language.
 - **Email Integration**: Contact form submissions and notifications
 
 ## Recent Changes
+- **January 2025**: Fixed critical cart issues: added missing pricingType field to prevent 500 errors, corrected delivery/installation toggle defaults to always show "Yes" initially
 - **January 2025**: Fixed critical PDF text cutoff issue with custom text wrapping solution: implemented sanitizeText() to handle special characters, getTextWidthMm() for accurate measurement, wrapText() for guaranteed line breaking, replaced all jsPDF maxWidth usage (known bug), reduced text width to 140mm with 135mm safe zone, programmatic yellow circle logo, UAE office footer on every page (Office 220, Building A5, Dubai South Business Park, +971 (4)8842 422)
 - **January 2025**: Redesigned Start New Project page with simplified 4-option grid layout (Site Survey, Impact Calculator, Solution Finder, Browse Products) matching dashboard design pattern for improved user experience
 - **January 2025**: Fixed product category filters (Cold Storage Protection, Charging Unit Protection, Wall Protection) to properly display relevant products using enhanced query logic
