@@ -2288,12 +2288,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Products that should NOT be grouped (individual products):
         if (product.name === 'Car Stop' || product.name === 'Coach Stop' || product.name === 'Truck Stop' ||
             product.name === 'Sign Cap' || product.name === 'Sign Post' ||
-            product.name.startsWith('Slide Gate') ||
+            (product.name.startsWith('Slide Gate') && !product.name.includes('iFlex')) ||
             product.name === 'Atlas Double Traffic Barrier' ||
             product.name === 'iFlex Double Traffic Plus' ||
             product.name === 'iFlex Single Traffic Plus') {
           // Keep these as individual products - don't group them
           groupKey = product.name;
+        }
+        else if (product.name.includes('iFlex Slide Gate')) {
+          // Group all iFlex Slide Gate variants together
+          groupKey = 'iFlex Slide Gate';
         }
         else if (product.name.includes('Bollard, Grey')) groupKey = 'Bollard, Grey';
         else if (product.name.includes('Bollard, Yellow')) groupKey = 'Bollard, Yellow';

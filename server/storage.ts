@@ -803,8 +803,7 @@ export class DatabaseStorage implements IStorage {
             ilike(products.name, '%micro barrier%'),
             and(
               eq(products.category, 'traffic-barriers'),
-              ilike(products.name, '%single%'),
-              not(ilike(products.name, '%double%'))
+              ilike(products.name, '%single traffic barrier%')
             )
           )
         );
