@@ -408,11 +408,11 @@ export default function FAQs() {
     });
   };
 
-  // Generate PDF with A-SAFE branding - ASYNC
+  // Generate PDF with A-SAFE branding - COMPLETELY REWRITTEN
   const generateFAQsPDF = async (): Promise<jsPDF> => {
     const doc = new jsPDF('p', 'mm', 'a4');
     
-    // Filter out app-related FAQs
+    // Filter out app-related FAQs for customer version
     const customerFAQs = faqs.filter(faq => faq.category !== 'app-usage-platform');
     
     // A-SAFE Brand Colors
@@ -422,28 +422,39 @@ export default function FAQs() {
     const darkGrayColor: [number, number, number] = [50, 50, 50];
     const lightGrayColor: [number, number, number] = [240, 240, 240];
     
-    // Page dimensions and margins (proper margins to prevent cutoff)
-    const pageWidth = doc.internal.pageSize.getWidth();
-    const pageHeight = doc.internal.pageSize.getHeight();
-    const margin = 20; // 20mm margins for professional look
-    const safetyBuffer = 15; // Additional buffer to prevent text cutoff
-    const contentWidth = pageWidth - (margin * 2) - safetyBuffer; // Reduced width with safety buffer
-    const footerHeight = 25; // Height reserved for footer
-    const maxContentY = pageHeight - footerHeight - 10; // Stop content before footer area
+    // CRITICAL: Conservative page dimensions to prevent text cutoff
+    const pageWidth = 210; // A4 width in mm
+    const pageHeight = 297; // A4 height in mm
+    const leftMargin = 30; // 30mm left margin for safety
+    const rightMargin = 30; // 30mm right margin for safety
+    const topMargin = 25;
+    const bottomMargin = 30;
     
-    // Typography settings (improved for better readability)
-    const categorySize = 13;
+    // CRITICAL: Very conservative content width to prevent ANY text cutoff
+    const maxTextWidth = 145; // Only 145mm for text (150mm content - 5mm buffer)
+    const contentStartX = leftMargin;
+    
+    // Footer and content area
+    const footerHeight = 25;
+    const maxContentY = pageHeight - footerHeight - 10;
+    
+    // Consistent typography settings
+    const titleSize = 16;
+    const categorySize = 12;
     const questionSize = 10;
     const answerSize = 9;
     const lineHeight = 5;
-    const qaSeparation = 8; // Space between Q&A pairs
-    const categorySeparation = 10; // Space between categories
+    const qaSeparation = 8;
+    const categorySeparation = 12;
     
     let currentPageNumber = 1;
-    let yPosition = 0;
+    let yPosition = topMargin;
     
-    // Helper function to add footer to current page
+    // Helper function to add footer to every page
     const addPageFooter = (pageNum: number = currentPageNumber) => {
+      // Save current position
+      const savedY = yPosition;
+      
       // Footer background
       doc.setFillColor(...lightGrayColor);
       doc.rect(0, pageHeight - footerHeight, pageWidth, footerHeight, 'F');
@@ -451,32 +462,47 @@ export default function FAQs() {
       // Footer divider line
       doc.setDrawColor(...yellowColor);
       doc.setLineWidth(0.5);
-      doc.line(margin, pageHeight - footerHeight, pageWidth - margin, pageHeight - footerHeight);
+      doc.line(leftMargin, pageHeight - footerHeight, pageWidth - rightMargin, pageHeight - footerHeight);
       
-      // UAE Office Details (on EVERY page)
+      // UAE Office Details - CRITICAL: Use conservative width
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8);
       doc.setTextColor(...blackColor);
-      doc.text('A-SAFE DWC-LLC - Dubai', pageWidth / 2, pageHeight - 18, { align: 'center', maxWidth: contentWidth });
+      doc.text('A-SAFE DWC-LLC - Dubai', pageWidth / 2, pageHeight - 18, { 
+        align: 'center', 
+        maxWidth: maxTextWidth 
+      });
       
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(7);
       doc.setTextColor(...grayColor);
-      doc.text('Office 220, Building A5, Dubai South Business Park', pageWidth / 2, pageHeight - 13, { align: 'center', maxWidth: contentWidth });
-      doc.text('+971 (4) 8842 422 | support@asafe.ae | www.asafe.com', pageWidth / 2, pageHeight - 9, { align: 'center', maxWidth: contentWidth });
+      doc.text('Office 220, Building A5, Dubai South Business Park', pageWidth / 2, pageHeight - 13, { 
+        align: 'center', 
+        maxWidth: maxTextWidth 
+      });
+      doc.text('+971 (4) 8842 422 | support@asafe.ae | www.asafe.com', pageWidth / 2, pageHeight - 9, { 
+        align: 'center', 
+        maxWidth: maxTextWidth 
+      });
       
       // Page number
       doc.setFontSize(8);
-      doc.text(`Page ${pageNum}`, pageWidth / 2, pageHeight - 4, { align: 'center', maxWidth: contentWidth });
+      doc.text(`Page ${pageNum}`, pageWidth / 2, pageHeight - 4, { 
+        align: 'center', 
+        maxWidth: maxTextWidth 
+      });
+      
+      // Restore position
+      yPosition = savedY;
     };
     
     // Helper function to check if new page is needed
-    const checkNewPage = (requiredSpace: number) => {
+    const checkNewPage = (requiredSpace: number): boolean => {
       if (yPosition + requiredSpace > maxContentY) {
         addPageFooter(currentPageNumber);
         doc.addPage();
         currentPageNumber++;
-        yPosition = margin;
+        yPosition = topMargin;
         addPageHeader();
         return true;
       }
@@ -488,88 +514,104 @@ export default function FAQs() {
       // Add yellow accent line at top
       doc.setFillColor(...yellowColor);
       doc.rect(0, 0, pageWidth, 3, 'F');
-      yPosition = 10;
+      yPosition = topMargin + 5;
     };
     
-    // Add simple A-SAFE logo header
-    try {
-      // Try to load the simpler logo
-      const logoData = await loadImageWithAspectRatio(asafeLogo);
-      
-      // Add logo at smaller size in top left
-      const logoSize = 25; // 25mm square logo
-      doc.addImage(logoData.dataUrl, 'JPEG', margin, 10, logoSize, logoSize);
-      
-      // Add header text next to logo
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(20);
-      doc.setTextColor(...blackColor);
-      doc.text('A-SAFE', margin + logoSize + 10, 25, { maxWidth: contentWidth - logoSize - 10 });
-      
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(11);
-      doc.setTextColor(...grayColor);
-      doc.text('Workplace Safety Solutions', margin + logoSize + 10, 32, { maxWidth: contentWidth - logoSize - 10 });
-      
-      yPosition = 45;
-    } catch (error) {
-      console.error('Failed to load logo, creating programmatically:', error);
-      // Create logo programmatically if image fails
-      // Draw yellow circle
-      doc.setFillColor(...yellowColor);
-      doc.circle(margin + 12.5, 22.5, 12, 'F');
-      
-      // Draw stylized "A" in the circle
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(18);
-      doc.setTextColor(...blackColor);
-      doc.text('A', margin + 12.5, 27, { align: 'center', maxWidth: 20 });
-      
-      // Add header text next to logo
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(20);
-      doc.setTextColor(...blackColor);
-      doc.text('A-SAFE', margin + 30, 25, { maxWidth: contentWidth - 30 });
-      
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(11);
-      doc.setTextColor(...grayColor);
-      doc.text('Workplace Safety Solutions', margin + 30, 32, { maxWidth: contentWidth - 30 });
-      
-      yPosition = 45;
-    }
+    // CRITICAL: Helper to safely add text with conservative width
+    const safeAddText = (text: string, x: number, y: number, options: any = {}) => {
+      // Always ensure maxWidth is set and conservative
+      const safeOptions = {
+        ...options,
+        maxWidth: Math.min(options.maxWidth || maxTextWidth, maxTextWidth)
+      };
+      doc.text(text, x, y, safeOptions);
+    };
     
-    // Title Section with Professional Typography
+    // SIMPLIFIED HEADER: Always use programmatic logo to avoid stretching
+    // Draw perfect yellow circle logo (no image loading issues)
+    const logoRadius = 12; // 12mm radius for 24mm diameter circle
+    const logoCenterX = contentStartX + logoRadius;
+    const logoCenterY = yPosition + logoRadius;
+    
+    // Draw yellow circle
+    doc.setFillColor(...yellowColor);
+    doc.circle(logoCenterX, logoCenterY, logoRadius, 'F');
+    
+    // Add "A" in the center of the circle
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(18);
+    doc.setFontSize(20);
     doc.setTextColor(...blackColor);
-    doc.text('FREQUENTLY ASKED QUESTIONS', pageWidth / 2, yPosition, { align: 'center', maxWidth: contentWidth });
+    safeAddText('A', logoCenterX, logoCenterY + 7, { 
+      align: 'center', 
+      maxWidth: 20 
+    });
+    
+    // Add company name next to logo
+    const textStartX = contentStartX + (logoRadius * 2) + 10;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(20);
+    doc.setTextColor(...blackColor);
+    safeAddText('A-SAFE', textStartX, logoCenterY - 2, { 
+      maxWidth: maxTextWidth - (logoRadius * 2) - 10 
+    });
+    
+    // Add tagline
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.setTextColor(...grayColor);
+    safeAddText('Workplace Safety Solutions', textStartX, logoCenterY + 5, { 
+      maxWidth: maxTextWidth - (logoRadius * 2) - 10 
+    });
+    
+    yPosition = logoCenterY + logoRadius + 10;
+    
+    // Title Section
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(titleSize);
+    doc.setTextColor(...blackColor);
+    safeAddText('FREQUENTLY ASKED QUESTIONS', pageWidth / 2, yPosition, { 
+      align: 'center', 
+      maxWidth: maxTextWidth 
+    });
     
     yPosition += 8;
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10);
     doc.setTextColor(...grayColor);
-    doc.text('Customer Reference Guide', pageWidth / 2, yPosition, { align: 'center', maxWidth: contentWidth });
+    safeAddText('Customer Reference Guide', pageWidth / 2, yPosition, { 
+      align: 'center', 
+      maxWidth: maxTextWidth 
+    });
     
     yPosition += 6;
-    const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    const dateStr = new Date().toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
     doc.setFontSize(8);
-    doc.text(dateStr, pageWidth / 2, yPosition, { align: 'center', maxWidth: contentWidth });
+    safeAddText(dateStr, pageWidth / 2, yPosition, { 
+      align: 'center', 
+      maxWidth: maxTextWidth 
+    });
     
     yPosition += 12;
     
-    // Introduction text
+    // Introduction text with conservative width
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
     doc.setTextColor(...darkGrayColor);
     const introText = 'This comprehensive guide addresses the most common questions about A-SAFE barrier systems, safety solutions, and workplace protection.';
-    const introLines = doc.splitTextToSize(introText, contentWidth);
+    const introLines = doc.splitTextToSize(introText, maxTextWidth - 5); // Extra 5mm buffer
     introLines.forEach((line: string) => {
-      doc.text(line, margin, yPosition, { maxWidth: contentWidth });
+      checkNewPage(lineHeight);
+      safeAddText(line, contentStartX, yPosition, { 
+        maxWidth: maxTextWidth 
+      });
       yPosition += lineHeight;
     });
     
-    yPosition += 8;
+    yPosition += 10;
     
     // Group FAQs by category
     const categorizedForPDF = Object.keys(categories)
@@ -584,68 +626,82 @@ export default function FAQs() {
     // Process each category
     categorizedForPDF.forEach((categoryGroup, categoryIndex) => {
       // Check space for category header
-      checkNewPage(25);
+      checkNewPage(30);
       
-      // Category header with subtle background
+      // Category header with yellow background
       doc.setFillColor(...yellowColor);
-      doc.roundedRect(margin, yPosition - 4, contentWidth, 10, 2, 2, 'F');
+      doc.roundedRect(contentStartX, yPosition - 4, maxTextWidth, 10, 2, 2, 'F');
       
       // Category title
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(categorySize);
       doc.setTextColor(...blackColor);
-      doc.text(categoryGroup.category.title.toUpperCase(), margin + 3, yPosition + 2, { maxWidth: contentWidth - 3 });
+      safeAddText(categoryGroup.category.title.toUpperCase(), contentStartX + 3, yPosition + 2, { 
+        maxWidth: maxTextWidth - 6 
+      });
       yPosition += 10;
       
       // Category description
       doc.setFont('helvetica', 'italic');
       doc.setFontSize(8);
       doc.setTextColor(...grayColor);
-      const descLines = doc.splitTextToSize(categoryGroup.category.description, contentWidth);
+      const descLines = doc.splitTextToSize(categoryGroup.category.description, maxTextWidth - 5);
       descLines.forEach((line: string) => {
         checkNewPage(5);
-        doc.text(line, margin, yPosition, { maxWidth: contentWidth });
+        safeAddText(line, contentStartX, yPosition, { 
+          maxWidth: maxTextWidth 
+        });
         yPosition += 4;
       });
-      yPosition += 5;
+      yPosition += 6;
       
-      // Questions and answers
+      // Questions and answers with conservative formatting
       categoryGroup.faqs.forEach((faq, index) => {
-        // Estimate space needed for this Q&A - use reduced content width
-        const questionLines = doc.splitTextToSize(`Q: ${faq.question}`, contentWidth - 5);
-        const answerLines = doc.splitTextToSize(`A: ${faq.answer}`, contentWidth - 15);
+        // CRITICAL: Use very conservative width for text splitting
+        const questionText = `Q: ${faq.question}`;
+        const answerText = `A: ${faq.answer}`;
+        
+        // Split text with extra buffer to prevent cutoff
+        const questionLines = doc.splitTextToSize(questionText, maxTextWidth - 10);
+        const answerLines = doc.splitTextToSize(answerText, maxTextWidth - 15);
+        
         const totalLinesNeeded = questionLines.length + answerLines.length;
-        const spaceNeeded = totalLinesNeeded * lineHeight + 10;
+        const spaceNeeded = (totalLinesNeeded * lineHeight) + qaSeparation + 5;
         
         // Check if Q&A fits on current page
         checkNewPage(spaceNeeded);
         
-        // Question with bullet point
+        // Question formatting
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(questionSize);
         doc.setTextColor(...blackColor);
         
-        // Add small circle bullet
+        // Add yellow bullet point
         doc.setFillColor(...yellowColor);
-        doc.circle(margin - 2, yPosition - 2, 1, 'F');
+        doc.circle(contentStartX - 3, yPosition - 2, 1, 'F');
         
-        // Question text
-        questionLines.forEach((line: string, lineIndex: number) => {
+        // Question text with conservative width
+        questionLines.forEach((line: string) => {
           checkNewPage(lineHeight);
-          doc.text(line, margin + 3, yPosition, { maxWidth: contentWidth - 3 });
+          safeAddText(line, contentStartX + 2, yPosition, { 
+            maxWidth: maxTextWidth - 5 
+          });
           yPosition += lineHeight;
         });
         
-        yPosition += 2; // Small gap between Q and A
+        yPosition += 2; // Gap between Q and A
         
-        // Answer (indented and with proper formatting)
+        // Answer formatting (indented)
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(answerSize);
         doc.setTextColor(...darkGrayColor);
         
+        const answerIndent = contentStartX + 8;
         answerLines.forEach((line: string) => {
           checkNewPage(lineHeight);
-          doc.text(line, margin + 8, yPosition, { maxWidth: contentWidth - 8 }); // Indent answer with width limit
+          safeAddText(line, answerIndent, yPosition, { 
+            maxWidth: maxTextWidth - 10 // Extra conservative for indented text
+          });
           yPosition += lineHeight;
         });
         
@@ -655,32 +711,41 @@ export default function FAQs() {
       yPosition += categorySeparation; // Space between categories
     });
     
-    // Add final call-to-action section on last page if space permits
+    // Add final call-to-action section if space permits
     if (yPosition + 30 < maxContentY) {
       yPosition = maxContentY - 25;
       
       // Call to action box
       doc.setFillColor(...yellowColor);
-      doc.roundedRect(margin, yPosition, contentWidth, 20, 3, 3, 'F');
+      doc.roundedRect(contentStartX, yPosition, maxTextWidth, 20, 3, 3, 'F');
       
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11);
       doc.setTextColor(...blackColor);
-      doc.text('Need Expert Advice?', pageWidth / 2, yPosition + 8, { align: 'center', maxWidth: contentWidth });
+      safeAddText('Need Expert Advice?', pageWidth / 2, yPosition + 8, { 
+        align: 'center', 
+        maxWidth: maxTextWidth 
+      });
       
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9);
-      doc.text('Contact our safety specialists for personalized solutions', pageWidth / 2, yPosition + 14, { align: 'center', maxWidth: contentWidth });
+      safeAddText('Contact our safety specialists for personalized solutions', pageWidth / 2, yPosition + 14, { 
+        align: 'center', 
+        maxWidth: maxTextWidth 
+      });
     }
     
     // Add footer to the last page
     addPageFooter(currentPageNumber);
     
-    // Go through all pages and ensure they have footers (in case any were missed)
+    // Ensure ALL pages have footers
     const totalPages = (doc as any).internal.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
-      // The footer should already be on each page, but this ensures consistency
+      // Re-add footer to ensure it's on every page
+      if (i < currentPageNumber) {
+        addPageFooter(i);
+      }
     }
     
     return doc;
