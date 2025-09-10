@@ -16,8 +16,16 @@ import {
   Users,
   Zap,
   Smartphone,
-  Info
+  Info,
+  Share2,
+  Mail,
+  MessageCircle,
+  FileText,
+  Download
 } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import jsPDF from "jspdf";
+import { useToast } from "@/hooks/use-toast";
 import { InfoPopover } from "@/components/ui/info-popover";
 
 interface FAQ {
@@ -37,6 +45,8 @@ export default function FAQs() {
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
   const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const { toast } = useToast();
 
   const categories: Record<string, CategoryConfig> = {
     "product-technology": {
@@ -375,6 +385,225 @@ export default function FAQs() {
     setExpandedItems(newExpanded);
   };
 
+  // Generate PDF with A-SAFE branding
+  const generateFAQsPDF = () => {
+    const doc = new jsPDF();
+    
+    // Filter out app-related FAQs
+    const customerFAQs = faqs.filter(faq => faq.category !== 'app-usage-platform');
+    
+    // A-SAFE Yellow color
+    const yellowColor = [255, 199, 44];
+    const blackColor = [0, 0, 0];
+    const grayColor = [128, 128, 128];
+    
+    // Header with A-SAFE branding
+    doc.setFillColor(...yellowColor);
+    doc.rect(0, 0, 210, 30, 'F');
+    
+    // Title
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(24);
+    doc.setTextColor(...blackColor);
+    doc.text('A-SAFE', 15, 18);
+    doc.setFontSize(16);
+    doc.text('Frequently Asked Questions', 15, 26);
+    
+    // Date
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(...grayColor);
+    doc.text(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), 15, 40);
+    
+    let yPosition = 50;
+    const pageHeight = doc.internal.pageSize.height;
+    const lineHeight = 7;
+    const marginBottom = 20;
+    
+    // Group FAQs by category
+    const categorizedForPDF = Object.keys(categories)
+      .filter(key => key !== 'app-usage-platform')
+      .map(key => ({
+        category: categories[key],
+        faqs: customerFAQs.filter(faq => faq.category === key)
+      }))
+      .filter(item => item.faqs.length > 0);
+    
+    categorizedForPDF.forEach((categoryGroup, categoryIndex) => {
+      // Check if we need a new page for category header
+      if (yPosition + 20 > pageHeight - marginBottom) {
+        doc.addPage();
+        yPosition = 20;
+      }
+      
+      // Category header
+      doc.setFillColor(...yellowColor);
+      doc.rect(10, yPosition - 5, 190, 10, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(...blackColor);
+      doc.text(categoryGroup.category.title, 15, yPosition);
+      yPosition += 15;
+      
+      // Category description
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(9);
+      doc.setTextColor(...grayColor);
+      const descLines = doc.splitTextToSize(categoryGroup.category.description, 180);
+      descLines.forEach(line => {
+        if (yPosition > pageHeight - marginBottom) {
+          doc.addPage();
+          yPosition = 20;
+        }
+        doc.text(line, 15, yPosition);
+        yPosition += 5;
+      });
+      yPosition += 5;
+      
+      // Questions and answers
+      categoryGroup.faqs.forEach((faq, index) => {
+        // Check if we need a new page
+        if (yPosition + 30 > pageHeight - marginBottom) {
+          doc.addPage();
+          yPosition = 20;
+        }
+        
+        // Question
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(...blackColor);
+        const questionLines = doc.splitTextToSize(`Q: ${faq.question}`, 180);
+        questionLines.forEach(line => {
+          if (yPosition > pageHeight - marginBottom) {
+            doc.addPage();
+            yPosition = 20;
+          }
+          doc.text(line, 15, yPosition);
+          yPosition += lineHeight;
+        });
+        
+        // Answer
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.setTextColor(...grayColor);
+        const answerLines = doc.splitTextToSize(`A: ${faq.answer}`, 180);
+        answerLines.forEach(line => {
+          if (yPosition > pageHeight - marginBottom) {
+            doc.addPage();
+            yPosition = 20;
+          }
+          doc.text(line, 15, yPosition);
+          yPosition += lineHeight;
+        });
+        
+        yPosition += 8; // Space between Q&As
+      });
+      
+      yPosition += 5; // Space between categories
+    });
+    
+    // Footer on last page
+    const totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      
+      // Page number
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9);
+      doc.setTextColor(...grayColor);
+      doc.text(`Page ${i} of ${totalPages}`, 105, pageHeight - 10, { align: 'center' });
+      
+      // Contact information
+      if (i === totalPages) {
+        doc.setFillColor(...yellowColor);
+        doc.rect(0, pageHeight - 30, 210, 30, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(...blackColor);
+        doc.text('Need more information?', 105, pageHeight - 20, { align: 'center' });
+        doc.setFont('helvetica', 'normal');
+        doc.text('Contact us: +971 50 388 1285 | engage@asafe.com', 105, pageHeight - 13, { align: 'center' });
+        doc.text('www.asafe.com', 105, pageHeight - 6, { align: 'center' });
+      }
+    }
+    
+    return doc;
+  };
+
+  // Handle email sharing
+  const handleEmailShare = () => {
+    const doc = generateFAQsPDF();
+    const pdfBlob = doc.output('blob');
+    const pdfUrl = URL.createObjectURL(pdfBlob);
+    
+    // Create email body
+    const emailSubject = encodeURIComponent('A-SAFE Frequently Asked Questions');
+    const emailBody = encodeURIComponent(
+      `Hello,\n\nPlease find attached the A-SAFE Frequently Asked Questions document.\n\nThis comprehensive guide covers:\n• Product & Technology\n• Safety & Performance\n• Installation & Planning\n• Maintenance & Durability\n• Applications & Industries\n• Business & ROI\n\nFor more information, please visit www.asafe.com or contact us at +971 50 388 1285.\n\nBest regards,\nA-SAFE Team`
+    );
+    
+    // Download PDF first
+    const link = document.createElement('a');
+    link.href = pdfUrl;
+    link.download = 'A-SAFE_FAQs.pdf';
+    link.click();
+    
+    // Open email client
+    setTimeout(() => {
+      window.open(`mailto:?subject=${emailSubject}&body=${emailBody}`, '_blank');
+    }, 500);
+    
+    toast({
+      title: "PDF Downloaded",
+      description: "The FAQs PDF has been downloaded. Please attach it to your email.",
+    });
+    
+    setShareDialogOpen(false);
+  };
+
+  // Handle WhatsApp sharing
+  const handleWhatsAppShare = () => {
+    const doc = generateFAQsPDF();
+    const pdfBlob = doc.output('blob');
+    const pdfUrl = URL.createObjectURL(pdfBlob);
+    
+    // Download PDF first
+    const link = document.createElement('a');
+    link.href = pdfUrl;
+    link.download = 'A-SAFE_FAQs.pdf';
+    link.click();
+    
+    // WhatsApp message
+    const message = encodeURIComponent(
+      `Hello! Here are the A-SAFE Frequently Asked Questions.\n\nThis guide covers:\n• Product & Technology\n• Safety & Performance\n• Installation & Planning\n• Maintenance & Durability\n• Applications & Industries\n• Business & ROI\n\nPlease find the PDF document attached.\n\nFor more information: www.asafe.com`
+    );
+    
+    // Open WhatsApp
+    setTimeout(() => {
+      window.open(`https://wa.me/?text=${message}`, '_blank');
+    }, 500);
+    
+    toast({
+      title: "PDF Downloaded",
+      description: "The FAQs PDF has been downloaded. Please share it via WhatsApp.",
+    });
+    
+    setShareDialogOpen(false);
+  };
+
+  // Handle direct PDF download
+  const handlePDFDownload = () => {
+    const doc = generateFAQsPDF();
+    doc.save('A-SAFE_FAQs.pdf');
+    
+    toast({
+      title: "PDF Downloaded",
+      description: "The FAQs PDF has been successfully downloaded.",
+    });
+    
+    setShareDialogOpen(false);
+  };
+
   const filteredFAQs = faqs.filter((faq) => {
     const matchesSearch = !searchTerm || 
       faq.question.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -405,6 +634,81 @@ export default function FAQs() {
               iconClassName="h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer"
             />
           </div>
+          
+          {/* Share Button */}
+          <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
+            <DialogTrigger asChild>
+              <Button 
+                className="bg-[#FFC72C] hover:bg-[#FFB300] text-black font-semibold"
+                data-testid="share-faqs-button"
+              >
+                <Share2 className="h-4 w-4 mr-2" />
+                Share FAQs
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle className="text-xl font-bold">Share FAQs</DialogTitle>
+                <DialogDescription>
+                  Choose how you'd like to share the A-SAFE FAQs document
+                </DialogDescription>
+              </DialogHeader>
+              
+              <div className="grid gap-4 py-4">
+                {/* Email Option */}
+                <Button
+                  onClick={handleEmailShare}
+                  variant="outline"
+                  className="w-full justify-start hover:bg-yellow-50 dark:hover:bg-yellow-900/20"
+                  data-testid="share-email-button"
+                >
+                  <Mail className="h-5 w-5 mr-3 text-blue-600" />
+                  <div className="text-left">
+                    <div className="font-semibold">Share via Email</div>
+                    <div className="text-xs text-gray-500">Download PDF and attach to email</div>
+                  </div>
+                </Button>
+                
+                {/* WhatsApp Option */}
+                <Button
+                  onClick={handleWhatsAppShare}
+                  variant="outline"
+                  className="w-full justify-start hover:bg-yellow-50 dark:hover:bg-yellow-900/20"
+                  data-testid="share-whatsapp-button"
+                >
+                  <MessageCircle className="h-5 w-5 mr-3 text-green-600" />
+                  <div className="text-left">
+                    <div className="font-semibold">Share via WhatsApp</div>
+                    <div className="text-xs text-gray-500">Download PDF and share on WhatsApp</div>
+                  </div>
+                </Button>
+                
+                {/* Download Option */}
+                <Button
+                  onClick={handlePDFDownload}
+                  variant="outline"
+                  className="w-full justify-start hover:bg-yellow-50 dark:hover:bg-yellow-900/20"
+                  data-testid="download-pdf-button"
+                >
+                  <Download className="h-5 w-5 mr-3 text-[#FFC72C]" />
+                  <div className="text-left">
+                    <div className="font-semibold">Download PDF</div>
+                    <div className="text-xs text-gray-500">Save FAQs document to your device</div>
+                  </div>
+                </Button>
+              </div>
+              
+              <div className="rounded-lg bg-yellow-50 dark:bg-yellow-900/20 p-3 text-sm">
+                <div className="flex items-start gap-2">
+                  <FileText className="h-4 w-4 text-yellow-600 mt-0.5 flex-shrink-0" />
+                  <div className="text-gray-700 dark:text-gray-300">
+                    <p className="font-semibold mb-1">Professional PDF Document</p>
+                    <p className="text-xs">Includes all customer-relevant FAQs with A-SAFE branding, organized by category for easy reference.</p>
+                  </div>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
 
         {/* Search and Filters */}
