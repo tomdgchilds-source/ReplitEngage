@@ -877,15 +877,95 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
         return customPricing;
       }
       
-      // For traffic barriers with per-meter pricing, calculate based on meters
-      if (isTrafficBarrier && (product as any).basePricePerMeter && (product as any).basePricePerMeter > 0) {
-        const perMeterPrice = parseFloat((product as any).basePricePerMeter);
-        const unitPrice = perMeterPrice * qty; // qty is in meters
+      // For traffic or pedestrian barriers with per-meter pricing, calculate based on meters
+      if ((isTrafficBarrier || isPedestrianBarrier) && (product as any).basePricePerMeter && (product as any).basePricePerMeter > 0) {
+        // Check for tiered pricing in specifications or variants
+        let perMeterPrice = parseFloat((product as any).basePricePerMeter);
+        let tierLabel = `${qty}m`;
+        
+        // Check if product has tiered pricing in specifications
+        if (product.specifications) {
+          const specs = typeof product.specifications === 'string' 
+            ? JSON.parse(product.specifications)
+            : product.specifications;
+          
+          // Look for pricing variations/tiers
+          if (specs.variations || specs.variants) {
+            const variations = specs.variations || specs.variants || [];
+            
+            // Find the appropriate tier based on quantity
+            for (const variation of variations) {
+              if (variation.measurement && variation.price) {
+                // Parse the measurement range (e.g., "1-2 meters", "2-10 meters", "10-20 meters", "20+ meters")
+                const measurementStr = variation.measurement.toLowerCase();
+                let minQty = 0;
+                let maxQty = Infinity;
+                
+                // Extract min and max from measurement string
+                if (measurementStr.includes('+')) {
+                  // Handle "20+ meters" format
+                  const match = measurementStr.match(/(\d+(?:\.\d+)?)\+/);
+                  if (match) {
+                    minQty = parseFloat(match[1]);
+                    maxQty = Infinity;
+                  }
+                } else if (measurementStr.includes('-')) {
+                  // Handle "1-2 meters" format
+                  const match = measurementStr.match(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)/);
+                  if (match) {
+                    minQty = parseFloat(match[1]);
+                    maxQty = parseFloat(match[2]);
+                  }
+                }
+                
+                // Check if current quantity falls within this tier
+                if (qty >= minQty && qty <= maxQty) {
+                  perMeterPrice = parseFloat(variation.price);
+                  tierLabel = variation.measurement;
+                  break;
+                }
+              }
+            }
+          }
+        }
+        
+        // Also check product.variants array for tiered pricing
+        if (!tierLabel.includes('meter') && product.variants && Array.isArray(product.variants)) {
+          for (const variant of product.variants) {
+            if (variant.measurement && variant.price) {
+              const measurementStr = variant.measurement.toLowerCase();
+              let minQty = 0;
+              let maxQty = Infinity;
+              
+              if (measurementStr.includes('+')) {
+                const match = measurementStr.match(/(\d+(?:\.\d+)?)\+/);
+                if (match) {
+                  minQty = parseFloat(match[1]);
+                  maxQty = Infinity;
+                }
+              } else if (measurementStr.includes('-')) {
+                const match = measurementStr.match(/(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)/);
+                if (match) {
+                  minQty = parseFloat(match[1]);
+                  maxQty = parseFloat(match[2]);
+                }
+              }
+              
+              if (qty >= minQty && qty <= maxQty) {
+                perMeterPrice = parseFloat(variant.price);
+                tierLabel = variant.measurement;
+                break;
+              }
+            }
+          }
+        }
+        
+        const totalPrice = perMeterPrice * qty; // qty is in meters
         setIsLoadingPrice(false);
         return {
           unitPrice: perMeterPrice,
-          totalPrice: unitPrice,
-          tier: `${qty}m at ${perMeterPrice} AED/m`
+          totalPrice: totalPrice,
+          tier: tierLabel.includes('meter') ? tierLabel : `${qty}m at ${perMeterPrice} AED/m`
         };
       }
       
@@ -2255,7 +2335,8 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 sm:gap-0">
                 <div className="flex items-center gap-1">
                   <span className="text-sm sm:text-base">Pricing Tier:</span>
-                  {product.name?.includes('Cold Storage') && pricingData.tier?.includes('Tier') && (
+                  {/* Show tiered pricing info for cold storage barriers */}
+                  {product.name?.includes('Cold Storage') && (isLinearMeter || pricingData.tier?.includes('Tier')) && (
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Info className="h-3 w-3 text-muted-foreground cursor-help" />
@@ -2263,13 +2344,36 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                       <TooltipContent className="max-w-xs">
                         <div className="space-y-2 text-xs">
                           <p className="font-semibold">Volume Pricing Tiers:</p>
-                          <ul className="space-y-1">
-                            <li>• Tier 1 (1-2m): Base pricing</li>
-                            <li>• Tier 2 (2-10m): ~18% discount</li>
-                            <li>• Tier 3 (10-20m): ~26% discount</li>
-                            <li>• Tier 4 (20m+): ~29% discount</li>
-                          </ul>
-                          <p className="text-muted-foreground mt-2">Order more meters to automatically unlock better pricing!</p>
+                          {isLinearMeter ? (
+                            // For barriers with meter-based pricing
+                            <ul className="space-y-1">
+                              <li className={quantity >= 1 && quantity <= 2 ? 'font-bold text-green-500' : ''}>
+                                • 1-2 meters: {product.name.includes('Pedestrian') ? 'AED 1,953.66/m' : 
+                                              product.name.includes('Single Traffic') ? 'AED 2,227.20/m' : 'Base pricing'}
+                              </li>
+                              <li className={quantity > 2 && quantity <= 10 ? 'font-bold text-green-500' : ''}>
+                                • 2-10 meters: {product.name.includes('Pedestrian') ? 'AED 1,609.47/m (~18% off)' : 
+                                               product.name.includes('Single Traffic') ? 'AED 1,821.11/m (~18% off)' : '~18% discount'}
+                              </li>
+                              <li className={quantity > 10 && quantity <= 20 ? 'font-bold text-green-500' : ''}>
+                                • 10-20 meters: {product.name.includes('Pedestrian') ? 'AED 1,447.86/m (~26% off)' : 
+                                                product.name.includes('Single Traffic') ? 'AED 1,612.23/m (~28% off)' : '~26% discount'}
+                              </li>
+                              <li className={quantity > 20 ? 'font-bold text-green-500' : ''}>
+                                • 20+ meters: {product.name.includes('Pedestrian') ? 'AED 1,389.98/m (~29% off)' : 
+                                              product.name.includes('Single Traffic') ? 'AED 1,537.14/m (~31% off)' : '~29% discount'}
+                              </li>
+                            </ul>
+                          ) : (
+                            // For bollards with unit-based pricing
+                            <ul className="space-y-1">
+                              <li>• Tier 1 (1-2 units): Base pricing</li>
+                              <li>• Tier 2 (2-10 units): ~18% discount</li>
+                              <li>• Tier 3 (10-20 units): ~26% discount</li>
+                              <li>• Tier 4 (20+ units): ~29% discount</li>
+                            </ul>
+                          )}
+                          <p className="text-muted-foreground mt-2">Order more {isLinearMeter ? 'meters' : 'units'} to automatically unlock better pricing!</p>
                         </div>
                       </TooltipContent>
                     </Tooltip>
