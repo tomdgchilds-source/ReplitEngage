@@ -217,15 +217,12 @@ export function ObjectUploader({
         waitForThumbnailsBeforeUpload={false}
         plugins={['Webcam']}
         theme="light"
-        autoOpenFileEditor={false}
         disableStatusBar={false}
         disableInformer={false}
         disableThumbnailGenerator={false}
         closeModalOnClickOutside={true}
         animateOpenClose={true}
         browserBackButtonClose={true}
-        width="100%"
-        height="500px"
         note="Click 'Browse files' to select an image or use your camera to take a photo"
         metaFields={[]}
         fileManagerSelectionType="files"
