@@ -84,6 +84,9 @@ Preferred communication style: Simple, everyday language.
 - **Email Integration**: Contact form submissions and notifications
 
 ## Recent Changes
+- **January 2025**: Redesigned Start New Project page with simplified 4-option grid layout (Site Survey, Impact Calculator, Solution Finder, Browse Products) matching dashboard design pattern for improved user experience
+- **January 2025**: Fixed product category filters (Cold Storage Protection, Charging Unit Protection, Wall Protection) to properly display relevant products using enhanced query logic
+- **January 2025**: Fixed iFlex Slide Gate products to display price range for its 3 variants with proper grouping logic
 - **January 2025**: Completely overhauled Resources section with proper resource type categorization, accurate filtering counts, enhanced search functionality including product categories, and improved dark mode styling
 - **January 2025**: Added resource_type column to database schema for better resource organization, categorizing 52 resources into Technical Specifications (28), Installation Guides (23), Video Guides (3), and Certificates (1)
 - **January 2025**: Significantly enhanced company logo discovery system with intelligent fuzzy matching using Levenshtein distance algorithm, supporting 150+ companies across logistics, airlines, food manufacturers, and e-commerce sectors
