@@ -3101,6 +3101,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.claims.sub;
       const cartItem = { ...req.body, userId };
+      
+      // Fix referenceImages if it's a string (parse it to JSON)
+      if (cartItem.referenceImages && typeof cartItem.referenceImages === 'string') {
+        try {
+          cartItem.referenceImages = JSON.parse(cartItem.referenceImages);
+        } catch (parseError) {
+          console.error("Error parsing referenceImages:", parseError);
+          // If parsing fails, reset to empty array
+          cartItem.referenceImages = [];
+        }
+      }
+      
+      // Fix calculationContext if it's a string (parse it to JSON)
+      if (cartItem.calculationContext && typeof cartItem.calculationContext === 'string') {
+        try {
+          cartItem.calculationContext = JSON.parse(cartItem.calculationContext);
+        } catch (parseError) {
+          console.error("Error parsing calculationContext:", parseError);
+          // If parsing fails, set to null
+          cartItem.calculationContext = null;
+        }
+      }
+      
       const newCartItem = await storage.addToCart(cartItem);
       res.json(newCartItem);
     } catch (error) {

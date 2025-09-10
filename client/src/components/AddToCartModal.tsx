@@ -26,6 +26,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { GoogleMapSelector } from "./GoogleMapSelector";
 import { SiteReferenceUploader } from "./SiteReferenceUploader";
+import { ForkGuardKerbCalculator } from "./ForkGuardKerbCalculator";
 
 interface Product {
   id: string;
@@ -1384,6 +1385,55 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
                   </SelectContent>
                 </Select>
               </div>
+            </div>
+          )}
+
+          {/* ForGuard Kerb Length Calculator - Show only for ForGuard Kerb products */}
+          {product.name?.includes('ForkGuard Kerb') && (
+            <div className="space-y-4">
+              <ForkGuardKerbCalculator 
+                onCalculate={(combination) => {
+                  // Calculate total quantity from all kerb lengths
+                  const totalQuantity = combination.lengths.reduce((sum, item) => sum + item.quantity, 0);
+                  setQuantity(totalQuantity);
+                  // Store the combination for later use when adding to cart
+                  (window as any).__forkGuardCombination = combination;
+                }}
+                onAddToCart={async (items) => {
+                  // Add each kerb variant to cart
+                  for (const item of items) {
+                    const cartItem = {
+                      productName: item.productName,
+                      quantity: item.quantity,
+                      unitPrice: item.unitPrice,
+                      totalPrice: item.unitPrice * item.quantity,
+                      pricingType: 'per_item',
+                      notes: notes || `Part of ForGuard Kerb combination`,
+                      applicationArea: applicationArea,
+                      requiresDelivery,
+                      deliveryAddress: requiresDelivery ? (deliveryLocation?.address || manualAddress) : null,
+                      requiresInstallation,
+                      referenceImages: referenceImages.length > 0 ? JSON.stringify(referenceImages) : null,
+                      installationLocation: installationLocation || null,
+                    };
+                    
+                    try {
+                      await apiRequest('/api/cart', 'POST', cartItem);
+                    } catch (error) {
+                      console.error('Error adding kerb item to cart:', error);
+                    }
+                  }
+                  
+                  toast({
+                    title: "Success",
+                    description: "ForGuard Kerb combination added to cart",
+                  });
+                  haptic("success");
+                  setOpen(false);
+                  queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
+                }}
+              />
+              <Separator />
             </div>
           )}
 
