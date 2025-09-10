@@ -17,8 +17,6 @@ import { useAuth } from "../hooks/useAuth";
 import { useCurrency } from "@/contexts/CurrencyContext";
 import { ProductCardSkeleton } from "@/components/ui/skeleton";
 import { CardDescription } from "@/components/ui/card";
-import { VehicleTypeFilter } from "@/components/VehicleTypeFilter";
-import { ApplicationTypeFilter } from "@/components/ApplicationTypeFilter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Slider } from "@/components/ui/slider";
@@ -42,8 +40,6 @@ export default function Products() {
   const [searchTerm, setSearchTerm] = useState("");
   const [tempSearchTerm, setTempSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedVehicleTypes, setSelectedVehicleTypes] = useState<string[]>([]);
-  const [selectedApplicationTypes, setSelectedApplicationTypes] = useState<string[]>([]);
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   
@@ -66,19 +62,10 @@ export default function Products() {
   const { user } = useAuth();
   const { formatPrice } = useCurrency();
 
-  // Fetch vehicle types for filter
-  const { data: vehicleTypes } = useQuery({
-    queryKey: ["/api/vehicle-types"],
-    queryFn: async () => {
-      const response = await fetch("/api/vehicle-types");
-      if (!response.ok) throw new Error('Failed to fetch vehicle types');
-      return response.json() as Promise<VehicleType[]>;
-    },
-  });
 
   // If we have a product ID, fetch individual product, otherwise fetch all products
   const { data: products, isLoading, error } = useQuery({
-    queryKey: productId ? ["/api/products", productId] : ["/api/products", selectedCategory, searchTerm, selectedVehicleTypes, selectedApplicationTypes],
+    queryKey: productId ? ["/api/products", productId] : ["/api/products", selectedCategory, searchTerm],
     queryFn: async () => {
       if (productId) {
         const response = await fetch(`/api/products/${productId}`);
@@ -88,10 +75,6 @@ export default function Products() {
         const params = new URLSearchParams();
         if (selectedCategory !== 'all') params.append('category', selectedCategory);
         if (searchTerm) params.append('search', searchTerm);
-        // Add multiple vehicle type filters
-        selectedVehicleTypes.forEach(vt => params.append('vehicleTypeId', vt));
-        // Add multiple application type filters
-        selectedApplicationTypes.forEach(at => params.append('applicationTypeId', at));
         // Don't append 'grouped=false' to let server group variants automatically
         
         const response = await fetch(`/api/products?${params.toString()}`);
@@ -654,22 +637,10 @@ export default function Products() {
                   </Button>
                 </div>
               </div>
-              
-              {/* Visual Vehicle Type Filter */}
-              <VehicleTypeFilter
-                selectedVehicleTypes={selectedVehicleTypes}
-                onVehicleTypesChange={setSelectedVehicleTypes}
-              />
-              
-              {/* Visual Application Type Filter */}
-              <ApplicationTypeFilter
-                selectedApplicationTypes={selectedApplicationTypes}
-                onApplicationTypesChange={setSelectedApplicationTypes}
-              />
             </div>
             
             {/* Active filters display */}
-            {(searchTerm || selectedCategory !== 'all' || selectedVehicleTypes.length > 0 || selectedApplicationTypes.length > 0) && (
+            {(searchTerm || selectedCategory !== 'all') && (
               <div className="flex flex-wrap items-center gap-2 mt-4">
                 <span className="text-sm text-gray-600">Active filters:</span>
                 {searchTerm && (
@@ -688,28 +659,6 @@ export default function Products() {
                     Category: {categories.find(c => c.value === selectedCategory)?.label}
                     <button 
                       onClick={() => setSelectedCategory("all")}
-                      className="ml-2 hover:text-red-500"
-                    >
-                      ×
-                    </button>
-                  </Badge>
-                )}
-                {selectedVehicleTypes.length > 0 && (
-                  <Badge variant="secondary" className="text-xs">
-                    {selectedVehicleTypes.length} Vehicle Type{selectedVehicleTypes.length !== 1 ? 's' : ''}
-                    <button 
-                      onClick={() => setSelectedVehicleTypes([])}
-                      className="ml-2 hover:text-red-500"
-                    >
-                      ×
-                    </button>
-                  </Badge>
-                )}
-                {selectedApplicationTypes.length > 0 && (
-                  <Badge variant="secondary" className="text-xs">
-                    {selectedApplicationTypes.length} Application{selectedApplicationTypes.length !== 1 ? 's' : ''}
-                    <button 
-                      onClick={() => setSelectedApplicationTypes([])}
                       className="ml-2 hover:text-red-500"
                     >
                       ×
