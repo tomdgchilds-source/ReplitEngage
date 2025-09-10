@@ -45,6 +45,7 @@ Preferred communication style: Simple, everyday language.
 - **Impact Calculator**: PAS 13 methodology for kinetic energy calculations, providing product recommendations based on real impact ratings with safety margins. Quote requests automatically pull user data.
 - **Case Studies**: Industry-specific examples with PDF downloads.
 - **Resource Library**: Comprehensive technical documentation, certificates, installation guides, and BIM objects categorized by product lines.
+- **FAQ Sharing System**: Professional PDF generation of customer-relevant FAQs with A-SAFE branding, shareable via email or WhatsApp. Filters out app-specific questions for customer-focused documentation.
 - **Virtual Tour**: Direct link to A-SAFE's virtual product application space.
 - **Order Management**: User order tracking and history.
 - **Admin Panel**: Content management for products, resources, and case studies.
