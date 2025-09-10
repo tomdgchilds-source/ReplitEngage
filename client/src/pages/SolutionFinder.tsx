@@ -68,7 +68,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { VehicleType } from "@shared/schema";
 
@@ -844,10 +844,79 @@ export function SolutionFinder() {
             {/* Product Recommendations */}
             {recommendations.recommendedProducts && Array.isArray(recommendations.recommendedProducts) && recommendations.recommendedProducts.length > 0 && (
               <div className="mb-12">
-                <h3 className="text-2xl font-bold mb-6 flex items-center">
-                  <Shield className="h-6 w-6 mr-2 text-primary" />
-                  Recommended Products
-                </h3>
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-2xl font-bold flex items-center">
+                    <Shield className="h-6 w-6 mr-2 text-primary" />
+                    Recommended Products
+                  </h3>
+                  <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <div className="flex items-center gap-4">
+                      <div>
+                        <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                          Build Project from These Solutions
+                        </p>
+                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                          Add all {recommendations.recommendedProducts.length} recommended products to your project cart
+                        </p>
+                      </div>
+                      <Button
+                        onClick={async () => {
+                          try {
+                            const items = recommendations.recommendedProducts.map((rec: any) => ({
+                              productName: rec.product.name,
+                              quantity: 1,
+                              pricingType: rec.product.pricingType || 'per-unit',
+                              unitPrice: rec.product.price || 0,
+                              category: rec.product.category,
+                              impactRating: rec.product.impactRating,
+                              solutionContext: {
+                                problemTitle: selectedRequest?.problemTitle || form.getValues('problemTitle'),
+                                problemDescription: selectedRequest?.problemDescription || form.getValues('problemDescription'),
+                                industry: selectedRequest?.industry || form.getValues('industry'),
+                                workplaceType: selectedRequest?.workplaceType || form.getValues('workplaceType'),
+                                vehicleTypes: selectedRequest?.vehicleTypes || form.getValues('vehicleTypes'),
+                                urgency: selectedRequest?.urgency || form.getValues('urgency'),
+                                score: rec.score,
+                                matchingReasons: rec.matchingReasons
+                              },
+                              applicationArea: rec.product.category,
+                              notes: `Solution for: ${selectedRequest?.problemTitle || form.getValues('problemTitle') || 'Safety challenge'}`
+                            }));
+
+                            const response = await apiRequest('/api/cart/bulk-add', 'POST', {
+                              items,
+                              projectInfo: {
+                                projectDescription: `Solution for: ${selectedRequest?.problemTitle || form.getValues('problemTitle') || 'Safety challenge'}`,
+                                solutionRequestId: selectedRequest?.id,
+                                solutionType: 'solution-finder'
+                              },
+                              autoSaveExisting: true
+                            });
+
+                            const data = await response.json();
+                            toast({
+                              title: "Project Created",
+                              description: data.message || `${items.length} solutions added to project cart`,
+                            });
+                            queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
+                          } catch (error) {
+                            console.error("Error building project:", error);
+                            toast({
+                              title: "Error",
+                              description: "Failed to create project. Please try again.",
+                              variant: "destructive"
+                            });
+                          }
+                        }}
+                        className="bg-blue-600 hover:bg-blue-700 text-white font-semibold whitespace-nowrap"
+                        data-testid="build-project-from-solutions"
+                      >
+                        <Lightbulb className="w-4 h-4 mr-2" />
+                        Build Project
+                      </Button>
+                    </div>
+                  </div>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {recommendations.recommendedProducts.map((rec: any, index: number) => {
                     // Extract base product name for cleaner display
@@ -1302,10 +1371,79 @@ export function SolutionFinder() {
             {/* Product Recommendations */}
             {recommendations.recommendedProducts && Array.isArray(recommendations.recommendedProducts) && recommendations.recommendedProducts.length > 0 && (
               <div className="mb-12">
-                <h3 className="text-2xl font-bold mb-6 flex items-center">
-                  <Shield className="h-6 w-6 mr-2 text-primary" />
-                  Recommended Products
-                </h3>
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-2xl font-bold flex items-center">
+                    <Shield className="h-6 w-6 mr-2 text-primary" />
+                    Recommended Products
+                  </h3>
+                  <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
+                    <div className="flex items-center gap-4">
+                      <div>
+                        <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                          Build Project from These Solutions
+                        </p>
+                        <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                          Add all {recommendations.recommendedProducts.length} recommended products to your project cart
+                        </p>
+                      </div>
+                      <Button
+                        onClick={async () => {
+                          try {
+                            const items = recommendations.recommendedProducts.map((rec: any) => ({
+                              productName: rec.product.name,
+                              quantity: 1,
+                              pricingType: rec.product.pricingType || 'per-unit',
+                              unitPrice: rec.product.price || 0,
+                              category: rec.product.category,
+                              impactRating: rec.product.impactRating,
+                              solutionContext: {
+                                problemTitle: selectedRequest?.problemTitle || form.getValues('problemTitle'),
+                                problemDescription: selectedRequest?.problemDescription || form.getValues('problemDescription'),
+                                industry: selectedRequest?.industry || form.getValues('industry'),
+                                workplaceType: selectedRequest?.workplaceType || form.getValues('workplaceType'),
+                                vehicleTypes: selectedRequest?.vehicleTypes || form.getValues('vehicleTypes'),
+                                urgency: selectedRequest?.urgency || form.getValues('urgency'),
+                                score: rec.score,
+                                matchingReasons: rec.matchingReasons
+                              },
+                              applicationArea: rec.product.category,
+                              notes: `Solution for: ${selectedRequest?.problemTitle || form.getValues('problemTitle') || 'Safety challenge'}`
+                            }));
+
+                            const response = await apiRequest('/api/cart/bulk-add', 'POST', {
+                              items,
+                              projectInfo: {
+                                projectDescription: `Solution for: ${selectedRequest?.problemTitle || form.getValues('problemTitle') || 'Safety challenge'}`,
+                                solutionRequestId: selectedRequest?.id,
+                                solutionType: 'solution-finder'
+                              },
+                              autoSaveExisting: true
+                            });
+
+                            const data = await response.json();
+                            toast({
+                              title: "Project Created",
+                              description: data.message || `${items.length} solutions added to project cart`,
+                            });
+                            queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
+                          } catch (error) {
+                            console.error("Error building project:", error);
+                            toast({
+                              title: "Error",
+                              description: "Failed to create project. Please try again.",
+                              variant: "destructive"
+                            });
+                          }
+                        }}
+                        className="bg-blue-600 hover:bg-blue-700 text-white font-semibold whitespace-nowrap"
+                        data-testid="build-project-from-solutions"
+                      >
+                        <Lightbulb className="w-4 h-4 mr-2" />
+                        Build Project
+                      </Button>
+                    </div>
+                  </div>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {recommendations.recommendedProducts.map((rec: any, index: number) => {
                     // Extract base product name for cleaner display

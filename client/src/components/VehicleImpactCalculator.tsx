@@ -5,8 +5,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Calculator, AlertTriangle, ExternalLink, ShoppingCart, Camera, Image, XCircle, ChevronRight, Package, Truck, Check, Users, Settings, Shield, CheckCircle } from "lucide-react";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Link } from "wouter";
 import { AddToCartModal } from "@/components/AddToCartModal";
 import { ObjectUploader } from "@/components/ObjectUploader";
@@ -1163,7 +1163,80 @@ export function VehicleImpactCalculator() {
               </div>
             ) : recommendations && recommendations.length > 0 ? (
               <div className="space-y-4">
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                  <div className="flex items-center justify-between mb-2">
+                    <div>
+                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">
+                        Build Project from This Calculation
+                      </p>
+                      <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                        Add all {recommendations.length} recommended products to your project cart with impact calculation context
+                      </p>
+                    </div>
+                    <Button
+                      onClick={async () => {
+                        haptic.success();
+                        try {
+                          const items = recommendations.map((product: any) => ({
+                            productName: product.name,
+                            quantity: 1,
+                            pricingType: product.pricingType || 'per-unit',
+                            unitPrice: product.price || 0,
+                            category: product.category,
+                            impactRating: product.impactRating,
+                            impactCalculationId: savedCalculationId,
+                            calculationContext: {
+                              operatingZone: inputs.applicationArea === "Other" ? inputs.customApplicationArea : inputs.applicationArea,
+                              vehicleMass: inputs.vehicleMass,
+                              loadMass: inputs.loadMass,
+                              speed: inputs.speed,
+                              speedUnit: inputs.speedUnit,
+                              impactAngle: inputs.impactAngle,
+                              kineticEnergy: result.kineticEnergy,
+                              riskLevel: result.riskLevel,
+                              totalMass: result.totalMass,
+                              speedMs: result.speedMs,
+                              pas13Compliant: result.pas13Compliant,
+                              pas13AdjustedEnergy: result.pas13AdjustedEnergy
+                            },
+                            applicationArea: inputs.applicationArea === "Other" ? inputs.customApplicationArea : inputs.applicationArea,
+                            notes: `Recommended for ${Math.floor(result.kineticEnergy).toLocaleString()}J impact (${result.riskLevel})`
+                          }));
+
+                          const response = await apiRequest('/api/cart/bulk-add', 'POST', {
+                            items,
+                            projectInfo: {
+                              projectDescription: `Impact Protection for ${Math.floor(result.kineticEnergy).toLocaleString()}J (${result.riskLevel})`,
+                              impactCalculationId: savedCalculationId,
+                              calculationType: 'impact-calculator'
+                            },
+                            autoSaveExisting: true
+                          });
+
+                          const data = await response.json();
+                          toast({
+                            title: "Project Created",
+                            description: data.message || `${items.length} products added to project cart`,
+                          });
+                          queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
+                        } catch (error) {
+                          console.error("Error building project:", error);
+                          toast({
+                            title: "Error",
+                            description: "Failed to create project. Please try again.",
+                            variant: "destructive"
+                          });
+                        }
+                      }}
+                      className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold"
+                      data-testid="build-project-from-calculation"
+                    >
+                      <Package className="w-4 h-4 mr-2" />
+                      Build Project
+                    </Button>
+                  </div>
+                </div>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
                   Recommended products for {Math.floor(result.kineticEnergy).toLocaleString()}J impact:
                 </p>
                 <div className="grid grid-cols-1 gap-4">

@@ -2694,14 +2694,100 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                 <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg border dark:border-gray-700 max-w-[calc(100vw-4rem)] sm:max-w-[90vw] w-max max-h-[40vh] sm:max-h-48 overflow-y-auto -webkit-overflow-scrolling-touch overscroll-behavior-contain">
                   <div className="flex items-center justify-between p-2 sm:p-3 border-b dark:border-gray-700 bg-gray-50 dark:bg-gray-900 rounded-t-lg">
                     <h3 className="text-xs sm:text-sm font-medium">Markings ({markups.length})</h3>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      onClick={() => setIsMarkupsExpanded(false)}
-                      className="h-6 w-6 p-0"
-                    >
-                      <X className="h-3 w-3" />
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      {markups.length > 0 && (
+                        <Button
+                          variant="default"
+                          size="sm"
+                          onClick={async () => {
+                            haptic.success();
+                            try {
+                              // Group markups by product and calculate quantities
+                              const productQuantities = new Map<string, { productName: string; quantity: number; markups: any[] }>();
+                              
+                              markups.forEach(markup => {
+                                if (markup.productName) {
+                                  const existing = productQuantities.get(markup.productName);
+                                  if (existing) {
+                                    existing.quantity += 1;
+                                    existing.markups.push(markup);
+                                  } else {
+                                    productQuantities.set(markup.productName, {
+                                      productName: markup.productName,
+                                      quantity: 1,
+                                      markups: [markup]
+                                    });
+                                  }
+                                }
+                              });
+
+                              // Convert to items array for bulk add
+                              const items = Array.from(productQuantities.values()).map(item => ({
+                                productName: item.productName,
+                                quantity: item.quantity,
+                                pricingType: 'per-unit',
+                                unitPrice: 0,
+                                layoutDrawingId: drawing?.id,
+                                layoutDrawingContext: {
+                                  fileName: drawing?.fileName,
+                                  drawingType: drawing?.drawingType,
+                                  markupCount: item.markups.length,
+                                  totalLength: item.markups.reduce((sum, m) => sum + (m.calculatedLength || 0), 0),
+                                  coordinates: item.markups.map(m => ({
+                                    x: m.xPosition,
+                                    y: m.yPosition,
+                                    comment: m.comment
+                                  }))
+                                },
+                                applicationArea: 'layout-drawing',
+                                notes: `From layout: ${drawing?.fileName || 'Untitled'}`
+                              }));
+
+                              const response = await apiRequest('/api/cart/bulk-add', 'POST', {
+                                items,
+                                projectInfo: {
+                                  projectDescription: `Layout Drawing: ${drawing?.fileName || 'Untitled'}`,
+                                  layoutDrawingId: drawing?.id,
+                                  layoutType: 'layout-markup-editor'
+                                },
+                                autoSaveExisting: true
+                              });
+
+                              const data = await response.json();
+                              toast({
+                                title: "Project Created",
+                                description: data.message || `${items.length} products transferred to project cart`,
+                              });
+                              queryClient.invalidateQueries({ queryKey: ['/api/cart'] });
+                              
+                              // Close the editor after successful transfer
+                              onClose();
+                            } catch (error) {
+                              console.error("Error transferring to project:", error);
+                              toast({
+                                title: "Error",
+                                description: "Failed to transfer to project cart. Please try again.",
+                                variant: "destructive"
+                              });
+                            }
+                          }}
+                          className="h-8 px-2 bg-green-600 hover:bg-green-700 text-white"
+                          data-testid="transfer-to-project-cart"
+                        >
+                          <Package className="h-3 w-3 mr-1" />
+                          <span className="hidden sm:inline">Transfer to Cart</span>
+                          <span className="sm:hidden">Transfer</span>
+                        </Button>
+                      )}
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={() => setIsMarkupsExpanded(false)}
+                        className="h-6 w-6 p-0"
+                      >
+                        <X className="h-3 w-3" />
+                      </Button>
+                    </div>
                   </div>
                   <div className="p-2 space-y-2">
                     {markups.map((markup, index) => {

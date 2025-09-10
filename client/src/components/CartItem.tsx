@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Calculator, ChevronDown, ChevronUp, Edit, ImagePlus, X, Image } from "lucide-react";
+import { Trash2, Plus, Minus, ShoppingCart, MapPin, Wrench, Calculator, ChevronDown, ChevronUp, Edit, ImagePlus, X, Image, Lightbulb, PenTool, Package, Shield } from "lucide-react";
 import { useAutoMinimize } from "@/hooks/useAutoMinimize";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
@@ -207,12 +207,45 @@ export function CartItem({
             )}
           </div>
           <div className="flex-1 min-w-0">
-            <h4 
-              className="font-medium text-gray-900 dark:text-white text-sm truncate" 
-              title={item.productName}
-            >
-              {item.productName}
-            </h4>
+            <div className="flex items-center gap-2 mb-1">
+              <h4 
+                className="font-medium text-gray-900 dark:text-white text-sm truncate" 
+                title={item.productName}
+              >
+                {item.productName}
+              </h4>
+              {/* Source badges based on how item was added */}
+              {item.impactCalculationId && (
+                <Badge variant="outline" className="text-xs px-1.5 py-0 bg-yellow-50 border-yellow-300">
+                  <Calculator className="h-3 w-3 mr-1" />
+                  Impact
+                </Badge>
+              )}
+              {item.solutionContext && (
+                <Badge variant="outline" className="text-xs px-1.5 py-0 bg-blue-50 border-blue-300">
+                  <Lightbulb className="h-3 w-3 mr-1" />
+                  Solution
+                </Badge>
+              )}
+              {item.layoutDrawingId && (
+                <Badge variant="outline" className="text-xs px-1.5 py-0 bg-green-50 border-green-300">
+                  <PenTool className="h-3 w-3 mr-1" />
+                  Drawing
+                </Badge>
+              )}
+              {item.siteSurveyId && (
+                <Badge variant="outline" className="text-xs px-1.5 py-0 bg-purple-50 border-purple-300">
+                  <MapPin className="h-3 w-3 mr-1" />
+                  Survey
+                </Badge>
+              )}
+              {!item.impactCalculationId && !item.solutionContext && !item.layoutDrawingId && !item.siteSurveyId && (
+                <Badge variant="outline" className="text-xs px-1.5 py-0 bg-gray-50 border-gray-300">
+                  <Package className="h-3 w-3 mr-1" />
+                  Manual
+                </Badge>
+              )}
+            </div>
             <div className="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
               <span>{item.quantity}{item.pricingType === "linear_meter" ? "m" : " items"}</span>
               <span>•</span>
