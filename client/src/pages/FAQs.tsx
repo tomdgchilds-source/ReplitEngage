@@ -392,33 +392,59 @@ export default function FAQs() {
     // Filter out app-related FAQs
     const customerFAQs = faqs.filter(faq => faq.category !== 'app-usage-platform');
     
-    // A-SAFE Yellow color
+    // Professional color scheme
     const yellowColor: [number, number, number] = [255, 199, 44];
     const blackColor: [number, number, number] = [0, 0, 0];
-    const grayColor: [number, number, number] = [128, 128, 128];
+    const grayColor: [number, number, number] = [100, 100, 100];
+    const darkGrayColor: [number, number, number] = [50, 50, 50];
     
-    // Header with A-SAFE branding
-    doc.setFillColor(yellowColor[0], yellowColor[1], yellowColor[2]);
-    doc.rect(0, 0, 210, 30, 'F');
-    
-    // Title
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(24);
-    doc.setTextColor(blackColor[0], blackColor[1], blackColor[2]);
-    doc.text('A-SAFE', 15, 18);
-    doc.setFontSize(16);
-    doc.text('Frequently Asked Questions', 15, 26);
-    
-    // Date
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10);
-    doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
-    doc.text(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), 15, 40);
-    
-    let yPosition = 50;
+    // Page dimensions and margins
+    const pageWidth = doc.internal.pageSize.width;
     const pageHeight = doc.internal.pageSize.height;
-    const lineHeight = 7;
-    const marginBottom = 20;
+    const leftMargin = 25;
+    const rightMargin = 25;
+    const topMargin = 20;
+    const contentWidth = pageWidth - leftMargin - rightMargin;
+    const marginBottom = 25;
+    
+    // Typography settings
+    const titleSize = 22;
+    const subtitleSize = 12;
+    const categorySize = 14;
+    const questionSize = 11;
+    const answerSize = 10;
+    const lineHeight = 6;
+    const qaSeparation = 10; // Space between Q&A pairs
+    const categorySeparation = 15; // Space between categories
+    
+    // Helper function to add header to each page
+    const addPageHeader = () => {
+      doc.setFillColor(yellowColor[0], yellowColor[1], yellowColor[2]);
+      doc.rect(0, 0, pageWidth, 35, 'F');
+      
+      // A-SAFE Logo representation (stylized text as logo)
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(28);
+      doc.setTextColor(blackColor[0], blackColor[1], blackColor[2]);
+      doc.text('A-SAFE', leftMargin, 22);
+      
+      // Professional subtitle
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(subtitleSize);
+      doc.text('FREQUENTLY ASKED QUESTIONS', pageWidth - rightMargin, 22, { align: 'right' });
+    };
+    
+    // Add first page header
+    addPageHeader();
+    
+    // Date under header
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
+    const dateStr = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    doc.text(dateStr, leftMargin, 42);
+    
+    let yPosition = 55;
     
     // Group FAQs by category
     const categorizedForPDF = Object.keys(categories)
@@ -431,99 +457,111 @@ export default function FAQs() {
     
     categorizedForPDF.forEach((categoryGroup, categoryIndex) => {
       // Check if we need a new page for category header
-      if (yPosition + 20 > pageHeight - marginBottom) {
+      if (yPosition + 30 > pageHeight - marginBottom) {
         doc.addPage();
-        yPosition = 20;
+        addPageHeader();
+        yPosition = 50;
       }
       
-      // Category header
+      // Category header with yellow background
       doc.setFillColor(yellowColor[0], yellowColor[1], yellowColor[2]);
-      doc.rect(10, yPosition - 5, 190, 10, 'F');
+      doc.rect(leftMargin - 5, yPosition - 5, contentWidth + 10, 10, 'F');
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(12);
+      doc.setFontSize(categorySize);
       doc.setTextColor(blackColor[0], blackColor[1], blackColor[2]);
-      doc.text(categoryGroup.category.title, 15, yPosition);
-      yPosition += 15;
+      doc.text(categoryGroup.category.title, leftMargin, yPosition);
+      yPosition += 12;
       
       // Category description
       doc.setFont('helvetica', 'italic');
       doc.setFontSize(9);
       doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
-      const descLines = doc.splitTextToSize(categoryGroup.category.description, 180);
+      const descLines = doc.splitTextToSize(categoryGroup.category.description, contentWidth);
       descLines.forEach((line: string) => {
         if (yPosition > pageHeight - marginBottom) {
           doc.addPage();
-          yPosition = 20;
+          addPageHeader();
+          yPosition = 50;
         }
-        doc.text(line, 15, yPosition);
+        doc.text(line, leftMargin, yPosition);
         yPosition += 5;
       });
-      yPosition += 5;
+      yPosition += 8;
       
       // Questions and answers
       categoryGroup.faqs.forEach((faq, index) => {
-        // Check if we need a new page
-        if (yPosition + 30 > pageHeight - marginBottom) {
+        // Check if we need a new page (ensure Q&A stays together)
+        if (yPosition + 35 > pageHeight - marginBottom) {
           doc.addPage();
-          yPosition = 20;
+          addPageHeader();
+          yPosition = 50;
         }
         
         // Question
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10);
+        doc.setFontSize(questionSize);
         doc.setTextColor(blackColor[0], blackColor[1], blackColor[2]);
-        const questionLines = doc.splitTextToSize(`Q: ${faq.question}`, 180);
+        const questionLines = doc.splitTextToSize(`Q: ${faq.question}`, contentWidth);
         questionLines.forEach((line: string) => {
           if (yPosition > pageHeight - marginBottom) {
             doc.addPage();
-            yPosition = 20;
+            addPageHeader();
+            yPosition = 50;
           }
-          doc.text(line, 15, yPosition);
+          doc.text(line, leftMargin, yPosition);
           yPosition += lineHeight;
         });
         
-        // Answer
+        yPosition += 2; // Small gap between Q and A
+        
+        // Answer (indented)
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(10);
-        doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
-        const answerLines = doc.splitTextToSize(`A: ${faq.answer}`, 180);
+        doc.setFontSize(answerSize);
+        doc.setTextColor(darkGrayColor[0], darkGrayColor[1], darkGrayColor[2]);
+        const answerLines = doc.splitTextToSize(`A: ${faq.answer}`, contentWidth - 5);
         answerLines.forEach((line: string) => {
           if (yPosition > pageHeight - marginBottom) {
             doc.addPage();
-            yPosition = 20;
+            addPageHeader();
+            yPosition = 50;
           }
-          doc.text(line, 15, yPosition);
+          doc.text(line, leftMargin + 5, yPosition); // Indent answer
           yPosition += lineHeight;
         });
         
-        yPosition += 8; // Space between Q&As
+        yPosition += qaSeparation; // Consistent space between Q&A pairs
       });
       
-      yPosition += 5; // Space between categories
+      yPosition += categorySeparation; // Consistent space between categories
     });
     
-    // Footer on last page
+    // Add page numbers and footer to all pages
     const totalPages = (doc as any).internal.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
       
-      // Page number
+      // Page number at bottom center
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9);
       doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
-      doc.text(`Page ${i} of ${totalPages}`, 105, pageHeight - 10, { align: 'center' });
+      doc.text(`Page ${i} of ${totalPages}`, pageWidth / 2, pageHeight - 10, { align: 'center' });
       
-      // Contact information
+      // Professional footer on last page
       if (i === totalPages) {
+        // Yellow footer band
         doc.setFillColor(yellowColor[0], yellowColor[1], yellowColor[2]);
-        doc.rect(0, pageHeight - 30, 210, 30, 'F');
+        doc.rect(0, pageHeight - 35, pageWidth, 35, 'F');
+        
+        // Contact information
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(10);
+        doc.setFontSize(11);
         doc.setTextColor(blackColor[0], blackColor[1], blackColor[2]);
-        doc.text('Need more information?', 105, pageHeight - 20, { align: 'center' });
+        doc.text('Need more information?', pageWidth / 2, pageHeight - 25, { align: 'center' });
+        
         doc.setFont('helvetica', 'normal');
-        doc.text('Contact us: +971 50 388 1285 | engage@asafe.com', 105, pageHeight - 13, { align: 'center' });
-        doc.text('www.asafe.com', 105, pageHeight - 6, { align: 'center' });
+        doc.setFontSize(10);
+        doc.text('Contact us: +971 50 388 1285', pageWidth / 2, pageHeight - 18, { align: 'center' });
+        doc.text('engage@asafe.com | www.asafe.com', pageWidth / 2, pageHeight - 11, { align: 'center' });
       }
     }
     
