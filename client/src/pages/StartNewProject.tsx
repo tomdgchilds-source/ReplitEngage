@@ -8,7 +8,8 @@ import {
   ClipboardList,
   Calculator,
   Lightbulb,
-  Package
+  Package,
+  PenTool
 } from "lucide-react";
 
 export default function StartNewProject() {
@@ -54,8 +55,8 @@ export default function StartNewProject() {
           </p>
         </div>
 
-        {/* 4-Option Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* 5-Option Grid - Layout Drawing added */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Site Survey - Primary highlighted option */}
           <Card className="border-2 border-[#FFC72C] bg-[#FFC72C]/10 hover:bg-[#FFC72C]/20 transition-all hover:scale-105 cursor-pointer">
             <CardContent className="p-0">
@@ -126,6 +127,25 @@ export default function StartNewProject() {
                   </h2>
                   <p className="text-sm text-gray-600 dark:text-gray-400">
                     Explore our complete range of safety barrier solutions
+                  </p>
+                </div>
+              </Link>
+            </CardContent>
+          </Card>
+
+          {/* Layout Drawing - New 5th option */}
+          <Card className="border-gray-200 dark:border-gray-700 hover:border-[#8B5CF6] hover:bg-purple-50 dark:hover:bg-purple-900/20 transition-all hover:scale-105 cursor-pointer">
+            <CardContent className="p-0">
+              <Link href="/layout-drawing" data-testid="link-layout-drawing">
+                <div className="p-8 flex flex-col items-center text-center h-full">
+                  <div className="mb-4 p-4 bg-purple-100 dark:bg-purple-900/40 rounded-full">
+                    <PenTool className="h-10 w-10 text-purple-600 dark:text-purple-400" />
+                  </div>
+                  <h2 className="text-xl font-semibold mb-2 text-gray-900 dark:text-white">
+                    Layout Drawing
+                  </h2>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    Mark up your floor plan with safety barrier placements
                   </p>
                 </div>
               </Link>

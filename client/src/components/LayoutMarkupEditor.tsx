@@ -143,6 +143,14 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const [isShiftHeld, setIsShiftHeld] = useState<boolean>(false);
   const [isCtrlHeld, setIsCtrlHeld] = useState<boolean>(false);
   const [showHelpGuide, setShowHelpGuide] = useState<boolean>(false);
+  
+  // Performance optimization states
+  const [isHighQualityRender, setIsHighQualityRender] = useState<boolean>(true);
+  const renderDebounceRef = useRef<NodeJS.Timeout | null>(null);
+  
+  // Length validation state
+  const [invalidMarkups, setInvalidMarkups] = useState<Set<string>>(new Set());
+  const [markupValidation, setMarkupValidation] = useState<Map<string, {expected: number, actual: number}>>(new Map());
   const [selectedMarkupId, setSelectedMarkupId] = useState<string | null>(null);
   const [showMarkupMenu, setShowMarkupMenu] = useState(false);
   const [markupMenuPosition, setMarkupMenuPosition] = useState({ x: 0, y: 0 });
@@ -196,10 +204,13 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
   const getMarkerRadius = useCallback((baseRadius: number) => {
     if (isImageFile || isBlankCanvas) {
       // Keep markers the same size on screen by scaling inversely with zoom
-      return baseRadius / zoomLevel;
+      // Ensure minimum visibility
+      const scaledRadius = baseRadius / zoomLevel;
+      return Math.max(scaledRadius, baseRadius * 0.5);
     } else {
       // For PDFs: scale based on PDF scale to maintain consistency
-      return baseRadius / pdfScale;
+      const scaledRadius = baseRadius / pdfScale;
+      return Math.max(scaledRadius, baseRadius * 0.5);
     }
   }, [zoomLevel, isImageFile, isBlankCanvas, pdfScale]);
 
@@ -2379,16 +2390,18 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                     <g key={markup.id}>
                       <path
                         d={pathString}
-                        stroke={color}
+                        stroke={invalidMarkups.has(markup.id) ? '#EF4444' : color}
                         strokeWidth={getStrokeWidth(isBlankCanvas ? 2.5 : 2.0)}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         fill="none"
-                        opacity={isBlankCanvas ? 0.85 : 1}
+                        opacity={isBlankCanvas ? 0.85 : (isHighQualityRender ? 1 : 0.8)}
                         style={{ 
                           filter: isBlankCanvas 
                             ? 'drop-shadow(0 1px 2px rgba(0,0,50,0.3)) drop-shadow(0 0 1px rgba(0,0,100,0.2))' 
-                            : 'drop-shadow(0 0 1px rgba(0,0,0,0.6))'
+                            : invalidMarkups.has(markup.id) 
+                              ? 'drop-shadow(0 0 2px rgba(239,68,68,0.8))'
+                              : 'drop-shadow(0 0 1px rgba(0,0,0,0.6))'
                         }}
                       />
                       {points.length > 0 && (
@@ -2411,7 +2424,7 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                             cx={points[0].x}
                             cy={points[0].y}
                             r={getMarkerRadius(selectedMarkupId === markup.id ? 20 : 16)}
-                            fill={selectedMarkupId === markup.id ? '#EF4444' : color}
+                            fill={invalidMarkups.has(markup.id) ? '#EF4444' : (selectedMarkupId === markup.id ? '#EF4444' : color)}
                             stroke="white"
                             strokeWidth={getMarkerStrokeWidth(selectedMarkupId === markup.id ? 2 : 1.5)}
                           />
@@ -2421,9 +2434,9 @@ export function LayoutMarkupEditor({ isOpen, onClose, drawing, cartItems }: Layo
                             textAnchor="middle"
                             dominantBaseline="central"
                             fill="white"
-                            fontSize={getMarkerFontSize(12)}
+                            fontSize={getMarkerFontSize(16)}
                             fontWeight="bold"
-                            style={{ pointerEvents: 'none' }}
+                            style={{ pointerEvents: 'none', userSelect: 'none' }}
                           >
                             {markups.length - index}
                           </text>
