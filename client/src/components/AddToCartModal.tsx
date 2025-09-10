@@ -1034,6 +1034,7 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       if (isEditMode && existingItem?.id) {
         const response = await apiRequest(`/api/cart/${existingItem.id}`, "PATCH", {
           quantity,
+          pricingType: isLinearMeter ? "linear_meter" : "single_item",
           notes: notes.trim() || undefined,
           applicationArea: applicationArea.trim() || undefined,
           requiresDelivery,
@@ -1110,11 +1111,11 @@ export function AddToCartModal({ product, children, impactCalculationId, calcula
       setNotes("");
       setApplicationArea("");
       setPricingData(null);
-      setRequiresDelivery(false);
+      setRequiresDelivery(true);
       setShowDeliveryOptions(false);
       setDeliveryLocation(null);
       setManualAddress("");
-      setRequiresInstallation(false);
+      setRequiresInstallation(true);
       // Reset site reference images
       setReferenceImages([]);
       setInstallationLocation("");
