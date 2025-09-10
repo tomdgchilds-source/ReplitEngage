@@ -41,7 +41,6 @@ const HapticTestPage = lazy(() => import("@/pages/HapticTestPage"));
 const PAS13ComplianceChecker = lazy(() => import("@/pages/PAS13ComplianceChecker").then(m => ({ default: m.PAS13ComplianceChecker })));
 const CommunicationPlan = lazy(() => import("@/pages/CommunicationPlan"));
 const AnalyticsDashboard = lazy(() => import("@/pages/AnalyticsDashboard"));
-const MeetingNotes = lazy(() => import("@/pages/MeetingNotes"));
 const InstallationTimeline = lazy(() => import("@/pages/InstallationTimeline"));
 const NotFound = lazy(() => import("@/pages/not-found"));
 
@@ -92,7 +91,6 @@ function Router() {
             <Route path="/admin/dashboard" component={AdminDashboard} />
             <Route path="/communication-plan" component={CommunicationPlan} />
             <Route path="/analytics" component={AnalyticsDashboard} />
-            <Route path="/meeting-notes" component={MeetingNotes} />
             <Route path="/installation-timeline" component={InstallationTimeline} />
             <Route path="/haptic-test" component={HapticTestPage} />
             <Route path="/privacy-policy" component={PrivacyPolicy} />
