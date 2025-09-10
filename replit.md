@@ -85,7 +85,7 @@ Preferred communication style: Simple, everyday language.
 - **Email Integration**: Contact form submissions and notifications
 
 ## Recent Changes
-- **January 2025**: Completely rebuilt FAQ PDF generation with professional formatting: actual A-SAFE header logo image, consistent font metrics (categories 13pt, questions 10pt, answers 9pt), proper text wrapping within 20mm margins, UAE office footer on every page (Office 220, Building A5, Dubai South Business Park, +971 (4)8842 422), async generation with loading states, and professional layout for customer-ready documentation
+- **January 2025**: Fixed critical FAQ PDF issues: replaced complex header with simple A-SAFE logo, added 15mm safety buffer to prevent text cutoff at page edges, standardized helvetica font throughout for consistency, maxWidth parameters on all text calls, UAE office footer on every page (Office 220, Building A5, Dubai South Business Park, +971 (4)8842 422), async generation with loading states
 - **January 2025**: Redesigned Start New Project page with simplified 4-option grid layout (Site Survey, Impact Calculator, Solution Finder, Browse Products) matching dashboard design pattern for improved user experience
 - **January 2025**: Fixed product category filters (Cold Storage Protection, Charging Unit Protection, Wall Protection) to properly display relevant products using enhanced query logic
 - **January 2025**: Fixed iFlex Slide Gate products to display price range for its 3 variants with proper grouping logic
