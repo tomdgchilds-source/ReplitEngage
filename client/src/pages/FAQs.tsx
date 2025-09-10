@@ -393,18 +393,18 @@ export default function FAQs() {
     const customerFAQs = faqs.filter(faq => faq.category !== 'app-usage-platform');
     
     // A-SAFE Yellow color
-    const yellowColor = [255, 199, 44];
-    const blackColor = [0, 0, 0];
-    const grayColor = [128, 128, 128];
+    const yellowColor: [number, number, number] = [255, 199, 44];
+    const blackColor: [number, number, number] = [0, 0, 0];
+    const grayColor: [number, number, number] = [128, 128, 128];
     
     // Header with A-SAFE branding
-    doc.setFillColor(...yellowColor);
+    doc.setFillColor(yellowColor[0], yellowColor[1], yellowColor[2]);
     doc.rect(0, 0, 210, 30, 'F');
     
     // Title
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(24);
-    doc.setTextColor(...blackColor);
+    doc.setTextColor(blackColor[0], blackColor[1], blackColor[2]);
     doc.text('A-SAFE', 15, 18);
     doc.setFontSize(16);
     doc.text('Frequently Asked Questions', 15, 26);
@@ -412,7 +412,7 @@ export default function FAQs() {
     // Date
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10);
-    doc.setTextColor(...grayColor);
+    doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
     doc.text(new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }), 15, 40);
     
     let yPosition = 50;
@@ -437,20 +437,20 @@ export default function FAQs() {
       }
       
       // Category header
-      doc.setFillColor(...yellowColor);
+      doc.setFillColor(yellowColor[0], yellowColor[1], yellowColor[2]);
       doc.rect(10, yPosition - 5, 190, 10, 'F');
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(12);
-      doc.setTextColor(...blackColor);
+      doc.setTextColor(blackColor[0], blackColor[1], blackColor[2]);
       doc.text(categoryGroup.category.title, 15, yPosition);
       yPosition += 15;
       
       // Category description
       doc.setFont('helvetica', 'italic');
       doc.setFontSize(9);
-      doc.setTextColor(...grayColor);
+      doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
       const descLines = doc.splitTextToSize(categoryGroup.category.description, 180);
-      descLines.forEach(line => {
+      descLines.forEach((line: string) => {
         if (yPosition > pageHeight - marginBottom) {
           doc.addPage();
           yPosition = 20;
@@ -471,9 +471,9 @@ export default function FAQs() {
         // Question
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(10);
-        doc.setTextColor(...blackColor);
+        doc.setTextColor(blackColor[0], blackColor[1], blackColor[2]);
         const questionLines = doc.splitTextToSize(`Q: ${faq.question}`, 180);
-        questionLines.forEach(line => {
+        questionLines.forEach((line: string) => {
           if (yPosition > pageHeight - marginBottom) {
             doc.addPage();
             yPosition = 20;
@@ -485,9 +485,9 @@ export default function FAQs() {
         // Answer
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(10);
-        doc.setTextColor(...grayColor);
+        doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
         const answerLines = doc.splitTextToSize(`A: ${faq.answer}`, 180);
-        answerLines.forEach(line => {
+        answerLines.forEach((line: string) => {
           if (yPosition > pageHeight - marginBottom) {
             doc.addPage();
             yPosition = 20;
@@ -503,23 +503,23 @@ export default function FAQs() {
     });
     
     // Footer on last page
-    const totalPages = doc.internal.getNumberOfPages();
+    const totalPages = (doc as any).internal.getNumberOfPages();
     for (let i = 1; i <= totalPages; i++) {
       doc.setPage(i);
       
       // Page number
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9);
-      doc.setTextColor(...grayColor);
+      doc.setTextColor(grayColor[0], grayColor[1], grayColor[2]);
       doc.text(`Page ${i} of ${totalPages}`, 105, pageHeight - 10, { align: 'center' });
       
       // Contact information
       if (i === totalPages) {
-        doc.setFillColor(...yellowColor);
+        doc.setFillColor(yellowColor[0], yellowColor[1], yellowColor[2]);
         doc.rect(0, pageHeight - 30, 210, 30, 'F');
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(10);
-        doc.setTextColor(...blackColor);
+        doc.setTextColor(blackColor[0], blackColor[1], blackColor[2]);
         doc.text('Need more information?', 105, pageHeight - 20, { align: 'center' });
         doc.setFont('helvetica', 'normal');
         doc.text('Contact us: +971 50 388 1285 | engage@asafe.com', 105, pageHeight - 13, { align: 'center' });

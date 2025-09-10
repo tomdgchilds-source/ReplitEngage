@@ -59,6 +59,7 @@ function Router() {
             <Route path="/" component={Landing} />
             <Route path="/calculator" component={Calculator} />
             <Route path="/products" component={Products} />
+            <Route path="/faqs" component={FAQs} />
             <Route path="/industry-case-studies/:industry" component={IndustryCaseStudies} />
             <Route path="/admin" component={Admin} />
             <Route path="/admin/login" component={AdminLogin} />
