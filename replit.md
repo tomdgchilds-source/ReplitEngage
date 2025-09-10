@@ -85,6 +85,7 @@ Preferred communication style: Simple, everyday language.
 - **Email Integration**: Contact form submissions and notifications
 
 ## Recent Changes
+- **January 2025**: Added intuitive drawing renaming functionality across all touchpoints: editable filename preview during upload, inline click-to-edit in drawing lists with pencil icons and hover effects, enhanced title editing in markup editor with persistent visual cues and purple theming
 - **January 2025**: Enhanced Layout Drawing markup tool with scale-independent marker numbers (16px base) that remain readable at all zoom levels, performance optimizations with render quality states and debouncing, and length validation with red highlighting for mismatches between drawn barriers and product specifications
 - **January 2025**: Expanded Start New Project page to 5-option grid layout adding "Layout Drawing" with purple accent, enabling direct access to floor plan markup tools with full product catalog integration from cart
 - **January 2025**: Fixed critical cart issues: added missing pricingType field to prevent 500 errors, corrected delivery/installation toggle defaults to always show "Yes" initially
