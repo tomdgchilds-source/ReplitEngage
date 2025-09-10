@@ -337,11 +337,44 @@ export function CartItem({
                     const product = getProductDetails(item.productName);
                     return (
                       <>
-                        {product?.impactRating && (
+                        {/* Display site survey zone/area info if available */}
+                        {(item.zoneName || item.areaName) && (
+                          <div className="flex items-center gap-1 text-xs sm:text-sm text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-1 rounded">
+                            <MapPin className="h-3 w-3" />
+                            <span className="font-medium">
+                              Site Survey: {item.zoneName}{item.zoneName && item.areaName ? ' - ' : ''}{item.areaName}
+                            </span>
+                          </div>
+                        )}
+                        
+                        {/* Display impact rating with site verification badge */}
+                        {(item.impactRating || product?.impactRating) && (
                           <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
-                            <span className="font-medium">{product.impactRating.toLocaleString()}J</span> Impact Rating
+                            <span className="font-medium">{(item.impactRating || product?.impactRating)?.toLocaleString()}J</span> Impact Rating
+                            {item.impactRating && (
+                              <Badge variant="secondary" className="ml-2 text-xs">
+                                <Calculator className="h-3 w-3 mr-1" />
+                                Site Verified
+                              </Badge>
+                            )}
                           </p>
                         )}
+                        
+                        {/* Display risk level if from site survey */}
+                        {item.riskLevel && (
+                          <Badge 
+                            variant="outline" 
+                            className={`text-xs ${
+                              item.riskLevel === 'critical' ? 'border-red-500 text-red-700' :
+                              item.riskLevel === 'high' ? 'border-orange-500 text-orange-700' :
+                              item.riskLevel === 'medium' ? 'border-yellow-500 text-yellow-700' :
+                              'border-green-500 text-green-700'
+                            }`}
+                          >
+                            {item.riskLevel.charAt(0).toUpperCase() + item.riskLevel.slice(1)} Risk Area
+                          </Badge>
+                        )}
+                        
                         {product?.category && (
                           <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 capitalize">
                             {product.category.replace(/-/g, ' ')}

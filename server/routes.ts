@@ -3109,6 +3109,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Bulk add to cart from Build Project
+  app.post('/api/cart/bulk-add', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { items, projectInfo, autoSaveExisting = true } = req.body;
+      
+      // Check for existing cart items and auto-save as draft if needed
+      if (autoSaveExisting) {
+        const existingItems = await storage.getCartItems(userId);
+        if (existingItems && existingItems.length > 0) {
+          // Save existing cart as draft
+          const draftProject = await storage.createDraftProject({
+            userId,
+            name: `Auto-saved Draft ${new Date().toLocaleDateString()}`,
+            description: 'Auto-saved from cart before loading new site survey project',
+            cartSnapshot: existingItems,
+            projectData: {
+              autoSaved: true,
+              previousItemCount: existingItems.length
+            }
+          });
+          
+          // Clear existing cart
+          await storage.clearCart(userId);
+          
+          console.log(`Auto-saved ${existingItems.length} items as draft project: ${draftProject.id}`);
+        }
+      }
+      
+      // Add project info if provided
+      if (projectInfo) {
+        await storage.upsertCartProjectInfo({
+          userId,
+          company: projectInfo.company || '',
+          location: projectInfo.location || '',
+          projectDescription: projectInfo.projectDescription || '',
+          companyLogoUrl: projectInfo.companyLogoUrl || '',
+          siteSurveyId: projectInfo.siteSurveyId || null,
+          siteSurveyTitle: projectInfo.siteSurveyTitle || null
+        });
+      }
+      
+      // Add all items to cart with their metadata
+      const addedItems = [];
+      for (const item of items) {
+        const cartItem = {
+          ...item,
+          userId,
+          // Include site survey context
+          siteSurveyId: projectInfo?.siteSurveyId,
+          areaName: item.areaName,
+          zoneName: item.zoneName,
+          impactRating: item.impactRating,
+          impactCalculationId: item.impactCalculationId,
+          riskLevel: item.riskLevel
+        };
+        const newItem = await storage.addToCart(cartItem);
+        addedItems.push(newItem);
+      }
+      
+      res.json({
+        success: true,
+        itemsAdded: addedItems.length,
+        items: addedItems,
+        message: existingItems?.length > 0 
+          ? `Previous cart saved as draft. ${addedItems.length} items added to new project cart.`
+          : `${addedItems.length} items added to cart.`
+      });
+    } catch (error) {
+      console.error("Error bulk adding to cart:", error);
+      res.status(500).json({ message: "Failed to bulk add to cart" });
+    }
+  });
+
   // PATCH endpoint for cart item updates (used by frontend for quantity and other fields)
   app.patch('/api/cart/items', isAuthenticated, async (req: any, res) => {
     try {

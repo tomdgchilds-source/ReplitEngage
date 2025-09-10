@@ -220,6 +220,7 @@ export default function SiteSurvey() {
   const [showProductSelection, setShowProductSelection] = useState<string | null>(null);
   const [generatingPdf, setGeneratingPdf] = useState(false);
   const [selectedCalculation, setSelectedCalculation] = useState<string>('');
+  const [showBuildProjectModal, setShowBuildProjectModal] = useState(false);
 
   // Handle PDF download
   const handleDownloadPdf = async (survey: any) => {
@@ -903,6 +904,17 @@ export default function SiteSurvey() {
                       </>
                     )}
                   </Button>
+                  {surveyAreas && surveyAreas.some((area: any) => area.recommendedProducts?.length > 0) && (
+                    <Button 
+                      size="sm" 
+                      className="bg-[#FFC72C] hover:bg-[#F0B800] text-black"
+                      onClick={() => setShowBuildProjectModal(true)}
+                      data-testid="button-build-project"
+                    >
+                      <ShoppingCart className="h-4 w-4 mr-1" />
+                      Build Project
+                    </Button>
+                  )}
                 </div>
                 
                 <div className="grid grid-cols-2 gap-3 text-sm">
@@ -1062,13 +1074,17 @@ export default function SiteSurvey() {
                               // Ensure the URL is properly formatted for display
                               const displayUrl = imageUrl.startsWith('/objects/') ? imageUrl : imageUrl;
                               return (
-                                <img 
+                                <div 
                                   key={idx}
-                                  src={displayUrl} 
-                                  alt={`Reference ${idx + 1}`}
-                                  className="w-full h-20 object-cover rounded border cursor-pointer hover:opacity-75"
+                                  className="aspect-square border rounded cursor-pointer hover:opacity-75 bg-gray-50 dark:bg-gray-800 flex items-center justify-center p-1"
                                   onClick={() => window.open(displayUrl, '_blank')}
-                                />
+                                >
+                                  <img 
+                                    src={displayUrl} 
+                                    alt={`Reference ${idx + 1}`}
+                                    className="max-w-full max-h-full object-contain"
+                                  />
+                                </div>
                               );
                             })}
                           </div>
@@ -1619,6 +1635,188 @@ export default function SiteSurvey() {
                   (editingArea ? 'Updating...' : 'Adding...') : 
                   (editingArea ? 'Update Area' : 'Add Area')
                 }
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Build Project Modal */}
+      <Dialog open={showBuildProjectModal} onOpenChange={setShowBuildProjectModal}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Build Project from Site Survey</DialogTitle>
+            <DialogDescription>
+              Review and select recommended products for {selectedSurvey?.title}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-6">
+            {surveyAreas && surveyAreas.filter((area: any) => area.recommendedProducts?.length > 0).map((area: any) => (
+              <div key={area.id} className="space-y-4">
+                <div className="flex items-center justify-between border-b pb-2">
+                  <div>
+                    <h3 className="font-semibold text-lg">
+                      {area.zoneName} - {area.areaName}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {area.areaType} | Risk Level: {area.riskLevel}
+                    </p>
+                  </div>
+                  <Badge className={getRiskBadgeClass(area.riskLevel)}>
+                    {area.riskLevel.charAt(0).toUpperCase() + area.riskLevel.slice(1)} Risk
+                  </Badge>
+                </div>
+
+                <div className="grid gap-3">
+                  {area.recommendedProducts?.map((product: any) => (
+                    <Card key={product.id || product.name} className="p-4">
+                      <div className="flex items-start justify-between">
+                        <div className="flex gap-4">
+                          {product.imageUrl && (
+                            <img 
+                              src={product.imageUrl} 
+                              alt={product.name}
+                              className="w-20 h-20 object-contain border rounded"
+                            />
+                          )}
+                          <div className="space-y-1">
+                            <h4 className="font-medium">{product.name}</h4>
+                            {product.impactRating && (
+                              <Badge variant="secondary">
+                                Impact Rating: {product.impactRating} Joules
+                              </Badge>
+                            )}
+                            <p className="text-sm text-muted-foreground">
+                              Unit Price: {product.price || 'Contact for pricing'}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Label htmlFor={`qty-${area.id}-${product.id}`} className="text-sm">Qty:</Label>
+                          <Input
+                            id={`qty-${area.id}-${product.id}`}
+                            type="number"
+                            min="1"
+                            defaultValue="1"
+                            className="w-20"
+                            data-testid={`input-quantity-${product.id}`}
+                          />
+                        </div>
+                      </div>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex justify-between items-center pt-4 border-t">
+            <div className="text-sm text-muted-foreground">
+              {surveyAreas?.reduce((total: number, area: any) => 
+                total + (area.recommendedProducts?.length || 0), 0
+              )} products selected from {
+                surveyAreas?.filter((area: any) => area.recommendedProducts?.length > 0).length
+              } areas
+            </div>
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setShowBuildProjectModal(false)}>
+                Cancel
+              </Button>
+              <Button 
+                className="bg-[#FFC72C] hover:bg-[#F0B800] text-black"
+                onClick={async () => {
+                  try {
+                    // Collect products and quantities from modal
+                    const itemsToAdd = [];
+                    
+                    surveyAreas?.filter((area: any) => area.recommendedProducts?.length > 0).forEach((area: any) => {
+                      area.recommendedProducts?.forEach((product: any) => {
+                        const qtyInput = document.getElementById(`qty-${area.id}-${product.id}`) as HTMLInputElement;
+                        const quantity = parseInt(qtyInput?.value || '1', 10);
+                        
+                        if (quantity > 0) {
+                          itemsToAdd.push({
+                            productName: product.name,
+                            quantity,
+                            pricingType: product.pricingType || 'unit',
+                            unitPrice: product.price || 0,
+                            totalPrice: (product.price || 0) * quantity,
+                            notes: `From site survey area: ${area.zoneName} - ${area.areaName}`,
+                            applicationArea: area.areaType,
+                            areaName: area.areaName,
+                            zoneName: area.zoneName,
+                            impactRating: product.impactRating,
+                            impactCalculationId: area.impactCalculationId,
+                            riskLevel: area.riskLevel,
+                            requiresDelivery: true,
+                            deliveryAddress: selectedSurvey?.facilityLocation,
+                            requiresInstallation: true
+                          });
+                        }
+                      });
+                    });
+                    
+                    if (itemsToAdd.length === 0) {
+                      toast({
+                        title: "No Products Selected",
+                        description: "Please select at least one product with quantity > 0",
+                        variant: "destructive"
+                      });
+                      return;
+                    }
+                    
+                    // Send bulk add request
+                    const response = await fetch('/api/cart/bulk-add', {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json',
+                      },
+                      credentials: 'include',
+                      body: JSON.stringify({
+                        items: itemsToAdd,
+                        projectInfo: {
+                          company: selectedSurvey?.facilityName,
+                          location: selectedSurvey?.facilityLocation,
+                          projectDescription: `Site Survey: ${selectedSurvey?.title} - ${selectedSurvey?.description || ''}`,
+                          companyLogoUrl: selectedSurvey?.companyLogoUrl || '',
+                          siteSurveyId: selectedSurvey?.id,
+                          siteSurveyTitle: selectedSurvey?.title
+                        },
+                        autoSaveExisting: true
+                      })
+                    });
+                    
+                    if (!response.ok) {
+                      throw new Error('Failed to add products to cart');
+                    }
+                    
+                    const result = await response.json();
+                    
+                    toast({
+                      title: "Products Added to Cart",
+                      description: result.message || `${result.itemsAdded} products added to your project cart`,
+                    });
+                    
+                    setShowBuildProjectModal(false);
+                    
+                    // Navigate to cart
+                    setTimeout(() => {
+                      navigate('/cart');
+                    }, 1000);
+                  } catch (error) {
+                    console.error('Error adding products to cart:', error);
+                    toast({
+                      title: "Error",
+                      description: "Failed to add products to cart. Please try again.",
+                      variant: "destructive"
+                    });
+                  }
+                }}
+                data-testid="button-add-all-to-cart"
+              >
+                <ShoppingCart className="h-4 w-4 mr-2" />
+                Add All to Project Cart
               </Button>
             </div>
           </div>
