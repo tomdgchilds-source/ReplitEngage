@@ -1582,25 +1582,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const orderData = {
         userId,
         orderNumber,
+        status: 'submitted_for_review', // Required field
         totalAmount: totalAmount.toString(),
         currency: currency || 'AED', // Use the currency from the request, default to AED if not provided
-        items: enrichedCartItems,
-        isForUser,
+        items: enrichedCartItems || [], // Ensure items is always an array
+        isForUser: isForUser !== undefined ? isForUser : true, // Ensure boolean value
         servicePackage,
         discountOptions,
         impactCalculationId,
         // Include installation complexity
         installationComplexity: installationComplexity || 'standard',
+        // Required revision tracking fields with defaults
+        revisionCount: revisionInfo?.revisionCount || 0,
+        isRevision: revisionInfo?.isRevision || false,
         // Include partner discount if present
         ...(partnerDiscountCode ? { partnerDiscountCode } : {}),
         ...(partnerDiscountPercent ? { partnerDiscountPercent } : {}),
-        // Include revision tracking if this is a revision
-        ...(revisionInfo ? {
-          originalOrderId: revisionInfo.originalOrderId,
-          previousOrderId: revisionInfo.previousOrderId,
-          revisionCount: revisionInfo.revisionCount,
-          isRevision: true
-        } : {}),
+        // Include optional revision tracking fields
+        ...(revisionInfo?.originalOrderId ? { originalOrderId: revisionInfo.originalOrderId } : {}),
+        ...(revisionInfo?.previousOrderId ? { previousOrderId: revisionInfo.previousOrderId } : {}),
         // Include project information
         ...(projectName ? { projectName } : {}),
         ...(projectLocation ? { projectLocation } : {}),
