@@ -769,9 +769,45 @@ export class DatabaseStorage implements IStorage {
     const whereConditions = [eq(products.isActive, true)];
     
     if (filters?.category) {
-      // Special handling for cold-storage category - check applications JSONB field
+      // Special handling for cold-storage category - check both category and subcategory
       if (filters.category === 'cold-storage') {
-        whereConditions.push(sql`${products.applications} ? 'cold-storage'`);
+        whereConditions.push(
+          or(
+            eq(products.category, 'cold-storage'),
+            eq(products.subcategory, 'cold-storage'),
+            eq(products.subcategory, 'Cold Storage Protection'),
+            ilike(products.name, '%cold store%'),
+            ilike(products.name, '%cold storage%')
+          )
+        );
+      } else if (filters.category === 'charging-unit-protection') {
+        // Include ForkGuard Kerb products and StepGuard for charging unit protection
+        whereConditions.push(
+          or(
+            eq(products.category, 'charging-unit-protection'),
+            eq(products.subcategory, 'charging-unit-protection'),
+            ilike(products.name, '%forkguard kerb%'),
+            ilike(products.name, '%step guard%'),
+            ilike(products.name, '%stepguard%')
+          )
+        );
+      } else if (filters.category === 'wall-protection') {
+        // Include wall protection and related products
+        whereConditions.push(
+          or(
+            eq(products.category, 'wall-protection'),
+            eq(products.subcategory, 'wall-protection'),
+            ilike(products.name, '%forkguard kerb%'),
+            ilike(products.name, '%step guard%'),
+            ilike(products.name, '%stepguard%'),
+            ilike(products.name, '%micro barrier%'),
+            and(
+              eq(products.category, 'traffic-barriers'),
+              ilike(products.name, '%single%'),
+              not(ilike(products.name, '%double%'))
+            )
+          )
+        );
       } else if (filters.category === 'pedestrian-barriers') {
         // Include both pedestrian barriers AND traffic plus products
         whereConditions.push(
