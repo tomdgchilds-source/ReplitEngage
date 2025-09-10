@@ -85,9 +85,11 @@ Preferred communication style: Simple, everyday language.
 - **Email Integration**: Contact form submissions and notifications
 
 ## Recent Changes
+- **January 2025**: Enhanced Layout Drawing markup tool with scale-independent marker numbers (16px base) that remain readable at all zoom levels, performance optimizations with render quality states and debouncing, and length validation with red highlighting for mismatches between drawn barriers and product specifications
+- **January 2025**: Expanded Start New Project page to 5-option grid layout adding "Layout Drawing" with purple accent, enabling direct access to floor plan markup tools with full product catalog integration from cart
 - **January 2025**: Fixed critical cart issues: added missing pricingType field to prevent 500 errors, corrected delivery/installation toggle defaults to always show "Yes" initially
 - **January 2025**: Fixed critical PDF text cutoff issue with custom text wrapping solution: implemented sanitizeText() to handle special characters, getTextWidthMm() for accurate measurement, wrapText() for guaranteed line breaking, replaced all jsPDF maxWidth usage (known bug), reduced text width to 140mm with 135mm safe zone, programmatic yellow circle logo, UAE office footer on every page (Office 220, Building A5, Dubai South Business Park, +971 (4)8842 422)
-- **January 2025**: Redesigned Start New Project page with simplified 4-option grid layout (Site Survey, Impact Calculator, Solution Finder, Browse Products) matching dashboard design pattern for improved user experience
+- **January 2025**: Redesigned Start New Project page with simplified grid layout matching dashboard design pattern for improved user experience
 - **January 2025**: Fixed product category filters (Cold Storage Protection, Charging Unit Protection, Wall Protection) to properly display relevant products using enhanced query logic
 - **January 2025**: Fixed iFlex Slide Gate products to display price range for its 3 variants with proper grouping logic
 - **January 2025**: Completely overhauled Resources section with proper resource type categorization, accurate filtering counts, enhanced search functionality including product categories, and improved dark mode styling
