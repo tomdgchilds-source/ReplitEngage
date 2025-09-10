@@ -85,6 +85,7 @@ Preferred communication style: Simple, everyday language.
 - **Email Integration**: Contact form submissions and notifications
 
 ## Recent Changes
+- **January 2025**: Enhanced FAQ PDF generation with professional formatting including proper margins (25mm left/right, 20mm top/bottom), consistent spacing between Q&A pairs (10mm), category headers with yellow backgrounds, professional typography hierarchy, and page headers on every page for customer-ready documentation
 - **January 2025**: Redesigned Start New Project page with simplified 4-option grid layout (Site Survey, Impact Calculator, Solution Finder, Browse Products) matching dashboard design pattern for improved user experience
 - **January 2025**: Fixed product category filters (Cold Storage Protection, Charging Unit Protection, Wall Protection) to properly display relevant products using enhanced query logic
 - **January 2025**: Fixed iFlex Slide Gate products to display price range for its 3 variants with proper grouping logic
