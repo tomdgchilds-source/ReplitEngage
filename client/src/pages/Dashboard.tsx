@@ -208,7 +208,7 @@ export default function Dashboard() {
       id: 'start-new-project',
       title: 'Start New Project',
       icon: Target,
-      count: 4,
+      count: 5,
       color: 'bg-white dark:bg-gray-800',
       description: 'Choose how to begin your project'
     },
