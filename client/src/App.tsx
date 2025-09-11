@@ -69,6 +69,7 @@ function Router() {
             <Route path="/privacy-policy" component={PrivacyPolicy} />
             <Route path="/terms-of-service" component={TermsOfService} />
             {/* Redirect protected routes to landing page for unauthenticated users */}
+            <Route path="/dashboard">{() => <Redirect to="/" />}</Route>
             <Route path="/cart">{() => <Redirect to="/" />}</Route>
             <Route path="/profile">{() => <Redirect to="/" />}</Route>
             <Route path="/order-form/:id">{() => <Redirect to="/" />}</Route>
@@ -89,6 +90,7 @@ function Router() {
         ) : (
           <>
             <Route path="/" component={Dashboard} />
+            <Route path="/dashboard" component={Dashboard} />
             <Route path="/products" component={Products} />
             <Route path="/products/:id" component={Products} />
             <Route path="/calculator" component={Calculator} />
