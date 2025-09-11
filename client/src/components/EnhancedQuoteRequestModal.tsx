@@ -38,6 +38,7 @@ const quoteRequestSchema = z.object({
   timeline: z.string().min(1, "Timeline is required"),
   specificApplication: z.string().min(1, "Specific application is required"),
   additionalRequirements: z.string().optional(),
+  customOrderNumber: z.string().optional(),
 });
 
 type QuoteRequestForm = z.infer<typeof quoteRequestSchema>;
@@ -72,6 +73,7 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
       timeline: "",
       specificApplication: "",
       additionalRequirements: "",
+      customOrderNumber: "",
     },
   });
 
@@ -90,6 +92,7 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
         timeline: currentValues.timeline || '',
         specificApplication: currentValues.specificApplication || '',
         additionalRequirements: currentValues.additionalRequirements || '',
+        customOrderNumber: currentValues.customOrderNumber || '',
       });
     }
   }, [user, isOpen, form]);
@@ -102,6 +105,7 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
         contactPerson: `${user?.firstName || ''} ${user?.lastName || ''}`.trim() || user?.email || 'Customer',
         contactEmail: user?.email || '',
         company: user?.company || '',
+        customOrderNumber: data.customOrderNumber || null,
         productInfo: product ? {
           name: product.name,
           category: product.category,
@@ -212,7 +216,11 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
     message += `Name: ${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Not provided';
     message += `\nEmail: ${user?.email || 'Not provided'}`;
     message += `\nPhone: ${data.phone}`;
-    message += `\nCompany: ${user?.company || 'Not provided'}\n\n`;
+    message += `\nCompany: ${user?.company || 'Not provided'}`;
+    if (data.customOrderNumber) {
+      message += `\nCRM Quote Number: ${data.customOrderNumber}`;
+    }
+    message += `\n\n`;
 
     // Project Details
     message += `Project Details:\n`;
@@ -259,7 +267,11 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
     message += `Name: ${user?.firstName || ''} ${user?.lastName || ''}`.trim() || 'Not provided';
     message += `\nEmail: ${user?.email || 'Not provided'}`;
     message += `\nPhone: ${data.phone}`;
-    message += `\nCompany: ${user?.company || 'Not provided'}\n\n`;
+    message += `\nCompany: ${user?.company || 'Not provided'}`;
+    if (data.customOrderNumber) {
+      message += `\n📌 CRM Quote Number: ${data.customOrderNumber}`;
+    }
+    message += `\n\n`;
 
     // Project Details
     message += `📋 Project Details:\n`;
@@ -454,6 +466,24 @@ export function EnhancedQuoteRequestModal({ isOpen, onClose, product, user }: En
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold text-gray-900">Project Information</h3>
                 </div>
+
+                <FormField
+                  control={form.control}
+                  name="customOrderNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>CRM Quote Number (Optional)</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="e.g., QUO-2025-001 (Your internal reference number)" 
+                          {...field} 
+                          data-testid="input-custom-order-number"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
                 <FormField
                   control={form.control}
