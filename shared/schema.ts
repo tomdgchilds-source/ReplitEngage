@@ -84,6 +84,7 @@ export const orders = pgTable("orders", {
   items: jsonb("items").notNull(), // Array of order items
   notes: text("notes"),
   companyLogoUrl: varchar("company_logo_url"), // Company logo for co-branded forms
+  customOrderNumber: varchar("custom_order_number"), // Custom A-SAFE Order Form Number for CRM alignment
   // Customer information (can be different from user if order is for someone else)
   isForUser: boolean("is_for_user").notNull().default(true),
   customerName: varchar("customer_name"),
