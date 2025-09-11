@@ -56,10 +56,13 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { generateOrderFormPDF } from "@/utils/orderFormPdfGenerator";
 import { useLocation } from "wouter";
+import { ShareOrderModal } from "@/components/ShareOrderModal";
 
 interface OrderFormData {
   id: string;
   orderNumber: string;
+  customOrderNumber?: string;
+  companyLogoUrl?: string;
   isForUser: boolean;
   customerName?: string;
   customerJobTitle?: string;
@@ -106,6 +109,8 @@ export function OrderForm() {
   const [showRejectionModal, setShowRejectionModal] = useState(false);
   const [rejectionType, setRejectionType] = useState<'technical' | 'marketing'>('technical');
   const [rejectionReason, setRejectionReason] = useState("");
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [customOrderNumber, setCustomOrderNumber] = useState("");
   const technicalCanvasRef = useRef<HTMLCanvasElement>(null);
   const commercialCanvasRef = useRef<HTMLCanvasElement>(null);
   const marketingCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -744,17 +749,24 @@ export function OrderForm() {
 
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mt-4 gap-4">
               <div className="flex flex-col items-center sm:items-start gap-2 w-full sm:w-auto">
-                <Badge variant="outline" className="text-base sm:text-lg px-3 sm:px-4 py-1 sm:py-2">
-                  Order #{orderData.orderNumber}
-                </Badge>
+                <div className="flex flex-col gap-1">
+                  <Badge variant="outline" className="text-base sm:text-lg px-3 sm:px-4 py-1 sm:py-2">
+                    Order #{orderData.orderNumber}
+                  </Badge>
+                  {orderData.customOrderNumber && (
+                    <Badge variant="secondary" className="text-sm px-3 py-1">
+                      A-SAFE Ref: {orderData.customOrderNumber}
+                    </Badge>
+                  )}
+                </div>
                 <div className="text-sm text-gray-600 dark:text-gray-400 text-center sm:text-left">
                   Created: {new Date(orderData.createdAt).toLocaleDateString()}
                 </div>
               </div>
               <div className="flex flex-wrap gap-2 justify-center sm:justify-end w-full sm:w-auto">
-                <Button onClick={copyShareableUrl} variant="outline" size="sm">
+                <Button onClick={() => setShowShareModal(true)} variant="outline" size="sm">
                   <Share2 className="h-4 w-4 mr-2" />
-                  Share Link
+                  Share
                 </Button>
                 <Button onClick={downloadPDF} variant="outline" size="sm">
                   <Download className="h-4 w-4 mr-2" />
@@ -792,11 +804,11 @@ export function OrderForm() {
           </CardHeader>
           <CardContent>
             {/* Company Logo Display */}
-            {orderData.projectCart?.companyLogo && (
+            {orderData.companyLogoUrl && (
               <div className="flex justify-center mb-6">
                 <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 max-w-[250px]">
                   <img 
-                    src={orderData.projectCart.companyLogo} 
+                    src={orderData.companyLogoUrl} 
                     alt="Company Logo" 
                     className="max-h-20 object-contain"
                   />
@@ -2490,6 +2502,18 @@ export function OrderForm() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Share Order Modal */}
+      <ShareOrderModal
+        open={showShareModal}
+        onOpenChange={setShowShareModal}
+        orderNumber={orderData.orderNumber}
+        customOrderNumber={orderData.customOrderNumber}
+        orderUrl={shareableUrl}
+        customerName={customer.firstName + ' ' + customer.lastName}
+        customerEmail={customer.email}
+        customerMobile={customer.phone}
+      />
     </div>
   );
 }
