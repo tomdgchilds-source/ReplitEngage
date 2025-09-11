@@ -30,7 +30,8 @@ import {
   Video,
   Download,
   CheckCircle,
-  BarChart3
+  BarChart3,
+  PenTool
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { isUnauthorizedError } from "../lib/authUtils";
@@ -342,7 +343,7 @@ export default function Dashboard() {
       
       case 'start-new-project':
         return (
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
             <Button asChild className="h-20 flex-col bg-[#FFC72C] text-black hover:bg-[#FFB700] font-semibold">
               <Link href="/site-survey">
                 <ClipboardList className="h-6 w-6 mb-2" />
@@ -365,6 +366,12 @@ export default function Dashboard() {
               <Link href="/products">
                 <Package className="h-6 w-6 mb-2" />
                 <span className="text-sm">Browse Products</span>
+              </Link>
+            </Button>
+            <Button asChild variant="outline" className="h-20 flex-col hover:border-[#9b59b6] hover:bg-[#9b59b6]/10 border-[#9b59b6]/30">
+              <Link href="/layout-drawings">
+                <PenTool className="h-6 w-6 mb-2 text-[#9b59b6]" />
+                <span className="text-sm">Layout Drawing</span>
               </Link>
             </Button>
           </div>
