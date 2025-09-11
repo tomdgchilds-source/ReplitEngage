@@ -3,7 +3,7 @@ import html2canvas from 'html2canvas';
 import asafeHeaderImg from '../assets/asafe-header.png';
 import asafeWarehouseImg from '../assets/asafe-warehouse.png';
 // Import A-SAFE logo
-import asafeLogoImg from '../../attached_assets/A-SAFE_Logo_Assets/LOGO/PNG/A-SAFE_Logo_Primary_Version.png';
+import asafeLogoImg from '../../../attached_assets/A-SAFE_Logo_Assets/LOGO/PNG/A-SAFE_Logo_Primary_Version.png';
 
 interface SurveyArea {
   id: string;
