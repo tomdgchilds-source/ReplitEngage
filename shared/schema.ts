@@ -376,6 +376,7 @@ export const quoteRequests = pgTable("quote_requests", {
   email: varchar("email"),
   phoneNumber: varchar("phone_number"),
   company: varchar("company"),
+  customOrderNumber: varchar("custom_order_number"), // Custom CRM quote number (optional)
   message: text("message").notNull(), // Stores full quote details
   status: varchar("status").notNull().default("pending"), // 'pending', 'in_progress', 'quoted', 'completed'
   createdAt: timestamp("created_at").defaultNow(),
