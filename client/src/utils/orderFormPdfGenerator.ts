@@ -238,47 +238,50 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     return false;
   };
 
-  // Helper function to add footer with clickable links
+  // Helper function to add footer with professional formatting
   const addFooter = () => {
-    const footerY = pageHeight - 15;
-    pdf.setFontSize(10);
+    // Add subtle footer separator line
+    pdf.setDrawColor(230, 230, 230);
+    pdf.setLineWidth(0.5);
+    pdf.line(margin, pageHeight - 20, pageWidth - margin, pageHeight - 20);
     
-    // Website link
+    // Footer content with UAE office details
+    const footerY = pageHeight - 15;
+    pdf.setFontSize(9);
+    
+    // Office address on the left
+    pdf.setFont('helvetica', 'normal');
+    pdf.setTextColor(100, 100, 100);
+    pdf.text('Office 220, Building A5, Dubai South Business Park', margin, footerY);
+    
+    // Contact info in center
+    const centerX = pageWidth / 2;
+    
+    // Phone with proper formatting
+    pdf.setTextColor(0, 100, 200);
+    const phoneText = '+971 (4) 8842 422';
+    pdf.textWithLink(phoneText, centerX - 25, footerY, {
+      url: 'tel:+97148842422'
+    }, { align: 'center' });
+    
+    // Website and email on the right
     pdf.setTextColor(0, 100, 200);
     const websiteText = 'www.asafe.ae';
-    const websiteX = pageWidth / 2 - 40;
-    pdf.textWithLink(websiteText, websiteX, footerY, {
+    pdf.textWithLink(websiteText, pageWidth - margin - 50, footerY, {
       url: 'https://www.asafe.ae'
     });
     
-    // Separator
-    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
-    pdf.text(' | ', websiteX + pdf.getTextWidth(websiteText), footerY);
-    
-    // Email link
-    pdf.setTextColor(0, 100, 200);
+    // Email next to website
     const emailText = 'sales@asafe.ae';
-    const emailX = websiteX + pdf.getTextWidth(websiteText + ' | ');
-    pdf.textWithLink(emailText, emailX, footerY, {
+    pdf.textWithLink(emailText, pageWidth - margin - 50, footerY - 4, {
       url: 'mailto:sales@asafe.ae'
     });
     
-    // Separator
-    pdf.setTextColor(asafeGray.r, asafeGray.g, asafeGray.b);
-    pdf.text(' | ', emailX + pdf.getTextWidth(emailText), footerY);
-    
-    // Phone link
-    pdf.setTextColor(0, 100, 200);
-    const phoneText = '+971 4 884 2422';
-    const phoneX = emailX + pdf.getTextWidth(emailText + ' | ');
-    pdf.textWithLink(phoneText, phoneX, footerY, {
-      url: 'tel:+97148842422'
-    });
-    
-    // WhatsApp floating button hint
+    // Small WhatsApp support note at bottom right
     pdf.setFontSize(8);
-    pdf.setTextColor(37, 211, 102); // WhatsApp green
-    pdf.text('💬 WhatsApp Support Available', pageWidth - margin - 40, footerY);
+    pdf.setFont('helvetica', 'italic');
+    pdf.setTextColor(150, 150, 150);
+    pdf.text('WhatsApp Support Available', pageWidth - margin, footerY + 3, { align: 'right' });
   };
 
   // Helper function to add A-SAFE header to each page - with clean white background
