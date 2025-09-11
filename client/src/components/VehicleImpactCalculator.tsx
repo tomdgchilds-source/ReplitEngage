@@ -447,13 +447,21 @@ export function VehicleImpactCalculator() {
   }, [toast]);
 
   // Fetch product recommendations when calculation is complete
-  const { data: recommendations, isLoading: loadingRecommendations } = useQuery({
+  const { data: recommendations, isLoading: loadingRecommendations, error: recommendationsError } = useQuery({
     queryKey: ["/api/products/recommendations", result?.kineticEnergy],
     queryFn: async () => {
       if (!result?.kineticEnergy) return [];
       const response = await fetch(`/api/products/recommendations/${result.kineticEnergy}`);
       if (!response.ok) throw new Error('Failed to fetch recommendations');
-      return response.json();
+      const data = await response.json();
+      console.log('Recommendations API Response:', {
+        dataType: typeof data,
+        isArray: Array.isArray(data),
+        length: data?.length,
+        firstItem: data?.[0],
+        raw: data
+      });
+      return data;
     },
     enabled: !!result?.kineticEnergy,
   });
@@ -554,6 +562,7 @@ export function VehicleImpactCalculator() {
   };
 
   const calculateImpact = () => {
+    console.log('Starting impact calculation...');
     const { applicationArea, customApplicationArea, vehicleMass, loadMass, speed, speedUnit, impactAngle, aisleWidth, usePAS13 } = inputs;
 
     // Validate application area is provided
@@ -645,6 +654,7 @@ export function VehicleImpactCalculator() {
       pas13SafetyMargin,
     };
 
+    console.log('Setting calculation result:', calculationResult);
     setResult(calculationResult);
     haptic.calculate();
 
@@ -1156,12 +1166,21 @@ export function VehicleImpactCalculator() {
             <CardTitle>Recommended Products</CardTitle>
           </CardHeader>
           <CardContent>
+            {/* Debug Info */}
+            <div className="mb-4 p-2 bg-gray-100 rounded text-xs">
+              <p>Debug: Loading: {String(loadingRecommendations)}, Error: {String(!!recommendationsError)}, Count: {recommendations?.length || 0}</p>
+              <p>Result KE: {result?.kineticEnergy || 'none'}</p>
+            </div>
             {loadingRecommendations ? (
               <div className="text-center py-4">
                 <div className="animate-spin h-6 w-6 border-2 border-yellow-400 border-t-transparent rounded-full mx-auto"></div>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">Loading recommendations...</p>
               </div>
-            ) : recommendations && recommendations.length > 0 ? (
+            ) : recommendationsError ? (
+              <div className="text-center py-4 text-red-500">
+                <p>Error loading recommendations. Please try again.</p>
+              </div>
+            ) : recommendations && Array.isArray(recommendations) && recommendations.length > 0 ? (
               <div className="space-y-4">
                 <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg border border-yellow-200 dark:border-yellow-800">
                   <div className="flex items-center justify-between mb-2">
