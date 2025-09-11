@@ -2835,6 +2835,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         contactEmail,
         company,
         phone,
+        customOrderNumber,
         ...otherData
       } = req.body;
 
@@ -2899,6 +2900,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         email: contactEmail || user?.email,
         phoneNumber: phone,
         company: company || user?.company || '',
+        customOrderNumber: customOrderNumber || null,
         message: message,
         status: 'pending'
       });
