@@ -1353,6 +1353,7 @@ export class DatabaseStorage implements IStorage {
       contactMethod: request.contactMethod || request.requestMethod || 'email',
       phoneNumber: request.phoneNumber || request.phone || '',
       email: request.email || request.contactEmail || '',
+      customOrderNumber: request.customOrderNumber || null,
       message: messageLines,
       status: request.status || 'pending'
     };
@@ -1366,6 +1367,7 @@ export class DatabaseStorage implements IStorage {
         contactMethod: quoteData.contactMethod,
         phoneNumber: quoteData.phoneNumber,
         email: quoteData.email,
+        customOrderNumber: quoteData.customOrderNumber,
         message: quoteData.message,
         status: quoteData.status,
         createdAt: new Date(),
