@@ -3124,6 +3124,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
+      // Recalculate pricing to apply tiered discounts for traffic barrier products
+      if (cartItem.productName && cartItem.quantity) {
+        console.log(`Recalculating price for new cart item: ${cartItem.productName} with quantity: ${cartItem.quantity}`);
+        const pricingResult = await storage.calculatePrice(cartItem.productName, cartItem.quantity);
+        
+        // Update cart item with recalculated pricing
+        cartItem.unitPrice = pricingResult.unitPrice;
+        cartItem.totalPrice = pricingResult.totalPrice;
+        cartItem.pricingTier = pricingResult.tier;
+        
+        console.log(`Applied pricing: Unit=${pricingResult.unitPrice}, Total=${pricingResult.totalPrice}, Tier=${pricingResult.tier}`);
+      }
+      
       const newCartItem = await storage.addToCart(cartItem);
       res.json(newCartItem);
     } catch (error) {

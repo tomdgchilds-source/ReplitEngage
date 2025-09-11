@@ -1514,6 +1514,20 @@ export class DatabaseStorage implements IStorage {
       console.log(`Cleaned product name from "${productName}" to "${cleanProductName}"`);
     }
     
+    // Check if this is a traffic barrier product that should have quantity-based tiered pricing
+    const isTrafficBarrier = (name: string): boolean => {
+      const lowerName = name.toLowerCase();
+      return lowerName.includes('forkguard kerb') ||
+             lowerName.includes('traffic barrier') ||
+             lowerName.includes('pedestrian barrier') ||
+             lowerName.includes('single traffic') ||
+             lowerName.includes('double traffic') ||
+             lowerName.includes('traffic plus') ||
+             lowerName.includes('atlas') ||
+             lowerName.includes('alarm bar') ||
+             lowerName.includes('car park barrier');
+    };
+    
     // First try exact match with cleaned name
     const exactMatch = await db
       .select()
@@ -1535,7 +1549,12 @@ export class DatabaseStorage implements IStorage {
         return normalizedPricingName.toLowerCase() === normalizedProductName.toLowerCase();
       });
     }
-      
+    
+    // Default base price calculation
+    let basePrice: number;
+    let unitPrice: number;
+    let tier: string;
+    
     if (!pricing) {
       console.log(`No pricing found for product: "${cleanProductName}", checking base product price...`);
       
@@ -1554,52 +1573,75 @@ export class DatabaseStorage implements IStorage {
       }
       
       if (product && product.price) {
-        const basePrice = parseFloat(product.price);
+        basePrice = parseFloat(product.price);
         console.log(`Using base product price: ${basePrice} AED for "${cleanProductName}"`);
-        return {
-          unitPrice: basePrice,
-          totalPrice: basePrice * quantity,
-          tier: "Base Product Price"
-        };
+      } else {
+        console.error(`No pricing found for product: "${productName}" in either pricing or products table`);
+        // Last resort fallback
+        basePrice = 100; // Conservative fallback instead of 1000
+      }
+    } else {
+      // Use existing tier-based pricing logic
+      const tier1Min = parseFloat(pricing.tier1Min);
+      const tier1Max = parseFloat(pricing.tier1Max);
+      const tier2Min = parseFloat(pricing.tier2Min);
+      const tier2Max = parseFloat(pricing.tier2Max);
+      const tier3Min = parseFloat(pricing.tier3Min);
+      const tier3Max = parseFloat(pricing.tier3Max);
+      const tier4Min = parseFloat(pricing.tier4Min);
+      
+      if (quantity >= tier1Min && quantity < tier2Min) {
+        basePrice = parseFloat(pricing.tier1Price);
+        tier = `Tier 1 (${tier1Min}-${tier1Max}m)`;
+      } else if (quantity >= tier2Min && quantity < tier3Min) {
+        basePrice = parseFloat(pricing.tier2Price);
+        tier = `Tier 2 (${tier2Min}-${tier2Max}m)`;
+      } else if (quantity >= tier3Min && quantity < tier4Min) {
+        basePrice = parseFloat(pricing.tier3Price);
+        tier = `Tier 3 (${tier3Min}-${tier3Max}m)`;
+      } else if (quantity >= tier4Min) {
+        basePrice = parseFloat(pricing.tier4Price);
+        tier = `Tier 4 (${tier4Min}m+)`;
+      } else {
+        // Default to tier 1 if quantity doesn't fit any tier
+        basePrice = parseFloat(pricing.tier1Price);
+        tier = `Tier 1 (${tier1Min}-${tier1Max}m)`;
+      }
+    }
+    
+    // Apply quantity-based tiered discounts for traffic barrier products
+    if (isTrafficBarrier(cleanProductName)) {
+      let discountPercent = 0;
+      let discountTier = "";
+      
+      if (quantity >= 20) {
+        discountPercent = 30;
+        discountTier = "20+ units (30% off)";
+      } else if (quantity >= 10) {
+        discountPercent = 20;
+        discountTier = "10-20 units (20% off)";
+      } else if (quantity > 2) {
+        discountPercent = 10;
+        discountTier = "3-10 units (10% off)";
+      } else {
+        discountPercent = 0;
+        discountTier = "1-2 units (standard price)";
       }
       
-      console.error(`No pricing found for product: "${productName}" in either pricing or products table`);
-      // Last resort fallback
-      return {
-        unitPrice: 100, // Conservative fallback instead of 1000
-        totalPrice: 100 * quantity,
-        tier: "Fallback"
-      };
-    }
-
-    // Determine tier based on quantity
-    let unitPrice: number;
-    let tier: string;
-    
-    const tier1Min = parseFloat(pricing.tier1Min);
-    const tier1Max = parseFloat(pricing.tier1Max);
-    const tier2Min = parseFloat(pricing.tier2Min);
-    const tier2Max = parseFloat(pricing.tier2Max);
-    const tier3Min = parseFloat(pricing.tier3Min);
-    const tier3Max = parseFloat(pricing.tier3Max);
-    const tier4Min = parseFloat(pricing.tier4Min);
-    
-    if (quantity >= tier1Min && quantity < tier2Min) {
-      unitPrice = parseFloat(pricing.tier1Price);
-      tier = `Tier 1 (${tier1Min}-${tier1Max}m)`;
-    } else if (quantity >= tier2Min && quantity < tier3Min) {
-      unitPrice = parseFloat(pricing.tier2Price);
-      tier = `Tier 2 (${tier2Min}-${tier2Max}m)`;
-    } else if (quantity >= tier3Min && quantity < tier4Min) {
-      unitPrice = parseFloat(pricing.tier3Price);
-      tier = `Tier 3 (${tier3Min}-${tier3Max}m)`;
-    } else if (quantity >= tier4Min) {
-      unitPrice = parseFloat(pricing.tier4Price);
-      tier = `Tier 4 (${tier4Min}m+)`;
+      // Apply discount to the base price
+      unitPrice = basePrice * (1 - discountPercent / 100);
+      unitPrice = Math.round(unitPrice * 100) / 100; // Round to 2 decimal places
+      
+      // Update tier description to include discount information
+      tier = pricing ? `${tier || ''} - ${discountTier}` : discountTier;
+      
+      console.log(`Traffic barrier product "${cleanProductName}" - Quantity: ${quantity}, Discount: ${discountPercent}%, Original: ${basePrice} AED, Discounted: ${unitPrice} AED`);
     } else {
-      // Default to tier 1 if quantity doesn't fit any tier
-      unitPrice = parseFloat(pricing.tier1Price);
-      tier = `Tier 1 (${tier1Min}-${tier1Max}m)`;
+      // For non-traffic barrier products, use the base price as-is
+      unitPrice = basePrice;
+      if (!tier) {
+        tier = pricing ? "Standard pricing" : "Base Product Price";
+      }
     }
     
     const totalPrice = unitPrice * quantity;
