@@ -416,7 +416,11 @@ export function QuoteListModal({ isOpen, onClose }: QuoteListModalProps) {
                         <div className="space-y-1">
                           <CardTitle className="text-lg flex items-center gap-2">
                             <Package className="h-4 w-4" />
-                            Quote Request #{quote.id.slice(-8)}
+                            {(quote as any).customOrderNumber ? (
+                              <span>Quote: {(quote as any).customOrderNumber}</span>
+                            ) : (
+                              <span>Quote Request #{quote.id.slice(-8)}</span>
+                            )}
                           </CardTitle>
                           <div className="flex items-center gap-4 text-sm text-muted-foreground">
                             <div className="flex items-center gap-1">
