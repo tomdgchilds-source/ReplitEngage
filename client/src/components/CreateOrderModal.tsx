@@ -55,6 +55,7 @@ export function CreateOrderModal({
     customerMobile: '',
     customerEmail: ''
   });
+  const [customOrderNumber, setCustomOrderNumber] = useState('');
   const [revisionInfo, setRevisionInfo] = useState<any>(null);
   
   const { toast } = useToast();
@@ -117,6 +118,7 @@ export function CreateOrderModal({
       customerMobile: '',
       customerEmail: ''
     });
+    setCustomOrderNumber('');
   };
 
   const handleSelectionNext = (forUser: boolean) => {
@@ -142,6 +144,7 @@ export function CreateOrderModal({
       installationComplexity,
       currency: selectedCurrency, // Add the selected currency
       companyLogoUrl, // Add the company logo URL
+      customOrderNumber: customOrderNumber || undefined, // Add custom order number if provided
       // Include revision info if this is a revision
       ...(revisionInfo ? { revisionInfo } : {}),
       ...(!forUser && details)
@@ -231,6 +234,20 @@ export function CreateOrderModal({
               </CardContent>
             </Card>
 
+            <div className="space-y-2">
+              <Label htmlFor="custom-order-number">Custom A-SAFE Order Form Number (Optional)</Label>
+              <Input
+                id="custom-order-number"
+                value={customOrderNumber}
+                onChange={(e) => setCustomOrderNumber(e.target.value)}
+                placeholder="e.g. ASAFE-2024-001"
+                data-testid="input-custom-order-number"
+              />
+              <p className="text-xs text-gray-500">
+                Add your own reference number for CRM alignment and searchability
+              </p>
+            </div>
+
             <div className="flex gap-2 pt-4">
               <Button variant="outline" onClick={onClose} className="flex-1">
                 Cancel
@@ -299,6 +316,20 @@ export function CreateOrderModal({
                   required
                   data-testid="input-customer-email"
                 />
+              </div>
+
+              <div>
+                <Label htmlFor="custom-order-number-2">Custom A-SAFE Order Form Number (Optional)</Label>
+                <Input
+                  id="custom-order-number-2"
+                  value={customOrderNumber}
+                  onChange={(e) => setCustomOrderNumber(e.target.value)}
+                  placeholder="e.g. ASAFE-2024-001"
+                  data-testid="input-custom-order-number-2"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Add your own reference number for CRM alignment and searchability
+                </p>
               </div>
             </div>
 

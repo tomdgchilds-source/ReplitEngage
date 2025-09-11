@@ -100,7 +100,8 @@ export function OrderListModal({ isOpen, onClose }: OrderListModalProps) {
   const filteredOrders = orders.filter(order => {
     const matchesSearch = searchTerm === "" || 
       order.orderNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.id.toLowerCase().includes(searchTerm.toLowerCase());
+      order.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (order.customOrderNumber && order.customOrderNumber.toLowerCase().includes(searchTerm.toLowerCase()));
     
     const matchesStatus = statusFilter === "all" || order.status === statusFilter;
     
@@ -139,7 +140,7 @@ export function OrderListModal({ isOpen, onClose }: OrderListModalProps) {
               <Input
                 id="search"
                 type="text"
-                placeholder="Search by order number or ID..."
+                placeholder="Search by order number, ID, or custom reference..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -200,6 +201,11 @@ export function OrderListModal({ isOpen, onClose }: OrderListModalProps) {
                         <p className="font-semibold text-lg text-black">
                           Order #{order.orderNumber}
                         </p>
+                        {order.customOrderNumber && (
+                          <p className="text-sm text-gray-700 font-medium">
+                            A-SAFE Ref: {order.customOrderNumber}
+                          </p>
+                        )}
                         <p className="text-sm text-gray-600 font-medium">
                           Total Value: {formatCurrencyValue(parseFloat(order.totalAmount), order.currency)}
                         </p>

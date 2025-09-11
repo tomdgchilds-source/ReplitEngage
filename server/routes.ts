@@ -1482,7 +1482,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         uploadedImages,
         projectCaseStudies,
         reciprocalCommitments,
-        serviceCareDetails
+        serviceCareDetails,
+        // Custom order number for CRM alignment
+        customOrderNumber,
+        // Company logo URL
+        companyLogoUrl
       } = req.body;
 
       // Generate order number
@@ -1582,6 +1586,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const orderData = {
         userId,
         orderNumber,
+        customOrderNumber: customOrderNumber || undefined, // Add custom order number
+        companyLogoUrl: companyLogoUrl || undefined, // Add company logo URL
         status: 'submitted_for_review', // Required field
         totalAmount: totalAmount.toString(),
         currency: currency || 'AED', // Use the currency from the request, default to AED if not provided
