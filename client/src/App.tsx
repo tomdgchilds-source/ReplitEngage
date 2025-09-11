@@ -75,7 +75,7 @@ function Router() {
             <Route path="/order-form/:id">{() => <Redirect to="/" />}</Route>
             <Route path="/start-new-project">{() => <Redirect to="/" />}</Route>
             <Route path="/site-survey">{() => <Redirect to="/" />}</Route>
-            <Route path="/layout-drawing">{() => <Redirect to="/" />}</Route>
+            <Route path="/layout-drawings">{() => <Redirect to="/" />}</Route>
             <Route path="/solution-finder">{() => <Redirect to="/" />}</Route>
             <Route path="/calculations-history">{() => <Redirect to="/" />}</Route>
             <Route path="/pas13-compliance">{() => <Redirect to="/" />}</Route>
@@ -99,7 +99,7 @@ function Router() {
             <Route path="/solution-finder" component={SolutionFinder} />
             <Route path="/start-new-project" component={StartNewProject} />
             <Route path="/site-survey" component={SiteSurvey} />
-            <Route path="/layout-drawing" component={LayoutDrawing} />
+            <Route path="/layout-drawings" component={LayoutDrawing} />
             <Route path="/case-studies" component={CaseStudies} />
             <Route path="/resources" component={Resources} />
             <Route path="/faqs" component={FAQs} />
