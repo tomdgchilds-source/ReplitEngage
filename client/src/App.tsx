@@ -1,5 +1,5 @@
 import { Suspense, lazy } from "react";
-import { Switch, Route } from "wouter";
+import { Switch, Route, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -68,6 +68,23 @@ function Router() {
             <Route path="/haptic-test" component={HapticTestPage} />
             <Route path="/privacy-policy" component={PrivacyPolicy} />
             <Route path="/terms-of-service" component={TermsOfService} />
+            {/* Redirect protected routes to landing page for unauthenticated users */}
+            <Route path="/cart">{() => <Redirect to="/" />}</Route>
+            <Route path="/profile">{() => <Redirect to="/" />}</Route>
+            <Route path="/order-form/:id">{() => <Redirect to="/" />}</Route>
+            <Route path="/start-new-project">{() => <Redirect to="/" />}</Route>
+            <Route path="/site-survey">{() => <Redirect to="/" />}</Route>
+            <Route path="/layout-drawing">{() => <Redirect to="/" />}</Route>
+            <Route path="/solution-finder">{() => <Redirect to="/" />}</Route>
+            <Route path="/calculations-history">{() => <Redirect to="/" />}</Route>
+            <Route path="/pas13-compliance">{() => <Redirect to="/" />}</Route>
+            <Route path="/case-studies">{() => <Redirect to="/" />}</Route>
+            <Route path="/resources">{() => <Redirect to="/" />}</Route>
+            <Route path="/about">{() => <Redirect to="/" />}</Route>
+            <Route path="/contact">{() => <Redirect to="/" />}</Route>
+            <Route path="/communication-plan">{() => <Redirect to="/" />}</Route>
+            <Route path="/analytics">{() => <Redirect to="/" />}</Route>
+            <Route path="/installation-timeline">{() => <Redirect to="/" />}</Route>
           </>
         ) : (
           <>
