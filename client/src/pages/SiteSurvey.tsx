@@ -186,6 +186,8 @@ function SurveyProductCartButton({ product, area }: { product: any; area: any })
 
 export default function SiteSurvey() {
   const [, navigate] = useLocation();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
   const [selectedSurvey, setSelectedSurvey] = useState<any>(null);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showAreaDialog, setShowAreaDialog] = useState(false);
@@ -221,6 +223,37 @@ export default function SiteSurvey() {
   const [generatingPdf, setGeneratingPdf] = useState(false);
   const [selectedCalculation, setSelectedCalculation] = useState<string>('');
   const [showBuildProjectModal, setShowBuildProjectModal] = useState(false);
+
+  // Mutation to fetch specific survey and update lastViewed
+  const fetchSurveyMutation = useMutation({
+    mutationFn: async (surveyId: string) => {
+      const response = await fetch(`/api/site-surveys/${surveyId}`, {
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        throw new Error('Failed to fetch survey');
+      }
+      return response.json();
+    },
+    onSuccess: (survey) => {
+      setSelectedSurvey(survey);
+      // Invalidate the surveys list to refresh the lastViewed timestamps
+      queryClient.invalidateQueries({ queryKey: ['/api/site-surveys'] });
+    },
+    onError: () => {
+      toast({
+        title: 'Error',
+        description: 'Failed to load survey details.',
+        variant: 'destructive'
+      });
+    }
+  });
+
+  // Handle survey selection
+  const handleSelectSurvey = (survey: any) => {
+    // Fetch the survey to trigger lastViewed update
+    fetchSurveyMutation.mutate(survey.id);
+  };
 
   // Handle PDF download
   const handleDownloadPdf = async (survey: any) => {
@@ -260,9 +293,6 @@ export default function SiteSurvey() {
       setGeneratingPdf(false);
     }
   };
-
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
   
   // Fetch previous impact calculations
   const { data: previousCalculations } = useQuery({
@@ -590,7 +620,7 @@ export default function SiteSurvey() {
                 recentSurveys.map((survey: any) => (
                   <DropdownMenuItem
                     key={survey.id}
-                    onClick={() => setSelectedSurvey(survey)}
+                    onClick={() => handleSelectSurvey(survey)}
                     className="cursor-pointer"
                     data-testid={`dropdown-item-survey-${survey.id}`}
                   >
@@ -842,7 +872,7 @@ export default function SiteSurvey() {
               <div className="mt-4 flex space-x-2">
                 <Button 
                   size="sm" 
-                  onClick={() => setSelectedSurvey(survey)}
+                  onClick={() => handleSelectSurvey(survey)}
                   data-testid={`button-view-survey-${survey.id}`}
                 >
                   <Edit className="h-4 w-4 mr-1" />
