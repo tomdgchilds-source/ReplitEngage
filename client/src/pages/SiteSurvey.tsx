@@ -912,39 +912,42 @@ export default function SiteSurvey() {
 
           <div className="space-y-6">
             {/* Survey Info */}
-            <div className="flex justify-between items-center">
-              <div className="space-y-3">
-                <div className="flex items-center space-x-2">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+              <div className="space-y-3 w-full">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                   <Badge className={getRiskBadgeClass(selectedSurvey?.overallRiskLevel || 'low')}>
                     Overall {selectedSurvey?.overallRiskLevel || 'No'} Risk
                   </Badge>
-                  <Button 
-                    size="sm" 
-                    variant="outline"
-                    onClick={() => handleDownloadPdf(selectedSurvey)}
-                    disabled={generatingPdf}
-                    data-testid="button-download-survey-pdf"
-                  >
-                    {generatingPdf ? (
-                      <>Generating PDF...</>
-                    ) : (
-                      <>
-                        <Download className="h-4 w-4 mr-1" />
-                        Download PDF Report
-                      </>
-                    )}
-                  </Button>
-                  {surveyAreas && Array.isArray(surveyAreas) && surveyAreas.some((area: any) => area.recommendedProducts?.length > 0) && (
+                  <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                     <Button 
                       size="sm" 
-                      className="bg-[#FFC72C] hover:bg-[#F0B800] text-black"
-                      onClick={() => setShowBuildProjectModal(true)}
-                      data-testid="button-build-project"
+                      variant="outline"
+                      className="w-full sm:w-auto"
+                      onClick={() => handleDownloadPdf(selectedSurvey)}
+                      disabled={generatingPdf}
+                      data-testid="button-download-survey-pdf"
                     >
-                      <ShoppingCart className="h-4 w-4 mr-1" />
-                      Build Project
+                      {generatingPdf ? (
+                        <>Generating PDF...</>
+                      ) : (
+                        <>
+                          <Download className="h-4 w-4 mr-1" />
+                          Download PDF Report
+                        </>
+                      )}
                     </Button>
-                  )}
+                    {surveyAreas && Array.isArray(surveyAreas) && surveyAreas.some((area: any) => area.recommendedProducts?.length > 0) && (
+                      <Button 
+                        size="sm" 
+                        className="bg-[#FFC72C] hover:bg-[#F0B800] text-black w-full sm:w-auto"
+                        onClick={() => setShowBuildProjectModal(true)}
+                        data-testid="button-build-project"
+                      >
+                        <ShoppingCart className="h-4 w-4 mr-1" />
+                        Build Project
+                      </Button>
+                    )}
+                  </div>
                 </div>
                 
                 <div className="grid grid-cols-2 gap-3 text-sm">
