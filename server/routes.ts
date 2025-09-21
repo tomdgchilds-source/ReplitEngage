@@ -8,6 +8,7 @@ import { CurrencyService } from "./currencyService";
 import { companyLogoService } from "./services/companyLogoService";
 import { emailService } from "./emailService";
 import { whatsappService } from "./whatsappService";
+import { slackService } from "./slackService";
 import { db } from "./db";
 import { eq, and, desc, sql } from "drizzle-orm";
 import * as schema from "@shared/schema";
@@ -1631,7 +1632,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const order = await storage.createOrder(orderData);
       console.log('Created order:', order);
       
-      // Send order confirmation via email and WhatsApp
+      // Send order confirmation via email, WhatsApp, and Slack
       if (customerEmail || (isForUser && user?.email)) {
         const user = isForUser ? await storage.getUser(userId) : null;
         const emailAddress = customerEmail || user?.email || '';
@@ -1654,6 +1655,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await emailService.sendOrderConfirmation(confirmationData);
         await whatsappService.sendOrderConfirmation(confirmationData);
       }
+      
+      // Send Slack notification to the team
+      await slackService.sendOrderNotification(order, enrichedCartItems, { 
+        name: customerName || user?.firstName, 
+        email: customerEmail || user?.email,
+        company: customerCompany || user?.company,
+        mobile: customerMobile || user?.phone
+      });
+      
+      // Update order with Slack notification status
+      await storage.updateOrder(order.id, { slackNotificationSent: true });
       
       res.json(order);
     } catch (error) {
@@ -6125,6 +6137,124 @@ function calculateMonthlyTrends(quotes: any[]) {
     ...( monthlyData[month] || { count: 0, value: 0, converted: 0 })
   }));
 }
+
+  // Slack webhook endpoints
+  app.post('/api/slack/events', express.raw({ type: 'application/json' }), async (req: any, res) => {
+    try {
+      // Verify Slack signature
+      if (!slackService.verifySlackRequest(req)) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      const body = JSON.parse(req.body.toString());
+      
+      // Handle URL verification (Slack setup)
+      if (body.type === 'url_verification') {
+        return res.send(body.challenge);
+      }
+
+      // Handle event callbacks
+      if (body.type === 'event_callback') {
+        const event = body.event;
+        
+        // Process different event types
+        if (event.type === 'message' && !event.bot_id) {
+          // Parse the message for order-related commands
+          const command = await slackService.handleSlackCommand(event.text, event.thread_ts);
+          
+          if (command) {
+            // Process the command based on action
+            switch (command.action) {
+              case 'update_status':
+                await storage.updateOrder(command.orderId, { status: command.status });
+                await slackService.sendOrderStatusUpdate(command.orderId, command.status);
+                break;
+              case 'add_tracking':
+                await storage.updateOrder(command.orderId, { 
+                  notes: `Tracking: ${command.trackingNumber}` 
+                });
+                await slackService.sendOrderStatusUpdate(command.orderId, 'shipped', {
+                  trackingNumber: command.trackingNumber
+                });
+                break;
+              case 'update_eta':
+                await storage.updateOrder(command.orderId, { 
+                  deliveryDate: new Date(command.deliveryDate) 
+                });
+                await slackService.sendOrderStatusUpdate(command.orderId, 'eta_updated', {
+                  estimatedDelivery: command.deliveryDate
+                });
+                break;
+              case 'schedule_installation':
+                await storage.updateOrder(command.orderId, { 
+                  notes: `Installation scheduled: ${command.installationDate}` 
+                });
+                await slackService.sendOrderStatusUpdate(command.orderId, 'installation_scheduled', {
+                  installationDate: command.installationDate
+                });
+                break;
+            }
+          }
+        }
+      }
+
+      res.status(200).send('OK');
+    } catch (error) {
+      console.error('Slack event error:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Slack interactive message endpoint
+  app.post('/api/slack/interactive', express.urlencoded({ extended: false }), async (req: any, res) => {
+    try {
+      // Verify Slack signature
+      if (!slackService.verifySlackRequest(req)) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      const payload = JSON.parse(req.body.payload);
+      
+      // Handle interactive messages
+      await slackService.handleInteractiveMessage(payload);
+      
+      // Send acknowledgment
+      res.status(200).send('Processing...');
+    } catch (error) {
+      console.error('Slack interactive error:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Endpoint for order status updates from app to Slack
+  app.post('/api/orders/:id/update-slack', isAuthenticated, async (req: any, res) => {
+    try {
+      const orderId = req.params.id;
+      const { status, details } = req.body;
+      
+      const order = await storage.getOrder(orderId);
+      if (!order) {
+        return res.status(404).json({ message: 'Order not found' });
+      }
+      
+      // Send status update to Slack
+      await slackService.sendOrderStatusUpdate(orderId, status, {
+        ...details,
+        orderNumber: order.orderNumber
+      });
+      
+      // Update Slack tracking fields
+      await storage.updateOrder(orderId, { 
+        slackLastUpdate: new Date(),
+        status: status || order.status
+      });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error updating Slack:', error);
+      res.status(500).json({ message: 'Failed to update Slack' });
+    }
+  });
 
 // Calculate response time for a quote
 function calculateResponseTime(quote: any): number {

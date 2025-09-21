@@ -128,6 +128,11 @@ export const orders = pgTable("orders", {
   projectName: varchar("project_name"),
   projectLocation: varchar("project_location"),
   projectDescription: text("project_description"),
+  // Slack integration tracking
+  slackMessageId: varchar("slack_message_id"), // Slack message timestamp for tracking
+  slackThreadId: varchar("slack_thread_id"), // Slack thread for updates
+  slackNotificationSent: boolean("slack_notification_sent").default(false),
+  slackLastUpdate: timestamp("slack_last_update"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
