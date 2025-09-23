@@ -15,6 +15,8 @@ import { MobileLoadingScreen } from "@/components/MobileLoadingScreen";
 // Critical pages loaded immediately
 import Landing from "@/pages/Landing";
 import Dashboard from "@/pages/Dashboard";
+import { VerificationPage } from "@/pages/VerificationPage";
+import { ProfileCompletion } from "@/pages/ProfileCompletion";
 
 // Lazy load non-critical pages for faster initial load
 const Products = lazy(() => import("@/pages/Products"));
@@ -49,12 +51,31 @@ const NotFound = lazy(() => import("@/pages/not-found"));
 const PageLoader = () => <MobileLoadingScreen />;
 
 function Router() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   useScrollToTop(); // Scroll to top on route changes
+  
+  // Check verification and profile completion status
+  const needsVerification = isAuthenticated && !user?.emailVerified;
+  const needsProfileCompletion = isAuthenticated && user?.emailVerified && user?.mustCompleteProfile;
 
   return (
     <Suspense fallback={<PageLoader />}>
       <Switch>
+        {/* Verification and Profile Completion Routes */}
+        {needsVerification && (
+          <>
+            <Route path="/verify" component={VerificationPage} />
+            <Route path="/complete-profile">{() => <Redirect to="/verify" />}</Route>
+            <Route>{() => <Redirect to="/verify" />}</Route>
+          </>
+        )}
+        {needsProfileCompletion && (
+          <>
+            <Route path="/complete-profile" component={ProfileCompletion} />
+            <Route path="/verify">{() => <Redirect to="/complete-profile" />}</Route>
+            <Route>{() => <Redirect to="/complete-profile" />}</Route>
+          </>
+        )}
         {isLoading || !isAuthenticated ? (
           <>
             <Route path="/" component={Landing} />
