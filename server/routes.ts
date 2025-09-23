@@ -9,6 +9,7 @@ import { companyLogoService } from "./services/companyLogoService";
 import { emailService } from "./emailService";
 import { whatsappService } from "./whatsappService";
 import { slackService } from "./slackService";
+import { verificationService } from "./verificationService";
 import { db } from "./db";
 import { eq, and, desc, sql } from "drizzle-orm";
 import * as schema from "@shared/schema";
@@ -1062,12 +1063,197 @@ export async function registerRoutes(app: Express): Promise<Server> {
         role: user.role,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
+        // Add verification status fields
+        isVerified: user.emailVerified || false,
+        profileCompleted: user.profileCompleted || false,
+        mustCompleteProfile: user.mustCompleteProfile || false,
+        emailVerified: user.emailVerified || false,
       };
       
       res.json(userData);
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Verification endpoints
+  app.post('/api/auth/send-verification', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { method, phone } = req.body;
+      
+      // Validate request body
+      if (!method || (method !== 'email' && method !== 'whatsapp')) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Invalid method. Must be 'email' or 'whatsapp'" 
+        });
+      }
+      
+      if (method === 'whatsapp' && !phone) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Phone number is required for WhatsApp verification" 
+        });
+      }
+      
+      // If WhatsApp with phone, update user's phone first
+      if (method === 'whatsapp' && phone) {
+        await storage.updateUser(userId, { phone });
+      }
+      
+      // Send verification code
+      const result = await verificationService.sendVerificationCode(userId, method);
+      
+      if (result.success) {
+        res.json(result);
+      } else {
+        res.status(400).json(result);
+      }
+    } catch (error) {
+      console.error("Error sending verification code:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to send verification code" 
+      });
+    }
+  });
+
+  app.post('/api/auth/verify-code', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { code } = req.body;
+      
+      // Validate request body
+      if (!code || typeof code !== 'string') {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Verification code is required" 
+        });
+      }
+      
+      // Verify the code
+      const result = await verificationService.verifyCode(userId, code);
+      
+      if (result.success) {
+        res.json(result);
+      } else {
+        res.status(400).json(result);
+      }
+    } catch (error) {
+      console.error("Error verifying code:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to verify code" 
+      });
+    }
+  });
+
+  app.post('/api/auth/resend-code', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { method, phone } = req.body;
+      
+      // Validate request body
+      if (!method || (method !== 'email' && method !== 'whatsapp')) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Invalid method. Must be 'email' or 'whatsapp'" 
+        });
+      }
+      
+      if (method === 'whatsapp' && !phone) {
+        return res.status(400).json({ 
+          success: false, 
+          message: "Phone number is required for WhatsApp verification" 
+        });
+      }
+      
+      // If WhatsApp with phone, update user's phone first
+      if (method === 'whatsapp' && phone) {
+        await storage.updateUser(userId, { phone });
+      }
+      
+      // Resend verification code (verificationService already handles rate limiting)
+      const result = await verificationService.sendVerificationCode(userId, method);
+      
+      if (result.success) {
+        res.json(result);
+      } else if (result.message.includes('wait')) {
+        // Rate limiting error
+        res.status(429).json(result);
+      } else {
+        res.status(400).json(result);
+      }
+    } catch (error) {
+      console.error("Error resending verification code:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to resend verification code" 
+      });
+    }
+  });
+
+  app.get('/api/auth/verification-status', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Get verification status
+      const status = await verificationService.checkVerificationStatus(userId);
+      
+      res.json(status);
+    } catch (error) {
+      console.error("Error checking verification status:", error);
+      res.status(500).json({ 
+        isVerified: false,
+        profileCompleted: false,
+        mustCompleteProfile: true,
+        message: "Failed to check verification status" 
+      });
+    }
+  });
+
+  app.patch('/api/users/complete-profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const profileData = req.body;
+      
+      // Validate profile data
+      const profileSchema = z.object({
+        company: z.string().min(1).optional(),
+        jobTitle: z.string().min(1).optional(),
+        department: z.string().min(1).optional(),
+        phone: z.string().min(1).optional(),
+        address: z.string().min(1).optional(),
+        city: z.string().min(1).optional(),
+        country: z.string().min(1).optional(),
+      });
+      
+      const validatedData = profileSchema.parse(profileData);
+      
+      // Complete profile
+      const result = await verificationService.completeProfile(userId, validatedData);
+      
+      if (result.success) {
+        res.json(result);
+      } else {
+        res.status(400).json(result);
+      }
+    } catch (error) {
+      console.error("Error completing profile:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ 
+          success: false, 
+          message: "Invalid profile data", 
+          errors: error.errors 
+        });
+      } else {
+        res.status(500).json({ 
+          success: false, 
+          message: "Failed to complete profile" 
+        });
+      }
     }
   });
 

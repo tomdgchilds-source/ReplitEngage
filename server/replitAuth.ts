@@ -54,9 +54,57 @@ function updateUserSession(
   user.expires_at = user.claims?.exp;
 }
 
+// List of allowed A-SAFE domains
+const ALLOWED_DOMAINS = [
+  'asafe.com',
+  'asafe.ae', 
+  'asafe.sa',
+  'asafe.co.uk',
+  'asafe.de',
+  'asafe.fr',
+  'asafe.es',
+  'asafe.it',
+  'asafe.nl',
+  'asafe.be',
+  'asafe.se',
+  'asafe.no',
+  'asafe.dk',
+  'asafe.fi',
+  'asafe.pl',
+  'asafe.cz',
+  'asafe.ro',
+  'asafe.hu',
+  'asafe.gr',
+  'asafe.pt',
+  'asafe.ch',
+  'asafe.at',
+  'asafe.ie',
+  'asafe.global',
+  'a-safe.com',
+  'a-safe.ae',
+  'a-safe.sa'
+];
+
+function isAllowedDomain(email: string): boolean {
+  if (!email) return false;
+  const domain = email.split('@')[1]?.toLowerCase();
+  if (!domain) return false;
+  
+  // Check if domain ends with any allowed domain
+  return ALLOWED_DOMAINS.some(allowedDomain => 
+    domain === allowedDomain || domain.endsWith('.' + allowedDomain)
+  );
+}
+
 async function upsertUser(
   claims: any,
 ) {
+  // Check if user email is from allowed domain
+  const email = claims["email"];
+  if (!isAllowedDomain(email)) {
+    throw new Error('Access restricted to A-SAFE employees only');
+  }
+  
   // The sub claim from Replit is the user ID we use as primary key
   const userId = String(claims["sub"]);
   await storage.upsertUser({
@@ -80,10 +128,22 @@ export async function setupAuth(app: Express) {
     tokens: client.TokenEndpointResponse & client.TokenEndpointResponseHelpers,
     verified: passport.AuthenticateCallback
   ) => {
-    const user = {};
-    updateUserSession(user, tokens);
-    await upsertUser(tokens.claims());
-    verified(null, user);
+    try {
+      const claims = tokens.claims();
+      const email = claims["email"];
+      
+      // Check domain before proceeding
+      if (!isAllowedDomain(email)) {
+        return verified(new Error('Access restricted to A-SAFE employees only. Your email domain is not authorized.'), false);
+      }
+      
+      const user = {};
+      updateUserSession(user, tokens);
+      await upsertUser(claims);
+      verified(null, user);
+    } catch (error: any) {
+      verified(new Error(error.message || 'Authentication failed'), false);
+    }
   };
 
   for (const domain of process.env
@@ -113,7 +173,8 @@ export async function setupAuth(app: Express) {
   app.get("/api/callback", (req, res, next) => {
     passport.authenticate(`replitauth:${req.hostname}`, {
       successReturnToOrRedirect: "/",
-      failureRedirect: "/api/login",
+      failureRedirect: "/api/login?error=unauthorized",
+      failureMessage: true
     })(req, res, next);
   });
 
