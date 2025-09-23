@@ -25,11 +25,10 @@ export function VerificationPage() {
 
   // Send verification code mutation
   const sendCodeMutation = useMutation({
-    mutationFn: (data: { method: 'email' | 'whatsapp'; phone?: string }) =>
-      apiRequest('/api/auth/send-verification', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      }),
+    mutationFn: async (data: { method: 'email' | 'whatsapp'; phone?: string }) => {
+      const res = await apiRequest('/api/auth/send-verification', 'POST', data);
+      return res.json();
+    },
     onSuccess: (data) => {
       toast({
         title: 'Success',
@@ -48,11 +47,10 @@ export function VerificationPage() {
 
   // Verify code mutation
   const verifyCodeMutation = useMutation({
-    mutationFn: (code: string) =>
-      apiRequest('/api/auth/verify-code', {
-        method: 'POST',
-        body: JSON.stringify({ code }),
-      }),
+    mutationFn: async (code: string) => {
+      const res = await apiRequest('/api/auth/verify-code', 'POST', { code });
+      return res.json();
+    },
     onSuccess: async (data) => {
       toast({
         title: 'Success',
@@ -80,10 +78,10 @@ export function VerificationPage() {
 
   // Resend code mutation
   const resendCodeMutation = useMutation({
-    mutationFn: () =>
-      apiRequest('/api/auth/resend-code', {
-        method: 'POST',
-      }),
+    mutationFn: async () => {
+      const res = await apiRequest('/api/auth/resend-code', 'POST');
+      return res.json();
+    },
     onSuccess: (data) => {
       toast({
         title: 'Success',

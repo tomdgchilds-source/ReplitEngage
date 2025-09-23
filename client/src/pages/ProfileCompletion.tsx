@@ -47,11 +47,10 @@ export function ProfileCompletion() {
 
   // Complete profile mutation
   const completeProfileMutation = useMutation({
-    mutationFn: (data: ProfileFormData) =>
-      apiRequest('/api/users/complete-profile', {
-        method: 'PATCH',
-        body: JSON.stringify(data),
-      }),
+    mutationFn: async (data: ProfileFormData) => {
+      const res = await apiRequest('/api/users/complete-profile', 'PATCH', data);
+      return res.json();
+    },
     onSuccess: () => {
       toast({
         title: 'Success',
