@@ -76,6 +76,8 @@ interface OrderFormPdfData {
   recommendedCaseStudies?: any[]; // Related case studies
   recommendedResources?: any[]; // Related resources
   projectCaseStudies?: any[]; // Project-specific case studies
+  linkedInDiscountAmount?: number; // LinkedIn social discount amount
+  linkedInDiscountData?: any; // LinkedIn discount data including followers and commitment
 }
 
 // Helper to load image as base64
@@ -1056,6 +1058,20 @@ export async function generateOrderFormPDF(orderData: OrderFormPdfData, formatPr
     pdf.text(`Partner Rate (${orderData.partnerDiscountPercent}%)`, margin, yPos);
     pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
     pdf.text('-' + formatPriceValue(orderData.partnerDiscountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
+    yPos += 10;
+  }
+  
+  // LinkedIn Social Reciprocity discount if applicable
+  if (orderData.linkedInDiscountAmount && orderData.linkedInDiscountAmount > 0) {
+    pdf.setFont('helvetica', 'normal');
+    pdf.setFontSize(10);
+    pdf.setTextColor(0, 119, 181); // LinkedIn blue color
+    const linkedInText = orderData.linkedInDiscountData?.followers 
+      ? `LinkedIn Social Reciprocity (${orderData.linkedInDiscountData.followers.toLocaleString()} followers)`
+      : 'LinkedIn Social Reciprocity';
+    pdf.text(linkedInText, margin, yPos);
+    pdf.text(`${orderData.currency}`, pageWidth - margin - 45, yPos, { align: 'right' });
+    pdf.text('-' + formatPriceValue(orderData.linkedInDiscountAmount), pageWidth - margin - 2, yPos, { align: 'right' });
     yPos += 10;
   }
   

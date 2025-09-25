@@ -402,8 +402,14 @@ export function OrderForm() {
       
       // Add partner discount if available
       const partnerDiscountPercent = (orderData as any).partnerDiscountPercent || 0;
-      const totalDiscountPercent = Math.min(reciprocalDiscountPercentage + partnerDiscountPercent, 35); // Cap at 35% for partner rates
-      const discountAmount = subtotal * (totalDiscountPercent / 100);
+      
+      // Add LinkedIn discount if available
+      const linkedInDiscountAmount = (orderData as any).linkedInDiscountAmount || 0;
+      
+      // Calculate total discounts
+      const percentageDiscountTotal = Math.min(reciprocalDiscountPercentage + partnerDiscountPercent, 35); // Cap at 35% for partner rates
+      const percentageDiscountAmount = subtotal * (percentageDiscountTotal / 100);
+      const discountAmount = percentageDiscountAmount + linkedInDiscountAmount;
       const subtotalAfterDiscount = subtotal - discountAmount;
       
       // Calculate service package cost
@@ -478,6 +484,8 @@ export function OrderForm() {
         partnerDiscountPercent: partnerDiscountPercent,
         partnerDiscountAmount: partnerDiscountPercent > 0 ? subtotal * (partnerDiscountPercent / 100) : 0,
         reciprocalDiscountAmount: reciprocalDiscountPercentage > 0 ? subtotal * (reciprocalDiscountPercentage / 100) : 0,
+        linkedInDiscountAmount: linkedInDiscountAmount,
+        linkedInDiscountData: (orderData as any).linkedInDiscountData,
         totalAmount: parseFloat(orderData.totalAmount),
         currency: orderData.currency, // Use the currency from order data
         technicalSignature: orderData.technicalSignature,
