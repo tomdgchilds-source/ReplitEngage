@@ -3960,6 +3960,104 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // LinkedIn Discount routes
+  app.post('/api/linkedin-discount', isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    
+    try {
+      const { companyUrl, followers, commitment, postUrl, proofUrls, status } = req.body;
+      
+      if (!companyUrl || !followers || commitment === undefined) {
+        return res.status(400).json({ message: "Company URL, followers, and commitment are required" });
+      }
+      
+      const result = await storage.upsertLinkedInDiscount(userId, {
+        companyUrl,
+        followers: Number(followers),
+        commitment,
+        postUrl,
+        proofUrls,
+        status
+      });
+      
+      res.json(result);
+    } catch (error) {
+      console.error("Error saving LinkedIn discount:", error);
+      res.status(500).json({ message: "Failed to save LinkedIn discount" });
+    }
+  });
+  
+  app.get('/api/linkedin-discount', isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    
+    try {
+      const discount = await storage.getLinkedInDiscountForCart(userId);
+      res.json(discount || null);
+    } catch (error) {
+      console.error("Error fetching LinkedIn discount:", error);
+      res.status(500).json({ message: "Failed to fetch LinkedIn discount" });
+    }
+  });
+  
+  app.post('/api/linkedin-discount/calculate', isAuthenticated, async (req: any, res) => {
+    try {
+      const { followers, subtotal } = req.body;
+      
+      if (!followers || !subtotal) {
+        return res.status(400).json({ message: "Followers and subtotal are required" });
+      }
+      
+      const result = await storage.calculateLinkedInDiscount(Number(followers), Number(subtotal));
+      res.json(result);
+    } catch (error) {
+      console.error("Error calculating LinkedIn discount:", error);
+      res.status(500).json({ message: "Failed to calculate LinkedIn discount" });
+    }
+  });
+  
+  app.post('/api/linkedin-discount/verify', isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    
+    try {
+      const { selectionId, verifiedFollowers, status } = req.body;
+      
+      if (!selectionId || !verifiedFollowers || !status) {
+        return res.status(400).json({ message: "Selection ID, verified followers, and status are required" });
+      }
+      
+      // Verify the selection belongs to the user
+      const selection = await storage.getLinkedInDiscountForCart(userId);
+      if (!selection || selection.id !== selectionId) {
+        return res.status(403).json({ message: "Unauthorized access to discount selection" });
+      }
+      
+      const result = await storage.verifyLinkedInDiscount(selectionId, Number(verifiedFollowers), status);
+      res.json(result);
+    } catch (error) {
+      console.error("Error verifying LinkedIn discount:", error);
+      res.status(500).json({ message: "Failed to verify LinkedIn discount" });
+    }
+  });
+  
+  app.delete('/api/linkedin-discount', isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    
+    try {
+      // Remove LinkedIn discount by unsetting it
+      const result = await storage.upsertLinkedInDiscount(userId, {
+        companyUrl: '',
+        followers: 0,
+        commitment: false,
+        status: 'removed'
+      });
+      
+      res.json({ success: true, message: "LinkedIn discount removed" });
+    } catch (error) {
+      console.error("Error removing LinkedIn discount:", error);
+      res.status(500).json({ message: "Failed to remove LinkedIn discount" });
+    }
+  });
+
   // Service Care routes
   app.get('/api/service-care-options', async (req, res) => {
     try {
