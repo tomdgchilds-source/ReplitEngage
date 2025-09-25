@@ -134,6 +134,7 @@ export function Cart() {
   const [partnerDiscountError, setPartnerDiscountError] = useState('');
   const [installationComplexity, setInstallationComplexity] = useState<'simple' | 'standard' | 'complex'>('standard');
   const [linkedInDiscountAmount, setLinkedInDiscountAmount] = useState(0);
+  const [linkedInDiscountData, setLinkedInDiscountData] = useState<any>(null);
 
   // Fetch cart data
   const { data: cartData, isLoading } = useQuery<CartItemType[]>({
@@ -390,6 +391,19 @@ export function Cart() {
     queryKey: ["/api/user-service-selection"],
     enabled: !!user,
   });
+  
+  // Fetch LinkedIn discount data
+  const { data: linkedInDiscountResponse } = useQuery<{ linkedinDiscountData?: any }>({
+    queryKey: ["/api/linkedin-discount"],
+    enabled: !!user,
+  });
+  
+  // Update LinkedIn discount data when fetched
+  useEffect(() => {
+    if (linkedInDiscountResponse?.linkedinDiscountData) {
+      setLinkedInDiscountData(linkedInDiscountResponse.linkedinDiscountData);
+    }
+  }, [linkedInDiscountResponse]);
 
   // Fetch service care options to get details
   const { data: serviceOptions = [] } = useQuery<Array<{id: string, title: string, value: string, chargeable: boolean}>>({
@@ -1094,7 +1108,13 @@ export function Cart() {
                 subtotal={totalAmount - (totalAmount * (totalDiscountPercent / 100)) - (totalAmount * (partnerDiscountPercent / 100))}
                 currency={selectedCurrency}
                 exchangeRate={1} // You may need to get the actual exchange rate
-                onDiscountChange={setLinkedInDiscountAmount}
+                onDiscountChange={(amount) => {
+                  setLinkedInDiscountAmount(amount);
+                  // Update LinkedIn discount data when amount changes
+                  if (linkedInDiscountResponse?.linkedinDiscountData) {
+                    setLinkedInDiscountData(linkedInDiscountResponse.linkedinDiscountData);
+                  }
+                }}
               />
 
               {/* Cart Summary */}
@@ -1276,6 +1296,8 @@ export function Cart() {
         partnerDiscountPercent={partnerDiscountPercent}
         installationComplexity={installationComplexity}
         companyLogoUrl={companyLogoUrl}
+        linkedInDiscountAmount={linkedInDiscountAmount}
+        linkedInDiscountData={linkedInDiscountData}
       />
 
       <LayoutMarkupEditor

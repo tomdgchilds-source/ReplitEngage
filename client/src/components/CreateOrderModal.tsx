@@ -31,6 +31,8 @@ interface CreateOrderModalProps {
   partnerDiscountPercent?: number;
   installationComplexity?: 'simple' | 'standard' | 'complex';
   companyLogoUrl?: string;
+  linkedInDiscountAmount?: number;
+  linkedInDiscountData?: any;
 }
 
 export function CreateOrderModal({ 
@@ -44,7 +46,9 @@ export function CreateOrderModal({
   partnerDiscountCode,
   partnerDiscountPercent,
   installationComplexity = 'standard',
-  companyLogoUrl 
+  companyLogoUrl,
+  linkedInDiscountAmount,
+  linkedInDiscountData 
 }: CreateOrderModalProps) {
   const [step, setStep] = useState<'selection' | 'customer-details'>('selection');
   const [isForUser, setIsForUser] = useState(true);
@@ -142,6 +146,8 @@ export function CreateOrderModal({
       partnerDiscountCode,
       partnerDiscountPercent,
       installationComplexity,
+      linkedInDiscountAmount,
+      linkedInDiscountData,
       currency: selectedCurrency, // Add the selected currency
       companyLogoUrl, // Add the company logo URL
       customOrderNumber: customOrderNumber || undefined, // Add custom order number if provided
