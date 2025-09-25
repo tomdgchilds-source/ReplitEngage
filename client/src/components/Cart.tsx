@@ -24,6 +24,7 @@ import { LayoutDrawingUpload } from "@/components/LayoutDrawingUpload";
 import { LayoutMarkupEditor } from "@/components/LayoutMarkupEditor";
 import { CaseStudySelector } from "@/components/CaseStudySelector";
 import { CompanyLogoFinder } from "@/components/CompanyLogoFinder";
+import { LinkedInSocialReciprocity } from "@/components/LinkedInSocialReciprocity";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useHapticFeedback } from "@/hooks/useHapticFeedback";
@@ -132,6 +133,7 @@ export function Cart() {
   const [partnerDiscountPercent, setPartnerDiscountPercent] = useState(0);
   const [partnerDiscountError, setPartnerDiscountError] = useState('');
   const [installationComplexity, setInstallationComplexity] = useState<'simple' | 'standard' | 'complex'>('standard');
+  const [linkedInDiscountAmount, setLinkedInDiscountAmount] = useState(0);
 
   // Fetch cart data
   const { data: cartData, isLoading } = useQuery<CartItemType[]>({
@@ -444,7 +446,9 @@ export function Cart() {
   // Include partner discount in total discount calculation
   const combinedDiscountPercent = totalDiscountPercent + partnerDiscountPercent;
   const effectiveDiscountPercent = Math.min(combinedDiscountPercent, 35); // Cap at 35% for partner rates
-  const discountAmount = totalAmount * (effectiveDiscountPercent / 100);
+  // Calculate discount amount including LinkedIn discount
+  const percentageDiscount = totalAmount * (effectiveDiscountPercent / 100);
+  const discountAmount = percentageDiscount + linkedInDiscountAmount;
   const userDiscountSelections = selectedDiscounts;
   
   // Calculate all charges and totals
@@ -1085,6 +1089,14 @@ export function Cart() {
                 </div>
               </div>
 
+              {/* LinkedIn Social Reciprocity */}
+              <LinkedInSocialReciprocity
+                subtotal={totalAmount - (totalAmount * (totalDiscountPercent / 100)) - (totalAmount * (partnerDiscountPercent / 100))}
+                currency={selectedCurrency}
+                exchangeRate={1} // You may need to get the actual exchange rate
+                onDiscountChange={setLinkedInDiscountAmount}
+              />
+
               {/* Cart Summary */}
               <div className="bg-gray-50 dark:bg-[#0a0a0a] rounded-lg p-4 space-y-3">
                 <h3 className="font-semibold text-gray-800 dark:text-gray-200">Order Summary</h3>
@@ -1109,7 +1121,14 @@ export function Cart() {
                     </div>
                   )}
                   
-                  {(totalDiscountPercent > 0 || partnerDiscountPercent > 0) && (
+                  {linkedInDiscountAmount > 0 && (
+                    <div className="flex justify-between text-blue-600">
+                      <span>LinkedIn Social Discount:</span>
+                      <span>-{formatPrice(linkedInDiscountAmount)}</span>
+                    </div>
+                  )}
+                  
+                  {(totalDiscountPercent > 0 || partnerDiscountPercent > 0 || linkedInDiscountAmount > 0) && (
                     <div className="flex justify-between font-medium">
                       <span>Subtotal after savings:</span>
                       <span>{formatPrice(subtotalAfterDiscount)}</span>
