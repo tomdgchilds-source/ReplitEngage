@@ -283,6 +283,19 @@ export interface IStorage {
   getUserDiscountSelections(userId: string): Promise<UserDiscountSelection[]>;
   saveUserDiscountSelections(userId: string, selections: string[]): Promise<UserDiscountSelection[]>;
   
+  // LinkedIn Discount operations
+  upsertLinkedInDiscount(userId: string, linkedinData: {
+    companyUrl: string;
+    followers: number;
+    commitment: boolean;
+    postUrl?: string;
+    proofUrls?: string[];
+    status?: string;
+  }): Promise<UserDiscountSelection>;
+  getLinkedInDiscountForCart(userId: string): Promise<UserDiscountSelection | undefined>;
+  verifyLinkedInDiscount(selectionId: string, verifiedFollowers: number, status: string): Promise<UserDiscountSelection>;
+  calculateLinkedInDiscount(followers: number, subtotal: number): Promise<{ baseAedDiscount: number; cappedDiscount: number }>;
+  
   // Service Care operations
   getServiceCareOptions(): Promise<ServiceCareOption[]>;
   getUserServiceSelection(userId: string): Promise<UserServiceSelection | undefined>;
@@ -1706,6 +1719,126 @@ export class DatabaseStorage implements IStorage {
 
     // Return the updated selections
     return await this.getUserDiscountSelections(userId);
+  }
+  
+  // LinkedIn Discount operations
+  async upsertLinkedInDiscount(userId: string, linkedinData: {
+    companyUrl: string;
+    followers: number;
+    commitment: boolean;
+    postUrl?: string;
+    proofUrls?: string[];
+    status?: string;
+  }): Promise<UserDiscountSelection> {
+    // Check if LinkedIn discount option exists, if not create it
+    let linkedinOption = await db.select()
+      .from(discountOptions)
+      .where(eq(discountOptions.id, 'linkedin_social'))
+      .limit(1);
+    
+    if (linkedinOption.length === 0) {
+      await db.insert(discountOptions).values({
+        id: 'linkedin_social',
+        title: 'LinkedIn Social Reciprocity',
+        description: 'Discount based on LinkedIn company followers when you commit to posting about A-SAFE partnership',
+        discountPercent: 0, // Fixed amount discount, not percentage
+        category: 'social',
+        isActive: true,
+      });
+    }
+    
+    // Check if user already has LinkedIn discount
+    const existing = await db.select()
+      .from(userDiscountSelections)
+      .where(and(
+        eq(userDiscountSelections.userId, userId),
+        eq(userDiscountSelections.discountOptionId, 'linkedin_social')
+      ))
+      .limit(1);
+    
+    const discountData = {
+      ...linkedinData,
+      status: linkedinData.status || 'pending',
+      createdAt: new Date().toISOString(),
+    };
+    
+    if (existing.length > 0) {
+      // Update existing
+      const [updated] = await db.update(userDiscountSelections)
+        .set({
+          linkedinDiscountData: discountData,
+          isSelected: true,
+          updatedAt: new Date(),
+        })
+        .where(eq(userDiscountSelections.id, existing[0].id))
+        .returning();
+      return updated;
+    } else {
+      // Create new
+      const [created] = await db.insert(userDiscountSelections)
+        .values({
+          userId,
+          discountOptionId: 'linkedin_social',
+          isSelected: true,
+          linkedinDiscountData: discountData,
+        })
+        .returning();
+      return created;
+    }
+  }
+  
+  async getLinkedInDiscountForCart(userId: string): Promise<UserDiscountSelection | undefined> {
+    const [selection] = await db.select()
+      .from(userDiscountSelections)
+      .where(and(
+        eq(userDiscountSelections.userId, userId),
+        eq(userDiscountSelections.discountOptionId, 'linkedin_social'),
+        eq(userDiscountSelections.isSelected, true)
+      ))
+      .limit(1);
+    return selection;
+  }
+  
+  async verifyLinkedInDiscount(selectionId: string, verifiedFollowers: number, status: string): Promise<UserDiscountSelection> {
+    const [selection] = await db.select()
+      .from(userDiscountSelections)
+      .where(eq(userDiscountSelections.id, selectionId))
+      .limit(1);
+    
+    if (!selection || !selection.linkedinDiscountData) {
+      throw new Error('LinkedIn discount not found');
+    }
+    
+    const updatedData = {
+      ...(selection.linkedinDiscountData as any),
+      verifiedFollowers,
+      status,
+      verifiedAt: new Date().toISOString(),
+    };
+    
+    const [updated] = await db.update(userDiscountSelections)
+      .set({
+        linkedinDiscountData: updatedData,
+        updatedAt: new Date(),
+      })
+      .where(eq(userDiscountSelections.id, selectionId))
+      .returning();
+    
+    return updated;
+  }
+  
+  async calculateLinkedInDiscount(followers: number, subtotal: number): Promise<{ baseAedDiscount: number; cappedDiscount: number }> {
+    // Calculate base discount: 0.001 AED per follower (1000 followers = 1 AED)
+    const baseAedDiscount = Math.floor(followers / 1000);
+    
+    // Apply caps: Maximum of 2,500 AED or 1% of subtotal
+    const maxDiscount = Math.min(2500, subtotal * 0.01);
+    const cappedDiscount = Math.min(baseAedDiscount, maxDiscount);
+    
+    return {
+      baseAedDiscount,
+      cappedDiscount,
+    };
   }
 
   // Service Care operations

@@ -696,6 +696,8 @@ export const userDiscountSelections = pgTable("user_discount_selections", {
   userId: varchar("user_id").notNull().references(() => users.id),
   discountOptionId: varchar("discount_option_id").notNull().references(() => discountOptions.id),
   isSelected: boolean("is_selected").default(true),
+  // LinkedIn social discount data
+  linkedinDiscountData: jsonb("linkedin_discount_data"), // { companyUrl, followers, commitment, postUrl, proofUrls, status, verifiedAt, verifiedBy, baseAedDiscount, appliedDiscount }
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -804,6 +806,8 @@ export const cartProjectInfo = pgTable("cart_project_info", {
   company: varchar("company"),
   location: varchar("location"),
   projectDescription: text("project_description"),
+  // Social media commitment data
+  socialCommitment: jsonb("social_commitment"), // { linkedin: { companyUrl, followers, postCommitment, postUrl, proofUrls, status } }
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
