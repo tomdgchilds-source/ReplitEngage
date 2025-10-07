@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -135,6 +135,9 @@ export function Cart() {
   const [installationComplexity, setInstallationComplexity] = useState<'simple' | 'standard' | 'complex'>('standard');
   const [linkedInDiscountAmount, setLinkedInDiscountAmount] = useState(0);
   const [linkedInDiscountData, setLinkedInDiscountData] = useState<any>(null);
+  
+  // Ref to track auto-save timeout
+  const autoSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Fetch cart data
   const { data: cartData, isLoading } = useQuery<CartItemType[]>({
@@ -215,6 +218,15 @@ export function Cart() {
       setDraftNameInput(generatedName);
     }
   }, [saveDraftModalOpen, company, location, projectDescription]);
+  
+  // Clean up autosave timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (autoSaveTimeoutRef.current) {
+        clearTimeout(autoSaveTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // Auto-save project information mutation
   const saveProjectInfoMutation = useMutation({
@@ -228,6 +240,11 @@ export function Cart() {
 
   // Auto-save functions with debouncing
   const autoSaveProjectInfo = (field: string, value: string) => {
+    // Clear any existing timeout to prevent multiple saves
+    if (autoSaveTimeoutRef.current) {
+      clearTimeout(autoSaveTimeoutRef.current);
+    }
+    
     const data = {
       company: field === 'company' ? value : company,
       location: field === 'location' ? value : location,
@@ -235,8 +252,9 @@ export function Cart() {
     };
     
     // Debounce the save operation
-    setTimeout(() => {
+    autoSaveTimeoutRef.current = setTimeout(() => {
       saveProjectInfoMutation.mutate(data);
+      autoSaveTimeoutRef.current = null;
     }, 500);
   };
 
@@ -785,8 +803,8 @@ export function Cart() {
                 </div>
               </div>
               
-              {/* Company Logo Finder */}
-              {company && (
+              {/* Company Logo Finder - Temporarily disabled to debug infinite loop */}
+              {/* {company && (
                 <div className="mt-4">
                   <CompanyLogoFinder
                     companyName={company}
@@ -795,19 +813,19 @@ export function Cart() {
                     className="bg-white dark:bg-gray-900"
                   />
                 </div>
-              )}
+              )} */}
             </div>
           )}
 
-          {/* Layout Drawing Upload Section */}
-          {cartItems.length > 0 && (
+          {/* Layout Drawing Upload Section - Temporarily disabled to debug infinite loop */}
+          {/* {cartItems.length > 0 && (
             <LayoutDrawingUpload
               company={company}
               location={location}
               projectName={projectDescription}
               onDrawingSelect={handleDrawingSelect}
             />
-          )}
+          )} */}
 
           {/* Case Study References Section */}
           {cartItems.length > 0 && (
@@ -931,33 +949,29 @@ export function Cart() {
                 );
               })}
 
-              {/* Add More Products Button */}
+              {/* Add More Products Button - Temporarily using onClick to debug */}
               <div className="flex justify-center my-6">
                 <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
                   <Button
-                    asChild
                     variant="outline"
                     className="flex items-center justify-center gap-2 border-2 border-primary bg-primary/5 hover:bg-primary/10 text-primary hover:text-primary w-full sm:w-auto"
                     data-testid="button-browse-products"
+                    onClick={() => window.location.href = '/products'}
                   >
-                    <Link href="/products">
-                      <Plus className="h-4 w-4" />
-                      <span className="text-sm">Browse Products</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
+                    <Plus className="h-4 w-4" />
+                    <span className="text-sm">Browse Products</span>
+                    <ArrowRight className="h-4 w-4" />
                   </Button>
                   
                   <Button
-                    asChild
                     variant="outline"
                     className="flex items-center justify-center gap-2 border-2 border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 w-full sm:w-auto"
                     data-testid="button-use-calculator"
+                    onClick={() => window.location.href = '/calculator'}
                   >
-                    <Link href="/calculator">
-                      <Calculator className="h-4 w-4" />
-                      <span className="text-sm">Use Calculator</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
+                    <Calculator className="h-4 w-4" />
+                    <span className="text-sm">Use Calculator</span>
+                    <ArrowRight className="h-4 w-4" />
                   </Button>
                 </div>
               </div>
@@ -1022,8 +1036,12 @@ export function Cart() {
                       onClick={() => setIsServiceCareExpanded(!isServiceCareExpanded)}
                       className="h-8 w-8 p-0"
                       data-testid="button-toggle-service-care"
+                      aria-label={isServiceCareExpanded ? "Collapse" : "Expand"}
                     >
-                      {isServiceCareExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                      <ChevronDown 
+                        className="h-4 w-4 transition-transform"
+                        style={{ transform: isServiceCareExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                      />
                     </Button>
                     <Button 
                       variant="ghost" 
@@ -1145,6 +1163,7 @@ export function Cart() {
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div className="flex items-center gap-2">
                           <span className="text-gray-600 dark:text-gray-400 text-sm sm:text-base">Installation Complexity:</span>
+                          {/* Temporarily disabled tooltip to debug infinite loop
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <Info className="w-3 h-3 text-gray-400" />
@@ -1157,6 +1176,7 @@ export function Cart() {
                               </p>
                             </TooltipContent>
                           </Tooltip>
+                          */}
                         </div>
                         <Select 
                           value={installationComplexity} 
