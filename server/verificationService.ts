@@ -16,6 +16,12 @@ class VerificationService {
 
   async sendVerificationCode(userId: string, method: 'email' | 'whatsapp'): Promise<{ success: boolean; message: string }> {
     try {
+      // Bypass in development mode
+      if (process.env.NODE_ENV === 'development') {
+        console.log('Development mode: Bypassing verification code send for user', userId);
+        return { success: true, message: 'Verification bypassed in development mode' };
+      }
+      
       const user = await storage.getUser(userId);
       if (!user) {
         return { success: false, message: 'User not found' };
@@ -117,6 +123,18 @@ class VerificationService {
 
   async verifyCode(userId: string, code: string): Promise<{ success: boolean; message: string }> {
     try {
+      // Bypass in development mode
+      if (process.env.NODE_ENV === 'development') {
+        console.log('Development mode: Auto-verifying user', userId);
+        await storage.updateUser(userId, {
+          emailVerified: true,
+          phoneVerified: true,
+          profileCompleted: true,
+          mustCompleteProfile: false
+        });
+        return { success: true, message: 'Verification bypassed in development mode' };
+      }
+      
       const user = await storage.getUser(userId);
       if (!user) {
         return { success: false, message: 'User not found' };
@@ -167,6 +185,16 @@ class VerificationService {
     mustCompleteProfile: boolean;
   }> {
     try {
+      // Bypass verification in development mode
+      if (process.env.NODE_ENV === 'development') {
+        console.log('Development mode: Bypassing verification for user', userId);
+        return {
+          isVerified: true,
+          profileCompleted: true,
+          mustCompleteProfile: false
+        };
+      }
+      
       const user = await storage.getUser(userId);
       if (!user) {
         return {
