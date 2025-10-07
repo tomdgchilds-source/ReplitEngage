@@ -35,25 +35,31 @@ export function LinkedInSocialReciprocity({ subtotal, currency, exchangeRate, on
   const [followers, setFollowers] = useState<number | "">(0);
   const [commitment, setCommitment] = useState(false);
   const [calculatedDiscount, setCalculatedDiscount] = useState({ baseAedDiscount: 0, cappedDiscount: 0 });
+  const [isInitialized, setIsInitialized] = useState(false);
   
   // Fetch existing LinkedIn discount
   const { data: existingDiscount, isLoading } = useQuery<{ linkedinDiscountData?: LinkedInDiscountData }>({
     queryKey: ["/api/linkedin-discount"],
   });
   
-  // Store previous values to check for changes
-  const prevDataRef = useRef<LinkedInDiscountData | undefined>();
-  
-  // Calculate discount on follower change
-  const calculateDiscountMutation = useMutation({
-    mutationFn: async ({ followers, subtotal }: { followers: number; subtotal: number }) => {
-      const response = await apiRequest("/api/linkedin-discount/calculate", "POST", { followers, subtotal });
-      return await response.json() as { baseAedDiscount: number; cappedDiscount: number };
-    },
-    onSuccess: (data) => {
+  // Calculate discount function without mutation hook
+  const calculateDiscount = async (followerCount: number, currentSubtotal: number) => {
+    if (!followerCount || currentSubtotal <= 0) {
+      setCalculatedDiscount({ baseAedDiscount: 0, cappedDiscount: 0 });
+      return;
+    }
+    
+    try {
+      const response = await apiRequest("/api/linkedin-discount/calculate", "POST", { 
+        followers: followerCount, 
+        subtotal: currentSubtotal 
+      });
+      const data = await response.json();
       setCalculatedDiscount(data);
-    },
-  });
+    } catch (error) {
+      console.error("Failed to calculate discount:", error);
+    }
+  };
   
   // Save LinkedIn discount
   const saveDiscountMutation = useMutation({
@@ -79,32 +85,28 @@ export function LinkedInSocialReciprocity({ subtotal, currency, exchangeRate, on
     },
   });
   
-  // Load existing data
+  // Initialize data only once
   useEffect(() => {
-    if (!isLoading && existingDiscount?.linkedinDiscountData) {
+    if (!isLoading && !isInitialized && existingDiscount?.linkedinDiscountData) {
       const data = existingDiscount.linkedinDiscountData;
+      setCompanyUrl(data.companyUrl || "");
+      setFollowers(data.followers || 0);
+      setCommitment(data.commitment || false);
+      setIsInitialized(true);
       
-      // Only update if data has actually changed
-      if (prevDataRef.current !== data) {
-        prevDataRef.current = data;
-        setCompanyUrl(data.companyUrl || "");
-        setFollowers(data.followers || 0);
-        setCommitment(data.commitment || false);
-        
-        // Calculate discount for existing data
-        if (data.followers && subtotal > 0) {
-          calculateDiscountMutation.mutate({ followers: data.followers, subtotal });
-        }
+      // Calculate initial discount
+      if (data.followers && subtotal > 0) {
+        calculateDiscount(data.followers, subtotal);
       }
     }
-  }, [existingDiscount, isLoading, subtotal]);
+  }, [isLoading, existingDiscount, isInitialized]);
   
   const handleFollowersChange = (value: string) => {
     const numFollowers = parseInt(value) || 0;
     setFollowers(numFollowers || "");
     
     if (numFollowers > 0) {
-      calculateDiscountMutation.mutate({ followers: numFollowers, subtotal });
+      calculateDiscount(numFollowers, subtotal);
     } else {
       setCalculatedDiscount({ baseAedDiscount: 0, cappedDiscount: 0 });
     }

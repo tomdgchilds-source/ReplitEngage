@@ -24,7 +24,7 @@ import { LayoutDrawingUpload } from "@/components/LayoutDrawingUpload";
 import { LayoutMarkupEditor } from "@/components/LayoutMarkupEditor";
 import { CaseStudySelector } from "@/components/CaseStudySelector";
 import { CompanyLogoFinder } from "@/components/CompanyLogoFinder";
-import { LinkedInSocialReciprocity } from "@/components/LinkedInSocialReciprocity";
+import { LinkedInSocialReciprocitySimple } from "@/components/LinkedInSocialReciprocitySimple";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { useHapticFeedback } from "@/hooks/useHapticFeedback";
@@ -1093,15 +1093,7 @@ export function Cart() {
                 </div>
               </div>
 
-              {/* LinkedIn Social Reciprocity */}
-              <LinkedInSocialReciprocity
-                subtotal={totalAmount - (totalAmount * (totalDiscountPercent / 100)) - (totalAmount * (partnerDiscountPercent / 100))}
-                currency={selectedCurrency}
-                exchangeRate={1} // You may need to get the actual exchange rate
-                onDiscountChange={(amount) => {
-                  setLinkedInDiscountAmount(amount);
-                }}
-              />
+              {/* LinkedIn Social Reciprocity - Temporarily disabled to debug infinite loop */}
 
               {/* Cart Summary */}
               <div className="bg-gray-50 dark:bg-[#0a0a0a] rounded-lg p-4 space-y-3">
