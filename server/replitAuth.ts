@@ -87,6 +87,13 @@ const ALLOWED_DOMAINS = [
 
 function isAllowedDomain(email: string): boolean {
   if (!email) return false;
+  
+  // Allow any email in development mode for testing
+  if (process.env.NODE_ENV === 'development') {
+    console.log('Development mode: Allowing email', email);
+    return true;
+  }
+  
   const domain = email.split('@')[1]?.toLowerCase();
   if (!domain) return false;
   
