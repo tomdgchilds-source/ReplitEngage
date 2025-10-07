@@ -304,7 +304,10 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                       </th>
                       <th className="px-1 sm:px-6 py-2 sm:py-4 text-center">
                         <button
-                          onClick={() => {
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
                             setSelectedService("SERVICE_ESSENTIAL");
                             saveSelectionMutation.mutate("SERVICE_ESSENTIAL");
                           }}
@@ -331,7 +334,10 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                       </th>
                       <th className="px-1 sm:px-6 py-2 sm:py-4 text-center">
                         <button
-                          onClick={() => {
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
                             setSelectedService("SERVICE_ENHANCED");
                             saveSelectionMutation.mutate("SERVICE_ENHANCED");
                           }}
@@ -358,7 +364,10 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                       </th>
                       <th className="px-1 sm:px-6 py-2 sm:py-4 text-center">
                         <button
-                          onClick={() => {
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
                             setSelectedService("SERVICE_ELITE");
                             saveSelectionMutation.mutate("SERVICE_ELITE");
                           }}
