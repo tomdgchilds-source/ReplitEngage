@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,14 +37,18 @@ export function LinkedInSocialReciprocity({ subtotal, currency, exchangeRate, on
   const [calculatedDiscount, setCalculatedDiscount] = useState({ baseAedDiscount: 0, cappedDiscount: 0 });
   
   // Fetch existing LinkedIn discount
-  const { data: existingDiscount } = useQuery<{ linkedinDiscountData?: LinkedInDiscountData }>({
+  const { data: existingDiscount, isLoading } = useQuery<{ linkedinDiscountData?: LinkedInDiscountData }>({
     queryKey: ["/api/linkedin-discount"],
   });
+  
+  // Store previous values to check for changes
+  const prevDataRef = useRef<LinkedInDiscountData | undefined>();
   
   // Calculate discount on follower change
   const calculateDiscountMutation = useMutation({
     mutationFn: async ({ followers, subtotal }: { followers: number; subtotal: number }) => {
-      return apiRequest("/api/linkedin-discount/calculate", "POST", { followers, subtotal });
+      const response = await apiRequest("/api/linkedin-discount/calculate", "POST", { followers, subtotal });
+      return await response.json() as { baseAedDiscount: number; cappedDiscount: number };
     },
     onSuccess: (data) => {
       setCalculatedDiscount(data);
@@ -54,7 +58,8 @@ export function LinkedInSocialReciprocity({ subtotal, currency, exchangeRate, on
   // Save LinkedIn discount
   const saveDiscountMutation = useMutation({
     mutationFn: async (data: LinkedInDiscountData) => {
-      return apiRequest("/api/linkedin-discount", "POST", data);
+      const response = await apiRequest("/api/linkedin-discount", "POST", data);
+      return await response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/linkedin-discount"] });
@@ -76,25 +81,23 @@ export function LinkedInSocialReciprocity({ subtotal, currency, exchangeRate, on
   
   // Load existing data
   useEffect(() => {
-    if (existingDiscount?.linkedinDiscountData) {
+    if (!isLoading && existingDiscount?.linkedinDiscountData) {
       const data = existingDiscount.linkedinDiscountData;
-      setCompanyUrl(data.companyUrl || "");
-      setFollowers(data.followers || 0);
-      setCommitment(data.commitment || false);
       
-      // Recalculate discount with existing followers
-      if (data.followers) {
-        calculateDiscountMutation.mutate({ followers: data.followers, subtotal });
+      // Only update if data has actually changed
+      if (prevDataRef.current !== data) {
+        prevDataRef.current = data;
+        setCompanyUrl(data.companyUrl || "");
+        setFollowers(data.followers || 0);
+        setCommitment(data.commitment || false);
+        
+        // Calculate discount for existing data
+        if (data.followers && subtotal > 0) {
+          calculateDiscountMutation.mutate({ followers: data.followers, subtotal });
+        }
       }
     }
-  }, [existingDiscount]);
-  
-  // Recalculate when subtotal changes
-  useEffect(() => {
-    if (followers && typeof followers === 'number') {
-      calculateDiscountMutation.mutate({ followers, subtotal });
-    }
-  }, [subtotal]);
+  }, [existingDiscount, isLoading, subtotal]);
   
   const handleFollowersChange = (value: string) => {
     const numFollowers = parseInt(value) || 0;
