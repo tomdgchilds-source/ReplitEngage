@@ -305,12 +305,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                       <th className="px-1 sm:px-6 py-2 sm:py-4 text-center">
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            setSelectedService("SERVICE_ESSENTIAL");
-                            saveSelectionMutation.mutate("SERVICE_ESSENTIAL");
-                          }}
+                          onClick={() => setSelectedService("SERVICE_ESSENTIAL")}
                           className={`flex flex-col items-center gap-1 sm:gap-2 cursor-pointer transition-all hover:scale-105 mx-auto ${
                             selectedService === "SERVICE_ESSENTIAL" ? 'scale-105' : ''
                           }`}
@@ -335,12 +330,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                       <th className="px-1 sm:px-6 py-2 sm:py-4 text-center">
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            setSelectedService("SERVICE_ENHANCED");
-                            saveSelectionMutation.mutate("SERVICE_ENHANCED");
-                          }}
+                          onClick={() => setSelectedService("SERVICE_ENHANCED")}
                           className={`flex flex-col items-center gap-1 sm:gap-2 cursor-pointer transition-all hover:scale-105 mx-auto ${
                             selectedService === "SERVICE_ENHANCED" ? 'scale-105' : ''
                           }`}
@@ -365,12 +355,7 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
                       <th className="px-1 sm:px-6 py-2 sm:py-4 text-center">
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            setSelectedService("SERVICE_ELITE");
-                            saveSelectionMutation.mutate("SERVICE_ELITE");
-                          }}
+                          onClick={() => setSelectedService("SERVICE_ELITE")}
                           className={`flex flex-col items-center gap-1 sm:gap-2 cursor-pointer transition-all hover:scale-105 mx-auto ${
                             selectedService === "SERVICE_ELITE" ? 'scale-105' : ''
                           }`}
@@ -497,15 +482,27 @@ export function ServiceCareModal({ isOpen, onClose, user }: ServiceCareModalProp
             </div>
 
 
-            {/* Close Button */}
-            <div className="flex justify-center pt-4 border-t">
+            {/* Action Buttons */}
+            <div className="flex justify-center gap-3 pt-4 border-t">
               <Button
                 variant="outline"
                 onClick={onClose}
                 className="px-8 py-2"
-                data-testid="button-close-service"
+                data-testid="button-cancel-service"
               >
-                Close
+                Cancel
+              </Button>
+              <Button
+                onClick={() => {
+                  if (selectedService) {
+                    saveSelectionMutation.mutate(selectedService);
+                  }
+                }}
+                disabled={saveSelectionMutation.isPending}
+                className="px-8 py-2 bg-blue-600 hover:bg-blue-700 text-white"
+                data-testid="button-save-service"
+              >
+                {saveSelectionMutation.isPending ? 'Saving...' : 'Save Selection'}
               </Button>
             </div>
           </div>

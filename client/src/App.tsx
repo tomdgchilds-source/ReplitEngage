@@ -55,28 +55,42 @@ function Router() {
   useScrollToTop(); // Scroll to top on route changes
   
   // Check verification and profile completion status
-  const needsVerification = isAuthenticated && !user?.emailVerified;
-  const needsProfileCompletion = isAuthenticated && user?.emailVerified && user?.mustCompleteProfile;
+  const needsVerification = isAuthenticated && user && !(user as any)?.emailVerified;
+  const needsProfileCompletion = isAuthenticated && user && (user as any)?.emailVerified && (user as any)?.mustCompleteProfile;
+
+  // If loading, show loader
+  if (isLoading) {
+    return <PageLoader />;
+  }
+
+  // Handle verification requirement
+  if (needsVerification) {
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <Switch>
+          <Route path="/verify" component={VerificationPage} />
+          <Route>{() => <Redirect to="/verify" />}</Route>
+        </Switch>
+      </Suspense>
+    );
+  }
+
+  // Handle profile completion requirement
+  if (needsProfileCompletion) {
+    return (
+      <Suspense fallback={<PageLoader />}>
+        <Switch>
+          <Route path="/complete-profile" component={ProfileCompletion} />
+          <Route>{() => <Redirect to="/complete-profile" />}</Route>
+        </Switch>
+      </Suspense>
+    );
+  }
 
   return (
     <Suspense fallback={<PageLoader />}>
       <Switch>
-        {/* Verification and Profile Completion Routes */}
-        {needsVerification && (
-          <>
-            <Route path="/verify" component={VerificationPage} />
-            <Route path="/complete-profile">{() => <Redirect to="/verify" />}</Route>
-            <Route>{() => <Redirect to="/verify" />}</Route>
-          </>
-        )}
-        {needsProfileCompletion && (
-          <>
-            <Route path="/complete-profile" component={ProfileCompletion} />
-            <Route path="/verify">{() => <Redirect to="/complete-profile" />}</Route>
-            <Route>{() => <Redirect to="/complete-profile" />}</Route>
-          </>
-        )}
-        {isLoading || !isAuthenticated ? (
+        {!isAuthenticated ? (
           <>
             <Route path="/" component={Landing} />
             <Route path="/calculator" component={Calculator} />
