@@ -51,109 +51,49 @@ const NotFound = lazy(() => import("@/pages/not-found"));
 const PageLoader = () => <MobileLoadingScreen />;
 
 function Router() {
-  const { isAuthenticated, isLoading, user } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
   useScrollToTop(); // Scroll to top on route changes
   
-  // Check verification and profile completion status
-  const needsVerification = isAuthenticated && user && !(user as any)?.emailVerified;
-  const needsProfileCompletion = isAuthenticated && user && (user as any)?.emailVerified && (user as any)?.mustCompleteProfile;
-
   // If loading, show loader
   if (isLoading) {
     return <PageLoader />;
   }
 
-  // Handle verification requirement
-  if (needsVerification) {
-    return (
-      <Suspense fallback={<PageLoader />}>
-        <Switch>
-          <Route path="/verify" component={VerificationPage} />
-          <Route>{() => <Redirect to="/verify" />}</Route>
-        </Switch>
-      </Suspense>
-    );
-  }
-
-  // Handle profile completion requirement
-  if (needsProfileCompletion) {
-    return (
-      <Suspense fallback={<PageLoader />}>
-        <Switch>
-          <Route path="/complete-profile" component={ProfileCompletion} />
-          <Route>{() => <Redirect to="/complete-profile" />}</Route>
-        </Switch>
-      </Suspense>
-    );
-  }
-
   return (
     <Suspense fallback={<PageLoader />}>
       <Switch>
-        {!isAuthenticated ? (
-          <>
-            <Route path="/" component={Landing} />
-            <Route path="/calculator" component={Calculator} />
-            <Route path="/products" component={Products} />
-            <Route path="/faqs" component={FAQs} />
-            <Route path="/industry-case-studies/:industry" component={IndustryCaseStudies} />
-            <Route path="/admin" component={Admin} />
-            <Route path="/admin/login" component={AdminLogin} />
-            <Route path="/admin/dashboard" component={AdminDashboard} />
-            <Route path="/haptic-test" component={HapticTestPage} />
-            <Route path="/privacy-policy" component={PrivacyPolicy} />
-            <Route path="/terms-of-service" component={TermsOfService} />
-            {/* Redirect protected routes to landing page for unauthenticated users */}
-            <Route path="/dashboard">{() => <Redirect to="/" />}</Route>
-            <Route path="/cart">{() => <Redirect to="/" />}</Route>
-            <Route path="/profile">{() => <Redirect to="/" />}</Route>
-            <Route path="/order-form/:id">{() => <Redirect to="/" />}</Route>
-            <Route path="/start-new-project">{() => <Redirect to="/" />}</Route>
-            <Route path="/site-survey">{() => <Redirect to="/" />}</Route>
-            <Route path="/layout-drawings">{() => <Redirect to="/" />}</Route>
-            <Route path="/solution-finder">{() => <Redirect to="/" />}</Route>
-            <Route path="/calculations-history">{() => <Redirect to="/" />}</Route>
-            <Route path="/pas13-compliance">{() => <Redirect to="/" />}</Route>
-            <Route path="/case-studies">{() => <Redirect to="/" />}</Route>
-            <Route path="/resources">{() => <Redirect to="/" />}</Route>
-            <Route path="/about">{() => <Redirect to="/" />}</Route>
-            <Route path="/contact">{() => <Redirect to="/" />}</Route>
-            <Route path="/communication-plan">{() => <Redirect to="/" />}</Route>
-            <Route path="/analytics">{() => <Redirect to="/" />}</Route>
-            <Route path="/installation-timeline">{() => <Redirect to="/" />}</Route>
-          </>
-        ) : (
-          <>
-            <Route path="/" component={Dashboard} />
-            <Route path="/dashboard" component={Dashboard} />
-            <Route path="/products" component={Products} />
-            <Route path="/products/:id" component={Products} />
-            <Route path="/calculator" component={Calculator} />
-            <Route path="/calculations-history" component={CalculationsHistory} />
-            <Route path="/pas13-compliance" component={PAS13ComplianceChecker} />
-            <Route path="/solution-finder" component={SolutionFinder} />
-            <Route path="/start-new-project" component={StartNewProject} />
-            <Route path="/site-survey" component={SiteSurvey} />
-            <Route path="/layout-drawings" component={LayoutDrawing} />
-            <Route path="/case-studies" component={CaseStudies} />
-            <Route path="/resources" component={Resources} />
-            <Route path="/faqs" component={FAQs} />
-            <Route path="/about" component={About} />
-            <Route path="/cart" component={Cart} />
-            <Route path="/order-form/:id" component={OrderForm} />
-            <Route path="/contact" component={Contact} />
-            <Route path="/profile" component={Profile} />
-            <Route path="/admin" component={Admin} />
-            <Route path="/admin/login" component={AdminLogin} />
-            <Route path="/admin/dashboard" component={AdminDashboard} />
-            <Route path="/communication-plan" component={CommunicationPlan} />
-            <Route path="/analytics" component={AnalyticsDashboard} />
-            <Route path="/installation-timeline" component={InstallationTimeline} />
-            <Route path="/haptic-test" component={HapticTestPage} />
-            <Route path="/privacy-policy" component={PrivacyPolicy} />
-            <Route path="/terms-of-service" component={TermsOfService} />
-          </>
-        )}
+        {/* All routes - authentication is handled inside components */}
+        <Route path="/" component={isAuthenticated ? Dashboard : Landing} />
+        <Route path="/verify" component={VerificationPage} />
+        <Route path="/complete-profile" component={ProfileCompletion} />
+        <Route path="/dashboard" component={Dashboard} />
+        <Route path="/calculator" component={Calculator} />
+        <Route path="/products" component={Products} />
+        <Route path="/products/:id" component={Products} />
+        <Route path="/faqs" component={FAQs} />
+        <Route path="/industry-case-studies/:industry" component={IndustryCaseStudies} />
+        <Route path="/admin" component={Admin} />
+        <Route path="/admin/login" component={AdminLogin} />
+        <Route path="/admin/dashboard" component={AdminDashboard} />
+        <Route path="/haptic-test" component={HapticTestPage} />
+        <Route path="/privacy-policy" component={PrivacyPolicy} />
+        <Route path="/terms-of-service" component={TermsOfService} />
+        <Route path="/cart" component={Cart} />
+        <Route path="/profile" component={Profile} />
+        <Route path="/order-form/:id" component={OrderForm} />
+        <Route path="/start-new-project" component={StartNewProject} />
+        <Route path="/site-survey" component={SiteSurvey} />
+        <Route path="/layout-drawings" component={LayoutDrawing} />
+        <Route path="/solution-finder" component={SolutionFinder} />
+        <Route path="/calculations-history" component={CalculationsHistory} />
+        <Route path="/pas13-compliance" component={PAS13ComplianceChecker} />
+        <Route path="/case-studies" component={CaseStudies} />
+        <Route path="/resources" component={Resources} />
+        <Route path="/about" component={About} />
+        <Route path="/contact" component={Contact} />
+        <Route path="/communication-plan" component={CommunicationPlan} />
+        <Route path="/analytics" component={AnalyticsDashboard} />
+        <Route path="/installation-timeline" component={InstallationTimeline} />
         <Route component={NotFound} />
       </Switch>
     </Suspense>
