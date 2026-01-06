@@ -1,7 +1,7 @@
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
-// Import A-SAFE logo
-import asafeLogoImg from '../../../attached_assets/A-SAFE_Logo_Assets/LOGO/PNG/A-SAFE_Logo_Primary_Version.png';
+// Import A-SAFE logo - Secondary Version with strapline for better visibility on colored backgrounds
+import asafeLogoImg from '../../../attached_assets/A-SAFE_Logo_Strapline_Secondary_Version_1767686263231.png';
 
 interface SurveyArea {
   id: string;
@@ -205,32 +205,48 @@ export async function generateSiteSurveyPdf(
     pdf.text(timestamp, pageWidth - margin, footerY + 3, { align: 'right' });
   };
 
+  // Footer height includes: separator line at footerY-5, contact info (3 lines ~9mm) + padding = ~20mm total
+  const footerHeight = 22;
+  const safeContentBottom = pageHeight - footerHeight;
+  
   // Helper function to check if we need a new page
-  const checkNewPage = (requiredSpace: number, skipFooter: boolean = false) => {
-    if (yPosition + requiredSpace > pageHeight - 25) {
+  const checkNewPage = async (requiredSpace: number, skipFooter: boolean = false) => {
+    if (yPosition + requiredSpace > safeContentBottom) {
       if (!skipFooter) {
         addPageFooter();
       }
       pdf.addPage();
       currentPageNum++;
       yPosition = margin;
-      addPageHeader();
+      await addPageHeader();
       return true;
     }
     return false;
   };
 
   // Helper function to add page header (for pages after the first)
-  const addPageHeader = () => {
+  const addPageHeader = async () => {
     // Yellow accent bar at top
     pdf.setFillColor(...yellowColor);
     pdf.rect(0, 0, pageWidth, 4, 'F');
     
-    // Small A-SAFE logo
+    // Small A-SAFE logo with proper aspect ratio
     try {
-      loadImageWithAspectRatio(asafeLogoImg).then(logoData => {
-        pdf.addImage(logoData.dataUrl, 'PNG', margin, 6, 25, 10);
-      });
+      const logoData = await loadImageWithAspectRatio(asafeLogoImg);
+      // Calculate proper dimensions maintaining aspect ratio
+      const logoMaxWidth = 35;
+      const logoMaxHeight = 12;
+      let logoDisplayWidth = logoMaxWidth;
+      let logoDisplayHeight = logoMaxHeight;
+      
+      const aspectRatio = logoData.width / logoData.height;
+      if (aspectRatio > logoMaxWidth / logoMaxHeight) {
+        logoDisplayHeight = logoMaxWidth / aspectRatio;
+      } else {
+        logoDisplayWidth = logoMaxHeight * aspectRatio;
+      }
+      
+      pdf.addImage(logoData.dataUrl, 'PNG', margin, 6, logoDisplayWidth, logoDisplayHeight);
     } catch (error) {
       console.error('Failed to load logo for header:', error);
     }
@@ -242,7 +258,7 @@ export async function generateSiteSurveyPdf(
     pdf.text(`Site Survey Report - ${survey.facilityName}`, pageWidth - margin, 10, { align: 'right' });
     pdf.text(`Ref: SS-${survey.id.substring(0, 8).toUpperCase()}`, pageWidth - margin, 14, { align: 'right' });
     
-    yPosition = 20;
+    yPosition = 22;
   };
 
   // COVER PAGE - Professional Design
@@ -252,12 +268,35 @@ export async function generateSiteSurveyPdf(
   pdf.setFillColor(...yellowColor);
   pdf.rect(0, 0, pageWidth, 50, 'F');
   
-  // Add A-SAFE logo
+  // Add A-SAFE logo with white background for visibility
   try {
     const logoData = await loadImageWithAspectRatio(asafeLogoImg);
-    const logoWidth = 60;
-    const logoHeight = 25;
-    pdf.addImage(logoData.dataUrl, 'PNG', margin, 12, logoWidth, logoHeight);
+    // Calculate proper dimensions maintaining aspect ratio
+    const logoMaxWidth = 65;
+    const logoMaxHeight = 22;
+    let logoDisplayWidth = logoMaxWidth;
+    let logoDisplayHeight = logoMaxHeight;
+    
+    const aspectRatio = logoData.width / logoData.height;
+    if (aspectRatio > logoMaxWidth / logoMaxHeight) {
+      logoDisplayHeight = logoMaxWidth / aspectRatio;
+    } else {
+      logoDisplayWidth = logoMaxHeight * aspectRatio;
+    }
+    
+    // Add white rounded background behind logo for visibility
+    const logoPadding = 4;
+    pdf.setFillColor(255, 255, 255);
+    pdf.roundedRect(
+      margin - logoPadding/2, 
+      14 - logoPadding/2, 
+      logoDisplayWidth + logoPadding, 
+      logoDisplayHeight + logoPadding, 
+      3, 3, 'F'
+    );
+    
+    // Add the logo without stretching
+    pdf.addImage(logoData.dataUrl, 'PNG', margin, 14, logoDisplayWidth, logoDisplayHeight);
   } catch (error) {
     console.error('Failed to load logo:', error);
   }
@@ -664,7 +703,7 @@ export async function generateSiteSurveyPdf(
   pdf.addPage();
   currentPageNum++;
   yPosition = margin;
-  addPageHeader();
+  await addPageHeader();
   
   // Section title
   pdf.setFillColor(...yellowColor);
@@ -680,7 +719,7 @@ export async function generateSiteSurveyPdf(
     const area = areas[i];
     
     // Check if we need a new page
-    checkNewPage(180);
+    await checkNewPage(180);
     
     // Area Header Card
     pdf.setFillColor(...lightGrayColor);
@@ -822,7 +861,7 @@ export async function generateSiteSurveyPdf(
         if (photoCount > 0 && photoCount % 2 === 0) {
           yPosition += photoCardHeight + 10;
           photoX = margin;
-          checkNewPage(photoCardHeight + 20);
+          await checkNewPage(photoCardHeight + 20);
         }
         
         try {
@@ -947,7 +986,7 @@ export async function generateSiteSurveyPdf(
       
       // Products table
       for (const product of area.recommendedProducts) {
-        checkNewPage(30);
+        await checkNewPage(30);
         
         // Product row with professional styling
         pdf.setFillColor(250, 250, 250);
@@ -1013,7 +1052,7 @@ export async function generateSiteSurveyPdf(
   pdf.addPage();
   currentPageNum++;
   yPosition = margin;
-  addPageHeader();
+  await addPageHeader();
   
   // Section title
   pdf.setFillColor(...yellowColor);
